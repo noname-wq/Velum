@@ -25,6 +25,7 @@
     "@adguard/dnr-converter": "^2.1.1",
     "@adguard/re2-wasm": "^1.2.0",
     "@adguard/scriptlets": "^2.6.0",
+    "@duckduckgo/autoconsent": "^18.21.0",
     "@playwright/test": "^1.65.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/vite": "^4.3.5",

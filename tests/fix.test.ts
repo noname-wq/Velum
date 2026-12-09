@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { answer, collectSuspects, isTesting, startFix, testPlan, type FixState, type Suspect } from '../src/engine/fix-core';
 import { newTabLog, upsertEntry, type LogEntry } from '../src/engine/request-log-core';
 import { siteExceptionRules, SITE_EXCEPTION_RULE_BASE, USER_PRIORITY } from '../src/engine/dnr';
-import { hasExceptions, isDefaultSite, noCosmeticHosts, noScriptletHosts } from '../src/storage/settings';
+import { hasExceptions, isDefaultSite, noAutoRejectHosts, noCosmeticHosts, noScriptletHosts } from '../src/storage/settings';
 
 const req = (host: string): Suspect => ({ kind: 'requests', host, count: 1, rulesets: [] });
 
@@ -17,7 +17,7 @@ function run(suspects: Suspect[], culprits: number[]): FixState {
 }
 
 describe('fix this site', () => {
-  it('collects blocked hosts by count, then element hiding and scriptlets', () => {
+  it('collects blocked hosts by count, then element hiding, scriptlets and auto-reject', () => {
     const log = newTabLog(1, 'https://site.com/', 0);
     const e = (id: string, url: string, outcome: LogEntry['outcome']): LogEntry => ({
       id, t: 0, url, type: 'script', method: 'GET', frameId: 0, outcome,
@@ -32,12 +32,18 @@ describe('fix this site', () => {
       { kind: 'requests', host: 'a.com', count: 1, rulesets: ['ads-easylist'] },
       { kind: 'cosmetics' },
       { kind: 'scriptlets' },
+      { kind: 'autoReject' },
     ]);
-    expect(collectSuspects(null)).toEqual([{ kind: 'cosmetics' }, { kind: 'scriptlets' }]);
+    expect(collectSuspects(null)).toEqual([{ kind: 'cosmetics' }, { kind: 'scriptlets' }, { kind: 'autoReject' }]);
   });
 
   it('finds any single culprit among many suspects in few tests', () => {
-    const suspects = [...Array.from({ length: 10 }, (_, i) => req(`h${i}.com`)), { kind: 'cosmetics' as const }, { kind: 'scriptlets' as const }];
+    const suspects = [
+      ...Array.from({ length: 10 }, (_, i) => req(`h${i}.com`)),
+      { kind: 'cosmetics' as const },
+      { kind: 'scriptlets' as const },
+      { kind: 'autoReject' as const },
+    ];
     for (let c = 0; c < suspects.length; c++) {
       const s = run(suspects, [c]);
       expect(s.phase).toBe('found');
@@ -54,12 +60,12 @@ describe('fix this site', () => {
 
   it('plans what each test switches off', () => {
     let s = startFix(1, 'site.com', [req('a.com'), req('b.com'), { kind: 'cosmetics' }, { kind: 'scriptlets' }], 0);
-    expect(testPlan(s)).toEqual({ all: true, hosts: [], cosmetics: true, scriptlets: true });
+    expect(testPlan(s)).toEqual({ all: true, hosts: [], cosmetics: true, scriptlets: true, autoReject: true });
     s = answer(s, true);
     expect(s.phase).toBe('bisect');
-    expect(testPlan(s)).toEqual({ all: false, hosts: ['a.com', 'b.com'], cosmetics: false, scriptlets: false });
+    expect(testPlan(s)).toEqual({ all: false, hosts: ['a.com', 'b.com'], cosmetics: false, scriptlets: false, autoReject: false });
     s = answer(s, false);
-    expect(testPlan(s)).toEqual({ all: false, hosts: [], cosmetics: true, scriptlets: false });
+    expect(testPlan(s)).toEqual({ all: false, hosts: [], cosmetics: true, scriptlets: false, autoReject: false });
     s = answer(s, true);
     // Found by elimination with exactly this suspect off: no separate confirmation.
     expect(s).toMatchObject({ phase: 'found', culprit: 2 });
@@ -90,5 +96,12 @@ describe('site exceptions', () => {
     expect(hasExceptions(sites['allow.com'])).toBe(true);
     expect(hasExceptions(sites['paused.com'])).toBe(false);
     expect(isDefaultSite({ enabled: true, allow: [] })).toBe(true);
+  });
+
+  it('treats auto-reject switched off on a site as an exception', () => {
+    const sites = { 'paused.com': { enabled: false }, 'cmp.com': { enabled: true, autoReject: false as const } };
+    expect(noAutoRejectHosts(sites)).toEqual(['cmp.com', 'paused.com']);
+    expect(hasExceptions(sites['cmp.com'])).toBe(true);
+    expect(isDefaultSite(sites['cmp.com'])).toBe(false);
   });
 });

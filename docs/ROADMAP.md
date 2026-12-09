@@ -64,7 +64,11 @@ no explanation of *why* something was blocked, and dated UX.
   rules above every list rule and below the user’s own exceptions, and the request log names them
 - **Lazy generic cosmetics:** match generic selectors against classes and ids actually present in
   the page, so per-site generic exceptions can be honoured
-- **Cookie banners:** automatic “reject all” through consent-platform rules, then hide
+- ✅ **Cookie banners:** automatic “reject all” through the consent-platform rules of DuckDuckGo
+  Autoconsent (MPL-2.0, bundled at build time; about 1,800 rules plus heuristic detection that only
+  ever rejects), injected with only the rules that can apply to each frame, then hidden by the
+  Cookie notices list, whose site-specific hiding waits until auto-reject has answered. Off on
+  Relaxed and paused sites; a global switch, a per-site switch and a “Fix this site” suspect
 - **Element zapper:** point-and-hide with a selector-precision slider and undo history
 - **Request log, part 2:** cosmetic and scriptlet activity per page
 

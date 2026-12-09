@@ -24,7 +24,7 @@
 
   // Content toggles map onto filter lists; the badge toggle is a plain setting.
   const ROWS = [
-    { list: 'adguard-cookies', title: 'Hide cookie banners', text: 'Removes cookie consent pop-ups. Automatic “reject all” is coming next.' },
+    { list: 'adguard-cookies', title: 'Hide cookie banners', text: 'Hides cookie consent pop-ups that are left on the page.' },
     { list: 'adguard-popups', title: 'Hide pop-ups and newsletters', text: 'Subscription prompts, push-notification nags and overlays.' },
     { list: 'adguard-widgets', title: 'Hide chat and social widgets', text: 'Support chats, share bars and other floating widgets.' },
   ] as const;
@@ -59,6 +59,16 @@
   </section>
 
   <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
+        <div class="text-[14px] font-medium">Reject cookies automatically</div>
+        <div class="text-[13px] text-muted">
+          Answers cookie banners with “reject all” for you, using rules for common consent platforms. Not on Relaxed
+          or paused sites; turn it off for one site under Sites or with “Fix this site”.
+        </div>
+      </div>
+      <Toggle label="Reject cookies automatically" checked={s.autoReject} onchange={(v) => save({ autoReject: v })} />
+    </div>
     {#each ROWS as row (row.list)}
       <div class="flex items-center gap-4 px-6 py-4">
         <div class="flex-1">

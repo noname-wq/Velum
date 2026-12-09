@@ -30,13 +30,15 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 
 ## Layout
 - `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `procedural.ts`
-  (unlisted content script, injected only on sites with procedural filters)
+  (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
+  (unlisted content script for cookie-banner “reject all”, injected on navigation commit)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic,
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
   `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI),
-  “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup)
+  “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup),
+  cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
@@ -64,5 +66,14 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
 - Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
   sites, paused sites, per-site switches and running “Fix this site” tests all narrow it.
+- Cookie auto-reject uses `@duckduckgo/autoconsent` (MPL-2.0). Its `compact-rules.json` and licence
+  are copied into the build by the `build:publicAssets` hook in `wxt.config.ts` (`autoconsent/`);
+  never fetch rules at runtime. Main-world steps run only the library's predefined `evalSnippets`,
+  looked up by id in the background. Always `optOut`; heuristics in `reject` mode only. Its scope is
+  `autoRejectScope` (global switch, not Relaxed, not paused, not `SiteSettings.autoReject === false`).
+  In frames where it runs, site-specific hiding of lists marked `consent: true` in the catalogue waits
+  for `autoReject:settled` (reject first, then hide).
+- Per-site switches and “Fix this site” suspect kinds share names (`cosmetics`, `scriptlets`,
+  `autoReject`): keeping a found suspect sets that `SiteSettings` key to `false`.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.

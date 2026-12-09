@@ -48,16 +48,21 @@
   const listName = (rulesetId: string) =>
     LEVEL_SOURCES[rulesetId] ?? CATALOG.find((l) => rulesetIdFor(l) === rulesetId)?.name ?? rulesetId;
 
+  const SWITCH_TEXT = {
+    cosmetics: { title: 'Element hiding', detail: 'Hidden ads and annoyances on the page' },
+    scriptlets: { title: 'Scriptlets', detail: 'Small scripts that defuse ads and trackers' },
+    autoReject: { title: 'Cookie auto-reject', detail: 'Automatic “reject all” on cookie banners' },
+  } as const;
+
   function title(s: Suspect): string {
-    if (s.kind === 'requests') return s.host;
-    return s.kind === 'cosmetics' ? 'Element hiding' : 'Scriptlets';
+    return s.kind === 'requests' ? s.host : SWITCH_TEXT[s.kind].title;
   }
   function detail(s: Suspect): string {
     if (s.kind === 'requests') {
       const lists = s.rulesets.map(listName).join(', ');
       return `${s.count} ${s.count === 1 ? 'request' : 'requests'} blocked${lists ? ` by ${lists}` : ''}`;
     }
-    return s.kind === 'cosmetics' ? 'Hidden ads and annoyances on the page' : 'Small scripts that defuse ads and trackers';
+    return SWITCH_TEXT[s.kind].detail;
   }
 
   const offNow = $derived.by(() => {

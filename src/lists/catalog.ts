@@ -13,6 +13,11 @@ export interface FilterList {
    * (which can, for example, write arbitrary cookies or page content).
    */
   trusted?: boolean;
+  /**
+   * Hides cookie-consent banners. Where cookie auto-reject runs, its
+   * site-specific hiding waits until auto-reject has answered the banner.
+   */
+  consent?: boolean;
 }
 
 /**
@@ -97,6 +102,7 @@ export const CATALOG: FilterList[] = [
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: true,
     trusted: true,
+    consent: true,
   },
   {
     id: 'adguard-popups',
@@ -148,3 +154,6 @@ export const CATEGORY_LABELS: Record<FilterList['category'], string> = {
   regional: 'Regional',
   other: 'Other',
 };
+
+/** Ruleset ids of the lists that hide cookie-consent banners. */
+export const CONSENT_RULESETS: readonly string[] = CATALOG.filter((l) => l.consent).map(rulesetIdFor);

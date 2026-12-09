@@ -19,8 +19,22 @@
   const profileLabel = (s: SiteSettings) => PROFILES.find((p) => p.id === s.profile)?.label ?? 'Default';
 
   async function reset(host: string) {
-    await updateSite(host, { enabled: true, profile: undefined, allow: undefined, cosmetics: undefined, scriptlets: undefined });
+    await updateSite(host, {
+      enabled: true,
+      profile: undefined,
+      allow: undefined,
+      cosmetics: undefined,
+      scriptlets: undefined,
+      autoReject: undefined,
+    });
   }
+
+  /** Parts of Velum switched off per site (with “Fix this site” or below). */
+  const SWITCHES = [
+    { key: 'cosmetics', label: 'Element hiding off', name: 'element hiding' },
+    { key: 'scriptlets', label: 'Scriptlets off', name: 'scriptlets' },
+    { key: 'autoReject', label: 'Cookie auto-reject off', name: 'cookie auto-reject' },
+  ] as const;
 
   async function removeAllowed(host: string, s: SiteSettings, allowed: string) {
     await updateSite(host, { allow: (s.allow ?? []).filter((h) => h !== allowed) });
@@ -71,7 +85,7 @@
               ><Icon name="x" size={12} /></button>
             </span>
           {/each}
-          {#each [{ key: 'cosmetics', label: 'Element hiding off' }, { key: 'scriptlets', label: 'Scriptlets off' }] as const as k (k.key)}
+          {#each SWITCHES as k (k.key)}
             {#if s[k.key] === false}
               <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 py-0.5 pr-0.5 pl-2 ring-1 ring-line ring-inset">
                 <span class="font-medium">{k.label}</span>
@@ -79,7 +93,7 @@
                   type="button"
                   onclick={() => updateSite(host, { [k.key]: undefined })}
                   class="grid size-5 place-items-center rounded-md text-subtle hover:bg-surface-3 hover:text-fg"
-                  aria-label={`Turn ${k.key === 'cosmetics' ? 'element hiding' : 'scriptlets'} back on for ${host}`}
+                  aria-label={`Turn ${k.name} back on for ${host}`}
                   title="Remove exception"
                 ><Icon name="x" size={12} /></button>
               </span>

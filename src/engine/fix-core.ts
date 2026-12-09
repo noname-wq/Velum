@@ -2,7 +2,8 @@
  * “Fix this site”: finds what breaks a page by bisection.
  *
  * Suspects are the parts of Velum active on the page: each request host it
- * blocked or replaced (from the request log), element hiding and scriptlets.
+ * blocked or replaced (from the request log), element hiding, scriptlets and
+ * the automatic “reject all” on cookie banners.
  * The flow first reloads the page with all of Velum switched off. If the page
  * still breaks, Velum is not the cause. Otherwise it switches off half of the
  * remaining suspects per reload and asks whether the page works, until one
@@ -35,7 +36,9 @@ export type Suspect =
       rulesets: string[];
     }
   | { kind: 'cosmetics' }
-  | { kind: 'scriptlets' };
+  | { kind: 'scriptlets' }
+  /** Automatic “reject all” on cookie banners. */
+  | { kind: 'autoReject' };
 
 export type FixPhase =
   /** Everything off: does the page work at all? */
@@ -75,6 +78,7 @@ export interface TestPlan {
   hosts: string[];
   cosmetics: boolean;
   scriptlets: boolean;
+  autoReject: boolean;
 }
 
 export const fixKey = (tabId: number) => `fix:${tabId}`;
@@ -82,7 +86,7 @@ export const isFixKey = (key: string) => key.startsWith('fix:');
 
 const counted = (e: LogEntry) => e.outcome === 'blocked' || e.outcome === 'redirected';
 
-/** Suspects for a page from its request log: busiest hosts first, then element hiding and scriptlets. */
+/** Suspects for a page from its request log: busiest hosts first, then element hiding, scriptlets and auto-reject. */
 export function collectSuspects(log: TabLog | null): Suspect[] {
   const byHost = new Map<string, { count: number; rulesets: Set<string> }>();
   for (const e of log?.entries ?? []) {
@@ -102,7 +106,7 @@ export function collectSuspects(log: TabLog | null): Suspect[] {
   const requests: Suspect[] = [...byHost]
     .sort(([a, x], [b, y]) => y.count - x.count || a.localeCompare(b))
     .map(([host, s]) => ({ kind: 'requests', host, count: s.count, rulesets: [...s.rulesets].sort() }));
-  return [...requests, { kind: 'cosmetics' }, { kind: 'scriptlets' }];
+  return [...requests, { kind: 'cosmetics' }, { kind: 'scriptlets' }, { kind: 'autoReject' }];
 }
 
 export function startFix(tabId: number, host: string, suspects: Suspect[], now = Date.now()): FixState {
@@ -147,7 +151,7 @@ export const isTesting = (s: FixState) => s.phase === 'baseline' || s.phase === 
 
 /** What the current test switches off. */
 export function testPlan(state: FixState): TestPlan {
-  if (state.phase === 'baseline') return { all: true, hosts: [], cosmetics: true, scriptlets: true };
+  if (state.phase === 'baseline') return { all: true, hosts: [], cosmetics: true, scriptlets: true, autoReject: true };
   // Once found, the culprit stays off so the page keeps working while the user decides.
   const indexes = state.phase === 'found' && state.culprit !== undefined ? [state.culprit] : isTesting(state) ? state.testing : [];
   const off = indexes.map((i) => state.suspects[i]!);
@@ -156,6 +160,7 @@ export function testPlan(state: FixState): TestPlan {
     hosts: off.flatMap((s) => (s.kind === 'requests' ? [s.host] : [])),
     cosmetics: off.some((s) => s.kind === 'cosmetics'),
     scriptlets: off.some((s) => s.kind === 'scriptlets'),
+    autoReject: off.some((s) => s.kind === 'autoReject'),
   };
 }
 

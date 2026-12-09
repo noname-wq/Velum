@@ -4,8 +4,8 @@
  * State lives in `storage.session` (`fix:<tabId>`), so the popup can close
  * while the user tries the page and pick up where it left off. Each test is
  * applied before the tab reloads: requests through a tab-scoped session rule,
- * element hiding and scriptlets by excluding the site from them until the
- * flow ends.
+ * element hiding, scriptlets and cookie-banner auto-reject by excluding the
+ * site from them until the flow ends.
  */
 import { browser } from 'wxt/browser';
 import { setTestRules } from './dnr';
@@ -25,16 +25,17 @@ export async function getFix(tabId: number): Promise<FixState | null> {
   return ((await browser.storage.session.get(key))[key] as FixState | undefined) ?? null;
 }
 
-/** Sites whose element hiding or scriptlets are off for a running test. */
-export async function testExclusions(): Promise<{ cosmetics: string[]; scriptlets: string[] }> {
+/** Sites whose element hiding, scriptlets or auto-reject are off for a running test. */
+export async function testExclusions(): Promise<{ cosmetics: string[]; scriptlets: string[]; autoReject: string[] }> {
   const all = await browser.storage.session.get(null);
-  const out = { cosmetics: [] as string[], scriptlets: [] as string[] };
+  const out = { cosmetics: [] as string[], scriptlets: [] as string[], autoReject: [] as string[] };
   for (const [key, value] of Object.entries(all)) {
     if (!isFixKey(key)) continue;
     const plan = testPlan(value as FixState);
     const host = (value as FixState).host;
     if (plan.cosmetics) out.cosmetics.push(host);
     if (plan.scriptlets) out.scriptlets.push(host);
+    if (plan.autoReject) out.autoReject.push(host);
   }
   return out;
 }

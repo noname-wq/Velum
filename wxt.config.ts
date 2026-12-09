@@ -2,11 +2,13 @@ import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { CATALOG } from './src/lists/catalog';
 import type { CompiledIndex } from './src/lists/compiled';
 import { adaptRulesForFirefox } from './scripts/lib/firefox';
 import type { DnrRule } from './scripts/lib/optimize';
 
+const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
 // Static rulesets compiled by `npm run lists` (scripts/build-lists.ts).
@@ -24,6 +26,15 @@ export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
   srcDir: '.',
   hooks: {
+    // Cookie auto-reject rules (DuckDuckGo Autoconsent, MPL-2.0) ship with the
+    // extension and are read by the background; nothing is fetched at runtime.
+    'build:publicAssets': (_wxt, files) => {
+      const rules = require.resolve('@duckduckgo/autoconsent/rules/compact-rules.json');
+      files.push(
+        { absoluteSrc: rules, relativeDest: 'autoconsent/rules.json' },
+        { absoluteSrc: path.join(path.dirname(rules), '../LICENSE'), relativeDest: 'autoconsent/LICENSE.txt' },
+      );
+    },
     // Firefox rejects rules that use Chromium-only features; adapt the copies in its build.
     'build:done': (wxt) => {
       if (wxt.config.browser !== 'firefox') return;

@@ -15,8 +15,8 @@ Velum stores the following in your browser’s local extension storage so it can
 
 | Data | Purpose |
 | --- | --- |
-| Your settings (theme, default protection level, badge preference) | Remember your choices |
-| Sites you paused or customised, and exceptions made with “Fix this site” | Apply per-site behaviour |
+| Your settings (theme, default protection level, badge preference, cookie auto-reject) | Remember your choices |
+| Sites you paused or customised, and exceptions made with “Fix this site” (including sites where cookie auto-reject is off) | Apply per-site behaviour |
 | Enabled filter lists | Decide which rules are active |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
 
@@ -33,12 +33,22 @@ anywhere.
 “Fix this site” keeps its progress (which tests ran and your answers) in session storage in the
 same way, and deletes it when the test ends or the tab closes.
 
+### Cookie banners
+
+When cookie auto-reject is on, Velum answers cookie-consent banners on your behalf with
+**“reject all”** (it never accepts). On the page, it looks for known consent platforms and clicks
+their reject or opt-out controls, or calls the platform’s own opt-out function in the page. The
+website then records your refusal the way it normally would, usually in its own cookie. Velum
+itself stores nothing about which banners it answered, and sends nothing anywhere: the
+consent-platform rules ship inside the extension and are never downloaded at runtime. Turn it off
+in Settings, or for a single site with “Fix this site”.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
 | --- | --- |
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively and count what was blocked on the current page |
-| `scripting`, host access to all sites | Hide ad and annoyance elements, and run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) on the pages you visit |
+| `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) and reject cookie banners on the pages you visit |
 | `webNavigation` | Apply site-specific rules as soon as a page starts loading |
 | `webRequest` | Observe (never modify or block) requests to build the request log described above |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
@@ -54,8 +64,8 @@ files are served from a per-session address, so websites cannot use them to dete
 
 ## Network requests made by Velum
 
-None at runtime. Filter lists are downloaded when the extension is **built** and ship inside the
-package. Pages linked from the dashboard (for example, a filter list’s homepage) open only when
+None at runtime. Filter lists and cookie-banner rules are downloaded when the extension is
+**built** and ship inside the package. Pages linked from the dashboard (for example, a filter list’s homepage) open only when
 you click them.
 
 ## Changes

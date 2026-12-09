@@ -14,6 +14,7 @@
     getSite,
     getStats,
     PROFILES,
+    updateSettings,
     updateSite,
     DEFAULT_SETTINGS,
     DEFAULT_STATS,
@@ -81,11 +82,25 @@
     window.close();
   }
 
-  // Cookie banners are hidden by the "Cookie notices" list (auto-reject lands in Phase 2).
+  // Cookie banners: rejected automatically (a setting) and hidden by the
+  // "Cookie notices" list. The quick action switches both together; Settings
+  // has a switch for each.
   let cookiesOn = $state(true);
+  const cookiesActive = $derived(cookiesOn || settings.autoReject);
+  const cookieCaption = $derived(
+    cookiesOn && settings.autoReject
+      ? 'Rejected and hidden'
+      : settings.autoReject
+        ? 'Rejected automatically'
+        : cookiesOn
+          ? 'Hidden on all sites'
+          : 'Shown',
+  );
   async function toggleCookies() {
-    cookiesOn = !cookiesOn;
-    await setListEnabled(COOKIE_LIST, cookiesOn);
+    const on = !cookiesActive;
+    cookiesOn = on;
+    settings = await updateSettings({ autoReject: on });
+    await setListEnabled(COOKIE_LIST, on);
   }
 
   const since = $derived(
@@ -107,8 +122,8 @@
     {
       icon: 'cookie',
       title: 'Cookie banners',
-      caption: cookiesOn ? 'Hidden on all sites' : 'Shown',
-      active: cookiesOn,
+      caption: cookieCaption,
+      active: cookiesActive,
       run: toggleCookies,
     },
   ]);

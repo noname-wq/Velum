@@ -43,9 +43,13 @@ site in one click and choose how strict each site should be, without learning fi
   requests but never changes the page, **Balanced** also hides leftovers and runs scriptlets,
   **Strict** also blocks third-party fonts and frames, **Lockdown** also blocks third-party scripts.
   Pause protection on any site from the popup.
+- **Cookie banners answered with “reject all”.** On sites that use a known consent platform
+  (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 1,800
+  others), Velum clicks “reject all” or calls the platform’s own opt-out, then hides whatever is
+  left. It never accepts. Rules ship inside the extension; turn it off globally or per site.
 - **Fix this site.** When a page breaks, Velum reloads it a few times with parts of its protection
   switched off, asks whether it works, and narrows the cause down to one blocked host, element
-  hiding or scriptlets. The fix is an exception for that site only, which you can undo any time.
+  hiding, scriptlets or cookie auto-reject. The fix is an exception for that site only, which you can undo any time.
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
   and list behind each block, replacement or exception. It lives in memory only and is cleared when
   the tab closes.
@@ -69,7 +73,7 @@ site in one click and choose how strict each site should be, without learning fi
 | Scriptlets and `$redirect` resources | ✓ | ✓ | ✓ |
 | “Fix this site” assistant | – | – | ✓ |
 | Cookie banners: hide | ✓ | ✓ | ✓ |
-| Cookie banners: automatic “reject all” | – | – | Planned |
+| Cookie banners: automatic “reject all” | – | – | ✓ |
 | Request log explaining *why* | – | ✓ | ✓ |
 | Telemetry, upsell or acceptable ads | None | Upsell | None |
 
@@ -130,12 +134,15 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables)
 entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
                            scriptlets, injects per-site CSS and procedural filters on navigation,
-                           records the per-tab request log, runs “Fix this site” tests,
-                           keeps statistics
+                           injects cookie auto-reject, records the per-tab request log,
+                           runs “Fix this site” tests, keeps statistics
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
+entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injected with the rules that
+                           can apply to the frame
 entrypoints/popup          per-site controls, live counters, “Fix this site”
 entrypoints/dashboard      overview, filter lists, sites, request log, settings
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
+                           cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution),
                            “Fix this site” (bisection, test and site exceptions)
 src/ui                     design tokens and shared Svelte components
@@ -143,7 +150,8 @@ src/ui                     design tokens and shared Svelte components
 
 **Stack:** [WXT](https://wxt.dev) · TypeScript · Svelte 5 · Tailwind CSS v4 ·
 [`@adguard/dnr-converter`](https://www.npmjs.com/package/@adguard/dnr-converter) ·
-[`@adguard/scriptlets`](https://www.npmjs.com/package/@adguard/scriptlets) · Vitest · Playwright.
+[`@adguard/scriptlets`](https://www.npmjs.com/package/@adguard/scriptlets) ·
+[`@duckduckgo/autoconsent`](https://www.npmjs.com/package/@duckduckgo/autoconsent) · Vitest · Playwright.
 
 **How the request log names rules.** Chromium reports which rules matched in a tab
 (`getMatchedRules`) but not which request each match belongs to. Velum observes requests with
@@ -154,12 +162,12 @@ for rules merged from thousands of `||host^` filters. When a match cannot be con
 URL, the log pairs it by time and marks it as a best match.
 
 **How “Fix this site” works.** The suspects are the hosts Velum blocked or replaced on the page
-(from the request log), element hiding and scriptlets. The first test reloads the page with all of
+(from the request log), element hiding, scriptlets and cookie auto-reject. The first test reloads the page with all of
 Velum off; if it still breaks, Velum is not the cause. Each further test switches off half of the
 remaining suspects, so a page with a dozen suspects takes about five reloads. Tests are scoped to
 the tab with session rules (`tabIds`) and never change your settings. A confirmed request host
-becomes a dynamic `allow` rule limited to the site (`initiatorDomains`); element hiding or
-scriptlets are turned off for the site only. Pauses and exceptions use a priority above every
+becomes a dynamic `allow` rule limited to the site (`initiatorDomains`); element hiding,
+scriptlets or cookie auto-reject are turned off for the site only. Pauses and exceptions use a priority above every
 filter-list rule, including `$important` ones.
 
 **How protection levels map to rules.** Filter lists are static rulesets that Chromium enables
@@ -177,6 +185,20 @@ as `name.*` cannot be expressed as match patterns; for those, the same script is
 navigation commits. Exceptions (`#@#+js(…)`, `$document`, `$elemhide`, `$jsinject`) are honoured
 across lists, and `trusted-*` scriptlets are accepted only from uBlock Origin and AdGuard lists.
 
+**How cookie auto-reject works.** Velum uses the consent-platform rules of DuckDuckGo’s
+[Autoconsent](https://github.com/duckduckgo/autoconsent) (MPL-2.0), copied into the package at build
+time; they are never fetched at runtime. When a page commits on a site where auto-reject is on
+(not Relaxed, not paused, not switched off for the site), the background picks the rules that can
+apply to the frame (generic rules plus those whose URL pattern matches; a subframe only when a
+frame rule matches it) and injects a small content script with them. The script prehides known
+banners, detects the platform, and opts out with clicks or, for a few platforms, through the
+platform’s own API in the page (for example `Didomi.setUserDisagreeToAll()`). Those page steps are
+predefined functions bundled with the library and chosen by id; no code is evaluated from strings.
+Only “reject” is ever chosen, including by the heuristic detection of unknown banners. Then hide:
+in a frame where auto-reject runs, the Cookie notices list’s site-specific hiding waits until
+auto-reject has answered the banner (or found none, after about two seconds), because a hidden
+banner cannot be answered.
+
 ## Known limitations
 
 - About 6% of the lists’ scriptlet filters use scriptlets that the bundled library does not
@@ -193,7 +215,13 @@ across lists, and `trusted-*` scriptlets are accepted only from uBlock Origin an
   content where the list says not to.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
-- Element hiding and scriptlets are not part of the request log yet.
+- Element hiding, scriptlets and cookie auto-reject are not part of the request log yet.
+- Cookie auto-reject handles the consent platforms its rules know; other banners are only hidden.
+  Choices already stored by a site are left as they are. A site’s own consent pop-up that appears
+  later than about ten seconds after a consent platform is detected may be hidden instead of
+  answered.
+- Auto-reject can be turned off for a site with “Fix this site” or switched back on under Sites;
+  the popup has no per-site switch for it yet.
 
 See the [roadmap](docs/ROADMAP.md) for what comes next.
 
@@ -214,3 +242,9 @@ Velum is free software, licensed under the [GNU General Public License v3.0 or l
 The extension package bundles scriptlets and redirect resources from
 [AdGuard Scriptlets](https://github.com/AdguardTeam/Scriptlets) (GPL-3.0), so a built package as a
 whole is distributed under the terms of the GPL-3.0.
+
+Cookie auto-reject bundles [DuckDuckGo Autoconsent](https://github.com/duckduckgo/autoconsent)
+(code and consent-platform rules) unmodified under the
+[Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/), which is compatible with the
+GPL-3.0. Its source is available from that repository and the `@duckduckgo/autoconsent` npm
+package, and the licence text ships in the package as `autoconsent/LICENSE.txt`.

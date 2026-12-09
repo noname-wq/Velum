@@ -53,6 +53,8 @@ export interface GlobalSettings {
   theme: Theme;
   defaultProfile: Profile;
   showBadgeCount: boolean;
+  /** Answer cookie banners with “reject all” through consent-platform rules. */
+  autoReject: boolean;
 }
 
 export interface SiteSettings {
@@ -65,6 +67,8 @@ export interface SiteSettings {
   cosmetics?: false;
   /** false = scriptlets are off on this site. */
   scriptlets?: false;
+  /** false = cookie banners are not rejected automatically on this site. */
+  autoReject?: false;
 }
 
 export interface Stats {
@@ -85,6 +89,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   theme: 'system',
   defaultProfile: 'balanced',
   showBadgeCount: true,
+  autoReject: true,
 };
 
 export const DEFAULT_STATS: Stats = {
@@ -119,6 +124,7 @@ export async function updateSite(hostname: string, patch: Partial<SiteSettings>)
   if (!next.allow?.length) delete next.allow;
   if (next.cosmetics !== false) delete next.cosmetics;
   if (next.scriptlets !== false) delete next.scriptlets;
+  if (next.autoReject !== false) delete next.autoReject;
   if (next.profile === undefined) delete next.profile;
   if (isDefaultSite(next)) delete sites[hostname];
   else sites[hostname] = next;
@@ -131,12 +137,12 @@ export async function getStats(): Promise<Stats> {
 
 /** A site entry that changes nothing. */
 export function isDefaultSite(s: SiteSettings): boolean {
-  return s.enabled && s.profile === undefined && !s.allow?.length && s.cosmetics !== false && s.scriptlets !== false;
+  return s.enabled && s.profile === undefined && !hasExceptions(s);
 }
 
-/** Whether a site has exceptions made with “Fix this site”. */
+/** Whether a site has exceptions made with “Fix this site” or switched off by the user. */
 export function hasExceptions(s: SiteSettings): boolean {
-  return !!s.allow?.length || s.cosmetics === false || s.scriptlets === false;
+  return !!s.allow?.length || s.cosmetics === false || s.scriptlets === false || s.autoReject === false;
 }
 
 /** Hostnames where element hiding must not run: paused sites and sites with it turned off. */
@@ -153,6 +159,29 @@ export function noScriptletHosts(sites: Record<string, SiteSettings>): string[] 
     .filter(([, s]) => !s.enabled || s.scriptlets === false)
     .map(([host]) => host)
     .sort();
+}
+
+/** Hostnames where cookie banners must not be rejected: paused sites and sites with it turned off. */
+export function noAutoRejectHosts(sites: Record<string, SiteSettings>): string[] {
+  return Object.entries(sites)
+    .filter(([, s]) => !s.enabled || s.autoReject === false)
+    .map(([host]) => host)
+    .sort();
+}
+
+/**
+ * Where cookie banners are rejected automatically: nowhere when the setting is
+ * off; otherwise sites above the Relaxed level (which never changes pages),
+ * minus paused sites, sites with it turned off and `excluded` hosts.
+ */
+export function autoRejectScope(
+  sites: Record<string, SiteSettings>,
+  settings: Pick<GlobalSettings, 'autoReject' | 'defaultProfile'>,
+  excluded: Iterable<string> = [],
+): HostScope {
+  if (!settings.autoReject) return { all: false, hosts: [] };
+  const changesPages = profileScope(sites, settings.defaultProfile, (p) => p !== 'relaxed');
+  return withoutHosts(changesPages, [...noAutoRejectHosts(sites), ...excluded]);
 }
 
 /** Hostnames where protection is paused, for the DNR allow rule. */

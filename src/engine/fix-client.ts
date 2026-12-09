@@ -29,6 +29,7 @@ const DEMO_SUSPECTS: Suspect[] = [
   { kind: 'requests', host: 'static.chartbeat.com', count: 1, rulesets: ['trackers-easyprivacy'] },
   { kind: 'cosmetics' },
   { kind: 'scriptlets' },
+  { kind: 'autoReject' },
 ];
 let preview: FixState | null = null;
 

@@ -6,8 +6,11 @@ import { injectProcedural, injectSpecific, inScope, syncGenericCosmetics } from 
 import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { startRequestLog } from '@/src/engine/request-log';
 import { startFixFlow, testExclusions } from '@/src/engine/fix';
+import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
+import { CONSENT_RULESETS } from '@/src/lists/catalog';
 import {
   atLeast,
+  autoRejectScope,
   DEFAULT_STATS,
   getSettings,
   getSites,
@@ -26,9 +29,10 @@ import { kv } from '@/src/platform/ext';
 const navKey = (tabId: number) => `nav:${tabId}`;
 
 /**
- * Where element hiding and scriptlets run: sites above the Relaxed level,
- * minus paused sites, sites where the user turned them off, and sites in a
- * running “Fix this site” test.
+ * Where element hiding, scriptlets and cookie-banner auto-reject run: sites
+ * above the Relaxed level, minus paused sites, sites where the user turned them
+ * off, and sites in a running “Fix this site” test. Auto-reject also follows
+ * its global switch.
  */
 async function pageScopes(sites: Record<string, SiteSettings>, settings: GlobalSettings) {
   const test = await testExclusions();
@@ -36,6 +40,7 @@ async function pageScopes(sites: Record<string, SiteSettings>, settings: GlobalS
   return {
     cosmetics: withoutHosts(changesPages, [...noCosmeticHosts(sites), ...test.cosmetics]),
     scriptlets: withoutHosts(changesPages, [...noScriptletHosts(sites), ...test.scriptlets]),
+    autoReject: autoRejectScope(sites, settings, test.autoReject),
   };
 }
 
@@ -44,6 +49,22 @@ const levelScopes = (sites: Record<string, SiteSettings>, settings: GlobalSettin
   strict: profileScope(sites, settings.defaultProfile, (p) => atLeast(p, 'strict')),
   lockdown: profileScope(sites, settings.defaultProfile, (p) => atLeast(p, 'lockdown')),
 });
+
+/** Hostname of a web page URL, or null for other schemes. */
+function webHostname(url: string | undefined): string | null {
+  try {
+    const u = new URL(url ?? '');
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Hostname of the page in a tab's main frame. */
+async function mainFrameHostname(tabId: number): Promise<string | null> {
+  const frame = await browser.webNavigation.getFrame({ tabId, frameId: 0 }).catch(() => null);
+  return webHostname(frame?.url);
+}
 
 const siteAllowances = (sites: Record<string, SiteSettings>) =>
   Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.allow?.length ? [[host, s.allow]] : [])));
@@ -116,31 +137,51 @@ export default defineBackground(() => {
   // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
   startFixFlow(scheduleContentScripts);
 
-  // ── Site-specific cosmetic filters and entity scriptlets ──────────────────
+  // ── Cookie banners: automatic “reject all”, then hide ─────────────────────
+  // Once auto-reject is done with a frame, apply the cookie-notice hiding held back for it.
+  startAutoReject((frame, url) => {
+    void (async () => {
+      const hostname = webHostname(url);
+      if (!hostname) return;
+      const [engine, sites, settings] = await Promise.all([
+        kv.get<EngineStatus | null>(ENGINE_KEY, null),
+        getSites(),
+        getSettings(),
+      ]);
+      const held = (engine?.enabled ?? []).filter((id) => CONSENT_RULESETS.includes(id));
+      if (!held.length || !inScope(hostname, (await pageScopes(sites, settings)).cosmetics)) return;
+      await Promise.all([injectSpecific(frame, hostname, held), injectProcedural(frame, hostname, held)]);
+    })();
+  });
+
+  // ── Site-specific cosmetic filters, entity scriptlets, cookie auto-reject ──
   browser.webNavigation.onCommitted.addListener(({ tabId, frameId, documentId, url }) => {
-    let hostname: string;
-    try {
-      const u = new URL(url);
-      if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
-      hostname = u.hostname;
-    } catch {
-      return;
-    }
+    const hostname = webHostname(url);
+    if (!hostname) return;
     void (async () => {
       const [engine, sites, settings] = await Promise.all([
         kv.get<EngineStatus | null>(ENGINE_KEY, null),
         getSites(),
         getSettings(),
       ]);
-      if (!engine?.enabled.length) return;
       const scope = await pageScopes(sites, settings);
+      const frame = { tabId, frameId, documentId };
+      // Auto-reject follows the site in the address bar, so a consent frame
+      // from another host is left alone on a paused or excluded site.
+      const anywhere = scope.autoReject.all || scope.autoReject.hosts.length > 0;
+      const site = !anywhere ? null : frameId === 0 ? hostname : await mainFrameHostname(tabId);
+      const rejectRules = site && inScope(site, scope.autoReject) ? await autoRejectRules(url, frameId === 0) : null;
+      if (rejectRules) void injectAutoReject(frame, rejectRules);
+      if (!engine?.enabled.length) return;
       const cosmetics = inScope(hostname, scope.cosmetics);
       const scriptlets = inScope(hostname, scope.scriptlets);
-      const frame = { tabId, frameId, documentId };
+      // Reject first, then hide: a hidden banner cannot be answered, so the
+      // cookie-notice lists wait until auto-reject has settled (see above).
+      const hiding = rejectRules ? engine.enabled.filter((id) => !CONSENT_RULESETS.includes(id)) : engine.enabled;
       await Promise.all([
         scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled) : null,
-        cosmetics ? injectSpecific(frame, hostname, engine.enabled) : null,
-        cosmetics ? injectProcedural(frame, hostname, engine.enabled) : null,
+        cosmetics ? injectSpecific(frame, hostname, hiding) : null,
+        cosmetics ? injectProcedural(frame, hostname, hiding) : null,
       ]);
     })();
   });
