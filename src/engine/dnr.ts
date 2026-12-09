@@ -10,7 +10,7 @@
  *   30..49         — link unwrapping: tracking redirectors and AMP (`privacy.ts`)
  *   50..59         — malicious-site warning: dangerous hosts → `warning.html` (`threats.ts`)
  *   1000..9999     — filter updates: list rules added or changed since the release (`updates.ts`)
- *   10000..29999   — reserved: the user's own filters
+ *   10000..29999   — the user's own filters: “My filters” and subscriptions (`user-filters.ts`)
  *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
  *
  * Session rules (cleared when the browser quits) hold the temporary
@@ -23,6 +23,7 @@ import { emptyCounts, tally, type MatchCounts } from './categories';
 import type { HostScope } from '../storage/settings';
 import { isUpdateRule } from './updates-core';
 import { updateRuleOrigins } from './updates-data';
+import { isUserRule, USER_RULES_KEY } from './user-filters-ids';
 
 export const PAUSED_SITES_RULE_ID = 1;
 export const STRICT_RULE_ID = 2;
@@ -146,20 +147,21 @@ export const isLevelRule = (rulesetId: string, ruleId: number) =>
 /** Requests blocked in a tab since `since` (ms epoch). */
 export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {
   try {
-    const [{ rulesMatchedInfo }, origins] = await Promise.all([
+    const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
       browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
       updateRuleOrigins(),
+      browser.storage.local.get(USER_RULES_KEY).then((r) => (r[USER_RULES_KEY] ?? {}) as Record<number, [string, string]>),
     ]);
+    const originOf = (rulesetId: string, ruleId: number) => {
+      if (rulesetId !== '_dynamic') return rulesetId;
+      if (isUpdateRule(ruleId)) return origins[ruleId]?.[0] ?? rulesetId;
+      if (isUserRule(ruleId)) return userOrigins[ruleId]?.[0] ?? rulesetId;
+      return rulesetId;
+    };
     return tally(
       rulesMatchedInfo
-        // Filter-update rules count for the list they came from.
-        .map((m) => ({
-          rulesetId:
-            m.rule.rulesetId === '_dynamic' && isUpdateRule(m.rule.ruleId)
-              ? (origins[m.rule.ruleId]?.[0] ?? m.rule.rulesetId)
-              : m.rule.rulesetId,
-          ruleId: m.rule.ruleId,
-        }))
+        // Filter-update rules count for the list they came from, the user's rules for their source.
+        .map((m) => ({ rulesetId: originOf(m.rule.rulesetId, m.rule.ruleId), ruleId: m.rule.ruleId }))
         // Velum's own allow rules (pause, exceptions, tests) are not blocks; its level rules are.
         .filter((m) => !m.rulesetId.startsWith('_') || isLevelRule(m.rulesetId, m.ruleId)),
     );

@@ -28,6 +28,8 @@ import {
 } from './request-log-core';
 import { isUpdateRule } from './updates-core';
 import { updateRuleOrigins } from './updates-data';
+import { isUserRule } from './user-filters-core';
+import { userRuleOrigins } from './user-filters-data';
 
 const FLUSH_DELAY_MS = 400;
 /**
@@ -66,27 +68,31 @@ function loadDynamic(): Promise<Map<number, Rule>> {
 }
 
 async function resolveRules(matches: RuleMatch[]): Promise<(m: RuleMatch) => Rule | undefined> {
-  const ids = [...new Set(matches.map((m) => (m.update ? '_dynamic' : m.rulesetId)))];
+  const dynamic = (m: RuleMatch) => m.update || m.user;
+  const ids = [...new Set(matches.map((m) => (dynamic(m) ? '_dynamic' : m.rulesetId)))];
   const tables = new Map(
     await Promise.all(
       ids.map(async (id) => [id, await (id.startsWith('_') ? loadDynamic() : loadRuleset(id))] as const),
     ),
   );
-  return (m) => tables.get(m.update ? '_dynamic' : m.rulesetId)?.get(m.ruleId);
+  return (m) => tables.get(dynamic(m) ? '_dynamic' : m.rulesetId)?.get(m.ruleId);
 }
 
 async function matchedRules(tabId: number, since: number): Promise<RuleMatch[]> {
   try {
-    const [{ rulesMatchedInfo }, origins] = await Promise.all([
+    const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
       browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
       updateRuleOrigins(),
+      userRuleOrigins(),
     ]);
     return rulesMatchedInfo.map((m) => {
-      // Filter-update rules are named after the list they came from.
-      const origin = m.rule.rulesetId === '_dynamic' && isUpdateRule(m.rule.ruleId) ? origins[m.rule.ruleId]?.[0] : undefined;
-      return origin
-        ? { rulesetId: origin, ruleId: m.rule.ruleId, timeStamp: m.timeStamp, update: true as const }
-        : { rulesetId: m.rule.rulesetId, ruleId: m.rule.ruleId, timeStamp: m.timeStamp };
+      const dynamic = m.rule.rulesetId === '_dynamic';
+      // Filter-update rules are named after the list they came from, the user's after their source.
+      const origin = dynamic && isUpdateRule(m.rule.ruleId) ? origins[m.rule.ruleId]?.[0] : undefined;
+      const user = dynamic && isUserRule(m.rule.ruleId) ? userOrigins[m.rule.ruleId]?.[0] : undefined;
+      if (origin) return { rulesetId: origin, ruleId: m.rule.ruleId, timeStamp: m.timeStamp, update: true as const };
+      if (user) return { rulesetId: user, ruleId: m.rule.ruleId, timeStamp: m.timeStamp, user: true as const };
+      return { rulesetId: m.rule.rulesetId, ruleId: m.rule.ruleId, timeStamp: m.timeStamp };
     });
   } catch {
     return [];

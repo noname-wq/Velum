@@ -188,7 +188,7 @@ function fail(message: string): never {
   throw new UpdateError('malformed', message);
 }
 
-function validateRule(r: unknown): NetRule {
+export function validateRule(r: unknown): NetRule {
   if (!isRecord(r) || !isRecord(r.action) || !isRecord(r.condition)) fail('A rule has no action or condition');
   if ('id' in r) fail('A rule carries its own id');
   const type = r.action.type;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyConditionals, evalCondition, resolveIncludes } from '../scripts/lib/preprocess';
+import { applyConditionals, evalCondition, resolveIncludes } from '../src/lists/preprocess';
 import { isValidSelector, splitList, toHidingCss } from '../scripts/lib/split';
 import { mergeDomainRules, type DnrRule } from '../scripts/lib/optimize';
 

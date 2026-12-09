@@ -18,8 +18,12 @@ import {
   sourcedProceduralSelectors,
   specificSelectors,
   staticGenericSelectors,
+  userProceduralSelectors,
+  userSpecificSelectors,
   type SourcedSelector,
 } from './cosmetic';
+import { userScriptletCalls } from './user-filters-core';
+import { activeUserView } from './user-filters-data';
 import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
 import { pageScopes, webHostname } from './scopes';
 import {
@@ -74,7 +78,10 @@ async function frameHiding(tabId: number, frameId: number, host: string, enabled
       specificSelectors(host, enabled).then(tag('specific')),
       sourcedProceduralSelectors(host, enabled).then(tag('procedural')),
       staticGenericSelectors(host, enabled).then(tag('generic')),
-      lazyGenericSelectors(host, enabled, keys, true).then(tag('generic')),
+      lazyGenericSelectors(host, enabled, keys, true, true).then(tag('generic')),
+      // The user's own filters (“My filters”, subscriptions).
+      userSpecificSelectors(host).then(tag('specific')),
+      userProceduralSelectors(host).then(tag('procedural')),
     ]);
     rules.push(...parts.flat());
   }
@@ -105,8 +112,9 @@ async function frameScriptlets(host: string, enabled: string[]) {
       out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
     }
   }
-  // Sites a filter update changed: the calls the background injects itself.
-  for (const { rulesetId, call, host: key } of await updatedScriptletCalls(host, enabled)) {
+  // Sites a filter update changed, and the user's own filters: the calls the background injects itself.
+  const injected = [...(await updatedScriptletCalls(host, enabled)), ...userScriptletCalls(await activeUserView(), host)];
+  for (const { rulesetId, call, host: key } of injected) {
     const [name, ...args] = call;
     out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
   }
@@ -127,7 +135,8 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
     getSettings(),
   ]);
   const enabled = engine?.enabled ?? [];
-  const scope = await pageScopes(sites, settings);
+  const [scope, user] = await Promise.all([pageScopes(sites, settings), activeUserView()]);
+  const active = enabled.length > 0 || user.sources.length > 0;
 
   const web = all
     .map((f) => ({ frameId: f.frameId, host: webHostname(f.url) }))
@@ -137,8 +146,8 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
   const frames: FrameActivity[] = scanned.map(({ frameId, host }) => ({
     frameId,
     host,
-    cosmetics: enabled.length > 0 && inScope(host, scope.cosmetics),
-    scriptlets: enabled.length > 0 && inScope(host, scope.scriptlets),
+    cosmetics: active && inScope(host, scope.cosmetics),
+    scriptlets: active && inScope(host, scope.scriptlets),
   }));
 
   const hiding = new Map<string, HidingHit>();

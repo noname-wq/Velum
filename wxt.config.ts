@@ -83,6 +83,9 @@ export default defineConfig({
       'privacy',
       // The daily check for signed filter updates (`src/engine/updates.ts`).
       'alarms',
+      // Chromium: compiles subscribed lists in a short-lived offscreen document
+      // (`entrypoints/offscreen`), since the background cannot hold the converter.
+      ...(browser === 'firefox' ? [] : ['offscreen']),
     ],
     host_permissions: ['<all_urls>'],
     options_ui: { page: 'dashboard.html', open_in_tab: true },

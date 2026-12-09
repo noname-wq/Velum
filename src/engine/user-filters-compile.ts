@@ -1,0 +1,122 @@
+/**
+ * Compiles the user's filters in an extension page (the dashboard or the
+ * offscreen document): cosmetic and scriptlet filters through
+ * `user-filters-core.ts`, network filters through the same DNR converter as
+ * the bundled lists. Never imported by the background or the popup: the
+ * converter is large.
+ */
+import { Filter, FilterConverter } from '@adguard/dnr-converter';
+import { browser } from 'wxt/browser';
+import { isExtension } from '../platform/ext';
+import { selectorChecks } from './selectors';
+import {
+  compiledFrom,
+  listTitle,
+  MAX_LIST_BYTES,
+  parseFilters,
+  subscriptionUrl,
+  USER_ENV,
+  type CompiledFilters,
+  type Conversion,
+} from './user-filters-core';
+import { applyConditionals, resolveIncludes } from '../lists/preprocess';
+
+/** Where `$redirect` resources are served from (`scripts/lib/redirects.ts`). */
+const REDIRECTS_PATH = '/redirects';
+
+/** Whether the page's CSS engine parses a selector list. */
+function parses(selector: string): boolean {
+  try {
+    document.createDocumentFragment().querySelector(selector);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const checks = selectorChecks(parses);
+
+let names: Promise<ReadonlySet<string>> | null = null;
+
+/** Scriptlet names the bundled runners implement. */
+function scriptletNames(): Promise<ReadonlySet<string>> {
+  // The design preview has no packaged files: every scriptlet is unknown there.
+  names ??= (isExtension ? fetch(browser.runtime.getURL('/scriptlets/lib/index.json' as '/')) : Promise.reject(new Error('preview')))
+    .then((r) => r.json() as Promise<Record<string, string>>)
+    .then((index) => new Set(Object.keys(index)))
+    .catch(() => new Set<string>());
+  return names;
+}
+
+interface ConverterError {
+  message: string;
+  rule?: { originalText?: string; getText?: () => string };
+}
+
+/** Text of the filter an error of the converter is about. */
+function errorFilter(e: ConverterError): string | null {
+  const text = e.rule?.originalText ?? e.rule?.getText?.();
+  if (text) return text;
+  return /in the rule: "(.*)"$/s.exec(e.message)?.[1] ?? null;
+}
+
+/** Network filters → DNR rules, each with the filter it came from. */
+async function convert(filters: string[]): Promise<Conversion> {
+  if (!filters.length) return { rules: [], errors: [] };
+  const converter = new FilterConverter();
+  const [result] = await converter.convert([new Filter(1, filters.join('\n'))], {
+    resourcesPath: REDIRECTS_PATH,
+    withSourceMap: true,
+  });
+  if (!result) return { rules: [], errors: [] };
+  const declarative = (await result.ruleset.getDeclarativeRules()) as unknown as Conversion['rules'][number]['rule'][];
+  const rules: Conversion['rules'] = [];
+  for (const rule of declarative) {
+    const [first] = await result.ruleset.getRulesById(rule.id!);
+    if (first) rules.push({ rule, source: first.sourceRule });
+  }
+  const errors: Conversion['errors'] = [];
+  for (const e of [...result.errors, ...result.limitations] as ConverterError[]) {
+    const filter = errorFilter(e);
+    if (filter) errors.push({ filter, message: e.message });
+  }
+  return { rules, errors };
+}
+
+export interface CompileOptions {
+  /** May use `trusted-*` scriptlets: My filters, never subscriptions. */
+  trusted: boolean;
+  title?: string;
+}
+
+/** Compiles filter text. Every filter Velum cannot apply as written is reported in `problems`. */
+export async function compileFilters(text: string, options: CompileOptions): Promise<CompiledFilters> {
+  const parsed = parseFilters(text, { trusted: options.trusted, checks, scriptletNames: await scriptletNames() });
+  const conversion = await convert(parsed.networkLines.map((l) => l.filter));
+  return compiledFrom(parsed, conversion, Date.now(), options.title);
+}
+
+/**
+ * Downloads a subscribed list: no cookies, no referrer, no identifiers. Its
+ * `!#include` files must be on the same origin, as in uBlock Origin.
+ */
+export async function downloadList(address: string): Promise<string> {
+  const url = subscriptionUrl(address);
+  if (!url) throw new Error('Not a web address');
+  const get = async (href: string) => {
+    const res = await fetch(href, { credentials: 'omit', cache: 'no-cache', referrerPolicy: 'no-referrer', redirect: 'follow' });
+    if (!res.ok) throw new Error(`The server answered ${res.status}`);
+    const text = await res.text();
+    if (text.length > MAX_LIST_BYTES) throw new Error('The list is larger than 10 MB');
+    if (/^\s*<(?:!doctype|html)/i.test(text)) throw new Error('This address serves a web page, not a filter list');
+    return text;
+  };
+  const top = applyConditionals(await get(url.href), USER_ENV);
+  return resolveIncludes(top, url.href, async (href) => applyConditionals(await get(href), USER_ENV));
+}
+
+/** Downloads and compiles a subscribed list. */
+export async function compileSubscription(address: string): Promise<CompiledFilters> {
+  const text = await downloadList(address);
+  return compileFilters(text, { trusted: false, title: listTitle(text) });
+}

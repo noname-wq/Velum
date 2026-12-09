@@ -45,8 +45,11 @@
     if (!error) onclose();
   }
 
+  // The user's own filters are `user-mine` (“My filters”) and `user-<id>` (subscriptions).
   const listName = (rulesetId: string) =>
-    LEVEL_SOURCES[rulesetId] ?? CATALOG.find((l) => rulesetIdFor(l) === rulesetId)?.name ?? rulesetId;
+    LEVEL_SOURCES[rulesetId] ??
+    CATALOG.find((l) => rulesetIdFor(l) === rulesetId)?.name ??
+    (rulesetId === 'user-mine' ? 'My filters' : rulesetId.startsWith('user-') ? 'a list you subscribed to' : rulesetId);
 
   const SWITCH_TEXT = {
     cosmetics: { title: 'Element hiding', detail: 'Hidden ads and annoyances on the page' },

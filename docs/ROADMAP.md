@@ -118,8 +118,14 @@ no explanation of *why* something was blocked, and dated UX.
   runners bundled with the package. The request carries no identifiers. An older file never
   replaces a newer one, and updates are dropped with each new release and rolled back completely
   when switched off
-- **My filters:** a rule editor (highlighting, linting, test on the current page) and
-  subscriptions to custom list URLs, within the dynamic-rule budget
+- ✅ **My filters:** an editor for the user's own filters in uBlock Origin and AdGuard syntax, with
+  highlighting, line-by-line problems as you type (unknown options and scriptlets, invalid
+  selectors, unsupported syntax) and “Test on a page”, which checks the unsaved filters against an
+  open tab's requests and elements. Subscriptions to filter lists by address, refreshed daily
+  (on Chromium by a short-lived offscreen document). Everything compiles with the bundled lists'
+  converter into dynamic rules within a 20,000-rule budget, element hiding (lazy generic, site,
+  procedural) and scriptlets through the bundled runners. User exceptions lift bundled lists too;
+  the request log, page activity and “Fix this site” name My filters and each subscription
 - **First-run setup:** choose a protection level, get regional lists suggested from the
   browser language, and switch on cookie rejection in three steps
 - Command palette (Ctrl+K)

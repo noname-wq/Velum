@@ -6,11 +6,15 @@ import {
   injectLazyGeneric,
   injectProcedural,
   injectSpecific,
+  injectUserCosmetics,
   inScope,
   isGenericMessage,
   syncGenericCosmetics,
 } from '@/src/engine/cosmetic';
-import { injectEntityScriptlets, injectUpdatedScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
+import { injectEntityScriptlets, injectUpdatedScriptlets, injectUserScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
+import { refreshUserFilters, startUserFilters, syncUserFilterRules } from '@/src/engine/user-filters';
+import { activeUserView } from '@/src/engine/user-filters-data';
+import { isUserDataKey, USER_FILTERS_KEY } from '@/src/engine/user-filters-core';
 import { currentUpdate, scheduleUpdateChecks, startFilterUpdates, syncUpdateRules } from '@/src/engine/updates';
 import { UPDATE_KEY } from '@/src/engine/updates-data';
 import { startRequestLog } from '@/src/engine/request-log';
@@ -82,6 +86,7 @@ export default defineBackground(() => {
     void scheduleContentScripts();
     await Promise.all([
       syncUpdateRules(engine.enabled, update),
+      syncUserFilterRules(),
       scheduleUpdateChecks(settings.filterUpdates),
       syncThreatRules(engine.enabled, update),
       syncPausedSites(pausedHosts(sites)),
@@ -113,8 +118,8 @@ export default defineBackground(() => {
           getSettings(),
         ]);
         const enabled = engine?.enabled ?? [];
-        const scope = await pageScopes(sites, settings);
-        await Promise.all([syncGenericCosmetics(enabled, scope.cosmetics), syncScriptlets(enabled, scope.scriptlets)]);
+        const [scope, user] = await Promise.all([pageScopes(sites, settings), activeUserView()]);
+        await Promise.all([syncGenericCosmetics(enabled, scope.cosmetics, user), syncScriptlets(enabled, scope.scriptlets)]);
       })
       .catch((err) => console.error('[velum] content scripts', err));
     scriptsPending = job;
@@ -133,10 +138,17 @@ export default defineBackground(() => {
 
   kv.watch((changes) => {
     // Settings hold the default protection level, which shapes rules and content scripts.
-    if (KEYS.sites in changes || KEYS.lists in changes || KEYS.settings in changes || UPDATE_KEY in changes) {
+    // The user's filters add rules, change scopes and may need `generic.js`.
+    const userFilters = Object.keys(changes).some((k) => k === USER_FILTERS_KEY || isUserDataKey(k));
+    if (KEYS.sites in changes || KEYS.lists in changes || KEYS.settings in changes || UPDATE_KEY in changes || userFilters) {
       enqueue('sync', syncEngine);
     }
+    // A subscription added or switched on is compiled at once (where the background can).
+    if (USER_FILTERS_KEY in changes) void refreshUserFilters();
   });
+
+  // ── The user's own filters (“My filters”, subscriptions) ──────────────────
+  void startUserFilters();
 
   // ── Filter updates between releases (daily check, “Check now”) ────────────
   startFilterUpdates((job) => {
@@ -189,9 +201,12 @@ export default defineBackground(() => {
       if (frameId === 0) void injectUserHiding(frame, hostname);
       const rejectRules = await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, url);
       if (rejectRules) void injectAutoReject(frame, rejectRules);
-      if (!engine?.enabled.length) return;
       const cosmetics = inScope(hostname, scope.cosmetics);
       const scriptlets = inScope(hostname, scope.scriptlets);
+      // The user's own filters apply with the same scopes as the lists.
+      if (cosmetics) void injectUserCosmetics(frame, hostname);
+      if (scriptlets) void injectUserScriptlets(frame, hostname);
+      if (!engine?.enabled.length) return;
       // Reject first, then hide: a hidden banner cannot be answered, so the
       // cookie-notice lists wait until auto-reject has settled (see above).
       const hiding = rejectRules ? engine.enabled.filter((id) => !CONSENT_RULESETS.includes(id)) : engine.enabled;
@@ -218,17 +233,18 @@ export default defineBackground(() => {
         getSettings(),
       ]);
       const scope = await pageScopes(sites, settings);
-      if (!engine?.enabled.length || !inScope(hostname, scope.cosmetics)) return;
+      if (!inScope(hostname, scope.cosmetics)) return;
       // Reject first, then hide: until auto-reject has settled in the frame,
       // the cookie-notice lists wait (the content script then reports again).
       const held =
         !msg.settled && !msg.consentOnly && (await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, sender.url!));
-      const lists = engine.enabled.filter((id) =>
+      const lists = (engine?.enabled ?? []).filter((id) =>
         msg.consentOnly ? CONSENT_RULESETS.includes(id) : !held || !CONSENT_RULESETS.includes(id),
       );
       const keys = msg.keys.filter((k): k is string => typeof k === 'string');
       const frame = { tabId, frameId, documentId: sender.documentId };
-      await injectLazyGeneric(frame, hostname, lists, keys, msg.any === true);
+      // The user's generic hiding is never held back (it is not a cookie-notice list).
+      await injectLazyGeneric(frame, hostname, lists, keys, msg.any === true, !msg.consentOnly);
     })();
   });
 

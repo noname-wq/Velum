@@ -26,7 +26,7 @@ import { CATALOG, rulesetIdFor, type FilterList } from '../src/lists/catalog';
 import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelectors } from '../src/lists/compiled';
 import type { LazyGeneric } from '../src/engine/generic';
 import { blockedHosts } from '../src/engine/threats-core';
-import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from './lib/preprocess';
+import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from '../src/lists/preprocess';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
 import { splitList, toHidingCss, type SplitResult } from './lib/split';
 import { emitRunners, emitScriptletFiles, mergeExceptions } from './lib/scriptlets';
@@ -237,14 +237,14 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
   };
 }
 
-/** Copies the redirect resources referenced by the rulesets. */
-async function writeRedirects(files: Set<string>, partial: boolean) {
+/**
+ * Copies every redirect resource: the ones the rulesets use, and the rest for
+ * `$redirect` filters the user writes (“My filters”, subscriptions).
+ */
+async function writeRedirects() {
   await mkdir(REDIRECTS_DIR, { recursive: true });
-  const existing = partial ? new Set(await readdir(REDIRECTS_DIR)) : new Set<string>();
   const source = redirectSourceDir();
-  for (const f of new Set([...files, ...existing])) {
-    await copyFile(path.join(source, f), path.join(REDIRECTS_DIR, f)).catch(() => {});
-  }
+  for (const f of await readdir(source)) await copyFile(path.join(source, f), path.join(REDIRECTS_DIR, f));
 }
 
 /** Code-only runners for every AdGuard scriptlet, so filter updates can add calls as data. */
@@ -334,7 +334,7 @@ async function main() {
       console.warn(`  ✗ ${list.name}: ${(err as Error).message} — not bundled`);
     }
   }
-  await writeRedirects(shared.redirects, !!only);
+  await writeRedirects();
   const runners = await writeRunners();
 
   // With --only, keep previously compiled lists that weren't rebuilt.
@@ -352,7 +352,7 @@ async function main() {
     .reduce((n, l) => n + l.networkRules, 0);
   console.log(
     `Done: ${compiled.length}/${lists.length} lists, ${total.toLocaleString('en')} network rules` +
-      ` (${defaults.toLocaleString('en')} enabled by default), ${shared.redirects.size} redirect resources,` +
+      ` (${defaults.toLocaleString('en')} enabled by default), ${shared.redirects.size} redirect resources in use,` +
       ` ${runners} scriptlet runners. Build ${index.buildId}.`,
   );
   if (defaults > DEFAULT_RULE_BUDGET) {

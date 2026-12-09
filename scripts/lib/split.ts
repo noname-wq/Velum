@@ -5,7 +5,17 @@
  * (`$generichide`, `$elemhide`, `$document`, `$jsinject`).
  */
 import { parse as parseCss } from 'css-tree';
-import { nativeFragments, parseProcedural, splitSelectorList } from '../../src/engine/procedural';
+import { EXTENDED_SYNTAX, selectorChecks } from '../../src/engine/selectors';
+import {
+  COSMETIC_ONLY_OPTIONS,
+  COSMETIC_RE,
+  ELEMHIDE_OPTIONS,
+  GENERICHIDE_OPTIONS,
+  HOSTS_RE,
+  NO_SCRIPTLET_OPTIONS,
+  PLAIN_HOST_RE,
+  SITE_EXCEPTION_RE,
+} from '../../src/lists/syntax';
 import { collectScriptlet, emptyScriptletSet, type ScriptletSet } from './scriptlets';
 import { ANY_KEY, genericKey } from '../../src/engine/generic';
 
@@ -48,40 +58,7 @@ export interface SplitOptions {
   allLazy?: boolean;
 }
 
-/** Procedural / extended pseudo-classes that are not native CSS. */
-const EXTENDED_SYNTAX =
-  /:(?:has-text|-abp-[\w-]+|upward|xpath|matches-css(?:-before|-after)?|matches-attr|matches-path|matches-prop|matches-media|min-text-length|watch-attr|remove|remove-attr|remove-class|style|others|contains|if|if-not|nth-ancestor|shadow-dom)\(|:-abp-|\[-ext-/;
-
-const COSMETIC_RE = /^([^\s/|$#]*)(#@?#|#@?\?#|#@?\$\??#|#@?%#)(.*)$/;
-const HOSTS_RE = /^(?:0\.0\.0\.0|127\.0\.0\.1|::1?)\s+([\w.-]+)\s*(?:#.*)?$/;
-const PLAIN_HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i;
-const SITE_EXCEPTION_RE = /^@@\|\|([\w.-]+)\^?\$(.+)$/;
-
-/**
- * Pseudo-classes/elements Chromium and Firefox both support. Anything else
- * would invalidate the whole CSS rule it is grouped in, so it is dropped.
- */
-const SUPPORTED_PSEUDOS = new Set([
-  'not', 'is', 'where', 'has', 'nth-child', 'nth-last-child', 'nth-of-type', 'nth-last-of-type',
-  'first-child', 'last-child', 'only-child', 'first-of-type', 'last-of-type', 'only-of-type',
-  'empty', 'root', 'scope', 'link', 'any-link', 'visited', 'hover', 'active', 'focus',
-  'focus-within', 'focus-visible', 'target', 'lang', 'checked', 'disabled', 'enabled',
-  'required', 'optional', 'read-only', 'read-write', 'placeholder-shown', 'default',
-  'indeterminate', 'valid', 'invalid', 'in-range', 'out-of-range', 'defined',
-  'before', 'after', 'first-line', 'first-letter',
-]);
-
-function pseudosSupported(selector: string): boolean {
-  // Ignore quoted strings and attribute selectors, where ':' is literal.
-  const bare = selector.replace(/"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/g, '').replace(/\[[^\]]*\]/g, '');
-  for (const m of bare.matchAll(/::?([a-zA-Z-]+)/g)) {
-    if (!SUPPORTED_PSEUDOS.has(m[1]!.toLowerCase())) return false;
-  }
-  return true;
-}
-
-export function isValidSelector(selector: string): boolean {
-  if (EXTENDED_SYNTAX.test(selector) || !pseudosSupported(selector)) return false;
+const checks = selectorChecks((selector) => {
   try {
     let ok = true;
     parseCss(selector, {
@@ -94,18 +71,9 @@ export function isValidSelector(selector: string): boolean {
   } catch {
     return false;
   }
-}
+});
 
-/** A site-specific procedural selector this engine can run, with valid CSS parts. */
-export function isSupportedProcedural(selector: string): boolean {
-  const parts = splitSelectorList(selector);
-  return parts.every((part) => {
-    const parsed = parseProcedural(part);
-    if (parsed === null) return false;
-    if (parsed === false) return isValidSelector(part);
-    return nativeFragments(parsed).every((css) => isValidSelector(css));
-  });
-}
+export const { isValidSelector, isSupportedProcedural } = checks;
 
 function addSpecific(map: Map<string, Set<string>>, host: string, selector: string) {
   let set = map.get(host);
@@ -194,17 +162,11 @@ export function splitList(text: string, options: SplitOptions = {}): SplitResult
     if (ex?.[1] && ex[2]) {
       const opts = ex[2].split(',').map((o) => o.trim());
       const host = ex[1].toLowerCase();
-      if (opts.some((o) => o === 'elemhide' || o === 'ehide' || o === 'document' || o === 'doc')) {
-        elemHideHosts.add(host);
-      } else if (opts.some((o) => o === 'generichide' || o === 'ghide')) {
-        genericHideHosts.add(host);
-      }
-      // Scriptlets are site-specific cosmetic filtering in uBlock Origin, so
-      // the exceptions that lift it (and AdGuard's `$jsinject`) disable them.
-      const noScriptlets = ['document', 'doc', 'elemhide', 'ehide', 'specifichide', 'shide', 'jsinject'];
-      if (opts.some((o) => noScriptlets.includes(o))) noScriptletHosts.add(host);
+      if (opts.some((o) => ELEMHIDE_OPTIONS.includes(o))) elemHideHosts.add(host);
+      else if (opts.some((o) => GENERICHIDE_OPTIONS.includes(o))) genericHideHosts.add(host);
+      if (opts.some((o) => NO_SCRIPTLET_OPTIONS.includes(o))) noScriptletHosts.add(host);
       // $document exceptions are also real network allow rules; keep the line.
-      if (!opts.every((o) => ['elemhide', 'ehide', 'generichide', 'ghide', 'specifichide', 'shide', 'jsinject'].includes(o))) {
+      if (!opts.every((o) => COSMETIC_ONLY_OPTIONS.includes(o))) {
         network.push(line);
       }
       continue;

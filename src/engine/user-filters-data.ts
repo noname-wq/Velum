@@ -1,0 +1,109 @@
+/**
+ * The user's own filters, read side: settings and compiled sources as the
+ * engine modules see them (background and dashboard). See `user-filters-core.ts`.
+ */
+import { browser } from 'wxt/browser';
+import { isExtension, kv } from '../platform/ext';
+import {
+  DEFAULT_USER_FILTERS,
+  REFRESH_AFTER_MS,
+  type CompileJob,
+  type CompileResult,
+  EMPTY_VIEW,
+  isUserDataKey,
+  MINE,
+  USER_FILTERS_KEY,
+  USER_FORMAT,
+  USER_RULES_KEY,
+  userDataKey,
+  userRulesetId,
+  userView,
+  type StoredSource,
+  type UserFilterSettings,
+  type UserSource,
+  type UserView,
+} from './user-filters-core';
+
+let view: Promise<UserView> | null = null;
+let origins: Promise<Record<number, [string, string]>> | null = null;
+const listeners = new Set<() => void>();
+
+if (isExtension) {
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    const keys = Object.keys(changes);
+    if (keys.some((k) => k === USER_FILTERS_KEY || isUserDataKey(k))) {
+      view = null;
+      for (const fn of listeners) fn();
+    }
+    if (USER_RULES_KEY in changes) origins = null;
+  });
+}
+
+export async function getUserFilters(): Promise<UserFilterSettings> {
+  return { ...DEFAULT_USER_FILTERS, ...(await kv.get<Partial<UserFilterSettings>>(USER_FILTERS_KEY, {})) };
+}
+
+export const readSource = (sourceId: string) => kv.get<StoredSource>(userDataKey(sourceId), {});
+
+/** Source ids of every source the user has, enabled or not, in order. */
+export const sourceIds = (settings: UserFilterSettings) => [MINE, ...settings.subscriptions.map((s) => s.id)];
+
+/** Enabled sources with data in the current format, My filters first. */
+export async function enabledSources(settings?: UserFilterSettings): Promise<UserSource[]> {
+  const s = settings ?? (await getUserFilters());
+  const ids = [...(s.enabled ? [MINE] : []), ...s.subscriptions.filter((sub) => sub.enabled).map((sub) => sub.id)];
+  const stored = await Promise.all(ids.map(readSource));
+  return ids.flatMap((id, i) => {
+    const data = stored[i]?.data;
+    return data && data.format === USER_FORMAT ? [{ rulesetId: userRulesetId(id), data }] : [];
+  });
+}
+
+/** The enabled sources merged for lookups (cached until they change). */
+export function activeUserView(): Promise<UserView> {
+  if (!isExtension) return Promise.resolve(EMPTY_VIEW);
+  view ??= enabledSources()
+    .then(userView)
+    .catch(() => EMPTY_VIEW);
+  return view;
+}
+
+/** Calls `fn` when the user's filters change. */
+export function onUserFiltersChange(fn: () => void): void {
+  listeners.add(fn);
+}
+
+/** Where the user rules in effect come from: id → [rulesetId, source filter]. */
+export function userRuleOrigins(): Promise<Record<number, [string, string]>> {
+  if (!isExtension) return Promise.resolve({});
+  origins ??= kv.get<Record<number, [string, string]>>(USER_RULES_KEY, {}).catch(() => ({}));
+  return origins;
+}
+
+// ── Writing ─────────────────────────────────────────────────────────────────
+
+/** Stores the outcome of compiling a source; a failed download keeps the previous data. */
+export async function storeResult(result: CompileResult, now = Date.now()): Promise<void> {
+  const before = await readSource(result.id);
+  const next: StoredSource = result.data
+    ? { data: result.data, fetchedAt: now, checkedAt: now }
+    : { ...before, checkedAt: now, error: result.error ?? 'Unknown error' };
+  await kv.set(userDataKey(result.id), next);
+}
+
+/** Sources that need compiling: stale or unformatted subscriptions, and My filters in an old format. */
+export async function staleJobs(force = false, now = Date.now()): Promise<CompileJob[]> {
+  const settings = await getUserFilters();
+  const jobs: CompileJob[] = [];
+  const mine = await readSource(MINE);
+  if (settings.text.trim() && mine.data?.format !== USER_FORMAT) jobs.push({ id: MINE, text: settings.text, trusted: true });
+  for (const sub of settings.subscriptions) {
+    if (!sub.enabled) continue;
+    const stored = await readSource(sub.id);
+    const fresh = stored.data?.format === USER_FORMAT && now - (stored.checkedAt ?? 0) < REFRESH_AFTER_MS;
+    if (force || !fresh) jobs.push({ id: sub.id, url: sub.url, trusted: false });
+  }
+  return jobs;
+}
+

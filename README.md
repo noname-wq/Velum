@@ -81,6 +81,12 @@ site in one click and choose how strict each site should be, without learning fi
   changes since its release and applies it only after checking the Ed25519 signature: new and
   changed network rules as dynamic rules, element-hiding and scriptlet data in place. Scriptlet code
   always comes from the package. The download carries no identifiers; switch it off in Settings.
+- **My filters and subscriptions.** Write your own filters in uBlock Origin or AdGuard syntax
+  (network, element hiding, procedural, scriptlets, exceptions) in an editor that highlights them,
+  reports every line it cannot apply as you type, and tests them on an open tab before you save.
+  Subscribe to any filter list by address; subscriptions are downloaded once a day. Your filters
+  run through the same converter as the bundled lists and become native rules, and your exceptions
+  (`site#@#.ad`, `@@||site^$elemhide`) also lift what the bundled lists do.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -103,6 +109,7 @@ site in one click and choose how strict each site should be, without learning fi
 | Cookie banners: hide | ✓ | ✓ | ✓ |
 | Cookie banners: automatic “reject all” | – | – | ✓ |
 | Request log explaining *why* | – | ✓ | ✓ |
+| Your own filters and list subscriptions | – | ✓ | ✓ |
 | Telemetry, upsell or acceptable ads | None | Upsell | None |
 
 ## Bundled filter lists
@@ -188,8 +195,9 @@ entrypoints/unwrap         decodes a tracking redirect and opens its destination
 entrypoints/warning        malicious-site warning (“Go back”, “Continue anyway”)
 entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
+entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
-entrypoints/dashboard      overview, filter lists, sites, request log, settings
+entrypoints/dashboard      overview, filter lists, sites, my filters, request log, settings
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),
@@ -198,7 +206,8 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),
                            malicious-site warning (security-list hosts → warning page),
-                           filter updates (signature check, validation, rule budget, rollback)
+                           filter updates (signature check, validation, rule budget, rollback),
+                           the user's filters (parser and lint, compiler, rule budget, lookups)
 src/ui                     design tokens and shared Svelte components
 ```
 
@@ -281,6 +290,20 @@ security-list hosts also update the dangerous-site warning. An older file is nev
 newer one, the update is dropped when a new version installs, and everything is rolled back when
 updates are switched off or the browser rejects a rule.
 
+**How your own filters work.** “My filters” and subscribed lists are compiled in an extension
+page, never in the background: the dashboard compiles as you type (which is also how it finds the
+lines it cannot apply) and when you save, and on Chromium a short-lived offscreen document
+recompiles subscriptions once a day. Network filters go through the same DNR converter as the
+bundled lists and become dynamic rules (ids 10,000–29,999), at most 20,000 of them with 800
+regular expressions and 3,500 redirect or header rules; each source is applied all or nothing,
+My filters first, and a regular expression Chromium cannot run is left out. Element hiding,
+procedural filters and scriptlets are applied on navigation with the same scopes as the lists
+(not at the Relaxed level, not on paused sites, not where “Fix this site” or Sites turned them
+off); generic hiding is lazy, by class and id, like the lists’ own, and scriptlets run through the
+code-only runners bundled with the package. Subscriptions may not use `trusted-*` scriptlets.
+“Test on a page” checks the unsaved text against an open tab: network filters against the requests
+in its log, hiding filters against its elements, without changing the page.
+
 **How the element zapper works.** From the popup, Velum injects the zapper into the page’s top
 frame. A transparent pane covers the page and takes the pointer, so the page receives no clicks; the
 element under the pointer is found with `elementsFromPoint`. For the picked element the zapper
@@ -307,7 +330,14 @@ level, but not while Velum is paused on the site.
 - Generic element hiding keyed by a class or id is applied a moment after the element appears
   (after the background answers the page’s first report), so a matching element may show
   briefly on a slow start. Selectors without such a key stay in the static stylesheet.
-- Per-site exceptions to generic filters apply within the list that declares them.
+- Per-site exceptions to generic filters apply within the list that declares them; your own
+  exceptions (`site#@#.ad`) lift site-specific and lazily applied generic hiding of every list, but
+  not the few generic selectors in the static stylesheets.
+- Your own scriptlets and those of subscribed lists are injected when the navigation commits, which
+  is usually, but not always, before the page’s first script. `site#@#+js(name)` lifts only your own
+  calls; turn every scriptlet off on a site with `site#@#+js()`.
+- Subscribed lists refresh in the background on Chromium. In Firefox they refresh when you open the
+  dashboard.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural

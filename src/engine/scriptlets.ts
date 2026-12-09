@@ -20,6 +20,9 @@
  *   with the update applied, are injected on navigation commit through the
  *   bundled code-only runners (`scriptlets/lib/<fn>.js`). Updates carry data only.
  *
+ * - The user's own filters (“My filters”, subscriptions): their calls are
+ *   injected on navigation commit through the same runners.
+ *
  * Sites outside the scope (paused, Relaxed level, turned off) are excluded in all paths. Registrations are session-scoped
  * (re-created on browser startup) because persisting their match patterns
  * makes each change take seconds.
@@ -32,6 +35,8 @@ import { excludePatterns, hostCandidates, hostMatchPatterns, injectionTarget, ma
 import { parseScriptletTable, type ScriptletCall, type ScriptletTable } from './page-activity-core';
 import { patchedHostFor, patchedHostsFor, patchedScriptletCalls, patchedScriptletHosts, type ScriptletPatch } from './updates-core';
 import { activeUpdate } from './updates-data';
+import { userScriptletCalls } from './user-filters-core';
+import { activeUserView } from './user-filters-data';
 
 export { hostMatchPatterns };
 
@@ -289,11 +294,26 @@ export async function updatedScriptletCalls(
 /** Runs the calls of `updatedScriptletCalls` in a frame, through the bundled runners. */
 export async function injectUpdatedScriptlets(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {
   const calls = await updatedScriptletCalls(hostname, enabledRulesets);
+  await runScriptletCalls(frame, hostname, calls.map((c) => c.call));
+}
+
+/** Runs the scriptlets of the user's filters (“My filters”, subscriptions) in a frame. */
+export async function injectUserScriptlets(frame: FrameTarget, hostname: string): Promise<void> {
+  const calls = userScriptletCalls(await activeUserView(), hostname);
+  await runScriptletCalls(frame, hostname, calls.map((c) => c.call));
+}
+
+/**
+ * Runs scriptlet calls in a frame's main world through the bundled code-only
+ * runners (`scriptlets/lib/<fn>.js`): the calls are data, the code is always
+ * the packaged AdGuard Scriptlets implementation.
+ */
+export async function runScriptletCalls(frame: FrameTarget, hostname: string, calls: readonly ScriptletCall[]): Promise<void> {
   if (!calls.length) return;
   const index = await loadRunnerIndex();
   const batches: Record<string, ScriptletCall[]> = {};
   const seen = new Set<string>();
-  for (const { call } of calls) {
+  for (const call of calls) {
     const fn = index[call[0]];
     const key = JSON.stringify(call);
     if (!fn || seen.has(key)) continue;

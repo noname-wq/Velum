@@ -38,7 +38,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
   dashboard on request), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
-  navigations are sent to; decodes the destination and replaces itself with it)
+  navigations are sent to; decodes the destination and replaces itself with it), `offscreen/` (Chromium only:
+  compiles the user's filters for the background, opened for one batch and closed)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
@@ -53,8 +54,13 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   `zapper-client.ts` popup), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
   `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `threats-core.ts` / `threats.ts`:
   malicious-site warning; `leaks.ts`: hyperlink auditing
-  and WebRTC IP handling through the `privacy` API)
-- `src/lists/` — filter-list catalogue, download, cache
+  and WebRTC IP handling through the `privacy` API), the user's filters (`user-filters-core.ts` parser, lint, rule
+  budget and lookups; `user-filters-compile.ts` page-side compiler with the DNR converter; `user-filters-data.ts`
+  read side and store helpers; `user-filters.ts` background; `user-filters-client.ts` dashboard;
+  `user-filters-ids.ts` rule ids for `dnr.ts`; `filter-highlight.ts` editor tokens), shared syntax helpers
+  (`selectors.ts` selector checks, `scriptlet-args.ts`)
+- `src/lists/` — filter-list catalogue, download, cache; `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
+  (line shapes, site-exception options), shared by the list compiler and the user's filters
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, redirect resources), `lib/` (preprocess, split, optimise, scriptlets,
@@ -79,7 +85,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 4 = Global Privacy Control header,
   10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
   (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
-  `warning.html#<url>`), 1000..9999 = filter updates, 10000..29999 reserved for the user's filters, 100000+n = per-site
+  `warning.html#<url>`), 1000..9999 = filter updates, 10000..29999 = the user's filters (My filters, then subscriptions), 100000+n = per-site
   exceptions; session rule id = tab id for “Fix this site” tests, and ids counting down from 2^31 - 1 for
   “Continue anyway” on the warning page (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
   so the paused-site `allowAllRequests` rule turns them off. A DNR rule without `resourceTypes`
@@ -133,3 +139,12 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   completely. Update rules keep their origin list (`filterUpdateRules`), so counters, the request log
   and “Fix this site” name the list. The e2e test builds its own copy (`VELUM_OUT_DIR`,
   `VELUM_UPDATE_URL`, `VELUM_UPDATE_PUBLIC_KEY`) that trusts a throwaway key.
+- The user's filters (“My filters”, subscriptions) compile only in extension pages (dashboard, offscreen document):
+  `@adguard/dnr-converter` must never reach the background or the popup bundle (the dashboard loads
+  `user-filters-compile.ts` with a dynamic import). Each source is stored compiled under `userFilterData:<id>`
+  (settings in `userFilters`); write the data and the settings in one `storage.local.set`. Network rules are planned
+  per source, all or nothing, within `USER_CAPS`; the background re-checks regexes with `isRegexSupported`.
+  Element hiding and scriptlets follow `pageScopes` like the lists; user exceptions (`lifted`, `$elemhide`,
+  `$generichide`, `$jsinject`, `host#@#+js()`) also narrow the bundled lists. Scriptlets run through the bundled
+  runners (`runScriptletCalls`); subscriptions may not use `trusted-*`. Ruleset-like ids are `user-<sourceId>`
+  (`user-mine` for My filters), so the request log, page activity and counters name the source.

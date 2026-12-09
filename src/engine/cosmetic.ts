@@ -20,6 +20,8 @@ import type { HostScope } from '../storage/settings';
 import { ANY_KEY, lazySelectors, type LazyGeneric } from './generic';
 import { patchAdds, patchedAt, patchSelectors } from './updates-core';
 import { listPatch, onUpdateChange } from './updates-data';
+import { liftedOn, userGenericOff, userGenericSelectors, userSiteSelectors, type UserView } from './user-filters-core';
+import { activeUserView } from './user-filters-data';
 
 const GENERIC_SCRIPT_ID = 'velum-generic-cosmetics';
 
@@ -88,12 +90,17 @@ function enabledLists(enabledRulesets: string[]): CompiledList[] {
   return COMPILED.lists.filter((l) => enabledRulesets.includes(l.rulesetId));
 }
 
-/** Registers generic element hiding for the enabled lists on the sites in `scope`. */
-export async function syncGenericCosmetics(enabledRulesets: string[], scope: HostScope): Promise<void> {
+/**
+ * Registers generic element hiding for the enabled lists on the sites in
+ * `scope`. The user's filters add `generic.js` when they have generic hiding,
+ * and their `$generichide` sites are left out.
+ */
+export async function syncGenericCosmetics(enabledRulesets: string[], scope: HostScope, user: UserView): Promise<void> {
   const lists = enabledLists(enabledRulesets);
   const css = lists.filter((l) => l.genericSelectors > 0).map((l) => `cosmetic/${l.rulesetId}.css`);
-  const js = lists.some((l) => l.lazyGenericSelectors > 0) ? ['generic.js'] : [];
-  const listExceptions = lists.flatMap((l) => [...l.genericHideHosts, ...l.elemHideHosts]);
+  const userGeneric = user.sources.some((s) => Object.keys(s.data.generic).length > 0);
+  const js = userGeneric || lists.some((l) => l.lazyGenericSelectors > 0) ? ['generic.js'] : [];
+  const listExceptions = [...lists.flatMap((l) => [...l.genericHideHosts, ...l.elemHideHosts]), ...user.noGeneric];
   const matches = scope.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(scope.hosts);
   const exclude = excludePatterns(scope.all ? [...scope.hosts, ...listExceptions] : listExceptions);
 
@@ -202,17 +209,23 @@ export async function lazyGenericSelectors(
   rulesetIds: string[],
   keys: string[],
   any = false,
+  /** Also the user's own generic hiding (not when only the held cookie-notice lists are asked for). */
+  withUser = false,
 ): Promise<SourcedSelector[]> {
   const candidates = hostCandidates(hostname);
   const lookup = any ? [...keys, ANY_KEY] : keys;
+  const user = await activeUserView();
+  if (userGenericOff(user, hostname)) return [];
+  const lifted = liftedOn(user, hostname);
   const out: SourcedSelector[] = [];
   for (const list of enabledLists(rulesetIds)) {
     if (genericOff(list, hostname)) continue;
     if (!list.lazyGenericSelectors && !patchAdds((await listPatch(list.rulesetId))?.generic)) continue;
     for (const selector of lazySelectors(await loadPatchedLazy(list.rulesetId), lookup, candidates)) {
-      out.push({ rulesetId: list.rulesetId, host: null, selector });
+      if (!lifted.has(selector)) out.push({ rulesetId: list.rulesetId, host: null, selector });
     }
   }
+  if (withUser) out.push(...userGenericSelectors(user, hostname, keys, any));
   return out;
 }
 
@@ -222,8 +235,8 @@ function genericOff(list: CompiledList, hostname: string): boolean {
   return off.length > 0 && matchesAny(hostname, new Set(off));
 }
 
-export async function lazyGenericCss(hostname: string, rulesetIds: string[], keys: string[], any = false): Promise<string> {
-  return hidingCss((await lazyGenericSelectors(hostname, rulesetIds, keys, any)).map((s) => s.selector));
+export async function lazyGenericCss(hostname: string, rulesetIds: string[], keys: string[], any = false, withUser = false): Promise<string> {
+  return hidingCss((await lazyGenericSelectors(hostname, rulesetIds, keys, any, withUser)).map((s) => s.selector));
 }
 
 const staticCache = new Map<string, Promise<string[]>>();
@@ -275,8 +288,9 @@ export async function injectLazyGeneric(
   rulesetIds: string[],
   keys: string[],
   any = false,
+  withUser = false,
 ): Promise<void> {
-  const css = await lazyGenericCss(hostname, rulesetIds, keys, any);
+  const css = await lazyGenericCss(hostname, rulesetIds, keys, any, withUser);
   if (!css) return;
   await browser.scripting.insertCSS({ target: injectionTarget(frame), css, origin: 'USER' }).catch(() => {
     /* frame gone or restricted page */
@@ -307,6 +321,8 @@ async function siteSelectors(
   suffix: '.json' | '.procedural.json',
 ): Promise<SourcedSelector[]> {
   const candidates = hostCandidates(hostname);
+  // Selectors the user lifted on the site (`example.com#@#.ad`) apply from no list.
+  const lifted = liftedOn(await activeUserView(), hostname);
   const out: SourcedSelector[] = [];
   for (const list of enabledLists(enabledRulesets)) {
     const patch = (await listPatch(list.rulesetId))?.[suffix === '.json' ? 'specific' : 'procedural'];
@@ -314,7 +330,9 @@ async function siteSelectors(
     if (list.elemHideHosts.length && matchesAny(hostname, new Set(list.elemHideHosts))) continue;
     const map = await loadSelectors(`${list.rulesetId}${suffix}`);
     for (const host of candidates) {
-      for (const selector of patchedAt(map, patch, host)) out.push({ rulesetId: list.rulesetId, host, selector });
+      for (const selector of patchedAt(map, patch, host)) {
+        if (!lifted.has(selector)) out.push({ rulesetId: list.rulesetId, host, selector });
+      }
     }
   }
   return out;
@@ -361,6 +379,42 @@ export async function injectProcedural(frame: FrameTarget, hostname: string, ena
       args: [selectors],
       func: (s: string[]) => (globalThis as { __velumProcedural?: (s: string[]) => void }).__velumProcedural?.(s),
     });
+  } catch {
+    /* frame gone or restricted page */
+  }
+}
+
+// ── The user's own filters ──────────────────────────────────────────────────
+
+/** Site-specific hiding of the user's filters (“My filters”, subscriptions) on `hostname`. */
+export async function userSpecificSelectors(hostname: string): Promise<SourcedSelector[]> {
+  return userSiteSelectors(await activeUserView(), hostname, 'specific');
+}
+
+/** Procedural hiding of the user's filters on `hostname`. */
+export async function userProceduralSelectors(hostname: string): Promise<SourcedSelector[]> {
+  return userSiteSelectors(await activeUserView(), hostname, 'procedural');
+}
+
+/**
+ * Applies the site-specific and procedural hiding of the user's filters to a
+ * committed frame. Their generic hiding arrives with the lazy generic hiding.
+ */
+export async function injectUserCosmetics(frame: FrameTarget, hostname: string): Promise<void> {
+  const [specific, procedural] = await Promise.all([userSpecificSelectors(hostname), userProceduralSelectors(hostname)]);
+  const target = injectionTarget(frame);
+  const css = hidingCss(specific.map((s) => s.selector));
+  try {
+    if (css) await browser.scripting.insertCSS({ target, css, origin: 'USER' });
+    if (procedural.length) {
+      await browser.scripting.executeScript({ target, files: ['/procedural.js'], injectImmediately: true });
+      await browser.scripting.executeScript({
+        target,
+        injectImmediately: true,
+        args: [[...new Set(procedural.map((s) => s.selector))]],
+        func: (s: string[]) => (globalThis as { __velumProcedural?: (s: string[]) => void }).__velumProcedural?.(s),
+      });
+    }
   } catch {
     /* frame gone or restricted page */
   }

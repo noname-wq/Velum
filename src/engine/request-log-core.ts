@@ -33,6 +33,11 @@ export interface RuleRef {
    * is its dynamic rule id.
    */
   update?: true;
+  /**
+   * A rule of the user's own filters: `rulesetId` names the source
+   * (`user-<id>`) and `ruleId` is its dynamic rule id.
+   */
+  user?: true;
 }
 
 export interface LogEntry {
@@ -68,6 +73,8 @@ export interface RuleMatch {
   timeStamp: number;
   /** See `RuleRef.update`. */
   update?: true;
+  /** See `RuleRef.user`. */
+  user?: true;
 }
 
 /** Most entries kept per tab; older ones are dropped first. */
@@ -195,6 +202,7 @@ export function attribute(
       ...(domain && (best.rule?.condition.requestDomains?.length ?? 0) > 1 ? { domain } : {}),
       ...(best.exact ? {} : { approximate: true as const }),
       ...(best.m.update ? { update: true as const } : {}),
+      ...(best.m.user ? { user: true as const } : {}),
     };
     assigned++;
   }

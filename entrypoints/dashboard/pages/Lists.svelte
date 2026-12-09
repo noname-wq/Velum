@@ -9,6 +9,7 @@
   import { ENGINE_KEY, type EngineStatus } from '@/src/engine/rulesets';
   import { isExtension, kv } from '@/src/platform/ext';
   import { getSettings, KEYS } from '@/src/storage/settings';
+  import { ago, fmt, plural } from '@/src/ui/format';
   import { checkUpdatesNow, readUpdateStatus, UPDATE_STATUS_KEY, type UpdateStatus } from '@/src/engine/updates-client';
 
   let overrides = $state<Record<string, boolean>>({});
@@ -54,15 +55,6 @@
     });
   });
 
-  /** “3 hours ago”, “yesterday”: how long ago a time was. */
-  const ago = (t: number) => {
-    const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
-    const s = Math.round((t - Date.now()) / 1000);
-    if (Math.abs(s) < 60) return rtf.format(0, 'second');
-    if (Math.abs(s) < 3600) return rtf.format(Math.round(s / 60), 'minute');
-    if (Math.abs(s) < 86400) return rtf.format(Math.round(s / 3600), 'hour');
-    return rtf.format(Math.round(s / 86400), 'day');
-  };
   const skippedNames = $derived(
     (updates.skipped ?? []).map((id) => COMPILED.lists.find((l) => l.rulesetId === id)?.id).map((id) => CATALOG.find((l) => l.id === id)?.name ?? id),
   );
@@ -77,8 +69,6 @@
     return [...map.entries()];
   });
 
-  const fmt = (n: number) => n.toLocaleString();
-  const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
   const builtOn = COMPILED.builtAt
     ? new Date(COMPILED.builtAt).toLocaleDateString(undefined, { dateStyle: 'medium' })
     : null;

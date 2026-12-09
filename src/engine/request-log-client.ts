@@ -12,6 +12,8 @@ import { isThreatBypassRule, isThreatRule } from './threats';
 import { categorize, type Category } from './categories';
 import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
 import { updateRuleOrigins } from './updates-data';
+import { isUserRuleset, MINE, sourceIdOf, userRulesetId } from './user-filters-core';
+import { getUserFilters, userRuleOrigins } from './user-filters-data';
 
 export interface LoggedTab {
   tabId: number;
@@ -99,7 +101,23 @@ export interface RuleInfo {
   category: Category | 'security' | 'velum';
 }
 
+/** Names of the user's subscriptions by ruleset id, for `describeList` (see `loadSourceNames`). */
+let sourceNames: Record<string, string> = {};
+
+/** Loads the names of the user's subscriptions, so `describeList` can name them. */
+export async function loadSourceNames(): Promise<void> {
+  if (!isExtension) return;
+  const settings = await getUserFilters();
+  sourceNames = Object.fromEntries(settings.subscriptions.map((s) => [userRulesetId(s.id), s.title || s.url]));
+}
+
 export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
+  if (rule.user) {
+    await loadSourceNames();
+    const [, source] = (isExtension ? await userRuleOrigins() : {})[rule.ruleId] ?? [];
+    const filter = filterText(source, rule);
+    return { ...(filter ? { filter } : {}), ...describeList(rule.rulesetId) };
+  }
   if (rule.update) {
     const [, source] = (isExtension ? await updateRuleOrigins() : {})[rule.ruleId] ?? [];
     const filter = filterText(source, rule);
@@ -137,6 +155,10 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
 
 /** Name and category of the filter list behind a ruleset id. */
 export function describeList(rulesetId: string): Omit<RuleInfo, 'filter'> {
+  if (isUserRuleset(rulesetId)) {
+    const id = sourceIdOf(rulesetId);
+    return { list: id === MINE ? 'My filters' : (sourceNames[rulesetId] ?? 'Subscribed list'), category: 'velum' };
+  }
   const list = CATALOG.find((l) => rulesetIdFor(l) === rulesetId);
   return {
     list: list?.name ?? rulesetId,

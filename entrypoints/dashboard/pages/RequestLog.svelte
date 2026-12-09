@@ -5,6 +5,7 @@
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import {
     describeList,
+    loadSourceNames,
     describeRule,
     loggedTabs,
     readLog,
@@ -80,7 +81,8 @@
   }
 
   onMount(() => {
-    void loadTabs().then(loadLog);
+    // Subscriptions are named in the log; their names come from storage.
+    void loadSourceNames().then(loadTabs).then(loadLog);
     let pending: ReturnType<typeof setTimeout> | null = null;
     const stop = watchLogs((ids) => {
       if (pending) return;

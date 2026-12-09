@@ -9,7 +9,8 @@ Velum is built to protect your privacy, and it holds itself to the same standard
 **Velum does not collect, transmit, sell or share any personal data.** It has no analytics,
 no accounts and no servers that receive anything about you. The only request it makes on its own
 is a daily download of signed filter-list updates, which carries no identifiers and can be turned
-off (see [Filter updates](#filter-updates)).
+off (see [Filter updates](#filter-updates)). If you subscribe to filter lists by address, Velum
+downloads those too (see [Subscribed lists](#subscribed-lists)).
 
 ## What stays on your device
 
@@ -21,6 +22,7 @@ Velum stores the following in your browser’s local extension storage so it can
 | Sites you paused or customised, exceptions made with “Fix this site” (including sites where cookie auto-reject is off), and the selectors of elements you hid with the element zapper | Apply per-site behaviour |
 | Enabled filter lists | Decide which rules are active |
 | The filter update in effect and the time of the last check | Apply list changes published since the release |
+| Your own filters (“My filters”), the addresses of lists you subscribed to, and both in compiled form | Apply your filters |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
 
 This data never leaves your browser. Uninstalling Velum deletes it.
@@ -109,6 +111,16 @@ contain filter rules and element-hiding and scriptlet data only, never program c
 **Update filters between releases** off in Settings to stop the downloads; the update in effect is
 then removed and the lists bundled with the release are used.
 
+### Subscribed lists
+
+When you subscribe to a filter list under My filters, Velum downloads it from the address you
+entered, and again about once a day while the subscription is on (“Update” downloads it at once).
+The request sends no cookies, no referrer and no custom headers; the server sees your IP address and
+the browser’s standard request headers, as with any download. Lists are compiled on your device and
+contain filter rules only: element hiding and scriptlet arguments from a list are data, and the
+scriptlet code always comes from the package. Lists you subscribe to cannot use `trusted-*`
+scriptlets. Remove a subscription to stop its downloads.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
@@ -120,7 +132,8 @@ then removed and the lists bundled with the release are used.
 | `webRequest` | Observe (never modify or block) requests to build the request log described above |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
 | `storage` | Save the settings listed above |
-| `alarms` | Check for filter updates once a day (only while filter updates are on) |
+| `alarms` | Check for filter updates once a day (only while filter updates are on) and refresh subscribed lists |
+| `offscreen` (Chromium) | Compile the lists you subscribed to in a short-lived background page, since the service worker cannot hold the filter converter |
 
 Velum never reads page content for any purpose other than applying filters (for example,
 matching an element’s text against a filter that hides “Sponsored” posts), and never sends it
@@ -137,6 +150,8 @@ files are served from a per-session address, so websites cannot use them to dete
 Filter lists and cookie-banner rules are downloaded when the extension is **built** and ship
 inside the package. At runtime Velum makes one kind of request on its own: the daily check for
 signed filter updates described under [Filter updates](#filter-updates), which you can turn off.
+Lists you subscribe to are downloaded from the addresses you chose (see
+[Subscribed lists](#subscribed-lists)).
 Cookie-banner rules are never downloaded at runtime. Pages linked from the dashboard (for example,
 a filter list’s homepage) open only when you click them.
 

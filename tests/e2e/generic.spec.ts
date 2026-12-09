@@ -54,11 +54,14 @@ test('hides generic matches as the page builds and honours a per-site exception'
 });
 
 test('only a small static stylesheet is registered; the rest waits for classes and ids', async ({ sw }) => {
-  const script = await sw.evaluate(async () => {
-    const [s] = await chrome.scripting.getRegisteredContentScripts({ ids: ['velum-generic-cosmetics'] });
-    return { js: s?.js ?? [], css: s?.css ?? [] };
-  });
-  expect(script.js).toEqual(['generic.js']);
+  const registered = () =>
+    sw.evaluate(async () => {
+      const [s] = await chrome.scripting.getRegisteredContentScripts({ ids: ['velum-generic-cosmetics'] });
+      return { js: s?.js ?? [], css: s?.css ?? [] };
+    });
+  // Content scripts register in their own queue, after the rulesets.
+  await expect.poll(async () => (await registered()).js).toEqual(['generic.js']);
+  const script = await registered();
   // Cookie-notice lists are applied lazily only (they wait for auto-reject).
   expect(script.css.some((f) => f.includes('annoyances-adguard-cookies'))).toBe(false);
   expect(script.css).toContain(`cosmetic/${RULESET}.css`);

@@ -7,7 +7,7 @@
   import Sites from './pages/Sites.svelte';
   import Settings from './pages/Settings.svelte';
   import RequestLog from './pages/RequestLog.svelte';
-  import ComingSoon from './pages/ComingSoon.svelte';
+  import MyFilters from './pages/MyFilters.svelte';
   import { applyTheme, getSettings } from '@/src/storage/settings';
   import { kv, versionLabel } from '@/src/platform/ext';
 
@@ -17,7 +17,7 @@
     { id: 'overview', label: 'Overview', icon: 'layout' },
     { id: 'lists', label: 'Filter lists', icon: 'list' },
     { id: 'sites', label: 'Sites', icon: 'globe' },
-    { id: 'rules', label: 'My rules', icon: 'code', soon: true },
+    { id: 'rules', label: 'My filters', icon: 'code' },
     { id: 'logger', label: 'Request log', icon: 'activity' },
     { id: 'settings', label: 'Settings', icon: 'sliders' },
   ];
@@ -104,11 +104,7 @@
       {:else if route === 'settings'}
         <Settings />
       {:else if route === 'rules'}
-        <ComingSoon
-          title="My rules"
-          icon="code"
-          text="A rule editor with syntax highlighting, linting and a live “test on this page” preview."
-        />
+        <MyFilters />
       {:else if route === 'logger'}
         {#key logTab}<RequestLog tabId={logTab} />{/key}
       {/if}
