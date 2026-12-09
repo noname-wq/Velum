@@ -18,6 +18,7 @@ import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
 import { syncLeakSettings } from '@/src/engine/leaks';
+import { startThreatWarnings, syncThreatRules } from '@/src/engine/threats';
 import { CONSENT_RULESETS } from '@/src/lists/catalog';
 import {
   atLeast,
@@ -72,8 +73,11 @@ export default defineBackground(() => {
 
   async function syncEngine() {
     const [settings, sites] = await Promise.all([getSettings(), getSites()]);
-    await syncRulesets();
+    const engine = await syncRulesets();
+    // Content scripts depend only on the enabled rulesets; don't hold them up behind the rules below.
+    void scheduleContentScripts();
     await Promise.all([
+      syncThreatRules(engine.enabled),
       syncPausedSites(pausedHosts(sites)),
       syncSiteExceptions(siteAllowances(sites)),
       syncLevels(levelScopes(sites, settings)),
@@ -83,7 +87,6 @@ export default defineBackground(() => {
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
     ]);
-    scheduleContentScripts();
   }
 
   // Content-script registration (generic CSS, scriptlets) takes seconds when
@@ -132,6 +135,9 @@ export default defineBackground(() => {
 
   // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
   startFixFlow(scheduleContentScripts);
+
+  // ── Malicious-site warning (“Continue anyway” from the warning page) ──────
+  startThreatWarnings();
 
   // ── Element zapper (the user's own hiding rules, per site) ────────────────
   startZapper();

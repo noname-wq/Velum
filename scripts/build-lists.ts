@@ -10,6 +10,7 @@
  *   public/scriptlets/<rulesetId>/<fn>[.any].js   MAIN-world scriptlet scripts
  *   public/scriptlets/<rulesetId>.json            where to register them
  *   public/redirects/*                            `$redirect` resources
+ *   public/threats/<rulesetId>.json               hosts of security lists (malicious-site warning)
  *   src/lists/generated/index.json                metadata read by wxt.config.ts and the runtime
  *
  * Usage: npm run lists [-- --refresh] [-- --offline] [-- --only=easylist,easyprivacy]
@@ -22,6 +23,7 @@ import { RE2 } from '@adguard/re2-wasm';
 import { CATALOG, rulesetIdFor, type FilterList } from '../src/lists/catalog';
 import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelectors } from '../src/lists/compiled';
 import type { LazyGeneric } from '../src/engine/generic';
+import { blockedHosts } from '../src/engine/threats-core';
 import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from './lib/preprocess';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
 import { splitList, toHidingCss, type SplitResult } from './lib/split';
@@ -35,6 +37,7 @@ const SOURCES_DIR = path.join(ROOT, 'public/sources');
 const COSMETIC_DIR = path.join(ROOT, 'public/cosmetic');
 const SCRIPTLETS_DIR = path.join(ROOT, 'public/scriptlets');
 const REDIRECTS_DIR = path.join(ROOT, `public${REDIRECTS_PATH}`);
+const THREATS_DIR = path.join(ROOT, 'public/threats');
 const INDEX_FILE = path.join(ROOT, 'src/lists/generated/index.json');
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 /** Chromium caps regex rules per static ruleset at 1000; keep headroom. */
@@ -166,6 +169,9 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
     entities: f.entities,
     ...(f.all ? { all: true as const } : {}),
   }));
+  // Security lists: the hosts they block outright get a warning page instead of a silent block.
+  const threatHosts = list.category === 'security' ? blockedHosts(rules) : [];
+
   await rm(path.join(SCRIPTLETS_DIR, rulesetId), { recursive: true, force: true });
   if (scriptlets.files.length) await mkdir(path.join(SCRIPTLETS_DIR, rulesetId), { recursive: true });
 
@@ -182,6 +188,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
       ? writeFile(path.join(SCRIPTLETS_DIR, `${rulesetId}.json`), JSON.stringify(registrations))
       : null,
     ...scriptlets.files.map((f) => writeFile(path.join(ROOT, 'public', f.file), f.code)),
+    threatHosts.length ? writeFile(path.join(THREATS_DIR, `${rulesetId}.json`), JSON.stringify(threatHosts)) : null,
   ]);
 
   const s = split.scriptlets.skipped;
@@ -199,7 +206,9 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
     `  ✓ ${list.name.padEnd(26)} ${String(rules.length).padStart(6)} network` +
       ` (${regexRules} regex, ${redirectRules} redirect) · ${String(cosmetic.generic.length + lazy.count).padStart(5)} generic` +
       ` · ${String(specific.count).padStart(5)} site-specific · ${String(procedural.count).padStart(4)} procedural` +
-      ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files) · ${skipped} skipped`,
+      ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files)` +
+      (threatHosts.length ? ` · ${threatHosts.length} dangerous hosts` : '') +
+      ` · ${skipped} skipped`,
   );
 
   return {
@@ -218,6 +227,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
     scriptletHosts: scriptlets.hosts,
     scriptletCalls: scriptlets.calls,
     scriptletFiles: scriptlets.files.length,
+    threatHosts: threatHosts.length,
     genericHideHosts: [...cosmetic.genericHideHosts].sort(),
     elemHideHosts: [...cosmetic.elemHideHosts].sort(),
     fetchedAt: Math.round(await fetchedAt(list.url)),
@@ -239,11 +249,11 @@ async function writeRedirects(files: Set<string>, partial: boolean) {
 async function main() {
   await useNodeRegexValidator();
   if (!only) {
-    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR]) {
+    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR]) {
       await rm(dir, { recursive: true, force: true });
     }
   }
-  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR]) await mkdir(dir, { recursive: true });
+  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, THREATS_DIR]) await mkdir(dir, { recursive: true });
   await mkdir(path.dirname(INDEX_FILE), { recursive: true });
 
   const lists = CATALOG.filter((l) => l.url && (!only || only.includes(l.id)));

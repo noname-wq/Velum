@@ -67,6 +67,15 @@ nothing about you beyond that preference.
 
 All three are on by default, are off on sites where Velum is paused, and can be turned off in Settings.
 
+### Dangerous-site warning
+
+The security lists (malware and phishing sites) ship inside Velum and are matched by the browser
+itself. When you open one of those sites, the browser shows Velum’s warning page instead, before
+any request reaches the site; the address you were opening is passed to that page within the
+browser and is not stored or sent anywhere. If you choose “Continue anyway”, Velum lets that site
+load in that tab until you close it; this choice is kept in the browser’s session memory only.
+Turning the security lists off under Filter lists turns the warning off too.
+
 ### Leak protection
 
 With **Block link-click pings** on (the default), Velum turns off the browser's hyperlink

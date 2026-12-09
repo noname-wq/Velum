@@ -58,6 +58,10 @@ site in one click and choose how strict each site should be, without learning fi
 - **Leak protection.** Links no longer send hidden “ping” requests when clicked, and WebRTC can be
   kept behind your proxy so it cannot reveal your IP address. Both are browser settings that
   Velum sets for you and hands back when switched off.
+- **Dangerous-site warning.** Opening a site known for malware or phishing (URLhaus, OpenPhish,
+  PhishTank) shows a Velum warning page before anything is requested from it, with “Go back” and,
+  under Details, “Continue anyway” for that tab only. Requests from other pages to those sites are
+  blocked silently.
 - **Skip tracking redirects.** Links from search results and social networks that pass through a
   click-logging redirect (`google.com/url`, `l.facebook.com/l.php`, `out.reddit.com` and a dozen
   others) open the destination directly, before the redirect is ever requested, and AMP links
@@ -103,7 +107,7 @@ site in one click and choose how strict each site should be, without learning fi
 | --- | --- | :---: |
 | Ads | EasyList · uBlock filters · Peter Lowe’s list | On |
 | Privacy | EasyPrivacy · uBlock filters – Privacy | On |
-| Security | Malicious URL Blocklist (URLhaus) | On |
+| Security | Malicious URL Blocklist (URLhaus) · Phishing URL Blocklist | On |
 | Annoyances | Cookie notices · Pop-ups & newsletters | On |
 | Annoyances | “Open in app” banners · Chat & social widgets | Off |
 | Regional | Ukrainian | Off |
@@ -164,6 +168,7 @@ entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injecte
                            can apply to the frame
 entrypoints/gpc.ts         exposes navigator.globalPrivacyControl (main world, every frame)
 entrypoints/unwrap         decodes a tracking redirect and opens its destination
+entrypoints/warning        malicious-site warning (“Go back”, “Continue anyway”)
 entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
@@ -174,7 +179,8 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            “Fix this site” (bisection, test and site exceptions),
                            element zapper (selector candidates, the user's hiding rules),
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
-                           leak hardening (hyperlink auditing, WebRTC through the privacy API)
+                           leak hardening (hyperlink auditing, WebRTC through the privacy API),
+                           malicious-site warning (security-list hosts → warning page)
 src/ui                     design tokens and shared Svelte components
 ```
 

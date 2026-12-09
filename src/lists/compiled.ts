@@ -28,6 +28,8 @@ export interface CompiledList {
   scriptletHosts: number;
   scriptletCalls: number;
   scriptletFiles: number;
+  /** Hosts in `threats/<rulesetId>.json` (security lists): pages there show a warning. */
+  threatHosts?: number;
   /** Sites where this list's generic cosmetic filters are disabled. */
   genericHideHosts: string[];
   /** Sites where all of this list's cosmetic filters are disabled. */

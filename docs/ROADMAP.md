@@ -100,8 +100,13 @@ no explanation of *why* something was blocked, and dated UX.
   off by default since calls may fail without a proxy). Both are browser settings set through the
   `privacy` API, released rather than reversed when switched off, with a note in Settings when a
   policy or another extension controls them
-- **Malicious-site warning:** a Velum interstitial for phishing and malware hosts (URLhaus and
-  similar lists) with “Go back” and “Continue anyway”, instead of a silent block
+- ✅ **Malicious-site warning:** opening a host on an enabled security list (URLhaus malware hosts
+  and, new, phishing hosts from OpenPhish, PhishTank and IPThreat: ≈18,000 hosts) shows a Velum
+  interstitial before any request reaches it, naming the list that reports it, with “Go back” and
+  “Continue anyway”. The compiler writes each security list’s hosts out separately and the
+  background turns them into dynamic redirect rules (the page has a per-session address). Continuing
+  allows that host, with its own resources, in that tab only until the tab closes. Off on paused
+  sites and with the security lists
 
 ## v0.6: Always current, fully yours
 - **Filter updates between releases:** compiled list diffs published as signed static files and

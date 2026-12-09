@@ -94,6 +94,15 @@ export const CATALOG: FilterList[] = [
     defaultEnabled: true,
   },
   {
+    id: 'phishing',
+    name: 'Phishing URL Blocklist',
+    description: 'Domains used for phishing, from OpenPhish, PhishTank and IPThreat.',
+    category: 'security',
+    url: 'https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt',
+    homepage: 'https://gitlab.com/malware-filter/phishing-filter',
+    defaultEnabled: true,
+  },
+  {
     id: 'adguard-cookies',
     name: 'Cookie notices',
     description: 'Hides cookie consent banners. Velum also auto-rejects where it can.',

@@ -78,6 +78,8 @@ export default defineConfig({
       { resources: ['redirects/*'], matches: ['<all_urls>'], use_dynamic_url: true },
       // Link unwrapping: tracking-redirector navigations are sent here (`src/engine/unwrap.ts`).
       { resources: ['unwrap.html'], matches: ['<all_urls>'], use_dynamic_url: true },
+      // Malicious-site warning: top-level navigations to dangerous hosts are sent here (`src/engine/threats.ts`).
+      { resources: ['warning.html'], matches: ['<all_urls>'], use_dynamic_url: true },
     ],
     ...(browser === 'firefox'
       ? {

@@ -8,12 +8,14 @@
  *   4              — Global Privacy Control header (`privacy.ts`)
  *   10..29         — clean links: tracking-parameter removal (`privacy.ts`)
  *   30..49         — link unwrapping: tracking redirectors and AMP (`privacy.ts`)
+ *   50..59         — malicious-site warning: dangerous hosts → `warning.html` (`threats.ts`)
  *   1000..29999    — reserved: user rules and hot-fix rules
  *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
  *
  * Session rules (cleared when the browser quits) hold the temporary
  * exceptions of a running “Fix this site” test, scoped to one tab with
- * `tabIds`; their id is the tab id.
+ * `tabIds`; their id is the tab id. “Continue anyway” on the malicious-site
+ * warning adds a session `allow` rule per tab, with ids from 2^31 - 1 down.
  */
 import { browser } from 'wxt/browser';
 import { emptyCounts, tally, type MatchCounts } from './categories';

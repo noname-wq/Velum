@@ -79,7 +79,7 @@ export function cleanUrl(url: string): string {
 }
 
 /** Every resource type the browser knows; Firefox rejects a rule naming Chromium-only ones. */
-const ALL_RESOURCE_TYPES = [
+export const ALL_RESOURCE_TYPES = [
   'main_frame', 'sub_frame', 'stylesheet', 'script', 'image', 'font', 'object', 'xmlhttprequest',
   'ping', 'csp_report', 'media', 'websocket', 'other',
   ...(import.meta.env.FIREFOX ? [] : ['webtransport', 'webbundle']),

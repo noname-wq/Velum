@@ -34,6 +34,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   hiding), `procedural.ts` (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
   (unlisted content script for cookie-banner “reject all”, injected on navigation commit), `zapper.ts`
   (unlisted content script, the element zapper; injected into the top frame from the popup),
+  `warning/` (the malicious-site warning page dangerous-host navigations are sent to),
   `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
   dashboard on request), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
@@ -50,7 +51,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
   `zapper-client.ts` popup), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
-  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `leaks.ts`: hyperlink auditing
+  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `threats-core.ts` / `threats.ts`:
+  malicious-site warning; `leaks.ts`: hyperlink auditing
   and WebRTC IP handling through the `privacy` API)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
@@ -59,7 +61,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   redirects), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
-  `public/redirects/`, `src/lists/generated/index.json` (an empty index is created on
+  `public/redirects/`, `public/threats/` (security-list hosts), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
 ## Conventions
@@ -76,8 +78,10 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   persisting their match patterns makes every registration change take seconds.
 - Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 4 = Global Privacy Control header,
   10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
-  (redirectors → `unwrap.html#<url>`, AMP → publisher), 1000..29999 reserved for user rules, 100000+n = per-site
-  exceptions; session rule id = tab id for “Fix this site” tests. Privacy rules use `USER_PRIORITY - 1`,
+  (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
+  `warning.html#<url>`), 1000..29999 reserved for user rules, 100000+n = per-site
+  exceptions; session rule id = tab id for “Fix this site” tests, and ids counting down from 2^31 - 1 for
+  “Continue anyway” on the warning page (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
   so the paused-site `allowAllRequests` rule turns them off. A DNR rule without `resourceTypes`
   skips `main_frame`; list every type when a rule must apply to pages too. User overrides use
   `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
@@ -85,6 +89,10 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   address can always be unwrapped (the unwrap page cannot fall through to the redirector: the rule
   would fire again). `unwrap.html` is web-accessible with `use_dynamic_url`; Chrome resolves
   `runtime.getURL` in `regexSubstitution` to the per-session address.
+- Malicious-site warning: security lists stay static rulesets for subresources; the compiler also
+  writes the hosts they block outright to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
+  background builds `main_frame` redirect rules from the enabled ones. “Continue anyway” is a session
+  `allow` rule (every resource type) for the listed host in that tab, removed when the tab closes.
 - Leak hardening uses browser-wide `privacy` settings, so it also applies on paused sites. A switch
   that is off releases the setting (`clear`), never forces the opposite value; settings controlled by
   a policy or another extension are left alone and flagged in Settings (`blockedLeakSettings`).
