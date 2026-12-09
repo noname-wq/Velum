@@ -12,7 +12,12 @@ export const test = base.extend<{ context: BrowserContext; sw: Worker }>({
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       headless: true,
-      args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+      args: [
+        `--disable-extensions-except=${EXTENSION}`,
+        `--load-extension=${EXTENSION}`,
+        // Hosts served by a test's own local HTTP server (see `privacy.spec.ts`).
+        '--host-resolver-rules=MAP *.velum-local.test 127.0.0.1',
+      ],
     });
     await use(context);
     await context.close();

@@ -35,7 +35,9 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   (unlisted content script for cookie-banner “reject all”, injected on navigation commit), `zapper.ts`
   (unlisted content script, the element zapper; injected into the top frame from the popup),
   `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
-  dashboard on request)
+  dashboard on request), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
+  registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
+  navigations are sent to; decodes the destination and replaces itself with it)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
@@ -47,7 +49,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup),
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
-  `zapper-client.ts` popup)
+  `zapper-client.ts` popup), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
+  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
@@ -70,9 +73,17 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
-- Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 1000..29999 reserved for user rules, 100000+n = per-site
-  exceptions; session rule id = tab id for “Fix this site” tests. User overrides use
+- Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 4 = Global Privacy Control header,
+  10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
+  (redirectors → `unwrap.html#<url>`, AMP → publisher), 1000..29999 reserved for user rules, 100000+n = per-site
+  exceptions; session rule id = tab id for “Fix this site” tests. Privacy rules use `USER_PRIORITY - 1`,
+  so the paused-site `allowAllRequests` rule turns them off. A DNR rule without `resourceTypes`
+  skips `main_frame`; list every type when a rule must apply to pages too. User overrides use
   `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
+- Link unwrapping: each redirector pattern must require an http(s) destination, so a matched
+  address can always be unwrapped (the unwrap page cannot fall through to the redirector: the rule
+  would fire again). `unwrap.html` is web-accessible with `use_dynamic_url`; Chrome resolves
+  `runtime.getURL` in `regexSubstitution` to the per-session address.
 - Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
   sites, paused sites, per-site switches and running “Fix this site” tests all narrow it.
 - Cookie auto-reject uses `@duckduckgo/autoconsent` (MPL-2.0). Its `compact-rules.json` and licence

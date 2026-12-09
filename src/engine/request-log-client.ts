@@ -7,6 +7,7 @@ import { browser } from 'wxt/browser';
 import { isExtension } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
 import { LOCKDOWN_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE, STRICT_RULE_ID } from './dnr';
+import { GPC_RULE_ID, isCleanLinksRule, isUnwrapRule } from './privacy';
 import { categorize, type Category } from './categories';
 import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
 
@@ -106,9 +107,15 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
           ? 'Strict protection level'
           : rule.ruleId === LOCKDOWN_RULE_ID
             ? 'Lockdown protection level'
-            : rule.ruleId >= SITE_EXCEPTION_RULE_BASE
-              ? 'Your exception for this site'
-              : 'Your rules';
+            : rule.ruleId === GPC_RULE_ID
+              ? 'Global Privacy Control'
+              : isCleanLinksRule(rule.ruleId)
+                ? 'Clean links: tracking parameters removed'
+                : isUnwrapRule(rule.ruleId)
+                  ? 'Link unwrapping: tracking redirect skipped'
+                  : rule.ruleId >= SITE_EXCEPTION_RULE_BASE
+                    ? 'Your exception for this site'
+                    : 'Your rules';
     return { list, category: 'velum' };
   }
   const filter = filterText((await sources(rule.rulesetId))[rule.ruleId - 1], rule);

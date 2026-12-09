@@ -77,7 +77,7 @@ test('levels add third-party blocks and Relaxed leaves the page untouched', asyn
 test('a default level applies everywhere, and a site exception still wins', async ({ context, sw }) => {
   await setSite(sw, { enabled: true, allow: ['fonts.velum-cdn.test'] }, { defaultProfile: 'strict' });
   await expect
-    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).sort((a, b) => a - b)))
+    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).filter((id) => id < 4 || id >= 1000).sort((a, b) => a - b)))
     .toEqual([2, 100_000]);
   const page = await context.newPage();
   expect(await load(page)).toMatchObject({ font: true, frame: false, lib: true });

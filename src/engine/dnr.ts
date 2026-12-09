@@ -5,6 +5,9 @@
  *   1              — allowAllRequests for sites where the user paused protection
  *   2, 3           — Strict and Lockdown protection levels (third-party fonts and
  *                    frames; third-party scripts)
+ *   4              — Global Privacy Control header (`privacy.ts`)
+ *   10..29         — clean links: tracking-parameter removal (`privacy.ts`)
+ *   30..49         — link unwrapping: tracking redirectors and AMP (`privacy.ts`)
  *   1000..29999    — reserved: user rules and hot-fix rules
  *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
  *

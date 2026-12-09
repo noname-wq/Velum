@@ -55,6 +55,12 @@ export interface GlobalSettings {
   showBadgeCount: boolean;
   /** Answer cookie banners with “reject all” through consent-platform rules. */
   autoReject: boolean;
+  /** Strip tracking parameters (`utm_*`, `fbclid`, …) from pages and frames. */
+  cleanLinks: boolean;
+  /** Skip tracking redirectors (`google.com/url`, `l.facebook.com/l.php`, …) and AMP caches. */
+  unwrapLinks: boolean;
+  /** Send Global Privacy Control (`Sec-GPC: 1`, `navigator.globalPrivacyControl`). */
+  gpc: boolean;
 }
 
 export interface SiteSettings {
@@ -92,6 +98,9 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   defaultProfile: 'balanced',
   showBadgeCount: true,
   autoReject: true,
+  cleanLinks: true,
+  unwrapLinks: true,
+  gpc: true,
 };
 
 export const DEFAULT_STATS: Stats = {

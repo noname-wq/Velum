@@ -58,8 +58,8 @@ test('blocks ads and trackers and hides ad elements', async ({ context, sw }) =>
 test('pausing a site lets everything through', async ({ context, sw }) => {
   await sw.evaluate(() => chrome.storage.local.set({ sites: { 'www.bbc.com': { enabled: false } } }));
   await expect
-    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).length))
-    .toBe(1);
+    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).some((r) => r.id === 1)))
+    .toBe(true);
   // Content-script exclusions are applied in a separate, slower queue.
   await expect
     .poll(() =>

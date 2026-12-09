@@ -78,6 +78,46 @@
         <Toggle label={row.title} checked={isEnabled(row.list, lists)} onchange={(v) => toggleList(row.list, v)} />
       </div>
     {/each}
+  </section>
+
+  <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
+    <div class="px-6 pt-5 pb-3">
+      <h2 class="text-[15px] font-semibold">Privacy</h2>
+      <p class="mt-0.5 text-[13px] text-muted">Works on every site where Velum is not paused.</p>
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
+        <div class="text-[14px] font-medium">Clean links</div>
+        <div class="text-[13px] text-muted">
+          Removes tracking tags such as <code>utm_source</code>, <code>fbclid</code> and <code>gclid</code> from
+          addresses before the page loads.
+        </div>
+      </div>
+      <Toggle label="Clean links" checked={s.cleanLinks} onchange={(v) => save({ cleanLinks: v })} />
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
+        <div class="text-[14px] font-medium">Skip tracking redirects</div>
+        <div class="text-[13px] text-muted">
+          Links from search results and social networks that pass through a click-logging redirect, and AMP
+          pages, open the destination directly.
+        </div>
+      </div>
+      <Toggle label="Skip tracking redirects" checked={s.unwrapLinks} onchange={(v) => save({ unwrapLinks: v })} />
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
+        <div class="text-[14px] font-medium">Send Global Privacy Control</div>
+        <div class="text-[13px] text-muted">
+          Tells sites you do not want your data sold or shared. In some places, such as California, sites must
+          honour it.
+        </div>
+      </div>
+      <Toggle label="Send Global Privacy Control" checked={s.gpc} onchange={(v) => save({ gpc: v })} />
+    </div>
+  </section>
+
+  <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
         <div class="text-[14px] font-medium">Show count on toolbar icon</div>

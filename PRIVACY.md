@@ -48,11 +48,30 @@ itself stores nothing about which banners it answered, and sends nothing anywher
 consent-platform rules ship inside the extension and are never downloaded at runtime. Turn it off
 in Settings, or for a single site with “Fix this site”.
 
+### Clean links, link unwrapping and Global Privacy Control
+
+With **Clean links** on, Velum removes known tracking parameters (such as `utm_source`, `fbclid`
+and `gclid`) from the address of a page or frame before it loads. The browser does this itself
+from a fixed list built into Velum; no address is stored or sent anywhere.
+
+With **Skip tracking redirects** on, a link that passes through a known click-logging redirect
+(for example `google.com/url?q=…` or `l.facebook.com/l.php?u=…`) is sent by the browser to a page
+inside Velum instead, which reads the destination from the address and opens it. The redirect
+service never receives the request. AMP addresses on Google and the AMP cache are opened on the
+publisher’s own site. Nothing is stored or sent anywhere.
+
+With **Global Privacy Control** on, every request carries the `Sec-GPC: 1` header and pages see
+`navigator.globalPrivacyControl` as `true`. This tells websites that you do not want your
+personal data sold or shared; in some jurisdictions they are required to honour it. It reveals
+nothing about you beyond that preference.
+
+All three are on by default, are off on sites where Velum is paused, and can be turned off in Settings.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
 | --- | --- |
-| `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively and count what was blocked on the current page |
+| `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively, remove tracking parameters from addresses, skip tracking redirects, send the Global Privacy Control header, and count what was blocked on the current page |
 | `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) and reject cookie banners on the pages you visit |
 | `webNavigation` | Apply site-specific rules as soon as a page starts loading |
 | `webRequest` | Observe (never modify or block) requests to build the request log described above |

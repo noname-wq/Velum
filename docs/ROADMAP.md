@@ -82,10 +82,56 @@ no explanation of *why* something was blocked, and dated UX.
   the scriptlet calls that run, across the page’s frames. Computed on demand by a probe that changes
   nothing, with the same scopes as injection, and never stored
 
-## v0.5: Polish and reach
-- Rule editor (highlighting, linting, test on the current page) and command palette (Ctrl+K)
-- Filter updates between releases (diffs applied as dynamic rules)
+## v0.5: Privacy beyond blocking
+- ✅ **Clean links:** strips tracking parameters (`utm_*`, `fbclid`, `gclid`, `msclkid` and
+  similar) from pages and frames before they load, with dynamic redirect rules that fire only
+  when such a parameter is present. Off on paused sites
+- ✅ **Global Privacy Control:** sends `Sec-GPC: 1` with every request and exposes
+  `navigator.globalPrivacyControl` to pages, so sites learn the user opts out of the sale and
+  sharing of their data. Off on paused sites
+- ✅ **Link unwrapping:** links through the click-logging redirectors of Google, YouTube, Bing,
+  Yahoo, DuckDuckGo, Facebook, Messenger, Instagram, Threads, Reddit, LinkedIn, Steam, VK, Slack
+  and Tumblr open the destination directly: a dynamic rule sends the navigation to a Velum page
+  that decodes the destination before any request reaches the redirector, and neither stays in
+  history. Google AMP viewer and AMP cache addresses go straight to the publisher’s page. The
+  page has a per-session address, so sites cannot probe for Velum through it. Off on paused sites
+- **Leak hardening:** block hyperlink-auditing `ping` requests and limit WebRTC to the proxied
+  interface (`chrome.privacy`), each a switch in Settings
+- **Malicious-site warning:** a Velum interstitial for phishing and malware hosts (URLhaus and
+  similar lists) with “Go back” and “Continue anyway”, instead of a silent block
+
+## v0.6: Always current, fully yours
+- **Filter updates between releases:** compiled list diffs published as signed static files and
+  applied as dynamic rules, cosmetic and scriptlet data; scriptlet code itself stays bundled.
+  Downloads carry no identifiers; the signature is checked before anything is applied
+- **My filters:** a rule editor (highlighting, linting, test on the current page) and
+  subscriptions to custom list URLs, within the dynamic-rule budget
+- **First-run setup:** choose a protection level, get regional lists suggested from the
+  browser language, and switch on cookie rejection in three steps
+- Command palette (Ctrl+K)
 - `storage.sync` and encrypted backup export/import
-- Localisation: English only (other languages in the future)
-- Firefox backend using blocking `webRequest`
+
+## v0.7: Smarter, calmer pages
+- **Breakage hint:** when a page looks broken (repeated reloads, script errors next to blocked
+  requests), the popup suggests “Fix this site”. Decided locally, never reported
+- **Site tweaks:** plain-language switches for popular sites (hide Shorts, sponsored posts in
+  feeds, “open in app” banners) and for common annoyances (newsletter pop-ups, chat widgets,
+  push-notification prompts, autoplaying video)
+- **Report to list maintainers:** from the zapper or “Fix this site”, open a prefilled issue for
+  the list that should change. The user sees and sends it; Velum sends nothing itself
+
+## v0.8: Insights
+- **Privacy report:** weekly, local-only view of which companies tried to follow you and across
+  how many sites, grouped by owner with an open entity list (DuckDuckGo Tracker Radar or
+  Disconnect), plus estimated data and time saved. Computed and stored only on the device
+- **DevTools panel:** the request log inside the browser’s developer tools
+
+## v0.9: Reach
+- Localisation: English and Ukrainian first
+- Firefox backend using blocking `webRequest`, then Firefox for Android
+- Managed configuration for organisations (`storage.managed` policies)
+- Breakage regression suite: top sites loaded with Velum and compared with a baseline
 - Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons
+
+## Later
+- Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

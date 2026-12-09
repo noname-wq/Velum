@@ -50,6 +50,15 @@ site in one click and choose how strict each site should be, without learning fi
   (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 1,800
   others), Velum clicks “reject all” or calls the platform’s own opt-out, then hides whatever is
   left. It never accepts. Rules ship inside the extension; turn it off globally or per site.
+- **Clean links and Global Privacy Control.** Tracking tags such as `utm_source`, `fbclid` and
+  `gclid` are stripped from page addresses before the page loads, and every request carries the
+  Global Privacy Control signal (`Sec-GPC: 1`, `navigator.globalPrivacyControl`), which sites in
+  some jurisdictions must honour as an opt-out of the sale or sharing of your data. Both are on by
+  default and can be switched off in Settings.
+- **Skip tracking redirects.** Links from search results and social networks that pass through a
+  click-logging redirect (`google.com/url`, `l.facebook.com/l.php`, `out.reddit.com` and a dozen
+  others) open the destination directly, before the redirect is ever requested, and AMP links
+  open the publisher’s own page.
 - **Fix this site.** When a page breaks, Velum reloads it a few times with parts of its protection
   switched off, asks whether it works, and narrows the cause down to one blocked host, element
   hiding, scriptlets or cookie auto-reject. The fix is an exception for that site only, which you can undo any time.
@@ -150,6 +159,8 @@ entrypoints/generic.ts     reports the classes and ids a frame uses (lazy generi
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
 entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injected with the rules that
                            can apply to the frame
+entrypoints/gpc.ts         exposes navigator.globalPrivacyControl (main world, every frame)
+entrypoints/unwrap         decodes a tracking redirect and opens its destination
 entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
@@ -158,7 +169,8 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
-                           element zapper (selector candidates, the user's hiding rules)
+                           element zapper (selector candidates, the user's hiding rules),
+                           privacy rules (clean links, link unwrapping, Global Privacy Control)
 src/ui                     design tokens and shared Svelte components
 ```
 

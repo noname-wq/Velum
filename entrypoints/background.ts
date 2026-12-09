@@ -16,6 +16,7 @@ import { startFixFlow } from '@/src/engine/fix';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
+import { syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
 import { CONSENT_RULESETS } from '@/src/lists/catalog';
 import {
   atLeast,
@@ -75,6 +76,8 @@ export default defineBackground(() => {
       syncPausedSites(pausedHosts(sites)),
       syncSiteExceptions(siteAllowances(sites)),
       syncLevels(levelScopes(sites, settings)),
+      syncPrivacyRules({ cleanLinks: settings.cleanLinks, unwrapLinks: settings.unwrapLinks, gpc: settings.gpc }),
+      syncGpcScript(settings.gpc, pausedHosts(sites)),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
     ]);

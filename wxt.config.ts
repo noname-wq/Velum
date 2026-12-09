@@ -74,6 +74,8 @@ export default defineConfig({
     // pages from probing for the extension through these files.
     web_accessible_resources: [
       { resources: ['redirects/*'], matches: ['<all_urls>'], use_dynamic_url: true },
+      // Link unwrapping: tracking-redirector navigations are sent here (`src/engine/unwrap.ts`).
+      { resources: ['unwrap.html'], matches: ['<all_urls>'], use_dynamic_url: true },
     ],
     ...(browser === 'firefox'
       ? {

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Velum</title>
+  </head>
+  <body>
+    <main id="app" hidden class="mx-auto mt-24 max-w-lg rounded-2xl bg-surface p-8 shadow-card ring-1 ring-line ring-inset">
+      <h1 class="text-[17px] font-semibold">This link could not be unwrapped</h1>
+      <p class="mt-2 text-[14px] text-muted">
+        Velum skips tracking redirects, but could not find where this one leads. It has not been opened.
+      </p>
+      <p id="source" class="mt-4 break-all rounded-lg bg-surface-2 px-3 py-2 font-mono text-[12px] text-muted"></p>
+      <button id="back" class="mt-6 rounded-lg bg-brand px-4 py-2 text-[14px] font-medium text-on-brand hover:bg-brand-strong">Go back</button>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
