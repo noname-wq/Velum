@@ -22,6 +22,14 @@ Velum stores the following in your browser’s local extension storage so it can
 
 This data never leaves your browser. Uninstalling Velum deletes it.
 
+### Request log
+
+To show what a page loaded and which filter blocked what, Velum keeps a log of each tab’s
+requests (address, type, time and outcome) for the page currently open in that tab. The log is
+held in the browser’s **session storage**: it is kept in memory only, never written to disk, and
+is deleted when you close the tab, navigate to another page, or quit the browser. It is never sent
+anywhere.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
@@ -29,6 +37,7 @@ This data never leaves your browser. Uninstalling Velum deletes it.
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively and count what was blocked on the current page |
 | `scripting`, host access to all sites | Hide ad and annoyance elements, and run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) on the pages you visit |
 | `webNavigation` | Apply site-specific rules as soon as a page starts loading |
+| `webRequest` | Observe (never modify or block) requests to build the request log described above |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
 | `storage` | Save the settings listed above |
 

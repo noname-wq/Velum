@@ -50,13 +50,17 @@ no explanation of *why* something was blocked, and dated UX.
 - Incremental content-script sync: toggling a list or pausing a site updates only what changed
 
 ## v0.4: The differentiators
+- ✅ **Request log:** per-tab timeline that names the filter and list behind each block, replacement
+  or exception. Requests are observed with non-blocking `webRequest` and paired with the browser’s
+  rule matches by a local DNR condition matcher; the compiler ships each rule’s source filter.
+  Session storage only, cleared with the tab
 - **Lazy generic cosmetics:** match generic selectors against classes and ids actually present in
   the page, so per-site generic exceptions can be honoured
 - **Fix this site:** bisect rule categories, find the offending filter, offer a scoped exception
 - **Protection levels** wired to rules (Strict: third-party fonts and frames; Lockdown: scripts)
 - **Cookie banners:** automatic “reject all” through consent-platform rules, then hide
 - **Element zapper:** point-and-hide with a selector-precision slider and undo history
-- **Request log:** per-tab timeline that names the rule and list behind each block
+- **Request log, part 2:** cosmetic and scriptlet activity per page
 
 ## v0.5: Polish and reach
 - Rule editor (highlighting, linting, test on the current page) and command palette (Ctrl+K)

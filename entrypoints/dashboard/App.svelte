@@ -6,6 +6,7 @@
   import Lists from './pages/Lists.svelte';
   import Sites from './pages/Sites.svelte';
   import Settings from './pages/Settings.svelte';
+  import RequestLog from './pages/RequestLog.svelte';
   import ComingSoon from './pages/ComingSoon.svelte';
   import { applyTheme, getSettings } from '@/src/storage/settings';
   import { kv, versionLabel } from '@/src/platform/ext';
@@ -17,19 +18,32 @@
     { id: 'lists', label: 'Filter lists', icon: 'list' },
     { id: 'sites', label: 'Sites', icon: 'globe' },
     { id: 'rules', label: 'My rules', icon: 'code', soon: true },
-    { id: 'logger', label: 'Request log', icon: 'activity', soon: true },
+    { id: 'logger', label: 'Request log', icon: 'activity' },
     { id: 'settings', label: 'Settings', icon: 'sliders' },
   ];
 
+  // `#/<route>?<params>`, e.g. `#/logger?tab=12`.
+  const readHash = () => {
+    const [path = '', search = ''] = location.hash.replace(/^#\/?/, '').split('?', 2);
+    return { path: path as Route, params: new URLSearchParams(search) };
+  };
   const readRoute = (): Route => {
-    const r = location.hash.replace(/^#\/?/, '') as Route;
+    const r = readHash().path;
     return r === 'welcome' || NAV.some((n) => n.id === r) ? r : 'overview';
+  };
+  const readTab = (): number | null => {
+    const tab = Number(readHash().params.get('tab'));
+    return Number.isInteger(tab) && tab > 0 ? tab : null;
   };
 
   let route = $state<Route>(readRoute());
+  let logTab = $state<number | null>(readTab());
 
   onMount(() => {
-    const onHash = () => (route = readRoute());
+    const onHash = () => {
+      route = readRoute();
+      logTab = readTab();
+    };
     window.addEventListener('hashchange', onHash);
     void getSettings().then((s) => applyTheme(s.theme));
     const unwatch = kv.watch(() => void getSettings().then((s) => applyTheme(s.theme)));
@@ -96,11 +110,7 @@
           text="A rule editor with syntax highlighting, linting and a live “test on this page” preview."
         />
       {:else if route === 'logger'}
-        <ComingSoon
-          title="Request log"
-          icon="activity"
-          text="A timeline of every request on a tab, with the exact rule and list that blocked it — and a one-click exception."
-        />
+        {#key logTab}<RequestLog tabId={logTab} />{/key}
       {/if}
     </div>
   </main>

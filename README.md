@@ -40,6 +40,9 @@ site in one click and choose how strict each site should be, without learning fi
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
   that pages depend on are answered with harmless stand-ins (`$redirect`) instead of failing.
 - **Per-site control.** Pause protection or pick a protection level for any site from the popup.
+- **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
+  and list behind each block, replacement or exception. It lives in memory only and is cleared when
+  the tab closes.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -47,6 +50,8 @@ site in one click and choose how strict each site should be, without learning fi
 | Overview | Filter lists |
 | --- | --- |
 | ![Overview](docs/screenshots/dashboard-overview.png) | ![Filter lists](docs/screenshots/dashboard-lists.png) |
+
+![Request log](docs/screenshots/dashboard-request-log.png)
 
 ## Comparison
 
@@ -59,7 +64,7 @@ site in one click and choose how strict each site should be, without learning fi
 | “Fix this site” assistant | – | – | Planned |
 | Cookie banners: hide | ✓ | ✓ | ✓ |
 | Cookie banners: automatic “reject all” | – | – | Planned |
-| Request log explaining *why* | – | ✓ | Planned |
+| Request log explaining *why* | – | ✓ | ✓ |
 | Telemetry, upsell or acceptable ads | None | Upsell | None |
 
 ## Bundled filter lists
@@ -112,23 +117,33 @@ npm run test:e2e       # end-to-end tests in real Chromium (Playwright; run `npm
 ```
 scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#include)
                            → network filters → DNR converter → optimiser → public/rulesets/*.json
+                             (source filter per rule → public/sources/*.json, for the request log)
                              ($redirect targets → public/redirects/*)
                            → cosmetic filters → public/cosmetic/*.css (generic), *.json (per-site),
                              *.procedural.json (per-site procedural)
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables)
 entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
                            scriptlets, injects per-site CSS and procedural filters on navigation,
-                           keeps statistics
+                           records the per-tab request log, keeps statistics
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
 entrypoints/popup          per-site controls and live counters
-entrypoints/dashboard      overview, filter lists, sites, settings
-src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines
+entrypoints/dashboard      overview, filter lists, sites, request log, settings
+src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
+                           request log (recorder, rule matcher, attribution)
 src/ui                     design tokens and shared Svelte components
 ```
 
 **Stack:** [WXT](https://wxt.dev) · TypeScript · Svelte 5 · Tailwind CSS v4 ·
 [`@adguard/dnr-converter`](https://www.npmjs.com/package/@adguard/dnr-converter) ·
 [`@adguard/scriptlets`](https://www.npmjs.com/package/@adguard/scriptlets) · Vitest · Playwright.
+
+**How the request log names rules.** Chromium reports which rules matched in a tab
+(`getMatchedRules`) but not which request each match belongs to. Velum observes requests with
+non-blocking `webRequest` events, then checks the reported rules against each blocked, replaced or
+excepted request with a local DNR condition matcher and pairs them. The compiler keeps the source
+filter of every rule (`public/sources/`), so the log shows the filter as written in the list, even
+for rules merged from thousands of `||host^` filters. When a match cannot be confirmed against the
+URL, the log pairs it by time and marks it as a best match.
 
 **How scriptlets run.** The compiler writes one self-contained script per list and scriptlet
 (sharded for large lists), each with its own table of sites and arguments. The background registers
@@ -152,6 +167,9 @@ across lists, and `trusted-*` scriptlets are accepted only from uBlock Origin an
   HTML filters (`##^`), CSS injection (`#$#`) and raw JavaScript rules (`#%#`).
 - Generic element-hiding filters that a list excepts on any site are dropped, to avoid hiding
   content where the list says not to.
+- The request log decides first- and third-party with a built-in approximation of registrable
+  domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
+- Element hiding and scriptlets are not part of the request log yet.
 
 See the [roadmap](docs/ROADMAP.md) for what comes next.
 

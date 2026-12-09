@@ -32,6 +32,8 @@ export default defineConfig({
       'tabs',
       'scripting',
       'webNavigation',
+      // Observe-only (no blocking): feeds the per-tab request log.
+      'webRequest',
       'declarativeNetRequest',
       'declarativeNetRequestFeedback',
     ],

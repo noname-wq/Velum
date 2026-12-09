@@ -2,6 +2,7 @@
  * Compiles the filter lists in `src/lists/catalog.ts` into extension assets:
  *
  *   public/rulesets/<rulesetId>.json              DNR static ruleset (network filters)
+ *   public/sources/<rulesetId>.json               source filter text per DNR rule (request log)
  *   public/cosmetic/<rulesetId>.css               generic element-hiding CSS
  *   public/cosmetic/<rulesetId>.json              per-site element-hiding selectors
  *   public/cosmetic/<rulesetId>.procedural.json   per-site procedural selectors
@@ -28,6 +29,7 @@ import { REDIRECTS_PATH, redirectSourceDir, resolveRedirects } from './lib/redir
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE_DIR = path.join(ROOT, '.cache/lists');
 const RULESETS_DIR = path.join(ROOT, 'public/rulesets');
+const SOURCES_DIR = path.join(ROOT, 'public/sources');
 const COSMETIC_DIR = path.join(ROOT, 'public/cosmetic');
 const SCRIPTLETS_DIR = path.join(ROOT, 'public/scriptlets');
 const REDIRECTS_DIR = path.join(ROOT, `public${REDIRECTS_PATH}`);
@@ -125,13 +127,24 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
   const [result] = await converter.convert([new Filter(index + 1, network.join('\n'))], {
     maxNumberOfRegexpRules: MAX_REGEX_RULES,
     resourcesPath: REDIRECTS_PATH,
+    withSourceMap: true,
   });
   if (!result) throw new Error('converter returned no ruleset');
-  const redirected = await resolveRedirects(result.ruleset.getDeclarativeRules() as DnrRule[]);
+  const converted = (await result.ruleset.getDeclarativeRules()) as DnrRule[];
+  // Keep each rule's source filter so the request log can show it.
+  const withSources = await Promise.all(
+    converted.map(async (rule) => {
+      const [first] = await result.ruleset.getRulesById(rule.id);
+      return first ? { ...rule, source: first.sourceRule } : rule;
+    }),
+  );
+  const redirected = await resolveRedirects(withSources);
   for (const f of redirected.used) shared.redirects.add(f);
   // Merge plain `||host^` blocks into requestDomains rules; this also renumbers
   // ids sequentially (converter ids are hashes).
-  const rules = mergeDomainRules(redirected.rules);
+  const optimised = mergeDomainRules(redirected.rules);
+  const rules = optimised.map(({ source: _, ...rule }) => rule);
+  const sources = optimised.map((r) => r.source ?? '');
   const regexRules = rules.filter((r) => r.condition.regexFilter).length;
   const redirectRules = rules.filter((r) => r.action.type === 'redirect' && (r.action.redirect as { extensionPath?: string })?.extensionPath).length;
 
@@ -153,6 +166,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
 
   await Promise.all([
     writeFile(path.join(RULESETS_DIR, `${rulesetId}.json`), JSON.stringify(rules)),
+    writeFile(path.join(SOURCES_DIR, `${rulesetId}.json`), JSON.stringify(sources)),
     writeFile(path.join(COSMETIC_DIR, `${rulesetId}.css`), toHidingCss(cosmetic.generic)),
     writeFile(path.join(COSMETIC_DIR, `${rulesetId}.json`), JSON.stringify(specific.record)),
     procedural.count
@@ -218,11 +232,11 @@ async function writeRedirects(files: Set<string>, partial: boolean) {
 async function main() {
   await useNodeRegexValidator();
   if (!only) {
-    for (const dir of [RULESETS_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR]) {
+    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR]) {
       await rm(dir, { recursive: true, force: true });
     }
   }
-  for (const dir of [RULESETS_DIR, COSMETIC_DIR, SCRIPTLETS_DIR]) await mkdir(dir, { recursive: true });
+  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR]) await mkdir(dir, { recursive: true });
   await mkdir(path.dirname(INDEX_FILE), { recursive: true });
 
   const lists = CATALOG.filter((l) => l.url && (!only || only.includes(l.id)));

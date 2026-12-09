@@ -94,7 +94,7 @@
   const actions = $derived<Action[]>([
     { icon: 'crosshair', title: 'Hide element', caption: 'Point & remove', soon: true },
     { icon: 'wrench', title: 'Fix this site', caption: 'Find what broke', soon: true },
-    { icon: 'activity', title: 'Request log', caption: 'See what loaded', run: () => openDashboard('logger') },
+    { icon: 'activity', title: 'Request log', caption: 'See what loaded', run: () => openDashboard(tab.id !== null ? `logger?tab=${tab.id}` : 'logger') },
     {
       icon: 'cookie',
       title: 'Cookie banners',

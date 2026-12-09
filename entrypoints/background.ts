@@ -4,6 +4,7 @@ import { countMatched, enableBadgeCount, syncPausedSites } from '@/src/engine/dn
 import { ENGINE_KEY, syncRulesets, type EngineStatus } from '@/src/engine/rulesets';
 import { injectProcedural, injectSpecific, matchesAny, syncGenericCosmetics } from '@/src/engine/cosmetic';
 import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
+import { startRequestLog } from '@/src/engine/request-log';
 import { DEFAULT_STATS, getSettings, getSites, getStats, KEYS, pausedHosts } from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
 
@@ -63,6 +64,9 @@ export default defineBackground(() => {
       void getSettings().then((s) => enableBadgeCount(s.showBadgeCount));
     }
   });
+
+  // ── Request log (per-tab timeline, session storage only) ──────────────────
+  startRequestLog();
 
   // ── Site-specific cosmetic filters and entity scriptlets ──────────────────
   browser.webNavigation.onCommitted.addListener(({ tabId, frameId, documentId, url }) => {

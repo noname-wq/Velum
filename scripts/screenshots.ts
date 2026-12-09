@@ -52,6 +52,7 @@ await shot('popup-light', 'popup.html', 'light', { width: 360, height: 640 });
 await shot('popup-dark', 'popup.html', 'dark', { width: 360, height: 640 });
 await shot('dashboard-overview', 'dashboard.html#/overview', 'light', { width: 1280, height: 800 });
 await shot('dashboard-lists', 'dashboard.html#/lists', 'dark', { width: 1280, height: 800 });
+await shot('dashboard-request-log', 'dashboard.html#/logger', 'light', { width: 1280, height: 800 });
 
 await browser.close();
 server.close();

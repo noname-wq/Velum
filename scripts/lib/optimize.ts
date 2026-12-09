@@ -15,14 +15,22 @@ export interface DnrRule {
   priority?: number;
   action: { type: string; [k: string]: unknown };
   condition: { urlFilter?: string; regexFilter?: string; requestDomains?: string[]; [k: string]: unknown };
+  /**
+   * Source filter text, kept only at build time (written to `sources/<rulesetId>.json`,
+   * never into the ruleset). In merged rules `{host}` stands for the matched domain.
+   */
+  source?: string;
 }
+
+/** Placeholder for the matched domain in the source of a merged rule. */
+export const HOST_PLACEHOLDER = '{host}';
 
 const HOST_ONLY = /^\|\|([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*)\^$/;
 const MAX_DOMAINS_PER_RULE = 10_000;
 
 export function mergeDomainRules<T extends DnrRule>(rules: T[]): DnrRule[] {
   const kept: DnrRule[] = [];
-  const groups = new Map<string, { template: DnrRule; hosts: Set<string> }>();
+  const groups = new Map<string, { template: DnrRule; hosts: Set<string>; sources: Map<string, string> }>();
 
   for (const rule of rules) {
     const { urlFilter, ...rest } = rule.condition;
@@ -34,16 +42,24 @@ export function mergeDomainRules<T extends DnrRule>(rules: T[]): DnrRule[] {
     const template: DnrRule = { id: 0, priority: rule.priority, action: rule.action, condition: rest };
     const key = JSON.stringify([template.priority, template.action, template.condition]);
     let group = groups.get(key);
-    if (!group) groups.set(key, (group = { template, hosts: new Set() }));
+    if (!group) groups.set(key, (group = { template, hosts: new Set(), sources: new Map() }));
     group.hosts.add(m[1]);
+    if (rule.source !== undefined) group.sources.set(m[1], rule.source);
   }
 
-  for (const { template, hosts } of groups.values()) {
+  for (const { template, hosts, sources } of groups.values()) {
     const sorted = [...hosts].sort();
     if (sorted.length === 1) {
-      kept.push({ ...template, condition: { ...template.condition, urlFilter: `||${sorted[0]}^` } });
+      const source = sources.get(sorted[0]!);
+      kept.push({
+        ...template,
+        condition: { ...template.condition, urlFilter: `||${sorted[0]}^` },
+        ...(source !== undefined ? { source } : {}),
+      });
       continue;
     }
+    const source = sourceTemplate(sources);
+    if (source !== undefined) template.source = source;
     for (let i = 0; i < sorted.length; i += MAX_DOMAINS_PER_RULE) {
       kept.push({
         ...template,
@@ -53,4 +69,17 @@ export function mergeDomainRules<T extends DnrRule>(rules: T[]): DnrRule[] {
   }
 
   return kept.map((r, i) => ({ ...r, id: i + 1 }));
+}
+
+/**
+ * Source of a merged rule: the options shared by its `||host^…` filters, with
+ * `{host}` in place of the domain (`||{host}^$third-party`).
+ */
+function sourceTemplate(sources: Map<string, string>): string | undefined {
+  for (const [host, source] of sources) {
+    const exception = source.startsWith('@@') ? '@@' : '';
+    const prefix = `${exception}||${host}^`;
+    if (source.startsWith(prefix)) return `${exception}||${HOST_PLACEHOLDER}^${source.slice(prefix.length)}`;
+  }
+  return undefined;
 }

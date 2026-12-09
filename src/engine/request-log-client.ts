@@ -1,0 +1,164 @@
+/**
+ * Request log, read side: used by the dashboard. Reads per-tab logs from
+ * `storage.session` and resolves rules to their source filter and list.
+ * Outside the extension (design preview) it serves a demo log.
+ */
+import { browser } from 'wxt/browser';
+import { isExtension } from '../platform/ext';
+import { CATALOG, rulesetIdFor } from '../lists/catalog';
+import { PAUSED_SITES_RULE_ID } from './dnr';
+import { categorize, type Category } from './categories';
+import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
+
+export interface LoggedTab {
+  tabId: number;
+  title: string;
+  url: string;
+  favIconUrl: string | null;
+  requests: number;
+  blocked: number;
+  active: boolean;
+}
+
+/** Open tabs that have a log, most recently used first. */
+export async function loggedTabs(): Promise<LoggedTab[]> {
+  if (!isExtension) {
+    const log = demoLog();
+    return [{
+      tabId: log.tabId,
+      title: 'World news — Example News',
+      url: log.pageUrl,
+      favIconUrl: null,
+      requests: log.entries.length,
+      blocked: log.entries.filter((e) => e.outcome === 'blocked' || e.outcome === 'redirected').length,
+      active: true,
+    }];
+  }
+  const [all, tabs] = await Promise.all([browser.storage.session.get(null), browser.tabs.query({})]);
+  const out: (LoggedTab & { lastAccessed: number })[] = [];
+  for (const tab of tabs) {
+    if (tab.id === undefined) continue;
+    const log = all[logKey(tab.id)] as TabLog | undefined;
+    if (!log) continue;
+    out.push({
+      tabId: tab.id,
+      title: tab.title || log.pageUrl,
+      url: tab.url ?? log.pageUrl,
+      favIconUrl: tab.favIconUrl ?? null,
+      requests: log.entries.length + log.dropped,
+      blocked: log.entries.filter((e) => e.outcome === 'blocked' || e.outcome === 'redirected').length,
+      active: tab.active ?? false,
+      lastAccessed: (tab as { lastAccessed?: number }).lastAccessed ?? 0,
+    });
+  }
+  return out.sort((a, b) => b.lastAccessed - a.lastAccessed).map(({ lastAccessed: _, ...t }) => t);
+}
+
+export async function readLog(tabId: number): Promise<TabLog | null> {
+  if (!isExtension) return tabId === demoLog().tabId ? demoLog() : null;
+  const key = logKey(tabId);
+  return ((await browser.storage.session.get(key))[key] as TabLog | undefined) ?? null;
+}
+
+/** Calls `fn` whenever any tab's log changes; returns an unsubscribe function. */
+export function watchLogs(fn: (tabIds: number[]) => void): () => void {
+  if (!isExtension) return () => {};
+  const handler = (changes: Record<string, unknown>, area: string) => {
+    if (area !== 'session') return;
+    const ids = Object.keys(changes).filter(isLogKey).map((k) => Number(k.slice(4)));
+    if (ids.length) fn(ids);
+  };
+  browser.storage.onChanged.addListener(handler);
+  return () => browser.storage.onChanged.removeListener(handler);
+}
+
+// ── Rules → filters and lists ───────────────────────────────────────────────
+const sourceFiles = new Map<string, Promise<string[]>>();
+
+function sources(rulesetId: string): Promise<string[]> {
+  let p = sourceFiles.get(rulesetId);
+  if (!p) {
+    p = isExtension
+      ? fetch(browser.runtime.getURL(`/sources/${rulesetId}.json` as '/'))
+          .then((r) => r.json() as Promise<string[]>)
+          .catch(() => [])
+      : Promise.resolve(DEMO_SOURCES[rulesetId] ?? []);
+    sourceFiles.set(rulesetId, p);
+  }
+  return p;
+}
+
+export interface RuleInfo {
+  /** Filter text as written in the list, when known. */
+  filter?: string;
+  /** Filter-list name, or a description for Velum's own rules. */
+  list: string;
+  category: Category | 'security' | 'velum';
+}
+
+export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
+  if (rule.rulesetId === '_dynamic' || rule.rulesetId === '_session') {
+    return {
+      list: rule.ruleId === PAUSED_SITES_RULE_ID ? 'Velum is paused on this site' : 'Your rules',
+      category: 'velum',
+    };
+  }
+  const list = CATALOG.find((l) => rulesetIdFor(l) === rule.rulesetId);
+  const filter = filterText((await sources(rule.rulesetId))[rule.ruleId - 1], rule);
+  return {
+    ...(filter ? { filter } : {}),
+    list: list?.name ?? rule.rulesetId,
+    category: list?.category === 'security' ? 'security' : categorize(rule.rulesetId),
+  };
+}
+
+// ── Demo data for the design preview ────────────────────────────────────────
+const DEMO_SOURCES: Record<string, string[]> = {
+  'ads-easylist': ['||{host}^$third-party', '/pagead/ads?'],
+  'trackers-easyprivacy': ['||{host}^', '||google-analytics.com/g/collect'],
+  'ads-ubo-filters': ['||googletagmanager.com/gtag/js$script,redirect=googletagmanager_gtm.js'],
+  'annoyances-adguard-cookies': ['||cdn.cookielaw.org^$third-party'],
+};
+
+let demo: TabLog | null = null;
+
+function demoLog(): TabLog {
+  if (demo) return demo;
+  const t0 = Date.now() - 8000;
+  let n = 0;
+  const e = (dt: number, url: string, type: LogEntry['type'], outcome: LogEntry['outcome'], rule?: Omit<RuleRef, 'at'>): LogEntry => ({
+    id: String(++n),
+    t: t0 + dt,
+    url,
+    type,
+    method: 'GET',
+    frameId: 0,
+    outcome,
+    ...(type === 'main_frame' ? {} : { initiator: 'news.example.com' }),
+    ...(rule ? { rule: { ...rule, at: t0 + dt } } : {}),
+  });
+  demo = {
+    tabId: 1,
+    pageUrl: 'https://news.example.com/world/article',
+    startedAt: t0,
+    dropped: 0,
+    entries: [
+      e(0, 'https://news.example.com/world/article', 'main_frame', 'allowed'),
+      e(142, 'https://news.example.com/assets/app.css', 'stylesheet', 'allowed'),
+      e(150, 'https://news.example.com/assets/app.js', 'script', 'allowed'),
+      e(188, 'https://fonts.gstatic.com/s/inter/v13/inter.woff2', 'font', 'allowed'),
+      e(240, 'https://www.googletagmanager.com/gtag/js?id=G-XXXX', 'script', 'redirected', { rulesetId: 'ads-ubo-filters', ruleId: 1 }),
+      e(251, 'https://securepubads.g.doubleclick.net/tag/js/gpt.js', 'script', 'blocked', { rulesetId: 'ads-easylist', ruleId: 1, domain: 'doubleclick.net' }),
+      e(263, 'https://cdn.cookielaw.org/scripttemplates/otSDKStub.js', 'script', 'blocked', { rulesetId: 'annoyances-adguard-cookies', ruleId: 1 }),
+      e(310, 'https://news.example.com/img/hero.jpg', 'image', 'allowed'),
+      e(402, 'https://www.google-analytics.com/g/collect?v=2&tid=G-XXXX', 'ping', 'blocked', { rulesetId: 'trackers-easyprivacy', ruleId: 2 }),
+      e(415, 'https://news.example.com/api/comments?id=4812', 'xmlhttprequest', 'allowed'),
+      e(530, 'https://static.chartbeat.com/js/chartbeat.js', 'script', 'blocked', { rulesetId: 'trackers-easyprivacy', ruleId: 1, domain: 'chartbeat.com' }),
+      e(612, 'https://pagead2.googlesyndication.com/pagead/ads?client=ca-pub-1', 'sub_frame', 'blocked', { rulesetId: 'ads-easylist', ruleId: 2 }),
+      e(890, 'https://news.example.com/img/thumb-1.webp', 'image', 'allowed'),
+      e(905, 'https://news.example.com/img/thumb-2.webp', 'image', 'allowed'),
+      e(1240, 'https://news.example.com/api/live?since=1712', 'xmlhttprequest', 'pending'),
+    ],
+  };
+  return demo;
+}

@@ -33,13 +33,16 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   (unlisted content script, injected only on sites with procedural filters)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic,
-  procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines
+  procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
+  request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
+  `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, redirect resources), `lib/` (preprocess, split, optimise, scriptlets,
   redirects), `screenshots.ts`
-- Generated, git-ignored: `public/rulesets/`, `public/cosmetic/`, `public/scriptlets/`,
+- Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
+  `public/cosmetic/`, `public/scriptlets/`,
   `public/redirects/`, `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
@@ -55,3 +58,5 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
+- The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
+  (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.
