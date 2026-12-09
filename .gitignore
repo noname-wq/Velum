@@ -19,3 +19,7 @@ public/threats
 src/lists/generated
 test-results
 playwright-report
+
+# Signing keys: only the public key (keys/filter-updates.pub) belongs in the repository
+*.pem
+*.key

@@ -79,7 +79,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 4 = Global Privacy Control header,
   10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
   (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
-  `warning.html#<url>`), 1000..29999 reserved for user rules, 100000+n = per-site
+  `warning.html#<url>`), 1000..9999 = filter updates, 10000..29999 reserved for the user's filters, 100000+n = per-site
   exceptions; session rule id = tab id for “Fix this site” tests, and ids counting down from 2^31 - 1 for
   “Continue anyway” on the warning page (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
   so the paused-site `allowAllRequests` rule turns them off. A DNR rule without `resourceTypes`
@@ -122,3 +122,14 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   never stored. It must use the same scopes and selector lookups as injection (`pageScopes`,
   the `*Selectors` functions in `cosmetic.ts`, `scriptletFilesFor`); scriptlet tables are read from
   the generated files' JSON data lines (`parseScriptletTable`), never by running them.
+- Filter updates: one signed file per build id, `<UPDATE_URL><buildId>.json` (`{ payload, signature }`,
+  Ed25519 over the payload text). Verify the signature, then validate every field (`validateUpdate`),
+  before storing or applying anything; any failure applies nothing. Fetch with `credentials: 'omit'`,
+  no referrer and no custom headers; never add identifiers. Never accept a file older than the update
+  in effect. Updates carry data only: scriptlet calls run through the bundled runners
+  (`scriptlets/lib/<fn>.js`, handed over through `__velumScriptlets`). Network changes per list are all
+  or nothing within `UPDATE_CAPS` (planned in catalogue order); changed bundled rules are switched off with
+  `updateStaticRules`. A new build id, the setting turned off or a rule the browser rejects rolls back
+  completely. Update rules keep their origin list (`filterUpdateRules`), so counters, the request log
+  and “Fix this site” name the list. The e2e test builds its own copy (`VELUM_OUT_DIR`,
+  `VELUM_UPDATE_URL`, `VELUM_UPDATE_PUBLIC_KEY`) that trusts a throwaway key.

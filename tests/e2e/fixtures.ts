@@ -5,16 +5,19 @@ import path from 'node:path';
 
 const EXTENSION = path.resolve('.output/chrome-mv3');
 
-/** Chromium with the production build of Velum loaded (run `npm run build` first). */
-export const test = base.extend<{ context: BrowserContext; sw: Worker }>({
-  // eslint-disable-next-line no-empty-pattern
-  context: async ({}, use) => {
+/**
+ * Chromium with the production build of Velum loaded (run `npm run build` first).
+ * A spec may load another build with `test.use({ extensionPath })`.
+ */
+export const test = base.extend<{ extensionPath: string; context: BrowserContext; sw: Worker }>({
+  extensionPath: [EXTENSION, { option: true }],
+  context: async ({ extensionPath }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       headless: true,
       args: [
-        `--disable-extensions-except=${EXTENSION}`,
-        `--load-extension=${EXTENSION}`,
+        `--disable-extensions-except=${extensionPath}`,
+        `--load-extension=${extensionPath}`,
         // Hosts served by a test's own local HTTP server (see `privacy.spec.ts`).
         '--host-resolver-rules=MAP *.velum-local.test 127.0.0.1',
       ],

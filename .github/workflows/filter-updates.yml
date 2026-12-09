@@ -1,0 +1,78 @@
+# Publishes the signed filter update for the latest release once a day
+# (`scripts/updates.ts`, `src/engine/updates-core.ts`). Each deployment
+# replaces the whole site, so only the latest release has an update file.
+#
+# Setup: repository Settings → Pages → Source: GitHub Actions, and the
+# Ed25519 private key (PEM) as the secret VELUM_UPDATE_KEY.
+name: Filter updates
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.release.outputs.ready }}
+    steps:
+      - name: Find the latest release and its snapshot
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName -q .tagName 2>/dev/null || true)
+          if [ -z "$tag" ] || ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern baseline.json.gz --dir "$RUNNER_TEMP/baseline"; then
+            echo "::notice::No release with a list snapshot yet; nothing to publish."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      # The release's own catalogue and compiler, so the lists compile the way its build did.
+      - uses: actions/checkout@v4
+        if: steps.release.outputs.ready == 'true'
+        with:
+          ref: ${{ steps.release.outputs.tag }}
+      - uses: actions/setup-node@v4
+        if: steps.release.outputs.ready == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.release.outputs.ready == 'true'
+        run: npm ci
+      - name: Compile the current filter lists
+        if: steps.release.outputs.ready == 'true'
+        run: npm run lists:refresh
+      - name: Diff against the release and sign
+        if: steps.release.outputs.ready == 'true'
+        env:
+          VELUM_UPDATE_KEY: ${{ secrets.VELUM_UPDATE_KEY }}
+        run: |
+          npx tsx scripts/updates.ts diff --baseline="$RUNNER_TEMP/baseline/baseline.json.gz" --out=site/updates/v1
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.release.outputs.ready == 'true'
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -18,6 +18,8 @@ import { browser } from 'wxt/browser';
 import { COMPILED, type CompiledList, type SpecificSelectors } from '../lists/compiled';
 import type { HostScope } from '../storage/settings';
 import { ANY_KEY, lazySelectors, type LazyGeneric } from './generic';
+import { patchAdds, patchedAt, patchSelectors } from './updates-core';
+import { listPatch, onUpdateChange } from './updates-data';
 
 const GENERIC_SCRIPT_ID = 'velum-generic-cosmetics';
 
@@ -148,6 +150,9 @@ export const isGenericMessage = (m: unknown): m is GenericMessage =>
   (m as Partial<GenericMessage> | null)?.type === 'generic:keys' && Array.isArray((m as GenericMessage).keys);
 
 const lazyCache = new Map<string, Promise<LazyGeneric>>();
+/** Lazy generic data with the filter update in effect applied. */
+const patchedLazyCache = new Map<string, Promise<LazyGeneric>>();
+onUpdateChange(() => patchedLazyCache.clear());
 
 function loadLazy(rulesetId: string): Promise<LazyGeneric> {
   let p = lazyCache.get(rulesetId);
@@ -156,6 +161,19 @@ function loadLazy(rulesetId: string): Promise<LazyGeneric> {
       .then((r) => r.json() as Promise<LazyGeneric>)
       .catch(() => ({ keyed: {}, except: {} }));
     lazyCache.set(rulesetId, p);
+  }
+  return p;
+}
+
+function loadPatchedLazy(rulesetId: string): Promise<LazyGeneric> {
+  let p = patchedLazyCache.get(rulesetId);
+  if (!p) {
+    p = Promise.all([loadLazy(rulesetId), listPatch(rulesetId)]).then(([base, patch]) =>
+      patch?.generic || patch?.genericExcept
+        ? { keyed: patchSelectors(base.keyed, patch.generic), except: patchSelectors(base.except, patch.genericExcept) }
+        : base,
+    );
+    patchedLazyCache.set(rulesetId, p);
   }
   return p;
 }
@@ -189,8 +207,9 @@ export async function lazyGenericSelectors(
   const lookup = any ? [...keys, ANY_KEY] : keys;
   const out: SourcedSelector[] = [];
   for (const list of enabledLists(rulesetIds)) {
-    if (!list.lazyGenericSelectors || genericOff(list, hostname)) continue;
-    for (const selector of lazySelectors(await loadLazy(list.rulesetId), lookup, candidates)) {
+    if (genericOff(list, hostname)) continue;
+    if (!list.lazyGenericSelectors && !patchAdds((await listPatch(list.rulesetId))?.generic)) continue;
+    for (const selector of lazySelectors(await loadPatchedLazy(list.rulesetId), lookup, candidates)) {
       out.push({ rulesetId: list.rulesetId, host: null, selector });
     }
   }
@@ -290,10 +309,13 @@ async function siteSelectors(
   const candidates = hostCandidates(hostname);
   const out: SourcedSelector[] = [];
   for (const list of enabledLists(enabledRulesets)) {
-    if (!(suffix === '.json' ? list.specificHosts : list.proceduralHosts)) continue;
+    const patch = (await listPatch(list.rulesetId))?.[suffix === '.json' ? 'specific' : 'procedural'];
+    if (!(suffix === '.json' ? list.specificHosts : list.proceduralHosts) && !patchAdds(patch)) continue;
     if (list.elemHideHosts.length && matchesAny(hostname, new Set(list.elemHideHosts))) continue;
     const map = await loadSelectors(`${list.rulesetId}${suffix}`);
-    for (const host of candidates) for (const selector of map[host] ?? []) out.push({ rulesetId: list.rulesetId, host, selector });
+    for (const host of candidates) {
+      for (const selector of patchedAt(map, patch, host)) out.push({ rulesetId: list.rulesetId, host, selector });
+    }
   }
   return out;
 }

@@ -17,7 +17,11 @@ import { ALL_RESOURCE_TYPES } from './privacy';
 import { ENGINE_KEY, type EngineStatus } from './rulesets';
 import { kv } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
-import { httpHostname, isThreatMessage, matchesHost, WARNING_PAGE, type ThreatLookup } from './threats-core';
+import { blockedHosts, httpHostname, isThreatMessage, matchesHost, WARNING_PAGE, type ThreatLookup } from './threats-core';
+import { networkPlan } from './updates';
+import { activeUpdate } from './updates-data';
+import type { UpdatePayload } from './updates-core';
+import type { DnrRule } from '../../scripts/lib/optimize';
 
 /** Warning rules take ids `THREAT_RULE_BASE..THREAT_RULE_BASE + 9`. */
 export const THREAT_RULE_BASE = 50;
@@ -70,14 +74,43 @@ function hostsOf(rulesetId: string): Promise<string[]> {
   return p;
 }
 
-async function enabledThreatHosts(enabled: readonly string[]): Promise<Map<string, string[]>> {
-  const ids = SECURITY_RULESETS.filter((id) => enabled.includes(id));
-  return new Map(await Promise.all(ids.map(async (id) => [id, await hostsOf(id)] as const)));
+const bundledRules = new Map<string, Promise<DnrRule[]>>();
+
+function rulesOf(rulesetId: string): Promise<DnrRule[]> {
+  let p = bundledRules.get(rulesetId);
+  if (!p) {
+    p = fetch(browser.runtime.getURL(`/rulesets/${rulesetId}.json` as '/'))
+      .then((r) => r.json() as Promise<DnrRule[]>)
+      .catch(() => []);
+    bundledRules.set(rulesetId, p);
+  }
+  return p;
 }
 
-/** Warning rules for the security lists among the `enabled` rulesets. */
-export async function syncThreatRules(enabled: readonly string[]): Promise<void> {
-  const hosts = [...new Set([...(await enabledThreatHosts(enabled)).values()].flat())].sort();
+/**
+ * Dangerous hosts of the enabled security lists. Where a filter update changes
+ * a list's rules, its hosts are worked out again from the bundled rules that
+ * stay on and the rules the update adds.
+ */
+async function enabledThreatHosts(enabled: readonly string[], update: UpdatePayload | null): Promise<Map<string, string[]>> {
+  const ids = SECURITY_RULESETS.filter((id) => enabled.includes(id));
+  const plan = networkPlan(enabled, update);
+  return new Map(
+    await Promise.all(
+      ids.map(async (id) => {
+        if (!plan.applied.includes(id)) return [id, await hostsOf(id)] as const;
+        const off = new Set(plan.disabled[id] ?? []);
+        const added = plan.rules.filter((r) => plan.origins[r.id]?.[0] === id);
+        const rules = [...(await rulesOf(id)).filter((r) => !off.has(r.id)), ...(added as DnrRule[])];
+        return [id, blockedHosts(rules)] as const;
+      }),
+    ),
+  );
+}
+
+/** Warning rules for the security lists among the `enabled` rulesets, with the filter update in effect. */
+export async function syncThreatRules(enabled: readonly string[], update: UpdatePayload | null): Promise<void> {
+  const hosts = [...new Set([...(await enabledThreatHosts(enabled, update)).values()].flat())].sort();
   const next = threatRules(hosts);
   const dnr = browser.declarativeNetRequest;
   const current = (await dnr.getDynamicRules()).filter((r) => isThreatRule(r.id));
@@ -144,7 +177,7 @@ export function startThreatWarnings(): void {
     void (async (): Promise<ThreatLookup | boolean> => {
       if (!hostname) return msg.type === 'threat:lookup' ? { lists: [] } : false;
       const engine = await kv.get<EngineStatus | null>(ENGINE_KEY, null);
-      const reported = [...(await enabledThreatHosts(engine?.enabled ?? []))].flatMap(([id, hosts]) => {
+      const reported = [...(await enabledThreatHosts(engine?.enabled ?? [], await activeUpdate()))].flatMap(([id, hosts]) => {
         const host = matchesHost(hostname, new Set(hosts));
         return host ? [{ id, host }] : [];
       });

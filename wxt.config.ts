@@ -1,6 +1,6 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { CATALOG } from './src/lists/catalog';
@@ -21,10 +21,20 @@ function ruleResources() {
   }));
 }
 
+// Filter updates between releases (`src/engine/updates.ts`): where the signed
+// files are published and the public key they must verify against. Both can be
+// overridden at build time; the end-to-end tests build a copy that trusts a
+// throwaway key and a local server.
+const UPDATE_URL = process.env.VELUM_UPDATE_URL ?? 'https://noname-wq.github.io/Velum/updates/v1/';
+const UPDATE_PUBLIC_KEY =
+  process.env.VELUM_UPDATE_PUBLIC_KEY ??
+  (existsSync('keys/filter-updates.pub') ? readFileSync('keys/filter-updates.pub', 'utf8').trim() : '');
+
 // https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
   srcDir: '.',
+  ...(process.env.VELUM_OUT_DIR ? { outDir: process.env.VELUM_OUT_DIR } : {}),
   hooks: {
     // Cookie auto-reject rules (DuckDuckGo Autoconsent, MPL-2.0) ship with the
     // extension and are read by the background; nothing is fetched at runtime.
@@ -51,7 +61,11 @@ export default defineConfig({
   },
   vite: () => ({
     plugins: [tailwindcss()],
-    define: { __VELUM_VERSION__: JSON.stringify(pkg.version) },
+    define: {
+      __VELUM_VERSION__: JSON.stringify(pkg.version),
+      __VELUM_UPDATE_URL__: JSON.stringify(UPDATE_URL),
+      __VELUM_UPDATE_KEY__: JSON.stringify(UPDATE_PUBLIC_KEY),
+    },
   }),
   manifest: ({ browser }) => ({
     name: 'Velum',
@@ -67,6 +81,8 @@ export default defineConfig({
       'declarativeNetRequestFeedback',
       // Leak hardening: hyperlink auditing and the WebRTC IP handling policy (`src/engine/leaks.ts`).
       'privacy',
+      // The daily check for signed filter updates (`src/engine/updates.ts`).
+      'alarms',
     ],
     host_permissions: ['<all_urls>'],
     options_ui: { page: 'dashboard.html', open_in_tab: true },
@@ -91,6 +107,7 @@ export default defineConfig({
             },
           },
         }
-      : { minimum_chrome_version: '123' }),
+      // 137: Ed25519 in WebCrypto, which verifies filter updates.
+      : { minimum_chrome_version: '137' }),
   }),
 });

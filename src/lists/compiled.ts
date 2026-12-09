@@ -42,6 +42,11 @@ export interface CompiledList {
 
 export interface CompiledIndex {
   builtAt: number;
+  /**
+   * Hash of the generated files bundled with this build; filter updates are
+   * published per build id (empty before lists are compiled).
+   */
+  buildId?: string;
   lists: CompiledList[];
 }
 

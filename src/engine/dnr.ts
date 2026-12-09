@@ -9,7 +9,8 @@
  *   10..29         — clean links: tracking-parameter removal (`privacy.ts`)
  *   30..49         — link unwrapping: tracking redirectors and AMP (`privacy.ts`)
  *   50..59         — malicious-site warning: dangerous hosts → `warning.html` (`threats.ts`)
- *   1000..29999    — reserved: user rules and hot-fix rules
+ *   1000..9999     — filter updates: list rules added or changed since the release (`updates.ts`)
+ *   10000..29999   — reserved: the user's own filters
  *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
  *
  * Session rules (cleared when the browser quits) hold the temporary
@@ -20,6 +21,8 @@
 import { browser } from 'wxt/browser';
 import { emptyCounts, tally, type MatchCounts } from './categories';
 import type { HostScope } from '../storage/settings';
+import { isUpdateRule } from './updates-core';
+import { updateRuleOrigins } from './updates-data';
 
 export const PAUSED_SITES_RULE_ID = 1;
 export const STRICT_RULE_ID = 2;
@@ -143,15 +146,22 @@ export const isLevelRule = (rulesetId: string, ruleId: number) =>
 /** Requests blocked in a tab since `since` (ms epoch). */
 export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {
   try {
-    const { rulesMatchedInfo } = await browser.declarativeNetRequest.getMatchedRules({
-      tabId,
-      minTimeStamp: since,
-    });
+    const [{ rulesMatchedInfo }, origins] = await Promise.all([
+      browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
+      updateRuleOrigins(),
+    ]);
     return tally(
       rulesMatchedInfo
+        // Filter-update rules count for the list they came from.
+        .map((m) => ({
+          rulesetId:
+            m.rule.rulesetId === '_dynamic' && isUpdateRule(m.rule.ruleId)
+              ? (origins[m.rule.ruleId]?.[0] ?? m.rule.rulesetId)
+              : m.rule.rulesetId,
+          ruleId: m.rule.ruleId,
+        }))
         // Velum's own allow rules (pause, exceptions, tests) are not blocks; its level rules are.
-        .filter((m) => !m.rule.rulesetId.startsWith('_') || isLevelRule(m.rule.rulesetId, m.rule.ruleId))
-        .map((m) => ({ rulesetId: m.rule.rulesetId })),
+        .filter((m) => !m.rulesetId.startsWith('_') || isLevelRule(m.rulesetId, m.ruleId)),
     );
   } catch {
     return emptyCounts();

@@ -8,7 +8,7 @@
 
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-5b45d6)](LICENSE)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-5b45d6)
-![Chromium](https://img.shields.io/badge/Chromium-123%2B-4a2fc4)
+![Chromium](https://img.shields.io/badge/Chromium-137%2B-4a2fc4)
 ![Firefox](https://img.shields.io/badge/Firefox-128%2B-4a2fc4)
 ![Status](https://img.shields.io/badge/status-alpha-orange)
 
@@ -77,6 +77,10 @@ site in one click and choose how strict each site should be, without learning fi
   and list behind each block, replacement or exception, plus what Velum does on the page itself:
   the hiding rules that match elements (with how many, the filter and its list) and the scriptlets
   that run, in the page and its frames. It lives in memory only and is cleared when the tab closes.
+- **Filter updates between releases.** Once a day Velum fetches a small signed file with the list
+  changes since its release and applies it only after checking the Ed25519 signature: new and
+  changed network rules as dynamic rules, element-hiding and scriptlet data in place. Scriptlet code
+  always comes from the package. The download carries no identifiers; switch it off in Settings.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -142,6 +146,16 @@ npm run test:e2e       # end-to-end tests in real Chromium (Playwright; run `npm
 | `npm run screenshots` | Regenerate the images in `docs/screenshots` |
 | `npm run dev:firefox` · `build:firefox` | Firefox variants |
 | `npm run zip` | Store-ready archive |
+| `npx tsx scripts/updates.ts keygen` | Create the filter-update signing key pair (the private key is written outside the repository) |
+| `npx tsx scripts/updates.ts snapshot --out=<file>` | Snapshot of the compiled lists, published with each release |
+| `npx tsx scripts/updates.ts diff --baseline=<file> --out=<dir>` | Signed update for a release, from the lists compiled now |
+
+**Releases and filter updates.** Pushing a `v*` tag runs `.github/workflows/release.yml`, which
+compiles the lists once and publishes the Chrome and Firefox packages together with
+`baseline.json.gz`, the snapshot filter updates are diffed against. `.github/workflows/filter-updates.yml`
+then publishes the signed update for the latest release to GitHub Pages every day. It needs
+**Settings → Pages → Source: GitHub Actions** and the private key from `keygen` as the repository
+secret `VELUM_UPDATE_KEY`; the matching public key is `keys/filter-updates.pub`.
 
 **Design preview.** Serve `.output/chrome-mv3` with any static server and open `popup.html` or
 `dashboard.html`. Outside the extension the UI switches to demo data and `localStorage`.
@@ -156,7 +170,10 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                            → cosmetic filters → public/cosmetic/*.css (static generic),
                              *.generic.json (lazy generic + site exceptions), *.json (per-site),
                              *.procedural.json (per-site procedural)
-                           → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables)
+                           → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables),
+                             public/scriptlets/lib/<scriptlet>.js (code-only runners for updates)
+                           → build id (a hash of every generated file)
+scripts/updates.ts         release snapshot + today's lists → diff → signed <buildId>.json
 entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
                            scriptlets, injects lazy generic CSS for the classes and ids pages
                            report, per-site CSS and procedural filters on navigation,
@@ -180,7 +197,8 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            element zapper (selector candidates, the user's hiding rules),
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),
-                           malicious-site warning (security-list hosts → warning page)
+                           malicious-site warning (security-list hosts → warning page),
+                           filter updates (signature check, validation, rule budget, rollback)
 src/ui                     design tokens and shared Svelte components
 ```
 
@@ -244,6 +262,25 @@ in a frame where auto-reject runs, the Cookie notices list’s hiding (site-spec
 auto-reject has answered the banner (or found none, after about two seconds), because a hidden
 banner cannot be answered.
 
+**How filter updates work.** Every build carries a build id, a hash of the compiled lists it
+bundles. A release publishes a snapshot of those lists next to its packages. Once a day, a scheduled
+workflow compiles the current upstream lists with that release's compiler, diffs them against the
+snapshot and publishes the result on GitHub Pages as one file, `updates/v1/<buildId>.json`, signed
+with an Ed25519 key that exists only as a CI secret. The extension checks once a day (and on “Check
+now” under Filter lists), verifies the signature with the public key bundled in the package and
+validates every field before anything changes; a file that fails either check is ignored. Network
+changes are applied per list, all or nothing, within a budget of 5,000 dynamic rules (at most 100
+regex and 1,000 redirect or header rules) and 4,000 bundled rules switched off, which leaves the
+rest of Chromium's limits for Velum's own rules and the user's filters. Bundled rules that changed
+are switched off with `updateStaticRules` and their replacements added as dynamic rules; a merged
+`requestDomains` rule that only gains domains stays on, and just the new domains are added.
+Element-hiding changes patch the site-specific, procedural and lazy generic selectors. Scriptlet
+changes are data: on a site whose calls changed, the list's registered scripts leave the site out
+and the background injects the calls through code-only runners bundled with the package. Updated
+security-list hosts also update the dangerous-site warning. An older file is never applied over a
+newer one, the update is dropped when a new version installs, and everything is rolled back when
+updates are switched off or the browser rejects a rule.
+
 **How the element zapper works.** From the popup, Velum injects the zapper into the page’s top
 frame. A transparent pane covers the page and takes the pointer, so the page receives no clicks; the
 element under the pointer is found with `elementsFromPoint`. For the picked element the zapper
@@ -285,6 +322,10 @@ level, but not while Velum is paused on the site.
   it was used on (not on other subdomains). Elements that appear only on hover cannot be picked.
 - Auto-reject can be turned off for a site with “Fix this site” or switched back on under Sites;
   the popup has no per-site switch for it yet.
+- Filter updates leave some changes for the next release: generic selectors removed from the
+  static stylesheet, scriptlets on `name.*` sites or on every site, and list-wide `$generichide` /
+  `$elemhide` sites. On a site whose scriptlets an update changed, that list's scriptlets are
+  injected when the navigation commits instead of being registered for `document_start`.
 
 See the [roadmap](docs/ROADMAP.md) for what comes next.
 

@@ -65,6 +65,8 @@ export interface GlobalSettings {
   blockPings: boolean;
   /** Limit WebRTC to the proxied interface, so it cannot reveal the address behind a proxy. */
   webrtcProxyOnly: boolean;
+  /** Download signed filter updates between releases (`src/engine/updates.ts`). */
+  filterUpdates: boolean;
 }
 
 export interface SiteSettings {
@@ -107,6 +109,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   gpc: true,
   blockPings: true,
   webrtcProxyOnly: false,
+  filterUpdates: true,
 };
 
 export const DEFAULT_STATS: Stats = {

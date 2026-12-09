@@ -26,6 +26,8 @@ import {
   type RuleMatch,
   type TabLog,
 } from './request-log-core';
+import { isUpdateRule } from './updates-core';
+import { updateRuleOrigins } from './updates-data';
 
 const FLUSH_DELAY_MS = 400;
 /**
@@ -64,19 +66,28 @@ function loadDynamic(): Promise<Map<number, Rule>> {
 }
 
 async function resolveRules(matches: RuleMatch[]): Promise<(m: RuleMatch) => Rule | undefined> {
-  const ids = [...new Set(matches.map((m) => m.rulesetId))];
+  const ids = [...new Set(matches.map((m) => (m.update ? '_dynamic' : m.rulesetId)))];
   const tables = new Map(
     await Promise.all(
       ids.map(async (id) => [id, await (id.startsWith('_') ? loadDynamic() : loadRuleset(id))] as const),
     ),
   );
-  return (m) => tables.get(m.rulesetId)?.get(m.ruleId);
+  return (m) => tables.get(m.update ? '_dynamic' : m.rulesetId)?.get(m.ruleId);
 }
 
 async function matchedRules(tabId: number, since: number): Promise<RuleMatch[]> {
   try {
-    const { rulesMatchedInfo } = await browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since });
-    return rulesMatchedInfo.map((m) => ({ rulesetId: m.rule.rulesetId, ruleId: m.rule.ruleId, timeStamp: m.timeStamp }));
+    const [{ rulesMatchedInfo }, origins] = await Promise.all([
+      browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
+      updateRuleOrigins(),
+    ]);
+    return rulesMatchedInfo.map((m) => {
+      // Filter-update rules are named after the list they came from.
+      const origin = m.rule.rulesetId === '_dynamic' && isUpdateRule(m.rule.ruleId) ? origins[m.rule.ruleId]?.[0] : undefined;
+      return origin
+        ? { rulesetId: origin, ruleId: m.rule.ruleId, timeStamp: m.timeStamp, update: true as const }
+        : { rulesetId: m.rule.rulesetId, ruleId: m.rule.ruleId, timeStamp: m.timeStamp };
+    });
   } catch {
     return [];
   }

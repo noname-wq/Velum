@@ -109,9 +109,15 @@ no explanation of *why* something was blocked, and dated UX.
   sites and with the security lists
 
 ## v0.6: Always current, fully yours
-- **Filter updates between releases:** compiled list diffs published as signed static files and
-  applied as dynamic rules, cosmetic and scriptlet data; scriptlet code itself stays bundled.
-  Downloads carry no identifiers; the signature is checked before anything is applied
+- ✅ **Filter updates between releases:** a daily GitHub Actions job compiles the current lists,
+  diffs them against the latest release's snapshot and publishes one Ed25519-signed file per build
+  on GitHub Pages. Velum checks daily (and on “Check now”), verifies the signature with the bundled
+  public key and validates every field before applying anything: changed bundled rules are switched
+  off and their replacements added as dynamic rules, within a budget that leaves room for “My
+  filters”; element-hiding and scriptlet data are patched, and scriptlet calls run through code-only
+  runners bundled with the package. The request carries no identifiers. An older file never
+  replaces a newer one, and updates are dropped with each new release and rolled back completely
+  when switched off
 - **My filters:** a rule editor (highlighting, linting, test on the current page) and
   subscriptions to custom list URLs, within the dynamic-rule budget
 - **First-run setup:** choose a protection level, get regional lists suggested from the

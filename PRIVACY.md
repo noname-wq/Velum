@@ -6,8 +6,10 @@ Velum is built to protect your privacy, and it holds itself to the same standard
 
 ## Summary
 
-**Velum does not collect, transmit, sell or share any personal data.** It has no servers,
-no analytics and no accounts.
+**Velum does not collect, transmit, sell or share any personal data.** It has no analytics,
+no accounts and no servers that receive anything about you. The only request it makes on its own
+is a daily download of signed filter-list updates, which carries no identifiers and can be turned
+off (see [Filter updates](#filter-updates)).
 
 ## What stays on your device
 
@@ -18,6 +20,7 @@ Velum stores the following in your browser’s local extension storage so it can
 | Your settings (theme, default protection level, badge preference, cookie auto-reject) | Remember your choices |
 | Sites you paused or customised, exceptions made with “Fix this site” (including sites where cookie auto-reject is off), and the selectors of elements you hid with the element zapper | Apply per-site behaviour |
 | Enabled filter lists | Decide which rules are active |
+| The filter update in effect and the time of the last check | Apply list changes published since the release |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
 
 This data never leaves your browser. Uninstalling Velum deletes it.
@@ -87,6 +90,25 @@ Both are browser-wide settings, so they also apply on sites where Velum is pause
 turn one off, Velum hands the setting back to the browser instead of changing it further. If your
 organisation or another extension controls a setting, Velum leaves it alone and says so in Settings.
 
+### Filter updates
+
+Filter lists change every day, so between releases Velum downloads the changes to its bundled lists
+once a day (and when you click “Check now” under Filter lists) from
+`https://noname-wq.github.io/Velum/updates/v1/`, a static file host (GitHub Pages). The request:
+
+- asks for one file named after the version of the lists bundled with your copy of Velum (the
+  build id), which every installation of that release shares;
+- sends no cookies, no referrer, no query string and no custom headers. Like any web server,
+  GitHub sees your IP address and the browser’s standard request headers; Velum has no access to
+  its logs;
+- is never combined with anything about you, your browsing or your settings.
+
+The file is signed. Velum checks the signature with a public key bundled in the extension and
+validates its contents before applying anything; a file that fails either check is ignored. Updates
+contain filter rules and element-hiding and scriptlet data only, never program code. Turn
+**Update filters between releases** off in Settings to stop the downloads; the update in effect is
+then removed and the lists bundled with the release are used.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
@@ -98,6 +120,7 @@ organisation or another extension controls a setting, Velum leaves it alone and 
 | `webRequest` | Observe (never modify or block) requests to build the request log described above |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
 | `storage` | Save the settings listed above |
+| `alarms` | Check for filter updates once a day (only while filter updates are on) |
 
 Velum never reads page content for any purpose other than applying filters (for example,
 matching an element’s text against a filter that hides “Sponsored” posts), and never sends it
@@ -111,9 +134,11 @@ files are served from a per-session address, so websites cannot use them to dete
 
 ## Network requests made by Velum
 
-None at runtime. Filter lists and cookie-banner rules are downloaded when the extension is
-**built** and ship inside the package. Pages linked from the dashboard (for example, a filter list’s homepage) open only when
-you click them.
+Filter lists and cookie-banner rules are downloaded when the extension is **built** and ship
+inside the package. At runtime Velum makes one kind of request on its own: the daily check for
+signed filter updates described under [Filter updates](#filter-updates), which you can turn off.
+Cookie-banner rules are never downloaded at runtime. Pages linked from the dashboard (for example,
+a filter list’s homepage) open only when you click them.
 
 ## Changes
 

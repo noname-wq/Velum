@@ -162,6 +162,16 @@
   <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
+        <div class="text-[14px] font-medium">Update filters between releases</div>
+        <div class="text-[13px] text-muted">
+          Checks once a day for signed list updates and applies them only after the signature checks out. The
+          download carries no identifiers. Off: lists change only with new versions of Velum.
+        </div>
+      </div>
+      <Toggle label="Update filters between releases" checked={s.filterUpdates} onchange={(v) => save({ filterUpdates: v })} />
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
         <div class="text-[14px] font-medium">Show count on toolbar icon</div>
         <div class="text-[13px] text-muted">Number of requests blocked on the current page.</div>
       </div>

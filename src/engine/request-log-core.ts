@@ -28,6 +28,11 @@ export interface RuleRef {
   domain?: string;
   /** The rule could not be confirmed against the URL; paired by time only. */
   approximate?: true;
+  /**
+   * A filter-update rule: `rulesetId` names the list it came from and `ruleId`
+   * is its dynamic rule id.
+   */
+  update?: true;
 }
 
 export interface LogEntry {
@@ -61,6 +66,8 @@ export interface RuleMatch {
   rulesetId: string;
   ruleId: number;
   timeStamp: number;
+  /** See `RuleRef.update`. */
+  update?: true;
 }
 
 /** Most entries kept per tab; older ones are dropped first. */
@@ -187,6 +194,7 @@ export function attribute(
       at: best.m.timeStamp,
       ...(domain && (best.rule?.condition.requestDomains?.length ?? 0) > 1 ? { domain } : {}),
       ...(best.exact ? {} : { approximate: true as const }),
+      ...(best.m.update ? { update: true as const } : {}),
     };
     assigned++;
   }

@@ -20,14 +20,13 @@ import {
   staticGenericSelectors,
   type SourcedSelector,
 } from './cosmetic';
-import { scriptletFilesFor } from './scriptlets';
+import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
 import { pageScopes, webHostname } from './scopes';
 import {
   addHidingHit,
   addScriptletHit,
   hidingFilter,
   MAX_FRAMES,
-  parseScriptletTable,
   scriptletCallsFor,
   scriptletFilter,
   sortHiding,
@@ -36,25 +35,12 @@ import {
   type HidingKind,
   type PageActivity,
   type ScriptletHit,
-  type ScriptletTable,
   type ActivityProbe,
 } from './page-activity-core';
 
 type Probe = { __velumActivity?: ActivityProbe };
 
-const tables = new Map<string, Promise<ScriptletTable | null>>();
-
-function loadTable(file: string): Promise<ScriptletTable | null> {
-  let p = tables.get(file);
-  if (!p) {
-    p = fetch(browser.runtime.getURL(`/${file}` as '/'))
-      .then((r) => r.text())
-      .then(parseScriptletTable)
-      .catch(() => null);
-    tables.set(file, p);
-  }
-  return p;
-}
+const loadTable = loadScriptletTable;
 
 async function probe<T>(tabId: number, frameId: number, func: (...args: never[]) => T, args: unknown[] = []): Promise<T | null> {
   try {
@@ -118,6 +104,11 @@ async function frameScriptlets(host: string, enabled: string[]) {
       const [name, ...args] = call;
       out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
     }
+  }
+  // Sites a filter update changed: the calls the background injects itself.
+  for (const { rulesetId, call, host: key } of await updatedScriptletCalls(host, enabled)) {
+    const [name, ...args] = call;
+    out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
   }
   return out;
 }

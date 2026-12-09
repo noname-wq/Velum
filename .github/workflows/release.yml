@@ -1,0 +1,37 @@
+# Builds a release from a version tag: the store packages and the snapshot of
+# the compiled lists that filter updates are diffed against
+# (`scripts/updates.ts`). The packages and the snapshot come from the same
+# compile, so they share one build id.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Compile filter lists
+        run: npm run lists:refresh
+      - name: Snapshot the compiled lists
+        run: npx tsx scripts/updates.ts snapshot --out=release/baseline.json.gz
+      - name: Build the packages (from the lists compiled above)
+        run: |
+          npx wxt zip
+          npx wxt zip -b firefox
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Velum $GITHUB_REF_NAME" --generate-notes \
+            .output/*.zip release/baseline.json.gz

@@ -10,7 +10,9 @@ import {
   isGenericMessage,
   syncGenericCosmetics,
 } from '@/src/engine/cosmetic';
-import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
+import { injectEntityScriptlets, injectUpdatedScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
+import { currentUpdate, scheduleUpdateChecks, startFilterUpdates, syncUpdateRules } from '@/src/engine/updates';
+import { UPDATE_KEY } from '@/src/engine/updates-data';
 import { startRequestLog } from '@/src/engine/request-log';
 import { startFixFlow } from '@/src/engine/fix';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
@@ -74,10 +76,14 @@ export default defineBackground(() => {
   async function syncEngine() {
     const [settings, sites] = await Promise.all([getSettings(), getSites()]);
     const engine = await syncRulesets();
+    // A stored filter update applies to this build only, and only while updates are on.
+    const update = await currentUpdate(settings.filterUpdates);
     // Content scripts depend only on the enabled rulesets; don't hold them up behind the rules below.
     void scheduleContentScripts();
     await Promise.all([
-      syncThreatRules(engine.enabled),
+      syncUpdateRules(engine.enabled, update),
+      scheduleUpdateChecks(settings.filterUpdates),
+      syncThreatRules(engine.enabled, update),
       syncPausedSites(pausedHosts(sites)),
       syncSiteExceptions(siteAllowances(sites)),
       syncLevels(levelScopes(sites, settings)),
@@ -127,7 +133,15 @@ export default defineBackground(() => {
 
   kv.watch((changes) => {
     // Settings hold the default protection level, which shapes rules and content scripts.
-    if (KEYS.sites in changes || KEYS.lists in changes || KEYS.settings in changes) enqueue('sync', syncEngine);
+    if (KEYS.sites in changes || KEYS.lists in changes || KEYS.settings in changes || UPDATE_KEY in changes) {
+      enqueue('sync', syncEngine);
+    }
+  });
+
+  // ── Filter updates between releases (daily check, “Check now”) ────────────
+  startFilterUpdates((job) => {
+    enqueue('filter updates', job);
+    return queue;
   });
 
   // ── Request log (per-tab timeline, session storage only) ──────────────────
@@ -183,6 +197,7 @@ export default defineBackground(() => {
       const hiding = rejectRules ? engine.enabled.filter((id) => !CONSENT_RULESETS.includes(id)) : engine.enabled;
       await Promise.all([
         scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled) : null,
+        scriptlets ? injectUpdatedScriptlets(frame, hostname, engine.enabled) : null,
         cosmetics ? injectSpecific(frame, hostname, hiding) : null,
         cosmetics ? injectProcedural(frame, hostname, hiding) : null,
       ]);

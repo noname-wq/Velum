@@ -11,6 +11,7 @@ import { GPC_RULE_ID, isCleanLinksRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
 import { categorize, type Category } from './categories';
 import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
+import { updateRuleOrigins } from './updates-data';
 
 export interface LoggedTab {
   tabId: number;
@@ -99,6 +100,12 @@ export interface RuleInfo {
 }
 
 export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
+  if (rule.update) {
+    const [, source] = (isExtension ? await updateRuleOrigins() : {})[rule.ruleId] ?? [];
+    const filter = filterText(source, rule);
+    const list = describeList(rule.rulesetId);
+    return { ...(filter ? { filter } : {}), ...list, list: `${list.list} (filter update)` };
+  }
   if (rule.rulesetId === '_session')
     return isThreatBypassRule(rule.ruleId)
       ? { list: 'You chose to open this dangerous site', category: 'security' }

@@ -15,7 +15,12 @@
  *   injectImmediately: true })` when a matching navigation commits. That is
  *   usually, but not always, before the page's first script.
  *
- * Sites outside the scope (paused, Relaxed level, turned off) are excluded in both paths. Registrations are session-scoped
+ * - Sites whose calls a filter update changed (exact hosts and their
+ *   subdomains): the list's registered scripts leave them out, and the calls,
+ *   with the update applied, are injected on navigation commit through the
+ *   bundled code-only runners (`scriptlets/lib/<fn>.js`). Updates carry data only.
+ *
+ * Sites outside the scope (paused, Relaxed level, turned off) are excluded in all paths. Registrations are session-scoped
  * (re-created on browser startup) because persisting their match patterns
  * makes each change take seconds.
  */
@@ -24,6 +29,9 @@ import type { ScriptPublicPath } from 'wxt/utils/inject-script';
 import { COMPILED, type CompiledList, type ScriptletRegistration } from '../lists/compiled';
 import type { HostScope } from '../storage/settings';
 import { excludePatterns, hostCandidates, hostMatchPatterns, injectionTarget, matchesAny, type FrameTarget } from './cosmetic';
+import { parseScriptletTable, type ScriptletCall, type ScriptletTable } from './page-activity-core';
+import { patchedHostFor, patchedHostsFor, patchedScriptletCalls, patchedScriptletHosts, type ScriptletPatch } from './updates-core';
+import { activeUpdate } from './updates-data';
 
 export { hostMatchPatterns };
 
@@ -44,6 +52,41 @@ function loadManifest(rulesetId: string): Promise<ScriptletRegistration[]> {
 
 function listsWithScriptlets(enabledRulesets: string[]): CompiledList[] {
   return COMPILED.lists.filter((l) => enabledRulesets.includes(l.rulesetId) && l.scriptletFiles > 0);
+}
+
+/** rulesetId → scriptlet changes of the filter update in effect. */
+async function scriptletPatches(): Promise<Map<string, ScriptletPatch>> {
+  const update = await activeUpdate();
+  const out = new Map<string, ScriptletPatch>();
+  for (const [id, patch] of Object.entries(update?.lists ?? {})) {
+    if (patch.scriptlets && Object.keys(patch.scriptlets).length) out.set(id, patch.scriptlets);
+  }
+  return out;
+}
+
+const tables = new Map<string, Promise<ScriptletTable | null>>();
+
+/** The call table of a generated file, read from its JSON data lines (never run). */
+export function loadScriptletTable(file: string): Promise<ScriptletTable | null> {
+  let p = tables.get(file);
+  if (!p) {
+    p = fetch(browser.runtime.getURL(`/${file}` as '/'))
+      .then((r) => r.text())
+      .then(parseScriptletTable)
+      .catch(() => null);
+    tables.set(file, p);
+  }
+  return p;
+}
+
+let runnerIndex: Promise<Record<string, string>> | null = null;
+
+/** Scriptlet name → implementation with a bundled runner (`scriptlets/lib/index.json`). */
+export function loadRunnerIndex(): Promise<Record<string, string>> {
+  runnerIndex ??= fetch(browser.runtime.getURL('/scriptlets/lib/index.json' as '/'))
+    .then((r) => r.json() as Promise<Record<string, string>>)
+    .catch(() => ({}));
+  return runnerIndex;
 }
 
 /**
@@ -87,17 +130,21 @@ export async function scriptletRegistrations(
   scope: HostScope,
 ): Promise<Browser.scripting.RegisteredContentScript[]> {
   const out: Browser.scripting.RegisteredContentScript[] = [];
+  const patches = await scriptletPatches();
   for (const list of listsWithScriptlets(enabledRulesets)) {
+    const patched = patchedScriptletHosts(patches.get(list.rulesetId));
     for (const reg of await loadManifest(list.rulesetId)) {
       const matches = scope.all
         ? reg.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(reg.hosts)
         : hostMatchPatterns(overlapHosts(reg, scope.hosts));
       if (!matches.length) continue;
+      // Sites a filter update changed get this list's calls from `injectUpdatedScriptlets`.
+      const updated = reg.all ? [] : patchedHostsFor(reg.hosts, patched);
       out.push({
         id: `${idPrefix()}${reg.file}`,
         js: [reg.file],
         matches,
-        excludeMatches: scope.all ? excludePatterns(relevantPaused(reg, scope.hosts)) : [],
+        excludeMatches: excludePatterns([...(scope.all ? relevantPaused(reg, scope.hosts) : []), ...updated]),
         allFrames: true,
         runAt: 'document_start',
         world: 'MAIN',
@@ -153,7 +200,10 @@ export async function entityScriptlets(hostname: string, enabledRulesets: string
   const entities = candidates.filter((c) => c.endsWith('.*'));
   if (!entities.length) return [];
   const files: string[] = [];
+  const patches = await scriptletPatches();
   for (const list of listsWithScriptlets(enabledRulesets)) {
+    // On sites a filter update changed, `injectUpdatedScriptlets` runs the list's calls.
+    if (patchedHostFor(hostname, patchedScriptletHosts(patches.get(list.rulesetId)))) continue;
     for (const reg of await loadManifest(list.rulesetId)) {
       if (!reg.entities.length || !reg.entities.some((e) => entities.includes(e))) continue;
       if (reg.hosts.length && matchesAny(hostname, new Set(reg.hosts))) continue;
@@ -193,12 +243,91 @@ export async function scriptletFilesFor(
 ): Promise<{ rulesetId: string; file: string }[]> {
   const candidates = hostCandidates(hostname);
   const out: { rulesetId: string; file: string }[] = [];
+  const patches = await scriptletPatches();
   for (const list of listsWithScriptlets(enabledRulesets)) {
+    const updated = !!patchedHostFor(hostname, patchedScriptletHosts(patches.get(list.rulesetId)));
     for (const reg of await loadManifest(list.rulesetId)) {
+      if (updated && !reg.all) continue; // see `updatedScriptletCalls`
       if (reg.all || reg.hosts.some((h) => candidates.includes(h)) || reg.entities.some((e) => candidates.includes(e))) {
         out.push({ rulesetId: list.rulesetId, file: reg.file });
       }
     }
   }
   return out;
+}
+
+// ── Filter updates ──────────────────────────────────────────────────────────
+
+/**
+ * Site calls that run on `hostname` for lists whose scriptlets a filter update
+ * changed there: the bundled calls of the list's files minus removed ones,
+ * plus added ones. Generic calls stay with their registered script.
+ */
+export async function updatedScriptletCalls(
+  hostname: string,
+  enabledRulesets: string[],
+): Promise<{ rulesetId: string; call: ScriptletCall; host: string }[]> {
+  const patches = await scriptletPatches();
+  if (!patches.size) return [];
+  const candidates = hostCandidates(hostname);
+  const out: { rulesetId: string; call: ScriptletCall; host: string }[] = [];
+  for (const list of COMPILED.lists) {
+    const patch = patches.get(list.rulesetId);
+    if (!patch || !enabledRulesets.includes(list.rulesetId)) continue;
+    if (!patchedHostFor(hostname, patchedScriptletHosts(patch))) continue;
+    const files = list.scriptletFiles
+      ? (await loadManifest(list.rulesetId)).filter(
+          (reg) => !reg.all && (reg.hosts.some((h) => candidates.includes(h)) || reg.entities.some((e) => candidates.includes(e))),
+        )
+      : [];
+    const loaded = (await Promise.all(files.map((reg) => loadScriptletTable(reg.file)))).filter((t): t is ScriptletTable => !!t);
+    for (const c of patchedScriptletCalls(hostname, loaded, patch)) out.push({ rulesetId: list.rulesetId, ...c });
+  }
+  return out;
+}
+
+/** Runs the calls of `updatedScriptletCalls` in a frame, through the bundled runners. */
+export async function injectUpdatedScriptlets(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {
+  const calls = await updatedScriptletCalls(hostname, enabledRulesets);
+  if (!calls.length) return;
+  const index = await loadRunnerIndex();
+  const batches: Record<string, ScriptletCall[]> = {};
+  const seen = new Set<string>();
+  for (const { call } of calls) {
+    const fn = index[call[0]];
+    const key = JSON.stringify(call);
+    if (!fn || seen.has(key)) continue;
+    seen.add(key);
+    (batches[fn] ??= []).push(call);
+  }
+  const fns = Object.keys(batches);
+  if (!fns.length) return;
+  const target = injectionTarget(frame);
+  try {
+    await browser.scripting.executeScript({
+      target,
+      files: fns.map((fn) => `/scriptlets/lib/${fn}.js`) as ScriptPublicPath[],
+      world: 'MAIN',
+      injectImmediately: true,
+    });
+    await browser.scripting.executeScript({
+      target,
+      world: 'MAIN',
+      injectImmediately: true,
+      args: [batches, hostname],
+      func: (b: Record<string, string[][]>, host: string) => {
+        const g = globalThis as { __velumScriptlets?: Record<string, (calls: string[][], host: string) => void> };
+        const reg = g.__velumScriptlets;
+        try {
+          delete g.__velumScriptlets;
+        } catch {
+          /* not configurable: leave it */
+        }
+        if (!reg) return;
+        for (const fn of Object.keys(b)) reg[fn]?.(b[fn]!, host);
+      },
+    });
+  } catch {
+    /* frame gone or restricted page */
+  }
 }
