@@ -14,6 +14,7 @@ import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets'
 import { startRequestLog } from '@/src/engine/request-log';
 import { startFixFlow, testExclusions } from '@/src/engine/fix';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
+import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { CONSENT_RULESETS } from '@/src/lists/catalog';
 import {
   atLeast,
@@ -156,6 +157,9 @@ export default defineBackground(() => {
   // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
   startFixFlow(scheduleContentScripts);
 
+  // ── Element zapper (the user's own hiding rules, per site) ────────────────
+  startZapper();
+
   // ── Cookie banners: automatic “reject all”, then hide ─────────────────────
   // Once auto-reject is done with a frame, apply the cookie-notice hiding held back for it.
   startAutoReject((frame, url) => {
@@ -185,6 +189,8 @@ export default defineBackground(() => {
       ]);
       const scope = await pageScopes(sites, settings);
       const frame = { tabId, frameId, documentId };
+      // The user picked these in the top frame of this host; they apply there only.
+      if (frameId === 0) void injectUserHiding(frame, hostname);
       const rejectRules = await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, url);
       if (rejectRules) void injectAutoReject(frame, rejectRules);
       if (!engine?.enabled.length) return;

@@ -16,7 +16,7 @@ Velum stores the following in your browser’s local extension storage so it can
 | Data | Purpose |
 | --- | --- |
 | Your settings (theme, default protection level, badge preference, cookie auto-reject) | Remember your choices |
-| Sites you paused or customised, and exceptions made with “Fix this site” (including sites where cookie auto-reject is off) | Apply per-site behaviour |
+| Sites you paused or customised, exceptions made with “Fix this site” (including sites where cookie auto-reject is off), and the selectors of elements you hid with the element zapper | Apply per-site behaviour |
 | Enabled filter lists | Decide which rules are active |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
 

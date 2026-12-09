@@ -72,7 +72,11 @@ no explanation of *why* something was blocked, and dated UX.
   ever rejects), injected with only the rules that can apply to each frame, then hidden by the
   Cookie notices list, whose site-specific hiding waits until auto-reject has answered. Off on
   Relaxed and paused sites; a global switch, a per-site switch and a “Fix this site” suspect
-- **Element zapper:** point-and-hide with a selector-precision slider and undo history
+- ✅ **Element zapper:** point-and-hide from the popup. A pane over the page takes the pointer (the
+  page sees no clicks), a precision slider runs from a broad selector to one that matches only the
+  picked element with every match outlined, “Wider” selects the enclosing element, and generated
+  class names are skipped. Hides apply at once, can be undone while picking (Ctrl+Z) and later under
+  Sites, and are stored per host as user-origin hiding at every level except paused
 - **Request log, part 2:** cosmetic and scriptlet activity per page
 
 ## v0.5: Polish and reach

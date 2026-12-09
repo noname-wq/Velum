@@ -69,6 +69,8 @@ export interface SiteSettings {
   scriptlets?: false;
   /** false = cookie banners are not rejected automatically on this site. */
   autoReject?: false;
+  /** Selectors of elements the user hid on this site with the element zapper. */
+  hide?: string[];
 }
 
 export interface Stats {
@@ -122,6 +124,7 @@ export async function updateSite(hostname: string, patch: Partial<SiteSettings>)
   const next: SiteSettings = { enabled: true, ...sites[hostname], ...patch };
   // Keep storage lean: drop empty and default-valued fields, then default entries.
   if (!next.allow?.length) delete next.allow;
+  if (!next.hide?.length) delete next.hide;
   if (next.cosmetics !== false) delete next.cosmetics;
   if (next.scriptlets !== false) delete next.scriptlets;
   if (next.autoReject !== false) delete next.autoReject;
@@ -137,7 +140,20 @@ export async function getStats(): Promise<Stats> {
 
 /** A site entry that changes nothing. */
 export function isDefaultSite(s: SiteSettings): boolean {
-  return s.enabled && s.profile === undefined && !hasExceptions(s);
+  return s.enabled && s.profile === undefined && !hasExceptions(s) && !hasUserHiding(s);
+}
+
+/** Whether the user hid elements on a site with the element zapper. */
+export const hasUserHiding = (s: SiteSettings) => !!s.hide?.length;
+
+/**
+ * The user's own hiding rules for a page on `hostname` (exact host, as picked).
+ * They apply at every protection level, since the user asked for them, but
+ * not while Velum is paused on the site.
+ */
+export function userHidingFor(sites: Record<string, SiteSettings>, hostname: string): string[] {
+  const site = sites[hostname];
+  return site?.enabled ? (site.hide ?? []) : [];
 }
 
 /** Whether a site has exceptions made with “Fix this site” or switched off by the user. */

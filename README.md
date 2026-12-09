@@ -53,6 +53,10 @@ site in one click and choose how strict each site should be, without learning fi
 - **Fix this site.** When a page breaks, Velum reloads it a few times with parts of its protection
   switched off, asks whether it works, and narrows the cause down to one blocked host, element
   hiding, scriptlets or cookie auto-reject. The fix is an exception for that site only, which you can undo any time.
+- **Element zapper.** Point at anything on a page and hide it. A precision slider moves from a
+  broad selector (every matching ad slot) to one that matches only the element you picked, with
+  the matches outlined live; “Wider” selects the enclosing element. Each hide can be undone while
+  the zapper is open, and later under Sites. The page never sees your clicks while you pick.
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
   and list behind each block, replacement or exception. It lives in memory only and is cleared when
   the tab closes.
@@ -145,12 +149,14 @@ entrypoints/generic.ts     reports the classes and ids a frame uses (lazy generi
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
 entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injected with the rules that
                            can apply to the frame
-entrypoints/popup          per-site controls, live counters, “Fix this site”
+entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
+entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, filter lists, sites, request log, settings
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution),
-                           “Fix this site” (bisection, test and site exceptions)
+                           “Fix this site” (bisection, test and site exceptions),
+                           element zapper (selector candidates, the user's hiding rules)
 src/ui                     design tokens and shared Svelte components
 ```
 
@@ -205,6 +211,17 @@ in a frame where auto-reject runs, the Cookie notices list’s hiding (site-spec
 auto-reject has answered the banner (or found none, after about two seconds), because a hidden
 banner cannot be answered.
 
+**How the element zapper works.** From the popup, Velum injects the zapper into the page’s top
+frame. A transparent pane covers the page and takes the pointer, so the page receives no clicks; the
+element under the pointer is found with `elementsFromPoint`. For the picked element the zapper
+builds candidate selectors (its stable classes, its id, the same scoped by its parent, and a
+structural path from the nearest ancestor with an id), skipping class names and ids that look
+generated (CSS-in-JS hashes, CSS-module suffixes, long numbers). It counts what each one matches,
+keeps the shortest selector for each count and orders them from broad to precise on the slider.
+A hidden selector is stored under the page’s host and applied at once, and on later visits when the
+page commits, as a user-origin stylesheet. These rules are yours, so they apply at every protection
+level, but not while Velum is paused on the site.
+
 ## Known limitations
 
 - About 6% of the lists’ scriptlet filters use scriptlets that the bundled library does not
@@ -228,6 +245,8 @@ banner cannot be answered.
   Choices already stored by a site are left as they are. A site’s own consent pop-up that appears
   later than about ten seconds after a consent platform is detected may be hidden instead of
   answered.
+- The element zapper works in the page’s top frame and applies its rules there, on the exact host
+  it was used on (not on other subdomains). Elements that appear only on hover cannot be picked.
 - Auto-reject can be turned off for a site with “Fix this site” or switched back on under Sites;
   the popup has no per-site switch for it yet.
 

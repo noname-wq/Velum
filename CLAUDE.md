@@ -32,7 +32,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `generic.ts`
   (unlisted content script registered with the generic CSS; reports class/id keys for lazy generic
   hiding), `procedural.ts` (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
-  (unlisted content script for cookie-banner “reject all”, injected on navigation commit)
+  (unlisted content script for cookie-banner “reject all”, injected on navigation commit), `zapper.ts`
+  (unlisted content script, the element zapper; injected into the top frame from the popup)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
@@ -40,7 +41,9 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
   `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI),
   “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup),
-  cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets)
+  cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
+  element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
+  `zapper-client.ts` popup)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
@@ -82,5 +85,9 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   auto-reject on settle).
 - Per-site switches and “Fix this site” suspect kinds share names (`cosmetics`, `scriptlets`,
   `autoReject`): keeping a found suspect sets that `SiteSettings` key to `false`.
+- Element zapper rules live in `SiteSettings.hide` (exact host, top frame only, at most 200 per site).
+  They apply at every level but not on paused sites (`userHidingFor`). The background accepts
+  `zap:add` / `zap:remove` only from top frames and only selectors that pass `isSafeSelector`
+  (no `{`, `}`, `;`, comments or at-rules), since it has no DOM to parse them.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.

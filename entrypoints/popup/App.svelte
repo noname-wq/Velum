@@ -24,6 +24,7 @@
   import { getPageCounts } from '@/src/engine/page-stats';
   import { emptyCounts } from '@/src/engine/categories';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
+  import { startZapper } from '@/src/engine/zapper-client';
 
   const COOKIE_LIST = 'adguard-cookies';
 
@@ -112,11 +113,20 @@
     title: string;
     caption: string;
     soon?: boolean;
+    disabled?: boolean;
     active?: boolean;
     run?: () => void;
   }
   const actions = $derived<Action[]>([
-    { icon: 'crosshair', title: 'Hide element', caption: 'Point & remove', soon: true },
+    {
+      icon: 'crosshair',
+      title: 'Hide element',
+      caption: enabled ? 'Point & remove' : 'Paused on this site',
+      disabled: !enabled,
+      run: async () => {
+        if (await startZapper(tab.id)) window.close();
+      },
+    },
     { icon: 'wrench', title: 'Fix this site', caption: 'Find what broke', run: () => (fixOpen = true) },
     { icon: 'activity', title: 'Request log', caption: 'See what loaded', run: () => openDashboard(tab.id !== null ? `logger?tab=${tab.id}` : 'logger') },
     {
@@ -240,19 +250,19 @@
       {#each actions as a (a.title)}
         <button
           type="button"
-          disabled={a.soon}
+          disabled={a.soon || a.disabled}
           onclick={a.run}
           class={[
             'group relative flex items-start gap-2.5 rounded-xl p-3 text-left ring-1 ring-inset transition-all',
             'disabled:cursor-default',
             a.active ? 'bg-brand-soft ring-brand/30' : 'bg-surface ring-line hover:ring-line-strong',
-            !a.soon && 'hover:-translate-y-px hover:shadow-card',
+            !a.soon && !a.disabled && 'hover:-translate-y-px hover:shadow-card',
           ]}
         >
-          <span class={['mt-0.5', a.active ? 'text-brand' : 'text-muted group-hover:text-fg', a.soon && 'opacity-50']}>
+          <span class={['mt-0.5', a.active ? 'text-brand' : 'text-muted group-hover:text-fg', (a.soon || a.disabled) && 'opacity-50']}>
             <Icon name={a.icon} size={17} />
           </span>
-          <span class={['min-w-0', a.soon && 'opacity-50']}>
+          <span class={['min-w-0', (a.soon || a.disabled) && 'opacity-50']}>
             <span class="block text-[13px] font-medium">{a.title}</span>
             <span class="block truncate text-[11.5px] text-muted">{a.soon ? 'Coming soon' : a.caption}</span>
           </span>
