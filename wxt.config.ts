@@ -1,8 +1,11 @@
 import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import path from 'node:path';
 import { CATALOG } from './src/lists/catalog';
 import type { CompiledIndex } from './src/lists/compiled';
+import { adaptRulesForFirefox } from './scripts/lib/firefox';
+import type { DnrRule } from './scripts/lib/optimize';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
@@ -20,6 +23,21 @@ function ruleResources() {
 export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
   srcDir: '.',
+  hooks: {
+    // Firefox rejects rules that use Chromium-only features; adapt the copies in its build.
+    'build:done': (wxt) => {
+      if (wxt.config.browser !== 'firefox') return;
+      const dir = path.join(wxt.config.outDir, 'rulesets');
+      let dropped = 0;
+      for (const file of readdirSync(dir).filter((f) => f.endsWith('.json'))) {
+        const full = path.join(dir, file);
+        const result = adaptRulesForFirefox(JSON.parse(readFileSync(full, 'utf8')) as DnrRule[]);
+        dropped += result.dropped;
+        writeFileSync(full, JSON.stringify(result.rules));
+      }
+      wxt.logger.info(`Firefox rulesets adapted (${dropped} Chromium-only rules left out)`);
+    },
+  },
   vite: () => ({
     plugins: [tailwindcss()],
     define: { __VELUM_VERSION__: JSON.stringify(pkg.version) },
