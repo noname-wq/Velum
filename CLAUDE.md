@@ -29,15 +29,19 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 
 ## Layout
-- `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `content/`
+- `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `procedural.ts`
+  (unlisted content script, injected only on sites with procedural filters)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
-- `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox)
+- `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic,
+  procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
-- `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets + cosmetic CSS/JSON),
-  `lib/` (preprocess, split, optimise), `screenshots.ts`
-- Generated, git-ignored: `public/rulesets/`, `public/cosmetic/`, `src/lists/generated/index.json`
-  (an empty index is created on `npm install` so the project type-checks before lists compile)
+- `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
+  scriptlet scripts, redirect resources), `lib/` (preprocess, split, optimise, scriptlets,
+  redirects), `screenshots.ts`
+- Generated, git-ignored: `public/rulesets/`, `public/cosmetic/`, `public/scriptlets/`,
+  `public/redirects/`, `src/lists/generated/index.json` (an empty index is created on
+  `npm install` so the project type-checks before lists compile)
 
 ## Conventions
 - All repo docs, comments and store texts are in English and professionally formatted
@@ -48,3 +52,6 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   once i18n lands (Phase 3).
 - Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components.
 - Popup must open fast: keep its bundle small, no heavy deps in `entrypoints/popup`.
+- Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
+  evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
+  persisting their match patterns makes every registration change take seconds.
