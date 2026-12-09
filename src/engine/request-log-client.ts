@@ -111,12 +111,16 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
               : 'Your rules';
     return { list, category: 'velum' };
   }
-  const list = CATALOG.find((l) => rulesetIdFor(l) === rule.rulesetId);
   const filter = filterText((await sources(rule.rulesetId))[rule.ruleId - 1], rule);
+  return { ...(filter ? { filter } : {}), ...describeList(rule.rulesetId) };
+}
+
+/** Name and category of the filter list behind a ruleset id. */
+export function describeList(rulesetId: string): Omit<RuleInfo, 'filter'> {
+  const list = CATALOG.find((l) => rulesetIdFor(l) === rulesetId);
   return {
-    ...(filter ? { filter } : {}),
-    list: list?.name ?? rule.rulesetId,
-    category: list?.category === 'security' ? 'security' : categorize(rule.rulesetId),
+    list: list?.name ?? rulesetId,
+    category: list?.category === 'security' ? 'security' : categorize(rulesetId),
   };
 }
 

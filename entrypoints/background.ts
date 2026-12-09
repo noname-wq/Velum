@@ -12,23 +12,20 @@ import {
 } from '@/src/engine/cosmetic';
 import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { startRequestLog } from '@/src/engine/request-log';
-import { startFixFlow, testExclusions } from '@/src/engine/fix';
+import { startFixFlow } from '@/src/engine/fix';
+import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { CONSENT_RULESETS } from '@/src/lists/catalog';
 import {
   atLeast,
-  autoRejectScope,
   DEFAULT_STATS,
   getSettings,
   getSites,
   getStats,
   KEYS,
-  noCosmeticHosts,
-  noScriptletHosts,
   pausedHosts,
   profileScope,
-  withoutHosts,
   type GlobalSettings,
   type HostScope,
   type SiteSettings,
@@ -37,37 +34,11 @@ import { kv } from '@/src/platform/ext';
 
 const navKey = (tabId: number) => `nav:${tabId}`;
 
-/**
- * Where element hiding, scriptlets and cookie-banner auto-reject run: sites
- * above the Relaxed level, minus paused sites, sites where the user turned them
- * off, and sites in a running “Fix this site” test. Auto-reject also follows
- * its global switch.
- */
-async function pageScopes(sites: Record<string, SiteSettings>, settings: GlobalSettings) {
-  const test = await testExclusions();
-  const changesPages = profileScope(sites, settings.defaultProfile, (p) => p !== 'relaxed');
-  return {
-    cosmetics: withoutHosts(changesPages, [...noCosmeticHosts(sites), ...test.cosmetics]),
-    scriptlets: withoutHosts(changesPages, [...noScriptletHosts(sites), ...test.scriptlets]),
-    autoReject: autoRejectScope(sites, settings, test.autoReject),
-  };
-}
-
 /** Where the Strict and Lockdown levels add their blocks. */
 const levelScopes = (sites: Record<string, SiteSettings>, settings: GlobalSettings) => ({
   strict: profileScope(sites, settings.defaultProfile, (p) => atLeast(p, 'strict')),
   lockdown: profileScope(sites, settings.defaultProfile, (p) => atLeast(p, 'lockdown')),
 });
-
-/** Hostname of a web page URL, or null for other schemes. */
-function webHostname(url: string | undefined): string | null {
-  try {
-    const u = new URL(url ?? '');
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
-  } catch {
-    return null;
-  }
-}
 
 /** Hostname of the page in a tab's main frame. */
 async function mainFrameHostname(tabId: number): Promise<string | null> {

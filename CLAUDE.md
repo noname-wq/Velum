@@ -33,13 +33,17 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   (unlisted content script registered with the generic CSS; reports class/id keys for lazy generic
   hiding), `procedural.ts` (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
   (unlisted content script for cookie-banner “reject all”, injected on navigation commit), `zapper.ts`
-  (unlisted content script, the element zapper; injected into the top frame from the popup)
+  (unlisted content script, the element zapper; injected into the top frame from the popup),
+  `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
+  dashboard on request)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
-  `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI),
+  `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI,
+  `page-activity-core.ts` / `page-activity.ts` hiding and scriptlet activity per page),
+  page scopes (`scopes.ts`: where hiding, scriptlets and auto-reject run; shared by background and UI),
   “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup),
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
@@ -91,3 +95,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   (no `{`, `}`, `;`, comments or at-rules), since it has no DOM to parse them.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.
+- Page activity (“On this page” in the request log) is computed on demand from the dashboard and
+  never stored. It must use the same scopes and selector lookups as injection (`pageScopes`,
+  the `*Selectors` functions in `cosmetic.ts`, `scriptletFilesFor`); scriptlet tables are read from
+  the generated files' JSON data lines (`parseScriptletTable`), never by running them.

@@ -4,6 +4,7 @@
   import Icon from '@/src/ui/components/Icon.svelte';
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import {
+    describeList,
     describeRule,
     loggedTabs,
     readLog,
@@ -12,8 +13,16 @@
     type RuleInfo,
   } from '@/src/engine/request-log-client';
   import { summarize, type LogEntry, type RuleRef, type TabLog } from '@/src/engine/request-log-core';
+  import { readPageActivity } from '@/src/engine/page-activity';
+  import type { HidingHit, HidingKind, PageActivity } from '@/src/engine/page-activity-core';
 
   let { tabId: initialTab = null }: { tabId?: number | null } = $props();
+
+  type View = 'requests' | 'page';
+  const VIEWS: { id: View; label: string }[] = [
+    { id: 'requests', label: 'Requests' },
+    { id: 'page', label: 'On this page' },
+  ];
 
   type Show = 'all' | 'blocked' | 'allowed';
   const SHOW: { id: Show; label: string }[] = [
@@ -30,6 +39,24 @@
   let open = $state<string | null>(null);
   let rules = $state<Record<string, RuleInfo>>({});
   let loaded = $state(false);
+  let view = $state<View>('requests');
+  let activity = $state<PageActivity | null>(null);
+  let scanning = $state(false);
+  let scanned = $state(false);
+
+  /** Hiding rules and scriptlets on the page; computed on request, never stored. */
+  async function loadActivity() {
+    const tab = selected;
+    if (tab === null) return;
+    scanning = true;
+    try {
+      const result = await readPageActivity(tab);
+      if (selected === tab) activity = result;
+    } finally {
+      scanning = false;
+      scanned = true;
+    }
+  }
 
   const ruleKey = (r: RuleRef) => `${r.rulesetId}:${r.ruleId}:${r.domain ?? ''}`;
 
@@ -60,7 +87,12 @@
       pending = setTimeout(() => {
         pending = null;
         void loadTabs();
-        if (selected !== null && ids.includes(selected)) void loadLog();
+        if (selected !== null && ids.includes(selected)) {
+          void loadLog().then(() => {
+            // The tab moved to another page: what was found no longer applies.
+            if (view === 'page' && activity && log && log.pageUrl !== activity.pageUrl && !scanning) void loadActivity();
+          });
+        }
       }, 250);
     });
     return () => {
@@ -72,8 +104,32 @@
   function pick(id: number) {
     selected = id;
     open = null;
+    activity = null;
     void loadLog();
+    if (view === 'page') void loadActivity();
   }
+
+  const KIND: Record<HidingKind, { label: string; hint: string }> = {
+    user: { label: 'Yours', hint: 'Hidden by you with “Hide element”' },
+    specific: { label: 'Site', hint: 'Site-specific element hiding' },
+    procedural: { label: 'Procedural', hint: 'Site-specific procedural filter (matched by text, style or structure)' },
+    generic: { label: 'Generic', hint: 'Generic element hiding, for every site' },
+  };
+  const hitList = (h: { rulesetId?: string }) =>
+    h.rulesetId ? describeList(h.rulesetId) : { list: 'Your hidden elements', category: 'velum' as const };
+  const matchesQuery = (text: string) => {
+    const q = query.trim().toLowerCase();
+    return !q || text.toLowerCase().includes(q);
+  };
+  const hiding = $derived(
+    (activity?.hiding ?? []).filter((h) => matchesQuery(`${h.filter} ${KIND[h.kind].label} ${hitList(h).list} ${h.hosts.join(' ')}`)),
+  );
+  const scriptletHits = $derived(
+    (activity?.scriptlets ?? []).filter((c) => matchesQuery(`${c.filter} ${hitList(c).list} ${c.hosts.join(' ')}`)),
+  );
+  const topFrame = $derived(activity?.frames.find((f) => f.frameId === 0) ?? null);
+  const otherHosts = (h: { hosts: string[] }) => h.hosts.filter((x) => x !== topFrame?.host);
+  const hiddenElements = $derived((activity?.hiding ?? []).reduce((n, h: HidingHit) => n + h.count, 0));
 
   const entries = $derived.by(() => {
     const q = query.trim().toLowerCase();
@@ -134,7 +190,7 @@
 
 <PageHeader
   title="Request log"
-  subtitle="Every request on a tab, and the filter behind each block. Kept in memory only and cleared when the tab closes."
+  subtitle="Every request on a tab and the filter behind each block, plus what Velum hides and runs on the page. Kept in memory only and cleared when the tab closes."
 />
 
 {#if loaded && !tabs.length}
@@ -189,18 +245,33 @@
 
     <!-- Filters -->
     <div class="flex items-center gap-3">
-      <div class="w-72"><Segmented label="Show" options={SHOW} bind:value={show} /></div>
+      <div class="w-64">
+        <Segmented label="View" options={VIEWS} bind:value={view} onchange={(v) => v === 'page' && !activity && void loadActivity()} />
+      </div>
+      {#if view === 'requests'}
+        <div class="w-64"><Segmented label="Show" options={SHOW} bind:value={show} /></div>
+      {:else}
+        <button
+          type="button"
+          onclick={loadActivity}
+          disabled={scanning}
+          class="flex items-center gap-1.5 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium ring-1 ring-line ring-inset transition-colors hover:ring-line-strong disabled:opacity-60"
+        >
+          <Icon name="refresh" size={14} class={scanning ? 'animate-spin' : ''} />{scanning ? 'Scanning…' : 'Scan again'}
+        </button>
+      {/if}
       <label class="relative flex-1">
         <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-subtle"><Icon name="search" size={15} /></span>
         <input
           type="search"
           bind:value={query}
-          placeholder="Filter by URL, type, filter or list"
+          placeholder={view === 'requests' ? 'Filter by URL, type, filter or list' : 'Filter by rule, list or host'}
           class="w-full rounded-xl bg-surface py-2 pr-3 pl-9 text-[13px] ring-1 ring-line ring-inset placeholder:text-subtle focus:ring-brand/50"
         />
       </label>
     </div>
 
+    {#if view === 'requests'}
     <!-- Timeline -->
     <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="Requests">
       <div class="grid grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
@@ -296,5 +367,97 @@
         <div class="px-4 py-10 text-center text-[13px] text-muted">No requests match.</div>
       {/each}
     </section>
+    {:else}
+    <!-- On this page: element hiding and scriptlets -->
+    {#if !activity}
+      <div class="rounded-2xl bg-surface px-6 py-12 text-center text-[13px] text-muted shadow-card ring-1 ring-line ring-inset">
+        {scanning || !scanned ? 'Scanning the page…' : 'This tab does not show a web page Velum can look into.'}
+      </div>
+    {:else}
+      <p class="px-1 text-[12.5px] text-muted" aria-live="polite">
+        {activity.hiding.length.toLocaleString()} hiding {activity.hiding.length === 1 ? 'rule matches' : 'rules match'}
+        {hiddenElements.toLocaleString()} {hiddenElements === 1 ? 'element' : 'elements'}, and
+        {activity.scriptlets.length.toLocaleString()} {activity.scriptlets.length === 1 ? 'scriptlet runs' : 'scriptlets run'}
+        · {activity.checked.toLocaleString()} rules checked in {activity.frames.length}
+        {activity.frames.length === 1 ? 'frame' : 'frames'}{activity.framesSkipped ? ` (${activity.framesSkipped} more not scanned)` : ''}
+        at {new Date(activity.at).toLocaleTimeString()}. Nothing is kept once you leave this page.
+      </p>
+      {#if topFrame && (!topFrame.cosmetics || !topFrame.scriptlets)}
+        <div class="flex items-start gap-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-muted ring-1 ring-line ring-inset">
+          <Icon name="info" size={15} class="mt-px shrink-0" />
+          <span>
+            {#if !topFrame.cosmetics && !topFrame.scriptlets}
+              Velum does not change this page: it is paused here, the site uses the Relaxed level, or element hiding and
+              scriptlets are switched off for it.
+            {:else if !topFrame.cosmetics}
+              Element hiding from filter lists is off on this site.
+            {:else}
+              Scriptlets are off on this site.
+            {/if}
+          </span>
+        </div>
+      {/if}
+
+      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="Hidden elements">
+        <div class="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
+          <span>Hiding</span><span>Rule</span><span>List</span><span class="text-right">Elements</span>
+        </div>
+        {#each hiding as h (`${h.kind}:${h.rulesetId ?? ''}:${h.filter}`)}
+          {@const info = hitList(h)}
+          {@const elsewhere = otherHosts(h)}
+          <div class="group grid grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] items-center border-b border-line px-4 py-2 text-[12.5px] last:border-b-0" data-kind={h.kind}>
+            <span class="font-medium text-muted" title={KIND[h.kind].hint}>{KIND[h.kind].label}</span>
+            <span class="flex min-w-0 items-center gap-1.5">
+              <code class="truncate font-mono text-[12px]" title={h.filter}>{h.filter}</code>
+              {#if elsewhere.length}
+                <span class="shrink-0 truncate text-[11.5px] text-subtle" title={elsewhere.join(', ')}>in {elsewhere[0]}{elsewhere.length > 1 ? ` +${elsewhere.length - 1}` : ''}</span>
+              {/if}
+              <button
+                type="button"
+                onclick={() => copy(h.filter, h.filter)}
+                class="ml-auto shrink-0 rounded-md p-0.5 text-subtle opacity-0 transition-opacity group-hover:opacity-100 hover:text-fg focus-visible:opacity-100"
+                aria-label={`Copy ${h.filter}`}
+                title="Copy"
+              ><Icon name={copied === h.filter ? 'check' : 'code'} size={13} /></button>
+            </span>
+            <span class="flex min-w-0 items-center gap-1.5 pl-3 text-muted">
+              <span class={['size-2 shrink-0 rounded-sm', CATEGORY_DOT[info.category]]}></span>
+              <span class="truncate">{info.list}</span>
+            </span>
+            <span class="text-right font-medium tabular-nums">{h.count.toLocaleString()}</span>
+          </div>
+        {:else}
+          <div class="px-4 py-8 text-center text-[13px] text-muted">
+            {activity.hiding.length ? 'No hiding rules match.' : 'No hiding rule matches anything on this page right now.'}
+          </div>
+        {/each}
+      </section>
+
+      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="Scriptlets">
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
+          <span>Scriptlet</span><span>List</span><span>Runs in</span>
+        </div>
+        {#each scriptletHits as c (`${c.rulesetId}:${c.filter}`)}
+          {@const info = hitList(c)}
+          <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] items-center border-b border-line px-4 py-2 text-[12.5px] last:border-b-0">
+            <span class="min-w-0 truncate font-mono text-[12px]" title={c.filter}>
+              <span class="font-medium">{c.name}</span><span class="text-muted">({c.args.join(', ')})</span>
+            </span>
+            <span class="flex min-w-0 items-center gap-1.5 pl-3 text-muted">
+              <span class={['size-2 shrink-0 rounded-sm', CATEGORY_DOT[info.category]]}></span>
+              <span class="truncate">{info.list}</span>
+            </span>
+            <span class="truncate pl-3 text-muted" title={c.hosts.join(', ')}>
+              {c.hosts.length === 1 && c.hosts[0] === topFrame?.host ? 'This page' : c.hosts.join(', ')}
+            </span>
+          </div>
+        {:else}
+          <div class="px-4 py-8 text-center text-[13px] text-muted">
+            {activity.scriptlets.length ? 'No scriptlets match.' : 'No scriptlets run on this page.'}
+          </div>
+        {/each}
+      </section>
+    {/if}
+    {/if}
   </div>
 {/if}

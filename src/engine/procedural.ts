@@ -464,3 +464,13 @@ export function runProcedural(selectors: string[], doc: Document = document): ()
     if (timer !== null) clearTimeout(timer);
   };
 }
+
+/** Elements a procedural selector matches in `doc` now (0 when it is invalid or removes what it matches). */
+export function countProcedural(selector: string, doc: Document = document): number {
+  try {
+    const parsed = parseProcedural(selector);
+    return parsed ? compileSelector(parsed)(doc).length : 0;
+  } catch {
+    return 0;
+  }
+}

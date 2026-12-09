@@ -161,21 +161,93 @@ function loadLazy(rulesetId: string): Promise<LazyGeneric> {
 }
 
 /**
- * CSS for the lazily applied generic selectors of `rulesetIds` filed under
- * `keys` (plus `ANY_KEY` when `any`), minus those lifted for `hostname` and
- * lists whose generic hiding is off there (`$generichide`, `$elemhide`).
+ * A hiding selector and where it comes from: the list, and for site-specific
+ * selectors the host (or `entity.*`) it is filed under (null for generic ones).
  */
-export async function lazyGenericCss(hostname: string, rulesetIds: string[], keys: string[], any = false): Promise<string> {
+export interface SourcedSelector {
+  rulesetId: string;
+  host: string | null;
+  selector: string;
+}
+
+/** One rule per selector: an unsupported selector then only voids itself. */
+const hidingCss = (selectors: Iterable<string>) =>
+  [...new Set(selectors)].map((sel) => `${sel}{display:none!important}`).join('\n');
+
+/**
+ * The lazily applied generic selectors of `rulesetIds` filed under `keys`
+ * (plus `ANY_KEY` when `any`), minus those lifted for `hostname` and lists
+ * whose generic hiding is off there (`$generichide`, `$elemhide`).
+ */
+export async function lazyGenericSelectors(
+  hostname: string,
+  rulesetIds: string[],
+  keys: string[],
+  any = false,
+): Promise<SourcedSelector[]> {
   const candidates = hostCandidates(hostname);
   const lookup = any ? [...keys, ANY_KEY] : keys;
-  const selectors = new Set<string>();
+  const out: SourcedSelector[] = [];
   for (const list of enabledLists(rulesetIds)) {
-    if (!list.lazyGenericSelectors) continue;
-    const off = [...list.genericHideHosts, ...list.elemHideHosts];
-    if (off.length && matchesAny(hostname, new Set(off))) continue;
-    for (const sel of lazySelectors(await loadLazy(list.rulesetId), lookup, candidates)) selectors.add(sel);
+    if (!list.lazyGenericSelectors || genericOff(list, hostname)) continue;
+    for (const selector of lazySelectors(await loadLazy(list.rulesetId), lookup, candidates)) {
+      out.push({ rulesetId: list.rulesetId, host: null, selector });
+    }
   }
-  return [...selectors].map((sel) => `${sel}{display:none!important}`).join('\n');
+  return out;
+}
+
+/** Whether a list's generic hiding is off on a site (`$generichide`, `$elemhide`). */
+function genericOff(list: CompiledList, hostname: string): boolean {
+  const off = [...list.genericHideHosts, ...list.elemHideHosts];
+  return off.length > 0 && matchesAny(hostname, new Set(off));
+}
+
+export async function lazyGenericCss(hostname: string, rulesetIds: string[], keys: string[], any = false): Promise<string> {
+  return hidingCss((await lazyGenericSelectors(hostname, rulesetIds, keys, any)).map((s) => s.selector));
+}
+
+const staticCache = new Map<string, Promise<string[]>>();
+
+/** Selectors of `cosmetic/<rulesetId>.css`, the static generic stylesheet. */
+function loadStatic(rulesetId: string): Promise<string[]> {
+  let p = staticCache.get(rulesetId);
+  if (!p) {
+    p = fetch(browser.runtime.getURL(`/cosmetic/${rulesetId}.css` as '/'))
+      .then((r) => r.text())
+      .then(parseHidingCss)
+      .catch(() => []);
+    staticCache.set(rulesetId, p);
+  }
+  return p;
+}
+
+/**
+ * Selectors of a stylesheet written by the compiler's `toHidingCss`: groups of
+ * selectors, one per line and comma-separated, each closed by a
+ * `{display:none!important}` line.
+ */
+export function parseHidingCss(css: string): string[] {
+  const out: string[] = [];
+  for (const line of css.split('\n')) {
+    if (!line || line.startsWith('{')) continue;
+    out.push(line.endsWith(',') ? line.slice(0, -1) : line);
+  }
+  return out;
+}
+
+/**
+ * Generic selectors the browser applies on `hostname` from the static
+ * stylesheets (registered with the generic content script, which leaves out
+ * sites where a list's generic hiding is off).
+ */
+export async function staticGenericSelectors(hostname: string, rulesetIds: string[]): Promise<SourcedSelector[]> {
+  const out: SourcedSelector[] = [];
+  for (const list of enabledLists(rulesetIds)) {
+    if (!list.genericSelectors || genericOff(list, hostname)) continue;
+    for (const selector of await loadStatic(list.rulesetId)) out.push({ rulesetId: list.rulesetId, host: null, selector });
+  }
+  return out;
 }
 
 export async function injectLazyGeneric(
@@ -209,18 +281,30 @@ function loadSelectors(file: string): Promise<SpecificSelectors> {
 
 const loadSpecific = (rulesetId: string) => loadSelectors(`${rulesetId}.json`);
 
+/** Site-specific selectors of the files `cosmetic/<rulesetId><suffix>` for a hostname across the enabled lists. */
+async function siteSelectors(
+  hostname: string,
+  enabledRulesets: string[],
+  suffix: '.json' | '.procedural.json',
+): Promise<SourcedSelector[]> {
+  const candidates = hostCandidates(hostname);
+  const out: SourcedSelector[] = [];
+  for (const list of enabledLists(enabledRulesets)) {
+    if (!(suffix === '.json' ? list.specificHosts : list.proceduralHosts)) continue;
+    if (list.elemHideHosts.length && matchesAny(hostname, new Set(list.elemHideHosts))) continue;
+    const map = await loadSelectors(`${list.rulesetId}${suffix}`);
+    for (const host of candidates) for (const selector of map[host] ?? []) out.push({ rulesetId: list.rulesetId, host, selector });
+  }
+  return out;
+}
+
+/** Site-specific selectors for a hostname across the enabled lists. */
+export const specificSelectors = (hostname: string, enabledRulesets: string[]) =>
+  siteSelectors(hostname, enabledRulesets, '.json');
+
 /** Site-specific CSS for a hostname across the enabled lists. */
 export async function specificCss(hostname: string, enabledRulesets: string[]): Promise<string> {
-  const candidates = hostCandidates(hostname);
-  const selectors = new Set<string>();
-  for (const list of enabledLists(enabledRulesets)) {
-    if (!list.specificHosts) continue;
-    if (list.elemHideHosts.length && matchesAny(hostname, new Set(list.elemHideHosts))) continue;
-    const map = await loadSpecific(list.rulesetId);
-    for (const c of candidates) for (const sel of map[c] ?? []) selectors.add(sel);
-  }
-  // One rule per selector: an unsupported selector then only voids itself.
-  return [...selectors].map((sel) => `${sel}{display:none!important}`).join('\n');
+  return hidingCss((await specificSelectors(hostname, enabledRulesets)).map((s) => s.selector));
 }
 
 export async function injectSpecific(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {
@@ -236,16 +320,11 @@ export async function injectSpecific(frame: FrameTarget, hostname: string, enabl
 // ── Procedural ──────────────────────────────────────────────────────────────
 
 /** Site-specific procedural selectors for a hostname across the enabled lists. */
+export const sourcedProceduralSelectors = (hostname: string, enabledRulesets: string[]) =>
+  siteSelectors(hostname, enabledRulesets, '.procedural.json');
+
 export async function proceduralSelectors(hostname: string, enabledRulesets: string[]): Promise<string[]> {
-  const candidates = hostCandidates(hostname);
-  const selectors = new Set<string>();
-  for (const list of enabledLists(enabledRulesets)) {
-    if (!list.proceduralHosts) continue;
-    if (list.elemHideHosts.length && matchesAny(hostname, new Set(list.elemHideHosts))) continue;
-    const map = await loadSelectors(`${list.rulesetId}.procedural.json`);
-    for (const c of candidates) for (const sel of map[c] ?? []) selectors.add(sel);
-  }
-  return [...selectors];
+  return [...new Set((await sourcedProceduralSelectors(hostname, enabledRulesets)).map((s) => s.selector))];
 }
 
 export async function injectProcedural(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {

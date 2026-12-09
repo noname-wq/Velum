@@ -77,7 +77,10 @@ no explanation of *why* something was blocked, and dated UX.
   picked element with every match outlined, “Wider” selects the enclosing element, and generated
   class names are skipped. Hides apply at once, can be undone while picking (Ctrl+Z) and later under
   Sites, and are stored per host as user-origin hiding at every level except paused
-- **Request log, part 2:** cosmetic and scriptlet activity per page
+- ✅ **Request log, part 2:** “On this page” lists the hiding rules that match elements on the page
+  (yours, site-specific, procedural and generic, with element counts, the filter and its list) and
+  the scriptlet calls that run, across the page’s frames. Computed on demand by a probe that changes
+  nothing, with the same scopes as injection, and never stored
 
 ## v0.5: Polish and reach
 - Rule editor (highlighting, linting, test on the current page) and command palette (Ctrl+K)

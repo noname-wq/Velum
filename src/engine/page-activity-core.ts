@@ -1,0 +1,191 @@
+/**
+ * Page activity: what Velum changes on a page besides requests, for the
+ * request log. The pure parts: reading the call tables of generated scriptlet
+ * files, resolving them for a host the way the generated script does, and
+ * merging per-frame results.
+ *
+ * Nothing here is stored: page activity is computed when the dashboard asks
+ * for it and shown there only.
+ */
+
+export type HidingKind = 'specific' | 'generic' | 'procedural' | 'user';
+
+/** A hiding rule that matches elements on the page now. */
+export interface HidingHit {
+  kind: HidingKind;
+  /** List the rule comes from; absent for the user's own rules. */
+  rulesetId?: string;
+  selector: string;
+  /** The rule as written in a filter list (`host##selector`, `##selector`). */
+  filter: string;
+  /** Elements matched across frames. */
+  count: number;
+  /** Hosts of the frames where it matches. */
+  hosts: string[];
+}
+
+/** A scriptlet call Velum runs on the page. */
+export interface ScriptletHit {
+  rulesetId: string;
+  name: string;
+  args: string[];
+  /** The rule as written in a filter list (`host##+js(…)`). */
+  filter: string;
+  /** Hosts of the frames where it runs. */
+  hosts: string[];
+}
+
+export interface FrameActivity {
+  frameId: number;
+  host: string;
+  /** Element hiding runs in the frame. */
+  cosmetics: boolean;
+  /** Scriptlets run in the frame. */
+  scriptlets: boolean;
+}
+
+export interface PageActivity {
+  pageUrl: string;
+  /** When it was computed (ms epoch). */
+  at: number;
+  frames: FrameActivity[];
+  /** Frames left out to keep the scan short. */
+  framesSkipped: number;
+  hiding: HidingHit[];
+  scriptlets: ScriptletHit[];
+  /** Hiding rules checked against the page. */
+  checked: number;
+}
+
+/** What the probe (`entrypoints/activity.ts`) offers in a frame. */
+export interface ActivityProbe {
+  /** Classes (`.name`) and ids (`#name`) used in the frame. */
+  keys(): string[];
+  /** Matches per selector; -1 for a selector the browser cannot parse. */
+  count(css: string[], procedural: string[]): { css: number[]; procedural: number[] };
+}
+
+/** Most frames scanned per page, the top frame first. */
+export const MAX_FRAMES = 30;
+
+// ── Scriptlet tables ────────────────────────────────────────────────────────
+
+/** `[name, ...args]`, as in `scripts/lib/scriptlets.ts`. */
+export type ScriptletCall = [string, ...string[]];
+
+/** The data a generated scriptlet file carries (see `renderScript` in the compiler). */
+export interface ScriptletTable {
+  calls: ScriptletCall[];
+  /** host or `entity.*` → call indexes. */
+  hosts: Record<string, number[]>;
+  /** Call indexes run on every site. */
+  generic: number[];
+  /** host or `entity.*` → excepted call indexes; -1 lifts every call. */
+  except: Record<string, number[]>;
+}
+
+const TABLE_LINE = /^var (CALLS|HOSTS|GENERIC|EXCEPT) = (.*);$/gm;
+
+/**
+ * Reads the call table of a generated scriptlet file. Only the four JSON
+ * lines are parsed; the code itself is never evaluated.
+ */
+export function parseScriptletTable(code: string): ScriptletTable | null {
+  const parts: Record<string, unknown> = {};
+  for (const m of code.matchAll(TABLE_LINE)) {
+    if (m[1]! in parts) break; // only the header lines
+    try {
+      parts[m[1]!] = JSON.parse(m[2]!);
+    } catch {
+      return null;
+    }
+  }
+  const { CALLS, HOSTS, GENERIC, EXCEPT } = parts;
+  if (!Array.isArray(CALLS) || !Array.isArray(GENERIC) || !isRecord(HOSTS) || !isRecord(EXCEPT)) return null;
+  return {
+    calls: CALLS as ScriptletCall[],
+    hosts: HOSTS as Record<string, number[]>,
+    generic: GENERIC as number[],
+    except: EXCEPT as Record<string, number[]>,
+  };
+}
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * Host keys the generated script looks up for a hostname: the host and each
+ * parent domain, then `entity.*` forms with one or two labels stripped.
+ */
+export function scriptletHostKeys(hostname: string): string[] {
+  const labels = hostname.toLowerCase().replace(/\.$/, '').split('.');
+  const out: string[] = [];
+  for (let i = 0; i < labels.length; i++) out.push(labels.slice(i).join('.'));
+  for (let i = 0; i < labels.length; i++) {
+    for (const k of [1, 2]) if (labels.length - i - k >= 1) out.push(`${labels.slice(i, labels.length - k).join('.')}.*`);
+  }
+  return out;
+}
+
+/**
+ * The calls a generated file runs on `hostname`, each with the host key it is
+ * filed under (null for generic calls), in the order the script runs them.
+ * Mirrors the generated script.
+ */
+export function scriptletCallsFor(table: ScriptletTable, hostname: string): { call: ScriptletCall; host: string | null }[] {
+  if (!hostname) return [];
+  const run: { index: number; host: string | null }[] = table.generic.map((index) => ({ index, host: null }));
+  const skip = new Set<number>();
+  for (const key of scriptletHostKeys(hostname)) {
+    if (Object.hasOwn(table.hosts, key)) for (const index of table.hosts[key]!) run.push({ index, host: key });
+    if (Object.hasOwn(table.except, key)) {
+      for (const index of table.except[key]!) {
+        if (index < 0) return [];
+        skip.add(index);
+      }
+    }
+  }
+  const done = new Set<number>();
+  const out: { call: ScriptletCall; host: string | null }[] = [];
+  for (const { index, host } of run) {
+    if (skip.has(index) || done.has(index)) continue;
+    done.add(index);
+    const call = table.calls[index];
+    if (call) out.push({ call, host });
+  }
+  return out;
+}
+
+/** A scriptlet call written as a uBlock Origin-style filter. */
+export function scriptletFilter(call: ScriptletCall, host: string | null): string {
+  return `${host ?? ''}##+js(${call.join(', ')})`;
+}
+
+/** A hiding selector written as a filter. */
+export const hidingFilter = (selector: string, host: string | null) => `${host ?? ''}##${selector}`;
+
+// ── Merging ─────────────────────────────────────────────────────────────────
+
+const KIND_ORDER: Record<HidingKind, number> = { user: 0, specific: 1, procedural: 2, generic: 3 };
+
+/** Adds a frame's hit, merging it with the same rule from other frames. */
+export function addHidingHit(hits: Map<string, HidingHit>, hit: Omit<HidingHit, 'hosts'>, host: string): void {
+  const key = `${hit.kind}\n${hit.rulesetId ?? ''}\n${hit.filter}`;
+  const held = hits.get(key);
+  if (!held) hits.set(key, { ...hit, hosts: [host] });
+  else {
+    held.count += hit.count;
+    if (!held.hosts.includes(host)) held.hosts.push(host);
+  }
+}
+
+export function addScriptletHit(hits: Map<string, ScriptletHit>, hit: Omit<ScriptletHit, 'hosts'>, host: string): void {
+  const key = `${hit.rulesetId}\n${hit.filter}`;
+  const held = hits.get(key);
+  if (!held) hits.set(key, { ...hit, hosts: [host] });
+  else if (!held.hosts.includes(host)) held.hosts.push(host);
+}
+
+/** The user's rules first, then site-specific, procedural and generic ones; most matches first within each. */
+export function sortHiding(hits: Iterable<HidingHit>): HidingHit[] {
+  return [...hits].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.count - a.count || a.selector.localeCompare(b.selector));
+}

@@ -30,6 +30,11 @@ held in the browser’s **session storage**: it is kept in memory only, never wr
 is deleted when you close the tab, navigate to another page, or quit the browser. It is never sent
 anywhere.
 
+The log’s “On this page” view shows which hiding rules match elements on the page and which
+scriptlets run there. It is computed only when you open that view, by a small script that counts
+matching elements in the tab’s frames without changing them; the result is shown in the dashboard
+and not stored at all.
+
 “Fix this site” keeps its progress (which tests ran and your answers) in session storage in the
 same way, and deletes it when the test ends or the tab closes.
 

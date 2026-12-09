@@ -181,3 +181,24 @@ export async function injectEntityScriptlets(
       /* frame gone or restricted page */
     });
 }
+
+/**
+ * Generated files that run on a page of `hostname`: those registered for it
+ * (its host or a parent domain, or every site) and those injected for its
+ * `entity.*` forms.
+ */
+export async function scriptletFilesFor(
+  hostname: string,
+  enabledRulesets: string[],
+): Promise<{ rulesetId: string; file: string }[]> {
+  const candidates = hostCandidates(hostname);
+  const out: { rulesetId: string; file: string }[] = [];
+  for (const list of listsWithScriptlets(enabledRulesets)) {
+    for (const reg of await loadManifest(list.rulesetId)) {
+      if (reg.all || reg.hosts.some((h) => candidates.includes(h)) || reg.entities.some((e) => candidates.includes(e))) {
+        out.push({ rulesetId: list.rulesetId, file: reg.file });
+      }
+    }
+  }
+  return out;
+}

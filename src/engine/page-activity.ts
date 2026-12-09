@@ -1,0 +1,214 @@
+/**
+ * Page activity, read side: computed on demand for the request log's
+ * “On this page” view (dashboard only).
+ *
+ * For every frame of the tab it works out, with the same scopes and lookups
+ * the background uses to inject, which hiding rules apply and which scriptlet
+ * calls run. A small probe (`entrypoints/activity.ts`) reports the classes and
+ * ids each frame uses and counts the elements each hiding rule matches. The
+ * result is shown and dropped: it is never stored or sent anywhere.
+ */
+import { browser } from 'wxt/browser';
+import { isExtension, kv } from '../platform/ext';
+import { getSettings, getSites, userHidingFor } from '../storage/settings';
+import { ENGINE_KEY, type EngineStatus } from './rulesets';
+import {
+  inScope,
+  lazyGenericSelectors,
+  sourcedProceduralSelectors,
+  specificSelectors,
+  staticGenericSelectors,
+  type SourcedSelector,
+} from './cosmetic';
+import { scriptletFilesFor } from './scriptlets';
+import { pageScopes, webHostname } from './scopes';
+import {
+  addHidingHit,
+  addScriptletHit,
+  hidingFilter,
+  MAX_FRAMES,
+  parseScriptletTable,
+  scriptletCallsFor,
+  scriptletFilter,
+  sortHiding,
+  type FrameActivity,
+  type HidingHit,
+  type HidingKind,
+  type PageActivity,
+  type ScriptletHit,
+  type ScriptletTable,
+  type ActivityProbe,
+} from './page-activity-core';
+
+type Probe = { __velumActivity?: ActivityProbe };
+
+const tables = new Map<string, Promise<ScriptletTable | null>>();
+
+function loadTable(file: string): Promise<ScriptletTable | null> {
+  let p = tables.get(file);
+  if (!p) {
+    p = fetch(browser.runtime.getURL(`/${file}` as '/'))
+      .then((r) => r.text())
+      .then(parseScriptletTable)
+      .catch(() => null);
+    tables.set(file, p);
+  }
+  return p;
+}
+
+async function probe<T>(tabId: number, frameId: number, func: (...args: never[]) => T, args: unknown[] = []): Promise<T | null> {
+  try {
+    const [res] = await browser.scripting.executeScript({
+      target: { tabId, frameIds: [frameId] },
+      func: func as () => T,
+      args: args as [],
+    });
+    return (res?.result as T | undefined) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+interface Tagged extends SourcedSelector {
+  kind: HidingKind;
+}
+
+/** Hiding rules matching elements in one frame. */
+async function frameHiding(tabId: number, frameId: number, host: string, enabled: string[], cosmetics: boolean, user: string[]) {
+  try {
+    await browser.scripting.executeScript({ target: { tabId, frameIds: [frameId] }, files: ['/activity.js'] });
+  } catch {
+    return { checked: 0, hits: [] as (Tagged & { count: number })[] };
+  }
+  const tag = (kind: HidingKind) => (list: SourcedSelector[]) => list.map((s): Tagged => ({ ...s, kind }));
+  const rules: Tagged[] = user.map((selector) => ({ kind: 'user', rulesetId: '', host, selector }));
+  if (cosmetics) {
+    const keys = (await probe(tabId, frameId, () => (globalThis as Probe).__velumActivity?.keys() ?? [])) ?? [];
+    const parts = await Promise.all([
+      specificSelectors(host, enabled).then(tag('specific')),
+      sourcedProceduralSelectors(host, enabled).then(tag('procedural')),
+      staticGenericSelectors(host, enabled).then(tag('generic')),
+      lazyGenericSelectors(host, enabled, keys, true).then(tag('generic')),
+    ]);
+    rules.push(...parts.flat());
+  }
+  const css = rules.filter((r) => r.kind !== 'procedural');
+  const procedural = rules.filter((r) => r.kind === 'procedural');
+  const counts = await probe(
+    tabId,
+    frameId,
+    (c: string[], p: string[]) => (globalThis as Probe).__velumActivity?.count(c, p) ?? null,
+    [css.map((r) => r.selector), procedural.map((r) => r.selector)],
+  );
+  if (!counts) return { checked: 0, hits: [] };
+  const hits = [
+    ...css.map((r, i) => ({ ...r, count: counts.css[i] ?? 0 })),
+    ...procedural.map((r, i) => ({ ...r, count: counts.procedural[i] ?? 0 })),
+  ].filter((r) => r.count > 0);
+  return { checked: rules.length, hits };
+}
+
+/** Scriptlet calls that run in a frame of `host`. */
+async function frameScriptlets(host: string, enabled: string[]) {
+  const out: Omit<ScriptletHit, 'hosts'>[] = [];
+  for (const { rulesetId, file } of await scriptletFilesFor(host, enabled)) {
+    const table = await loadTable(file);
+    if (!table) continue;
+    for (const { call, host: key } of scriptletCallsFor(table, host)) {
+      const [name, ...args] = call;
+      out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
+    }
+  }
+  return out;
+}
+
+/** What Velum hides and runs on the page in a tab now, or null when the tab shows no web page. */
+export async function readPageActivity(tabId: number): Promise<PageActivity | null> {
+  if (!isExtension) return demoActivity();
+  const all = (await browser.webNavigation.getAllFrames({ tabId }).catch(() => null)) ?? [];
+  const top = all.find((f) => f.frameId === 0);
+  const topHost = webHostname(top?.url);
+  if (!top || !topHost) return null;
+
+  const [engine, sites, settings] = await Promise.all([
+    kv.get<EngineStatus | null>(ENGINE_KEY, null),
+    getSites(),
+    getSettings(),
+  ]);
+  const enabled = engine?.enabled ?? [];
+  const scope = await pageScopes(sites, settings);
+
+  const web = all
+    .map((f) => ({ frameId: f.frameId, host: webHostname(f.url) }))
+    .filter((f): f is { frameId: number; host: string } => !!f.host)
+    .sort((a, b) => a.frameId - b.frameId);
+  const scanned = web.slice(0, MAX_FRAMES);
+  const frames: FrameActivity[] = scanned.map(({ frameId, host }) => ({
+    frameId,
+    host,
+    cosmetics: enabled.length > 0 && inScope(host, scope.cosmetics),
+    scriptlets: enabled.length > 0 && inScope(host, scope.scriptlets),
+  }));
+
+  const hiding = new Map<string, HidingHit>();
+  const scriptlets = new Map<string, ScriptletHit>();
+  let checked = 0;
+  await Promise.all(
+    frames.map(async (f) => {
+      // The user's own rules apply to the top frame of their host only.
+      const user = f.frameId === 0 ? userHidingFor(sites, f.host) : [];
+      const [found, calls] = await Promise.all([
+        f.cosmetics || user.length ? frameHiding(tabId, f.frameId, f.host, enabled, f.cosmetics, user) : null,
+        f.scriptlets ? frameScriptlets(f.host, enabled) : null,
+      ]);
+      checked += found?.checked ?? 0;
+      for (const r of found?.hits ?? []) {
+        addHidingHit(
+          hiding,
+          {
+            kind: r.kind,
+            ...(r.kind === 'user' ? {} : { rulesetId: r.rulesetId }),
+            selector: r.selector,
+            filter: hidingFilter(r.selector, r.kind === 'user' ? f.host : r.host),
+            count: r.count,
+          },
+          f.host,
+        );
+      }
+      for (const c of calls ?? []) addScriptletHit(scriptlets, c, f.host);
+    }),
+  );
+
+  return {
+    pageUrl: top.url,
+    at: Date.now(),
+    frames,
+    framesSkipped: web.length - scanned.length,
+    hiding: sortHiding(hiding.values()),
+    scriptlets: [...scriptlets.values()],
+    checked,
+  };
+}
+
+// ── Demo data for the design preview ────────────────────────────────────────
+function demoActivity(): PageActivity {
+  const host = 'news.example.com';
+  return {
+    pageUrl: 'https://news.example.com/world/article',
+    at: Date.now(),
+    frames: [{ frameId: 0, host, cosmetics: true, scriptlets: true }],
+    framesSkipped: 0,
+    checked: 1342,
+    hiding: [
+      { kind: 'user', selector: 'aside.newsletter', filter: `${host}##aside.newsletter`, count: 1, hosts: [host] },
+      { kind: 'specific', rulesetId: 'ads-easylist', selector: '.article-sponsor', filter: 'example.com##.article-sponsor', count: 2, hosts: [host] },
+      { kind: 'procedural', rulesetId: 'ads-ubo-filters', selector: '.teaser:has-text(Sponsored)', filter: 'example.com##.teaser:has-text(Sponsored)', count: 3, hosts: [host] },
+      { kind: 'generic', rulesetId: 'ads-easylist', selector: '.ad-slot', filter: '##.ad-slot', count: 4, hosts: [host] },
+      { kind: 'generic', rulesetId: 'annoyances-adguard-cookies', selector: '#cookie-banner', filter: '###cookie-banner', count: 1, hosts: [host] },
+    ],
+    scriptlets: [
+      { rulesetId: 'ads-ubo-filters', name: 'ubo-set-constant', args: ['adBlockDetected', 'false'], filter: 'example.com##+js(ubo-set-constant, adBlockDetected, false)', hosts: [host] },
+      { rulesetId: 'trackers-ubo-privacy', name: 'ubo-no-setTimeout-if', args: ['ga'], filter: '##+js(ubo-no-setTimeout-if, ga)', hosts: [host] },
+    ],
+  };
+}

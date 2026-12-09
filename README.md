@@ -58,8 +58,9 @@ site in one click and choose how strict each site should be, without learning fi
   the matches outlined live; “Wider” selects the enclosing element. Each hide can be undone while
   the zapper is open, and later under Sites. The page never sees your clicks while you pick.
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
-  and list behind each block, replacement or exception. It lives in memory only and is cleared when
-  the tab closes.
+  and list behind each block, replacement or exception, plus what Velum does on the page itself:
+  the hiding rules that match elements (with how many, the filter and its list) and the scriptlets
+  that run, in the page and its frames. It lives in memory only and is cleared when the tab closes.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -150,11 +151,12 @@ entrypoints/procedural.ts  procedural cosmetic filtering, injected only where ne
 entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injected with the rules that
                            can apply to the frame
 entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
+entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, filter lists, sites, request log, settings
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
-                           request log (recorder, rule matcher, attribution),
+                           request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
                            element zapper (selector candidates, the user's hiding rules)
 src/ui                     design tokens and shared Svelte components
@@ -172,6 +174,15 @@ excepted request with a local DNR condition matcher and pairs them. The compiler
 filter of every rule (`public/sources/`), so the log shows the filter as written in the list, even
 for rules merged from thousands of `||host^` filters. When a match cannot be confirmed against the
 URL, the log pairs it by time and marks it as a best match.
+
+**How the request log shows page activity.** “On this page” is computed when you open it (or
+scan again), never in the background. For each frame of the tab, Velum works out the hiding rules
+and scriptlets that apply with the same scopes and lookups it uses to inject them: site-specific,
+procedural, static and lazy generic selectors, your own hidden elements, and the scriptlet calls in
+the generated files registered for the frame’s host (read from their data lines, not run). A small
+probe injected into each frame reports the classes and ids it uses, to resolve lazy generic
+hiding, and counts the elements each rule matches; only rules that match something are listed.
+The probe changes nothing on the page, and the result is shown and dropped.
 
 **How “Fix this site” works.** The suspects are the hosts Velum blocked or replaced on the page
 (from the request log), element hiding, scriptlets and cookie auto-reject. The first test reloads the page with all of
@@ -240,7 +251,10 @@ level, but not while Velum is paused on the site.
 - Per-site exceptions to generic filters apply within the list that declares them.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
-- Element hiding, scriptlets and cookie auto-reject are not part of the request log yet.
+- Page activity counts what hiding rules match when you scan, so elements that a procedural
+  `:remove()` filter already took out of the page are not counted. Scriptlets are listed when Velum
+  runs them on the page; whether a scriptlet found anything to change is not known. Cookie
+  auto-reject is not part of the request log yet.
 - Cookie auto-reject handles the consent platforms its rules know; other banners are only hidden.
   Choices already stored by a site are left as they are. A site’s own consent pop-up that appears
   later than about ten seconds after a consent platform is detected may be hidden instead of
