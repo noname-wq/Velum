@@ -13,8 +13,6 @@ export const PROFILES: { id: Profile; label: string; hint: string }[] = [
 export interface GlobalSettings {
   theme: Theme;
   defaultProfile: Profile;
-  cookieBanners: boolean;
-  annoyances: boolean;
   showBadgeCount: boolean;
 }
 
@@ -41,8 +39,6 @@ export const KEYS = {
 export const DEFAULT_SETTINGS: GlobalSettings = {
   theme: 'system',
   defaultProfile: 'balanced',
-  cookieBanners: true,
-  annoyances: true,
   showBadgeCount: true,
 };
 

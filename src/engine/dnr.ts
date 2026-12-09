@@ -38,7 +38,7 @@ export async function countMatched(tabId: number, since: number): Promise<MatchC
     return tally(
       rulesMatchedInfo
         .filter((m) => m.rule.rulesetId !== '_dynamic' || m.rule.ruleId !== PAUSED_SITES_RULE_ID)
-        .map((m) => ({ rulesetId: m.rule.rulesetId, ruleId: m.rule.ruleId })),
+        .map((m) => ({ rulesetId: m.rule.rulesetId })),
     );
   } catch {
     return emptyCounts();

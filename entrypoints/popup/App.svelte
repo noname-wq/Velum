@@ -11,7 +11,6 @@
     getSite,
     getStats,
     PROFILES,
-    updateSettings,
     updateSite,
     DEFAULT_SETTINGS,
     DEFAULT_STATS,
@@ -20,6 +19,9 @@
   import { versionLabel, getActiveTab, isExtension, openDashboard, reloadTab, type ActiveTab } from '@/src/platform/ext';
   import { getPageCounts } from '@/src/engine/page-stats';
   import { emptyCounts } from '@/src/engine/categories';
+  import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
+
+  const COOKIE_LIST = 'adguard-cookies';
 
   let tab = $state<ActiveTab>({ id: null, url: null, hostname: null, favIconUrl: null });
   let enabled = $state(true);
@@ -40,6 +42,7 @@
     settings = s;
     stats = isExtension ? st : { ...st, lifetimeBlocked: 12480 };
     applyTheme(s.theme);
+    cookiesOn = isEnabled(COOKIE_LIST, await getListOverrides());
     profile = s.defaultProfile;
     if (t.hostname) {
       const site = await getSite(t.hostname);
@@ -69,8 +72,11 @@
     window.close();
   }
 
+  // Cookie banners are hidden by the "Cookie notices" list (auto-reject lands in Phase 2).
+  let cookiesOn = $state(true);
   async function toggleCookies() {
-    settings = await updateSettings({ cookieBanners: !settings.cookieBanners });
+    cookiesOn = !cookiesOn;
+    await setListEnabled(COOKIE_LIST, cookiesOn);
   }
 
   const since = $derived(
@@ -92,8 +98,8 @@
     {
       icon: 'cookie',
       title: 'Cookie banners',
-      caption: settings.cookieBanners ? 'Auto-reject on' : 'Off',
-      active: settings.cookieBanners,
+      caption: cookiesOn ? 'Hidden on all sites' : 'Shown',
+      active: cookiesOn,
       run: toggleCookies,
     },
   ]);

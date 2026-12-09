@@ -1,42 +1,56 @@
-# Velum roadmap
+# Roadmap
 
-## Market analysis (December 2026)
+Velum ships in small, verifiable milestones. Each one ends with passing unit and end-to-end tests.
 
-- **uBlock Origin** (GPL-3.0) — the strongest engine, but removed from the Chrome Web Store on
-  2026-08-31 when Manifest V2 ended. Fully featured only on Firefox. Interface is built for experts
-  (dynamic-filtering matrix, table logger).
-- **uBlock Origin Lite** (MV3) — fully declarative: no custom filters, no dynamic filtering, no
-  logger; filter lists only update with an extension release; no convenient allowlist.
-- **AdGuard** (MV3) — more controls, but a heavy interface and upsell to paid products.
-- **Ghostery** — tracker-focused, nicer UI, less control for advanced users.
-- **AdBlock / Adblock Plus** — “Acceptable Ads”, donation pop-ups; most common user complaints.
-- Recurring pain points: site breakage with no clear fix, anti-adblock walls, YouTube, cookie
-  banners, no “why was this blocked”, outdated UX.
+## Market context (December 2026)
 
-## Phase 0 — foundation ✅
-WXT + Svelte 5 + Tailwind v4 scaffold, design tokens (light/dark), popup, dashboard, typed storage,
-per-site pause via a DNR `allowAllRequests` rule, starter ruleset, badge count, unit tests.
+| Product | Strengths | Gaps Velum targets |
+| --- | --- | --- |
+| **uBlock Origin** | Most capable engine (GPL-3.0) | Removed from the Chrome Web Store on 31 August 2026 with the end of Manifest V2. The interface is built for experts. |
+| **uBlock Origin Lite** | Efficient, fully declarative MV3 | No custom filters, dynamic filtering or logger. Lists update only with extension releases. |
+| **AdGuard** | Broad feature set | Dense interface and upsell to paid products |
+| **Ghostery** | Approachable tracker focus | Less control for advanced users |
+| **AdBlock / Adblock Plus** | Large install base | “Acceptable Ads” and the extension’s own donation prompts |
 
-## Phase 1 — real blocking
-- `scripts/build-rulesets.ts`: download lists from `src/lists/catalog.ts`, convert network filters
-  to DNR rulesets named `<category>-<list>` (AdGuard declarative converter, GPL-3.0).
-- Enable/disable static rulesets from the Filter lists page (`updateEnabledRulesets`).
-- Rule budget manager (static/dynamic limits, regex limits).
-- Cosmetic filtering: per-domain selector index, injected via content script.
-- Scriptlets / redirect resources (uBO resources, GPL-3.0).
+Recurring user pain points: site breakage with no clear fix, cookie banners, anti-adblock walls,
+no explanation of *why* something was blocked, and dated UX.
 
-## Phase 2 — differentiators
-- **Fix this site**: bisect rule categories, find the offending rule, offer a scoped exception.
-- **Protection levels** wired to rules (Strict: third-party fonts/frames; Lockdown: scripts).
-- **Cookie banners**: auto-reject via consent-management-platform rules, then hide.
-- **Element zapper** with selector-precision slider and undo history.
-- **Request log** timeline with “blocked by rule X from list Y”.
-- Insights: trackers by company, data/time saved.
+---
 
-## Phase 3 — polish & reach
-- Rule editor (highlighting, linting, test on page), command palette (Ctrl+K).
-- `storage.sync` + encrypted backup export/import.
-- i18n (English, Ukrainian).
-- Filter updates without a release (diff → dynamic rules).
-- Firefox backend using blocking `webRequest`.
-- Store listings: Chrome Web Store, Edge Add-ons, Firefox Add-ons.
+## ✅ v0.1: Foundation
+- WXT + Svelte 5 + Tailwind CSS v4, light/dark design tokens
+- Popup: per-site pause, protection level, live counters
+- Dashboard: overview, filter lists, sites, settings
+- Per-site pause through one dynamic `allowAllRequests` rule
+
+## ✅ v0.2: Real blocking
+- List compiler (`scripts/build-lists.ts`): download cache, `!#if` / `!#include`
+  preprocessing, network → DNR via `@adguard/dnr-converter`, RE2 regex validation
+- **Rule optimiser:** merges host-only filters into `requestDomains` rules. 11 lists,
+  ≈140k filters → ≈26k rules
+- Static rulesets toggled from the dashboard, with a rule-budget planner and over-budget warnings
+- Cosmetic filtering: generic CSS through registered content scripts, site-specific CSS through
+  user-origin `insertCSS`, `$generichide` / `$elemhide` exceptions
+- End-to-end tests in real Chromium (Playwright)
+
+## v0.3: Scriptlets and redirects
+- Bundle uBO scriptlets and redirect resources (GPL-3.0), injected in the page’s main world
+- `$redirect` rules with `web_accessible_resources`
+- Procedural cosmetic filters (`:has-text`, `:upward`, …) in a lightweight content script
+- Lazy generic cosmetics: match generic selectors against classes and ids actually present in the
+  page, so per-site generic exceptions can be honoured
+
+## v0.4: The differentiators
+- **Fix this site:** bisect rule categories, find the offending filter, offer a scoped exception
+- **Protection levels** wired to rules (Strict: third-party fonts and frames; Lockdown: scripts)
+- **Cookie banners:** automatic “reject all” through consent-platform rules, then hide
+- **Element zapper:** point-and-hide with a selector-precision slider and undo history
+- **Request log:** per-tab timeline that names the rule and list behind each block
+
+## v0.5: Polish and reach
+- Rule editor (highlighting, linting, test on the current page) and command palette (Ctrl+K)
+- Filter updates between releases (diffs applied as dynamic rules)
+- `storage.sync` and encrypted backup export/import
+- Localisation: English and Ukrainian
+- Firefox backend using blocking `webRequest`
+- Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons

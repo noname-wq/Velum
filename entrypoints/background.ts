@@ -1,61 +1,79 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { countMatched, enableBadgeCount, syncPausedSites } from '@/src/engine/dnr';
-import {
-  getSettings,
-  getSites,
-  getStats,
-  KEYS,
-  pausedHosts,
-  type SiteSettings,
-} from '@/src/storage/settings';
+import { ENGINE_KEY, syncRulesets, type EngineStatus } from '@/src/engine/rulesets';
+import { injectSpecific, matchesAny, syncGenericCosmetics } from '@/src/engine/cosmetic';
+import { DEFAULT_STATS, getSettings, getSites, getStats, KEYS, pausedHosts } from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
 
 const navKey = (tabId: number) => `nav:${tabId}`;
 
 export default defineBackground(() => {
-  // Serialise read-modify-write on stats so concurrent tabs don't clobber each other.
-  let statsQueue: Promise<void> = Promise.resolve();
-  const enqueue = (job: () => Promise<void>) => {
-    statsQueue = statsQueue.then(job).catch((err) => console.error('[velum] stats', err));
+  // ── Serialised jobs ───────────────────────────────────────────────────────
+  // Engine syncs and stats updates are read-modify-write; run them one at a time.
+  let queue: Promise<void> = Promise.resolve();
+  const enqueue = (label: string, job: () => Promise<void>) => {
+    queue = queue.then(job).catch((err) => console.error(`[velum] ${label}`, err));
   };
 
-  async function syncAll() {
+  async function syncEngine() {
     const [settings, sites] = await Promise.all([getSettings(), getSites()]);
+    const paused = pausedHosts(sites);
+    const status = await syncRulesets();
     await Promise.all([
-      syncPausedSites(pausedHosts(sites)),
+      syncPausedSites(paused),
+      syncGenericCosmetics(status.enabled, paused),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
     ]);
   }
 
   browser.runtime.onInstalled.addListener(({ reason }) => {
-    void syncAll();
+    enqueue('sync', syncEngine);
     if (reason === 'install') {
+      void kv.set(KEYS.stats, { ...DEFAULT_STATS, since: Date.now() });
       void browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html#/welcome') });
     }
   });
-  browser.runtime.onStartup.addListener(() => void syncAll());
+  browser.runtime.onStartup.addListener(() => enqueue('sync', syncEngine));
 
   kv.watch((changes) => {
-    if (KEYS.sites in changes) {
-      const sites = (changes[KEYS.sites] ?? {}) as Record<string, SiteSettings>;
-      void syncPausedSites(pausedHosts(sites));
-    }
+    if (KEYS.sites in changes || KEYS.lists in changes) enqueue('sync', syncEngine);
     if (KEYS.settings in changes) {
       void getSettings().then((s) => enableBadgeCount(s.showBadgeCount));
     }
   });
 
+  // ── Site-specific cosmetic filters ────────────────────────────────────────
+  browser.webNavigation.onCommitted.addListener(({ tabId, frameId, url }) => {
+    let hostname: string;
+    try {
+      const u = new URL(url);
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return;
+      hostname = u.hostname;
+    } catch {
+      return;
+    }
+    void (async () => {
+      const [engine, sites] = await Promise.all([
+        kv.get<EngineStatus | null>(ENGINE_KEY, null),
+        getSites(),
+      ]);
+      if (!engine?.enabled.length) return;
+      if (matchesAny(hostname, new Set(pausedHosts(sites)))) return;
+      await injectSpecific(tabId, frameId, hostname, engine.enabled);
+    })();
+  });
+
+  // ── Per-page counters & lifetime stats ────────────────────────────────────
   // On each top-level navigation: fold the previous page's blocked count into
   // lifetime stats, then start a new per-page window for the popup counter.
   browser.tabs.onUpdated.addListener((tabId, info) => {
     if (info.status !== 'loading' || !info.url) return;
-    enqueue(async () => {
+    enqueue('stats', async () => {
       const key = navKey(tabId);
       const prev = (await browser.storage.session.get(key))[key] as number | undefined;
-      const now = Date.now();
-      await browser.storage.session.set({ [key]: now });
+      await browser.storage.session.set({ [key]: Date.now() });
       if (prev === undefined) return;
       const counts = await countMatched(tabId, prev);
       if (counts.total === 0) return;

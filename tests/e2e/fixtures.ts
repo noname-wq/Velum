@@ -1,0 +1,31 @@
+/// <reference types="chrome" />
+// Callbacks passed to `sw.evaluate` run inside the extension service worker.
+import { test as base, chromium, type BrowserContext, type Worker } from '@playwright/test';
+import path from 'node:path';
+
+const EXTENSION = path.resolve('.output/chrome-mv3');
+
+/** Chromium with the production build of Velum loaded (run `npm run build` first). */
+export const test = base.extend<{ context: BrowserContext; sw: Worker }>({
+  // eslint-disable-next-line no-empty-pattern
+  context: async ({}, use) => {
+    const context = await chromium.launchPersistentContext('', {
+      channel: 'chromium',
+      headless: true,
+      args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+    });
+    await use(context);
+    await context.close();
+  },
+  sw: async ({ context }, use) => {
+    const sw = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+    // Wait until the background has enabled the rulesets after install.
+    await expect.poll(
+      () => sw.evaluate(async () => ((await chrome.storage.local.get('engine')).engine as { enabled: string[] } | undefined)?.enabled.length ?? 0),
+      { timeout: 20_000 },
+    ).toBeGreaterThan(0);
+    await use(sw);
+  },
+});
+
+export const expect = test.expect;

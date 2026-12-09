@@ -100,7 +100,9 @@ export function extensionVersion(): string {
   return isExtension ? browser.runtime.getManifest().version : 'preview';
 }
 
-/** "v0.1.0" inside the extension, "preview" in the design preview. */
+declare const __VELUM_VERSION__: string;
+
+/** "v0.2.0" — from the manifest in the extension, from package.json in the preview. */
 export function versionLabel(): string {
-  return isExtension ? `v${extensionVersion()}` : 'preview';
+  return `v${isExtension ? extensionVersion() : __VELUM_VERSION__}`;
 }

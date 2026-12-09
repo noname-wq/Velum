@@ -8,26 +8,25 @@ export interface FilterList {
   url: string;
   homepage: string;
   defaultEnabled: boolean;
-  /** Bundled with the extension today (others are compiled in Phase 1). */
-  bundled?: boolean;
 }
 
 /**
- * Curated filter-list catalogue. Phase 1's build script downloads these,
- * compiles network rules to DNR rulesets (`<category>-<id>`) and cosmetic
- * rules to per-domain selector indexes.
+ * DNR static ruleset id for a list: `<category>-<listId>`. The prefix is how
+ * matched rules are mapped back to a user-facing category (see
+ * `src/engine/categories.ts`). Regional lists block ads; security lists map to
+ * `security`.
+ */
+export function rulesetIdFor(list: Pick<FilterList, 'id' | 'category'>): string {
+  const prefix = list.category === 'regional' ? 'ads' : list.category;
+  return `${prefix}-${list.id}`;
+}
+
+/**
+ * Curated filter-list catalogue. `scripts/build-lists.ts` downloads these at
+ * build time, compiles network filters to DNR static rulesets and cosmetic
+ * filters to CSS / per-host selector indexes.
  */
 export const CATALOG: FilterList[] = [
-  {
-    id: 'velum-starter',
-    name: 'Velum Starter',
-    description: 'Small built-in set of the most common ad and tracker domains.',
-    category: 'ads',
-    url: '',
-    homepage: '',
-    defaultEnabled: true,
-    bundled: true,
-  },
   {
     id: 'easylist',
     name: 'EasyList',
@@ -68,17 +67,17 @@ export const CATALOG: FilterList[] = [
     id: 'peter-lowe',
     name: "Peter Lowe's list",
     description: 'Compact hosts list of ad and tracking servers.',
-    category: 'trackers',
-    url: 'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=1&mimetype=plaintext',
+    category: 'ads',
+    url: 'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=adblock&showintro=0&mimetype=plaintext',
     homepage: 'https://pgl.yoyo.org/adservers/',
     defaultEnabled: true,
   },
   {
     id: 'urlhaus',
     name: 'Malicious URL Blocklist',
-    description: 'URLhaus feed of sites distributing malware.',
+    description: 'Domains currently serving malware, from the URLhaus feed.',
     category: 'security',
-    url: 'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-ag-online.txt',
+    url: 'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-domains-online.txt',
     homepage: 'https://gitlab.com/malware-filter/urlhaus-filter',
     defaultEnabled: true,
   },

@@ -12,12 +12,27 @@
     type GlobalSettings,
     type Theme,
   } from '@/src/storage/settings';
+  import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
 
   let s = $state<GlobalSettings>({ ...DEFAULT_SETTINGS });
+  let lists = $state<Record<string, boolean>>({});
 
   onMount(async () => {
     s = await getSettings();
+    lists = await getListOverrides();
   });
+
+  // Content toggles map onto filter lists; the badge toggle is a plain setting.
+  const ROWS = [
+    { list: 'adguard-cookies', title: 'Hide cookie banners', text: 'Removes cookie consent pop-ups. Automatic “reject all” is coming next.' },
+    { list: 'adguard-popups', title: 'Hide pop-ups and newsletters', text: 'Subscription prompts, push-notification nags and overlays.' },
+    { list: 'adguard-widgets', title: 'Hide chat and social widgets', text: 'Support chats, share bars and other floating widgets.' },
+  ] as const;
+
+  async function toggleList(id: string, value: boolean) {
+    await setListEnabled(id, value);
+    lists = await getListOverrides();
+  }
 
   async function save(patch: Partial<GlobalSettings>) {
     s = await updateSettings(patch);
@@ -44,19 +59,22 @@
   </section>
 
   <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
-    {#each [
-      { key: 'cookieBanners', title: 'Reject cookie banners', text: 'Automatically decline non-essential cookies, then hide the banner.' },
-      { key: 'annoyances', title: 'Hide annoyances', text: 'Newsletter pop-ups, push-notification prompts and floating widgets.' },
-      { key: 'showBadgeCount', title: 'Show count on toolbar icon', text: 'Number of requests blocked on the current page.' },
-    ] as const as row (row.key)}
+    {#each ROWS as row (row.list)}
       <div class="flex items-center gap-4 px-6 py-4">
         <div class="flex-1">
           <div class="text-[14px] font-medium">{row.title}</div>
           <div class="text-[13px] text-muted">{row.text}</div>
         </div>
-        <Toggle label={row.title} checked={s[row.key]} onchange={(v) => save({ [row.key]: v })} />
+        <Toggle label={row.title} checked={isEnabled(row.list, lists)} onchange={(v) => toggleList(row.list, v)} />
       </div>
     {/each}
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
+        <div class="text-[14px] font-medium">Show count on toolbar icon</div>
+        <div class="text-[13px] text-muted">Number of requests blocked on the current page.</div>
+      </div>
+      <Toggle label="Show count on toolbar icon" checked={s.showBadgeCount} onchange={(v) => save({ showBadgeCount: v })} />
+    </div>
   </section>
 
   <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">

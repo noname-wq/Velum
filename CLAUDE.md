@@ -19,11 +19,14 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - Package manager: npm.
 
 ## Commands
-- `npm run dev` — dev build + Chromium with the extension loaded (HMR)
+- `npm run dev` — compile lists, then dev build + Chromium with the extension loaded (HMR)
 - `npm run dev:firefox` — same for Firefox
-- `npm run build` / `npm run zip` — production build / store zip
+- `npm run build` / `npm run zip` — compile lists + production build / store zip
+- `npm run lists` (`lists:refresh`) — compile filter lists only (24 h download cache in `.cache/`)
 - `npm run check` — svelte-check + TypeScript
-- `npm test` — vitest
+- `npm test` — vitest unit tests (`tests/*.test.ts`)
+- `npm run test:e2e` — Playwright, real Chromium with `.output/chrome-mv3` loaded (build first)
+- `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 
 ## Layout
 - `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `content/`
@@ -31,9 +34,16 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
-- `scripts/` — build-time tooling (filter lists → DNR rulesets)
+- `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets + cosmetic CSS/JSON),
+  `lib/` (preprocess, split, optimise), `screenshots.ts`
+- Generated, git-ignored: `public/rulesets/`, `public/cosmetic/`, `src/lists/generated/index.json`
+  (an empty index is created on `npm install` so the project type-checks before lists compile)
 
 ## Conventions
+- All repo docs, comments and store texts are in English and professionally formatted
+  (README, docs/ROADMAP.md, PRIVACY.md, CONTRIBUTING.md). Keep them current with each milestone.
+- Ruleset ids are `<category>-<listId>` (`rulesetIdFor`); the prefix drives counter categories.
+- Keep the total of default-enabled rules under Chromium's 30k guaranteed static-rule quota.
 - UI copy lives in `public/_locales/{en,uk}/messages.json`; no hard-coded user-facing strings
   once i18n lands (Phase 3).
 - Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components.

@@ -4,13 +4,30 @@
   import Icon from '@/src/ui/components/Icon.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import { CATALOG, CATEGORY_LABELS, type FilterList } from '@/src/lists/catalog';
+  import { COMPILED, compiledList } from '@/src/lists/compiled';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
+  import { ENGINE_KEY, type EngineStatus } from '@/src/engine/rulesets';
+  import { isExtension, kv } from '@/src/platform/ext';
 
   let overrides = $state<Record<string, boolean>>({});
+  let engine = $state<EngineStatus | null>(null);
   let query = $state('');
 
-  onMount(async () => {
-    overrides = await getListOverrides();
+  async function load() {
+    [overrides, engine] = await Promise.all([getListOverrides(), kv.get<EngineStatus | null>(ENGINE_KEY, null)]);
+    if (!isExtension) {
+      // Design preview: pretend the browser enabled every list the user wants.
+      const wanted = CATALOG.filter((l) => isEnabled(l.id, overrides)).map((l) => compiledList(l.id)?.rulesetId);
+      const enabled = wanted.filter((id): id is string => !!id);
+      engine = { enabled, overBudget: [], availableRules: 30000 - enabled.reduce((n, id) => n + (COMPILED.lists.find((l) => l.rulesetId === id)?.networkRules ?? 0), 0), error: null, syncedAt: Date.now() };
+    }
+  }
+
+  onMount(() => {
+    void load();
+    return kv.watch((changes) => {
+      if (ENGINE_KEY in changes) void load();
+    });
   });
 
   const groups = $derived.by(() => {
@@ -23,13 +40,25 @@
     return [...map.entries()];
   });
 
+  const fmt = (n: number) => n.toLocaleString();
+  const plural = (n: number, one: string, many: string) => `${fmt(n)} ${n === 1 ? one : many}`;
+  const builtOn = COMPILED.builtAt
+    ? new Date(COMPILED.builtAt).toLocaleDateString(undefined, { dateStyle: 'medium' })
+    : null;
+  const activeRules = $derived(
+    COMPILED.lists.filter((l) => engine?.enabled.includes(l.rulesetId)).reduce((n, l) => n + l.networkRules, 0),
+  );
+  const overBudgetNames = $derived(
+    (engine?.overBudget ?? []).map((id) => CATALOG.find((l) => l.id === id)?.name ?? id),
+  );
+
   async function toggle(id: string, value: boolean) {
     await setListEnabled(id, value);
-    overrides = await getListOverrides();
+    await load();
   }
 </script>
 
-<PageHeader title="Filter lists" subtitle="Curated, community-maintained lists. Velum compiles them for speed.">
+<PageHeader title="Filter lists" subtitle="Curated, community-maintained lists, compiled into native browser rules.">
   {#snippet actions()}
     <label class="flex w-64 items-center gap-2 rounded-xl bg-surface px-3 py-2 ring-1 ring-line ring-inset focus-within:shadow-ring">
       <Icon name="search" size={16} class="text-subtle" />
@@ -38,35 +67,71 @@
   {/snippet}
 </PageHeader>
 
-<div class="mb-6 flex items-start gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] ring-1 ring-warn/30 ring-inset">
-  <Icon name="info" size={17} class="mt-0.5 shrink-0 text-warn" />
-  <p>
-    Early preview: only <b>Velum Starter</b> is active in this build. The other lists are compiled into fast
-    native rulesets in the next milestone — your choices here are saved and will apply automatically.
-  </p>
-</div>
+<section class="mb-6 grid grid-cols-3 gap-4">
+  <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
+    <div class="text-[12px] font-medium text-muted">Active network rules</div>
+    <div class="mt-1 text-[22px] font-semibold tabular-nums">{fmt(activeRules)}</div>
+  </div>
+  <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
+    <div class="text-[12px] font-medium text-muted">Rule budget left</div>
+    <div class="mt-1 text-[22px] font-semibold tabular-nums">{engine?.availableRules != null ? fmt(engine.availableRules) : '—'}</div>
+  </div>
+  <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
+    <div class="text-[12px] font-medium text-muted">Lists compiled</div>
+    <div class="mt-1 text-[22px] font-semibold">{builtOn ?? 'Not yet'}</div>
+  </div>
+</section>
+
+{#if engine?.error}
+  <div class="mb-6 flex items-start gap-3 rounded-xl bg-off-soft px-4 py-3 text-[13px] ring-1 ring-off/30 ring-inset">
+    <Icon name="info" size={17} class="mt-0.5 shrink-0 text-off" />
+    <p><b>The browser rejected a rule update.</b> {engine.error}</p>
+  </div>
+{/if}
+{#if overBudgetNames.length}
+  <div class="mb-6 flex items-start gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] ring-1 ring-warn/30 ring-inset">
+    <Icon name="info" size={17} class="mt-0.5 shrink-0 text-warn" />
+    <p>
+      <b>Not enough rule budget for {overBudgetNames.join(', ')}.</b> The browser limits how many rules
+      extensions may use. Turn off a list you need less to make room.
+    </p>
+  </div>
+{/if}
 
 {#each groups as [category, lists] (category)}
   <section class="mb-7">
     <h2 class="mb-3 text-[12px] font-semibold tracking-wide text-muted uppercase">{CATEGORY_LABELS[category]}</h2>
     <div class="divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
       {#each lists as l (l.id)}
+        {@const c = compiledList(l.id)}
+        {@const on = isEnabled(l.id, overrides)}
+        {@const live = !!c && !!engine?.enabled.includes(c.rulesetId)}
         <div class="flex items-center gap-4 px-5 py-4">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
               <span class="text-[14px] font-medium">{l.name}</span>
-              {#if l.bundled}
+              {#if live}
                 <span class="rounded-md bg-ok-soft px-1.5 py-px text-[10.5px] font-medium text-ok">Active</span>
+              {:else if !c}
+                <span class="rounded-md bg-surface-3 px-1.5 py-px text-[10.5px] font-medium text-muted">Not in this build</span>
               {/if}
             </div>
             <p class="mt-0.5 text-[13px] text-muted">{l.description}</p>
+            {#if c}
+              <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
+                <span title="Source filters compiled into native rules">{plural(c.networkFilters, 'filter', 'filters')} → {plural(c.networkRules, 'rule', 'rules')}</span>
+                {#if c.genericSelectors + c.specificSelectors}
+                  <span>{plural(c.genericSelectors + c.specificSelectors, 'element-hiding rule', 'element-hiding rules')}</span>
+                {/if}
+              </p>
+            {/if}
           </div>
           {#if l.homepage}
             <a href={l.homepage} target="_blank" rel="noreferrer" class="text-subtle transition-colors hover:text-fg" title="Homepage">
               <Icon name="external" size={16} />
             </a>
           {/if}
-          <Toggle label={`Enable ${l.name}`} checked={isEnabled(l.id, overrides)} onchange={(v) => toggle(l.id, v)} />
+          <Toggle label={`Enable ${l.name}`} checked={on} disabled={!c} onchange={(v) => toggle(l.id, v)} />
         </div>
       {/each}
     </div>
