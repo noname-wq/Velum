@@ -8,6 +8,7 @@
   import Settings from './pages/Settings.svelte';
   import RequestLog from './pages/RequestLog.svelte';
   import MyFilters from './pages/MyFilters.svelte';
+  import Welcome from './pages/Welcome.svelte';
   import { applyTheme, getSettings } from '@/src/storage/settings';
   import { kv, versionLabel } from '@/src/platform/ext';
 
@@ -53,7 +54,7 @@
     };
   });
 
-  const active = (id: Route) => route === id || (id === 'overview' && route === 'welcome');
+  const active = (id: Route) => route === id;
 </script>
 
 <div class="flex min-h-screen bg-bg text-fg">
@@ -95,8 +96,10 @@
 
   <main class="min-w-0 flex-1 px-10 py-8">
     <div class="mx-auto max-w-5xl">
-      {#if route === 'overview' || route === 'welcome'}
-        <Overview welcome={route === 'welcome'} />
+      {#if route === 'welcome'}
+        <Welcome />
+      {:else if route === 'overview'}
+        <Overview />
       {:else if route === 'lists'}
         <Lists />
       {:else if route === 'sites'}

@@ -30,8 +30,8 @@ site in one click and choose how strict each site should be, without learning fi
   `declarativeNetRequest` rules, so the browser does the matching itself, with no extension
   code on the request path.
 - **Lean rulesets.** A rule optimiser folds host-only filters into shared `requestDomains`
-  rules. All eleven bundled lists (≈140,000 network filters) fit in **≈27,000 rules**; the lists
-  enabled by default use ≈24,500, under Chromium's guaranteed per-extension quota.
+  rules. The nineteen bundled lists compile to ≈44,000 rules; the lists enabled by default use
+  ≈24,500, under Chromium's guaranteed per-extension quota.
 - **Lean element hiding.** Generic cosmetic filters are applied lazily: a tiny content script
   reports the classes and ids a page actually uses, and only the matching selectors are injected
   (about 400 of EasyList’s 13,600 generic selectors remain in a precompiled stylesheet). That keeps
@@ -87,6 +87,9 @@ site in one click and choose how strict each site should be, without learning fi
   Subscribe to any filter list by address; subscriptions are downloaded once a day. Your filters
   run through the same converter as the bundled lists and become native rules, and your exceptions
   (`site#@#.ad`, `@@||site^$elemhide`) also lift what the bundled lists do.
+- **Set up in three steps.** On first run, pick a protection level, take the regional lists
+  suggested from your browser's languages, and choose how cookie banners are handled. Run it
+  again any time from Settings.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -95,7 +98,9 @@ site in one click and choose how strict each site should be, without learning fi
 | --- | --- |
 | ![Overview](docs/screenshots/dashboard-overview.png) | ![Filter lists](docs/screenshots/dashboard-lists.png) |
 
-![Request log](docs/screenshots/dashboard-request-log.png)
+| First-run setup | Request log |
+| --- | --- |
+| ![First-run setup](docs/screenshots/dashboard-welcome.png) | ![Request log](docs/screenshots/dashboard-request-log.png) |
 
 ## Comparison
 
@@ -121,7 +126,7 @@ site in one click and choose how strict each site should be, without learning fi
 | Security | Malicious URL Blocklist (URLhaus) · Phishing URL Blocklist | On |
 | Annoyances | Cookie notices · Pop-ups & newsletters | On |
 | Annoyances | “Open in app” banners · Chat & social widgets | Off |
-| Regional | Ukrainian | Off |
+| Regional | Ukrainian, German, French, Spanish & Portuguese, Dutch, Turkish, Japanese, Chinese (AdGuard) | Off; suggested from the browser's languages on first run |
 
 Lists are maintained by their respective authors and remain under their own licences.
 

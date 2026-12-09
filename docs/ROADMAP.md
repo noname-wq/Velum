@@ -126,8 +126,12 @@ no explanation of *why* something was blocked, and dated UX.
   converter into dynamic rules within a 20,000-rule budget, element hiding (lazy generic, site,
   procedural) and scriptlets through the bundled runners. User exceptions lift bundled lists too;
   the request log, page activity and “Fix this site” name My filters and each subscription
-- **First-run setup:** choose a protection level, get regional lists suggested from the
-  browser language, and switch on cookie rejection in three steps
+- ✅ **First-run setup:** opens on install and takes three steps: the default protection level,
+  regional lists suggested from the browser's preferred languages (seven new AdGuard regional
+  lists: German, French, Spanish & Portuguese, Dutch, Turkish, Japanese, Chinese, with each
+  list's rule count and a warning when they would not fit the rule budget), and cookie-banner
+  rejection and hiding. Choices apply together on “Finish”; it starts from the current settings
+  when run again from Settings
 - Command palette (Ctrl+K)
 - `storage.sync` and encrypted backup export/import
 

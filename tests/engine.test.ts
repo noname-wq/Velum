@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { categorize, tally } from '../src/engine/categories';
 import { pausedHosts } from '../src/storage/settings';
 import { isEnabled } from '../src/lists/state';
-import { CATALOG, rulesetIdFor } from '../src/lists/catalog';
+import { CATALOG, rulesetIdFor, suggestedLists } from '../src/lists/catalog';
 import { planRulesets } from '../src/engine/rulesets';
 import { excludePatterns, hostCandidates, matchesAny } from '../src/engine/cosmetic';
 import type { CompiledList } from '../src/lists/compiled';
@@ -47,6 +47,23 @@ describe('list state', () => {
     expect(isEnabled(def.id, {})).toBe(true);
     expect(isEnabled(def.id, { [def.id]: false })).toBe(false);
     expect(isEnabled('does-not-exist', {})).toBe(false);
+  });
+});
+
+describe('suggestedLists', () => {
+  it('suggests regional lists for the preferred languages, most preferred first', () => {
+    expect(suggestedLists(['uk-UA', 'de', 'en-US'])).toEqual(['adguard-ukrainian', 'adguard-german']);
+    expect(suggestedLists(['pt-BR', 'es-419', 'pt'])).toEqual(['adguard-spanish-portuguese']);
+    expect(suggestedLists(['ZH_tw'])).toEqual(['adguard-chinese']);
+  });
+
+  it('suggests nothing for languages the international lists cover', () => {
+    expect(suggestedLists(['en-GB', 'en'])).toEqual([]);
+    expect(suggestedLists([])).toEqual([]);
+  });
+
+  it('gives every regional list a language and only regional lists languages', () => {
+    for (const l of CATALOG) expect(!!l.languages?.length).toBe(l.category === 'regional');
   });
 });
 

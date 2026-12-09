@@ -7,8 +7,6 @@
   import { getEnabledLists } from '@/src/lists/state';
   import { kv, isExtension } from '@/src/platform/ext';
 
-  let { welcome = false }: { welcome?: boolean } = $props();
-
   let stats = $state({ ...DEFAULT_STATS });
   let paused = $state<string[]>([]);
   let listCount = $state(0);
@@ -45,23 +43,6 @@
 
   const since = $derived(new Date(stats.since).toLocaleDateString(undefined, { dateStyle: 'long' }));
 </script>
-
-{#if welcome}
-  <section class="relative mb-8 overflow-hidden rounded-2xl bg-brand p-7 text-on-brand shadow-card">
-    <div class="absolute -top-16 -right-10 size-64 rounded-full bg-white/10 blur-2xl" aria-hidden="true"></div>
-    <div class="relative max-w-xl">
-      <div class="flex items-center gap-2 text-[13px] font-medium opacity-90"><Icon name="sparkle" size={15} /> Welcome to Velum</div>
-      <h2 class="mt-2 text-[24px] leading-tight font-semibold tracking-tight">You’re protected. Nothing else to set up.</h2>
-      <p class="mt-2 text-[14px] leading-relaxed opacity-90">
-        Velum blocks ads, trackers and cookie banners out of the box. Click the toolbar icon on any site to see what
-        was blocked, pause protection, or choose a stricter level.
-      </p>
-      <a href="#/lists" class="mt-5 inline-flex items-center gap-2 rounded-xl bg-white/15 px-4 py-2 text-[13px] font-medium ring-1 ring-white/25 transition-colors hover:bg-white/25">
-        Review filter lists <Icon name="external" size={14} />
-      </a>
-    </div>
-  </section>
-{/if}
 
 <PageHeader title="Overview" subtitle="Everything Velum has done for you since {since}." />
 

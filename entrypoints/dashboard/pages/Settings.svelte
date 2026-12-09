@@ -69,7 +69,13 @@
   ];
 </script>
 
-<PageHeader title="Settings" subtitle="Sensible defaults. Change only what you need." />
+<PageHeader title="Settings" subtitle="Sensible defaults. Change only what you need.">
+  {#snippet actions()}
+    <a href="#/welcome" class="rounded-xl px-3.5 py-2 text-[13px] font-medium text-muted ring-1 ring-line transition-colors ring-inset hover:bg-surface-2 hover:text-fg">
+      Run setup again
+    </a>
+  {/snippet}
+</PageHeader>
 
 <div class="flex flex-col gap-4">
   <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">

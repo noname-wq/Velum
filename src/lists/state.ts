@@ -19,9 +19,16 @@ export async function getEnabledLists(): Promise<string[]> {
 }
 
 export async function setListEnabled(id: string, enabled: boolean): Promise<void> {
+  await setListsEnabled({ [id]: enabled });
+}
+
+/** Switches several lists in one storage write (one engine sync). */
+export async function setListsEnabled(patch: Record<string, boolean>): Promise<void> {
   const o = await getListOverrides();
-  const def = CATALOG.find((l) => l.id === id)?.defaultEnabled ?? false;
-  if (enabled === def) delete o[id];
-  else o[id] = enabled;
+  for (const [id, enabled] of Object.entries(patch)) {
+    const def = CATALOG.find((l) => l.id === id)?.defaultEnabled ?? false;
+    if (enabled === def) delete o[id];
+    else o[id] = enabled;
+  }
   await kv.set(KEYS.lists, o);
 }

@@ -18,6 +18,12 @@ export interface FilterList {
    * site-specific hiding waits until auto-reject has answered the banner.
    */
   consent?: boolean;
+  /**
+   * Languages of the sites a regional list covers, as primary language
+   * subtags (`de`, `pt`). First-run setup suggests the list when the browser
+   * prefers one of them.
+   */
+  languages?: string[];
 }
 
 /**
@@ -152,6 +158,84 @@ export const CATALOG: FilterList[] = [
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: false,
     trusted: true,
+    languages: ['uk'],
+  },
+  {
+    id: 'adguard-german',
+    name: 'German',
+    description: 'Ads on German-language websites (includes EasyList Germany).',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/6.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['de'],
+  },
+  {
+    id: 'adguard-french',
+    name: 'French',
+    description: 'Ads on French-language websites (includes Liste FR).',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/16.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['fr'],
+  },
+  {
+    id: 'adguard-spanish-portuguese',
+    name: 'Spanish & Portuguese',
+    description: 'Ads on Spanish- and Portuguese-language websites.',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/9.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['es', 'pt'],
+  },
+  {
+    id: 'adguard-dutch',
+    name: 'Dutch',
+    description: 'Ads on Dutch-language websites (includes EasyList Dutch).',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/8.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['nl'],
+  },
+  {
+    id: 'adguard-turkish',
+    name: 'Turkish',
+    description: 'Ads on Turkish-language websites.',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/13.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['tr'],
+  },
+  {
+    id: 'adguard-japanese',
+    name: 'Japanese',
+    description: 'Ads on Japanese-language websites.',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/7.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['ja'],
+  },
+  {
+    id: 'adguard-chinese',
+    name: 'Chinese',
+    description: 'Ads on Chinese-language websites (includes EasyList China).',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/224.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+    trusted: true,
+    languages: ['zh'],
   },
 ];
 
@@ -166,3 +250,19 @@ export const CATEGORY_LABELS: Record<FilterList['category'], string> = {
 
 /** Ruleset ids of the lists that hide cookie-consent banners. */
 export const CONSENT_RULESETS: readonly string[] = CATALOG.filter((l) => l.consent).map(rulesetIdFor);
+
+/**
+ * Regional lists for the browser's preferred languages (`navigator.languages`),
+ * most preferred first. Language tags are matched on their primary subtag, so
+ * `pt-BR` suggests the list for `pt`.
+ */
+export function suggestedLists(languages: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const tag of languages) {
+    const lang = tag.toLowerCase().split(/[-_]/)[0] ?? '';
+    for (const l of CATALOG) {
+      if (l.category === 'regional' && l.languages?.includes(lang) && !out.includes(l.id)) out.push(l.id);
+    }
+  }
+  return out;
+}
