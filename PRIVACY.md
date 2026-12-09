@@ -27,13 +27,18 @@ This data never leaves your browser. Uninstalling Velum deletes it.
 | Permission | Why |
 | --- | --- |
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively and count what was blocked on the current page |
-| `scripting`, host access to all sites | Hide ad and annoyance elements on the pages you visit |
-| `webNavigation` | Apply site-specific hiding rules as soon as a page starts loading |
+| `scripting`, host access to all sites | Hide ad and annoyance elements, and run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) on the pages you visit |
+| `webNavigation` | Apply site-specific rules as soon as a page starts loading |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
 | `storage` | Save the settings listed above |
 
-Velum never reads page content for any purpose other than hiding elements, and never sends it
+Velum never reads page content for any purpose other than applying filters (for example,
+matching an element’s text against a filter that hides “Sponsored” posts), and never sends it
 anywhere.
+
+When a filter replaces a request instead of blocking it (`$redirect`), the page receives a
+harmless stand-in file bundled with Velum, such as an empty script or a transparent image. These
+files are served from a per-session address, so websites cannot use them to detect Velum.
 
 ## Network requests made by Velum
 

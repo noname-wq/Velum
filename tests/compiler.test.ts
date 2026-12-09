@@ -31,7 +31,7 @@ describe('preprocess', () => {
 
 describe('splitList', () => {
   it('separates network, generic and site-specific filters', () => {
-    const { network, cosmetic } = splitList(
+    const { network, cosmetic, scriptlets, noScriptletHosts } = splitList(
       [
         '! comment',
         '||ads.com^',
@@ -39,11 +39,14 @@ describe('splitList', () => {
         'example.com,news.org##.sponsored',
         'example.com##+js(set-constant, x, 1)',
         'example.com##.x:has-text(Ad)',
+        '##.y:has-text(Ad)',
+        'example.com#%#window.x = 1',
         '~site.com##.negated',
         '0.0.0.0 tracker.net',
         '*.wild.com',
         '@@||safe.com^$generichide',
         '@@||nohide.com^$elemhide',
+        '@@||nojs.com^$jsinject',
       ].join('\n'),
     );
     expect(network).toEqual(['||ads.com^', '||tracker.net^', '||wild.com^']);
@@ -52,7 +55,33 @@ describe('splitList', () => {
     expect([...cosmetic.specific.get('news.org')!]).toEqual(['.sponsored']);
     expect([...cosmetic.genericHideHosts]).toEqual(['safe.com']);
     expect([...cosmetic.elemHideHosts]).toEqual(['nohide.com']);
-    expect(cosmetic.skipped).toMatchObject({ scriptlet: 1, procedural: 1, negatedOnly: 1 });
+    expect([...cosmetic.procedural.get('example.com')!]).toEqual(['.x:has-text(Ad)']);
+    expect([...scriptlets.specific.get('example.com')!]).toEqual(['["ubo-set-constant","x","1"]']);
+    expect([...noScriptletHosts].sort()).toEqual(['nohide.com', 'nojs.com']);
+    // Generic procedural filters and raw JavaScript are not supported.
+    expect(cosmetic.skipped).toMatchObject({ script: 1, procedural: 1, negatedOnly: 1 });
+  });
+
+  it('keeps supported site-specific procedural filters and honours exceptions', () => {
+    const { cosmetic } = splitList(
+      [
+        'a.com##.post:has-text(/sponsored/i):upward(2)',
+        'a.com#?#.box:-abp-contains(Ad)',
+        'a.com##.x:matches-attr(y)',
+        'a.com##.ad:remove()',
+        'a.com##.banner:style(height: 0 !important)',
+        'a.com##.bg:style(background: url(x))',
+        'b.com##.gone:has-text(x)',
+        'b.com#@#.gone:has-text(x)',
+      ].join('\n'),
+    );
+    expect([...cosmetic.procedural.get('a.com')!]).toEqual([
+      '.post:has-text(/sponsored/i):upward(2)',
+      '.box:-abp-contains(Ad)',
+      '.ad:remove()',
+      '.banner:style(height: 0 !important)',
+    ]);
+    expect(cosmetic.procedural.has('b.com')).toBe(false);
   });
 
   it('applies cosmetic exceptions', () => {

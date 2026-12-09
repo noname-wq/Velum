@@ -12,6 +12,8 @@ web-ext.config.ts
 .cache
 public/rulesets
 public/cosmetic
+public/scriptlets
+public/redirects
 src/lists/generated
 test-results
 playwright-report

@@ -1,0 +1,489 @@
+/**
+ * Scriptlet filters (`##+js(...)`, `#%#//scriptlet(...)`) → per-site call
+ * tables and self-contained MAIN-world scripts.
+ *
+ * Scriptlet implementations come from AdGuard Scriptlets (GPL-3.0), which also
+ * understands uBlock Origin names and arguments through its `ubo-*` aliases.
+ * Every implementation is a standalone `function (source, args)`, so it can be
+ * embedded verbatim into a generated file: nothing is evaluated from strings at
+ * runtime, and the page's CSP does not apply to registered content scripts.
+ *
+ * Output layout (see `emitScriptletFiles`): one file per (list, implementation),
+ * registered by the background only on the hosts that need it, so a page parses
+ * just the scriptlets it actually uses. Calls for `entity.*` hosts and generic
+ * calls go to a separate `.any.js` file that matches every site.
+ */
+import { scriptlets, SCRIPTLETS_VERSION } from '@adguard/scriptlets';
+
+/** `[name, ...args]`; serialised with JSON.stringify as the call's identity. */
+export type ScriptletCall = [string, ...string[]];
+
+/** Exception key that disables every scriptlet on a site (`#@#+js()`). */
+export const ALL_SCRIPTLETS = '*';
+
+export interface ScriptletSet {
+  /** host or `entity.*` → call keys. */
+  specific: Map<string, Set<string>>;
+  /** Calls applied on every site. */
+  generic: Set<string>;
+  /** host or `entity.*` (or `''` for everywhere) → excepted call keys or `ALL_SCRIPTLETS`. */
+  exceptions: Map<string, Set<string>>;
+  skipped: { unsupported: number; untrusted: number; invalid: number };
+}
+
+export function emptyScriptletSet(): ScriptletSet {
+  return {
+    specific: new Map(),
+    generic: new Set(),
+    exceptions: new Map(),
+    skipped: { unsupported: 0, untrusted: 0, invalid: 0 },
+  };
+}
+
+const HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+const ENTITY_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.\*$/;
+
+export const isEntity = (host: string) => ENTITY_RE.test(host);
+
+// ── Argument parsing ────────────────────────────────────────────────────────
+
+/**
+ * Splits uBlock Origin `+js(...)` arguments: comma-separated, `\,` escapes a
+ * comma, and an argument wrapped in matching quotes is taken verbatim.
+ */
+export function splitUboArgs(inner: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  const n = inner.length;
+  while (i <= n) {
+    while (i < n && inner[i] === ' ') i++;
+    const q = inner[i];
+    if (q === '"' || q === "'" || q === '`') {
+      let j = i + 1;
+      let s = '';
+      while (j < n && inner[j] !== q) {
+        if (inner[j] === '\\' && inner[j + 1] === q) j++;
+        s += inner[j++];
+      }
+      let k = j + 1;
+      while (k < n && inner[k] === ' ') k++;
+      if (j < n && (k >= n || inner[k] === ',')) {
+        out.push(s);
+        i = k + 1;
+        if (k >= n) break;
+        continue;
+      }
+    }
+    let s = '';
+    while (i < n && inner[i] !== ',') {
+      if (inner[i] === '\\' && inner[i + 1] === ',') i++;
+      s += inner[i++];
+    }
+    out.push(s.trim());
+    i++;
+  }
+  return out;
+}
+
+/** Parses AdGuard `//scriptlet('name', 'arg', "arg")` arguments. */
+export function splitAdgArgs(inner: string): string[] | null {
+  const out: string[] = [];
+  let i = 0;
+  const n = inner.length;
+  while (i < n) {
+    while (i < n && /[\s,]/.test(inner[i]!)) i++;
+    if (i >= n) break;
+    const q = inner[i];
+    if (q !== '"' && q !== "'") return null;
+    let s = '';
+    i++;
+    while (i < n && inner[i] !== q) {
+      if (inner[i] === '\\' && i + 1 < n) i++;
+      s += inner[i++];
+    }
+    if (i >= n) return null;
+    out.push(s);
+    i++;
+    while (i < n && inner[i] === ' ') i++;
+    if (i < n && inner[i] !== ',') return null;
+  }
+  return out;
+}
+
+// ── Name resolution ─────────────────────────────────────────────────────────
+
+type ScriptletFn = ((source: unknown, args: string[]) => void) & { name: string };
+
+export function scriptletFunction(name: string): ScriptletFn | undefined {
+  const fn = scriptlets.getScriptletFunction(name) as unknown;
+  return typeof fn === 'function' ? (fn as ScriptletFn) : undefined;
+}
+
+/**
+ * Maps a filter's scriptlet name to the AdGuard alias that implements it, or
+ * `null` when the library has no compatible implementation. uBO names resolve
+ * through AdGuard's `ubo-*` aliases, which keep uBO argument semantics.
+ */
+export function resolveScriptletName(raw: string, syntax: 'ubo' | 'adg'): string | null {
+  const name = raw.trim();
+  if (!name) return null;
+  const candidates =
+    syntax === 'ubo'
+      ? [`ubo-${name.replace(/\.js$/, '')}`, `ubo-${name.replace(/\.js$/, '')}.js`]
+      : [name];
+  return candidates.find((c) => scriptletFunction(c)) ?? null;
+}
+
+const isTrustedOnly = (name: string) => /^(?:ubo-)?trusted-/.test(name);
+
+// ── Collection ──────────────────────────────────────────────────────────────
+
+function add(map: Map<string, Set<string>>, host: string, key: string) {
+  let set = map.get(host);
+  if (!set) map.set(host, (set = new Set()));
+  set.add(key);
+}
+
+/**
+ * Records one scriptlet filter. `sep` is the cosmetic separator (`##`, `#@#`,
+ * `#%#`, `#@%#`) and `body` the text after it. Returns `false` when the line is
+ * not a scriptlet filter at all.
+ */
+export function collectScriptlet(
+  set: ScriptletSet,
+  domainsPart: string,
+  sep: string,
+  body: string,
+  trusted: boolean,
+): boolean {
+  const exception = sep.includes('@');
+  let call: ScriptletCall | null;
+
+  if (sep === '##' || sep === '#@#') {
+    const m = /^\+js\((.*)\)$/.exec(body);
+    if (!m) return false;
+    const inner = m[1]!.trim();
+    if (!inner) {
+      call = null;
+    } else {
+      const [rawName = '', ...args] = splitUboArgs(inner);
+      const name = resolveScriptletName(rawName, 'ubo');
+      if (!name) {
+        if (!exception) set.skipped.unsupported++;
+        return true;
+      }
+      call = [name, ...args];
+    }
+  } else if (sep === '#%#' || sep === '#@%#') {
+    const m = /^\/\/scriptlet\((.*)\)$/.exec(body);
+    if (!m) return false;
+    const parts = splitAdgArgs(m[1]!);
+    if (!parts) {
+      set.skipped.invalid++;
+      return true;
+    }
+    if (!parts.length) {
+      call = null;
+    } else {
+      const [rawName = '', ...args] = parts;
+      const name = resolveScriptletName(rawName, 'adg');
+      if (!name) {
+        if (!exception) set.skipped.unsupported++;
+        return true;
+      }
+      call = [name, ...args];
+    }
+  } else {
+    return false;
+  }
+
+  if (call && !exception && isTrustedOnly(call[0]) && !trusted) {
+    set.skipped.untrusted++;
+    return true;
+  }
+  if (!call && !exception) {
+    set.skipped.invalid++;
+    return true;
+  }
+
+  const key = call ? JSON.stringify(call) : ALL_SCRIPTLETS;
+  const domains = domainsPart
+    .split(',')
+    .map((d) => d.trim().toLowerCase())
+    .filter(Boolean);
+  const valid = (d: string) => HOST_RE.test(d) || ENTITY_RE.test(d);
+  const positives = domains.filter((d) => !d.startsWith('~'));
+  const negatives = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1));
+
+  if (exception) {
+    if (!domains.length) add(set.exceptions, '', key);
+    for (const d of positives) if (valid(d)) add(set.exceptions, d, key);
+    return true;
+  }
+
+  const hosts = positives.filter(valid);
+  if (positives.length && !hosts.length) {
+    // Only regex or path-qualified domains, which Velum cannot match.
+    set.skipped.invalid++;
+    return true;
+  }
+  if (!hosts.length) set.generic.add(key);
+  for (const h of hosts) add(set.specific, h, key);
+  // `a.com,~b.a.com##+js(x)`: an exception for the negated subdomain.
+  for (const d of negatives) if (valid(d)) add(set.exceptions, d, key);
+  return true;
+}
+
+/** Merges exception maps (exceptions from every list apply to all lists). */
+export function mergeExceptions(sets: ScriptletSet[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  for (const s of sets) for (const [host, keys] of s.exceptions) for (const k of keys) add(out, host, k);
+  return out;
+}
+
+// ── Emission ────────────────────────────────────────────────────────────────
+
+/** The host and each parent domain: `a.b.c` → `a.b.c`, `b.c`, `c`. */
+function parentDomains(host: string): string[] {
+  if (isEntity(host)) return [host];
+  const labels = host.split('.');
+  return labels.map((_, i) => labels.slice(i).join('.'));
+}
+
+export interface ScriptletFile {
+  /** Path relative to `public/`, e.g. `scriptlets/ads-easylist/setConstant.js`. */
+  file: string;
+  /** Exact hosts: the file is registered on these (and their subdomains). */
+  hosts: string[];
+  /** `entity.*` hosts: the file is injected on navigation to a matching site. */
+  entities: string[];
+  /** Generic calls: the file is registered on every site. */
+  all: boolean;
+  code: string;
+  calls: number;
+}
+
+export interface ScriptletIndex {
+  files: ScriptletFile[];
+  /** Hosts (incl. entities) with at least one scriptlet after exceptions. */
+  hosts: number;
+  /** Distinct (host, call) pairs plus generic calls. */
+  calls: number;
+}
+
+interface Table {
+  calls: string[];
+  callIndex: Map<string, number>;
+  hosts: Map<string, number[]>;
+  generic: number[];
+}
+
+function newTable(): Table {
+  return { calls: [], callIndex: new Map(), hosts: new Map(), generic: [] };
+}
+
+function indexOf(t: Table, key: string): number {
+  let i = t.callIndex.get(key);
+  if (i === undefined) {
+    i = t.calls.length;
+    t.calls.push(key);
+    t.callIndex.set(key, i);
+  }
+  return i;
+}
+
+/** Hosts per generated file; larger tables are sharded to keep page cost low. */
+export const MAX_HOSTS_PER_FILE = 1000;
+
+/**
+ * Shard key: the second-level label (`example` for `a.example.com`, `google`
+ * for `google.*`). A host, its subdomains and its entity form share a key, so
+ * one page never needs the same call from two shards.
+ */
+export function shardKey(host: string): string {
+  const labels = (isEntity(host) ? host.slice(0, -2) : host).split('.');
+  return (isEntity(host) ? labels.at(-1) : labels.at(-2)) ?? host;
+}
+
+export interface SiteExceptions {
+  /** Sites where every scriptlet is disabled (`$document`, `$elemhide`, `$jsinject`…). */
+  noScriptletHosts?: Iterable<string>;
+  /** Sites where generic scriptlets are disabled (`$generichide`). */
+  genericHideHosts?: Iterable<string>;
+}
+
+/**
+ * Applies exceptions and groups calls by implementation, then shards large
+ * tables by `shardKey`.
+ */
+export function emitScriptletFiles(
+  rulesetId: string,
+  set: ScriptletSet,
+  exceptions: Map<string, Set<string>>,
+  sites: SiteExceptions = {},
+  maxHosts = MAX_HOSTS_PER_FILE,
+): ScriptletIndex {
+  const noScriptletHosts = sites.noScriptletHosts ?? [];
+  const except = new Map(exceptions);
+  for (const h of noScriptletHosts) add(except, h, ALL_SCRIPTLETS);
+  const everywhere = except.get('') ?? new Set<string>();
+  if (everywhere.has(ALL_SCRIPTLETS)) return { files: [], hosts: 0, calls: 0 };
+
+  // Exceptions on the host itself or a parent domain are resolved here; those
+  // on subdomains or entities must be checked in the page.
+  const lifted = (host: string, key: string) => {
+    if (everywhere.has(key)) return true;
+    for (const p of parentDomains(host)) {
+      const keys = except.get(p);
+      if (keys && (keys.has(key) || keys.has(ALL_SCRIPTLETS))) return true;
+    }
+    return false;
+  };
+
+  // implementation name → host → call keys, and generic call keys.
+  const byFn = new Map<string, { site: Map<string, string[]>; generic: string[] }>();
+  const groupFor = (key: string) => {
+    const [name] = JSON.parse(key) as ScriptletCall;
+    const fn = scriptletFunction(name)!.name;
+    let g = byFn.get(fn);
+    if (!g) byFn.set(fn, (g = { site: new Map(), generic: [] }));
+    return g;
+  };
+
+  let hostsWithCalls = 0;
+  let calls = 0;
+  for (const [host, keys] of [...set.specific].sort(([a], [b]) => a.localeCompare(b))) {
+    let any = false;
+    for (const key of [...keys].sort()) {
+      if (lifted(host, key)) continue;
+      const site = groupFor(key).site;
+      site.set(host, [...(site.get(host) ?? []), key]);
+      any = true;
+      calls++;
+    }
+    if (any) hostsWithCalls++;
+  }
+  for (const key of [...set.generic].sort()) {
+    if (everywhere.has(key)) continue;
+    groupFor(key).generic.push(key);
+    calls++;
+  }
+
+  const files: ScriptletFile[] = [];
+  for (const [fnName, group] of [...byFn].sort(([a], [b]) => a.localeCompare(b))) {
+    const anyKey = group.generic[0] ?? [...group.site.values()][0]![0]!;
+    const fn = scriptletFunction((JSON.parse(anyKey) as ScriptletCall)[0])!;
+
+    // Pack shard-key buckets into files of at most `maxHosts` hosts.
+    const buckets = new Map<string, string[]>();
+    for (const host of group.site.keys()) {
+      const k = shardKey(host);
+      buckets.set(k, [...(buckets.get(k) ?? []), host]);
+    }
+    const shards: string[][] = [];
+    let current: string[] = [];
+    for (const hosts of [...buckets.values()]) {
+      if (current.length && current.length + hosts.length > maxHosts) {
+        shards.push(current);
+        current = [];
+      }
+      current.push(...hosts);
+    }
+    if (current.length) shards.push(current);
+
+    const label = `${rulesetId} · ${fnName}`;
+    for (const [i, hosts] of shards.entries()) {
+      const t = newTable();
+      for (const h of hosts) t.hosts.set(h, group.site.get(h)!.map((k) => indexOf(t, k)));
+      const keys = new Set(hosts.map(shardKey));
+      const relevant = (e: string) => isEntity(e) || keys.has(shardKey(e));
+      files.push({
+        file: `scriptlets/${rulesetId}/${fnName}${shards.length > 1 ? `.${i + 1}` : ''}.js`,
+        hosts: hosts.filter((h) => !isEntity(h)),
+        entities: hosts.filter(isEntity),
+        all: false,
+        calls: t.calls.length,
+        code: renderScript(label, t, pageExceptions(t, except, relevant), fn),
+      });
+    }
+    if (group.generic.length) {
+      const t = newTable();
+      for (const k of group.generic) t.generic.push(indexOf(t, k));
+      // The file holds only generic calls, so `$generichide` lifts all of it.
+      const genericExcept = new Map(except);
+      for (const h of sites.genericHideHosts ?? []) add(genericExcept, h, ALL_SCRIPTLETS);
+      files.push({
+        file: `scriptlets/${rulesetId}/${fnName}.any.js`,
+        hosts: [],
+        entities: [],
+        all: true,
+        calls: t.calls.length,
+        code: renderScript(label, t, pageExceptions(t, genericExcept, () => true), fn),
+      });
+    }
+  }
+  return { files, hosts: hostsWithCalls, calls };
+}
+
+/**
+ * Exceptions the page must evaluate, as call indexes into the table (or -1
+ * for "all scriptlets"). Exceptions on a table host or its parents were
+ * already applied; ones on subdomains and entities remain.
+ */
+function pageExceptions(
+  t: Table,
+  except: Map<string, Set<string>>,
+  relevant: (host: string) => boolean,
+): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  for (const [host, keys] of except) {
+    if (!host || !relevant(host)) continue;
+    const idx = keys.has(ALL_SCRIPTLETS)
+      ? [-1]
+      : [...keys].map((k) => t.callIndex.get(k)).filter((i): i is number => i !== undefined);
+    if (idx.length) out[host] = idx;
+  }
+  return out;
+}
+
+/**
+ * The generated script. It resolves the page hostname against the table
+ * (host, parent domains and `entity.*` forms, like the cosmetic engine), drops
+ * excepted calls and invokes the implementation once per distinct call.
+ * ES5 on purpose: it is prepended to library code of unknown syntax level and
+ * must not introduce strict mode.
+ */
+function renderScript(label: string, t: Table, exceptions: Record<string, number[]>, fn: ScriptletFn): string {
+  const source = String(fn);
+  if (!source.startsWith(`function ${fn.name}(`)) {
+    throw new Error(`unexpected scriptlet source shape for ${fn.name}`);
+  }
+  const calls = t.calls.map((k) => JSON.parse(k) as ScriptletCall);
+  const hosts = Object.fromEntries(t.hosts);
+  return `// Velum scriptlets: ${label}.
+// Generated by scripts/build-lists.ts. Implementation: AdGuard Scriptlets ${SCRIPTLETS_VERSION} (GPL-3.0).
+(function () {
+var CALLS = ${JSON.stringify(calls)};
+var HOSTS = ${JSON.stringify(hosts)};
+var GENERIC = ${JSON.stringify(t.generic)};
+var EXCEPT = ${JSON.stringify(exceptions)};
+var host = String(location.hostname).toLowerCase().replace(/\\.$/, '');
+if (!host) return;
+var labels = host.split('.'), cands = [], run = GENERIC.slice(), skip = {}, done = {}, i, j, k, c;
+for (i = 0; i < labels.length; i++) cands.push(labels.slice(i).join('.'));
+for (i = 0; i < labels.length; i++) for (k = 1; k <= 2; k++) if (labels.length - i - k >= 1) cands.push(labels.slice(i, labels.length - k).join('.') + '.*');
+for (i = 0; i < cands.length; i++) {
+  c = cands[i];
+  if (Object.prototype.hasOwnProperty.call(HOSTS, c)) run = run.concat(HOSTS[c]);
+  if (Object.prototype.hasOwnProperty.call(EXCEPT, c)) for (j = 0; j < EXCEPT[c].length; j++) { if (EXCEPT[c][j] < 0) return; skip[EXCEPT[c][j]] = 1; }
+}
+for (i = 0; i < run.length; i++) {
+  if (skip[run[i]] || done[run[i]]) continue;
+  done[run[i]] = 1;
+  var call = CALLS[run[i]], args = call.slice(1);
+  try { ${fn.name}({ name: call[0], args: args, engine: 'extension', version: ${JSON.stringify(SCRIPTLETS_VERSION)}, verbose: false, domainName: host }, args); } catch (e) {}
+}
+${source}
+})();
+`;
+}

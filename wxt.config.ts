@@ -39,6 +39,11 @@ export default defineConfig({
     options_ui: { page: 'dashboard.html', open_in_tab: true },
     action: { default_title: 'Velum' },
     declarative_net_request: { rule_resources: ruleResources() },
+    // `$redirect` targets (copied by `npm run lists`). A dynamic URL keeps
+    // pages from probing for the extension through these files.
+    web_accessible_resources: [
+      { resources: ['redirects/*'], matches: ['<all_urls>'], use_dynamic_url: true },
+    ],
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {

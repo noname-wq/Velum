@@ -1,32 +1,42 @@
 /**
  * Compiles the filter lists in `src/lists/catalog.ts` into extension assets:
  *
- *   public/rulesets/<rulesetId>.json   DNR static ruleset (network filters)
- *   public/cosmetic/<rulesetId>.css    generic element-hiding CSS
- *   public/cosmetic/<rulesetId>.json   per-site element-hiding selectors
- *   src/lists/generated/index.json     metadata read by wxt.config.ts and the runtime
+ *   public/rulesets/<rulesetId>.json              DNR static ruleset (network filters)
+ *   public/cosmetic/<rulesetId>.css               generic element-hiding CSS
+ *   public/cosmetic/<rulesetId>.json              per-site element-hiding selectors
+ *   public/cosmetic/<rulesetId>.procedural.json   per-site procedural selectors
+ *   public/scriptlets/<rulesetId>/<fn>[.any].js   MAIN-world scriptlet scripts
+ *   public/scriptlets/<rulesetId>.json            where to register them
+ *   public/redirects/*                            `$redirect` resources
+ *   src/lists/generated/index.json                metadata read by wxt.config.ts and the runtime
  *
  * Usage: npm run lists [-- --refresh] [-- --offline] [-- --only=easylist,easyprivacy]
  */
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Filter, FilterConverter } from '@adguard/dnr-converter';
 import { RE2 } from '@adguard/re2-wasm';
 import { CATALOG, rulesetIdFor, type FilterList } from '../src/lists/catalog';
-import type { CompiledIndex, CompiledList, SpecificSelectors } from '../src/lists/compiled';
+import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelectors } from '../src/lists/compiled';
 import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from './lib/preprocess';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
-import { splitList, toHidingCss } from './lib/split';
+import { splitList, toHidingCss, type SplitResult } from './lib/split';
+import { emitScriptletFiles, mergeExceptions } from './lib/scriptlets';
+import { REDIRECTS_PATH, redirectSourceDir, resolveRedirects } from './lib/redirects';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const CACHE_DIR = path.join(ROOT, '.cache/lists');
 const RULESETS_DIR = path.join(ROOT, 'public/rulesets');
 const COSMETIC_DIR = path.join(ROOT, 'public/cosmetic');
+const SCRIPTLETS_DIR = path.join(ROOT, 'public/scriptlets');
+const REDIRECTS_DIR = path.join(ROOT, `public${REDIRECTS_PATH}`);
 const INDEX_FILE = path.join(ROOT, 'src/lists/generated/index.json');
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 /** Chromium caps regex rules per static ruleset at 1000; keep headroom. */
 const MAX_REGEX_RULES = 900;
+/** Chromium's guaranteed static-rule quota; default-enabled lists must fit. */
+const DEFAULT_RULE_BUDGET = 30_000;
 /** Chrome's RE2 memory budget for a single regexFilter (bytes). */
 const RE2_MAX_MEMORY = 1979;
 
@@ -86,45 +96,90 @@ async function loadList(list: FilterList): Promise<string> {
 }
 
 // ── Compile one list ────────────────────────────────────────────────────────
-async function compile(list: FilterList, index: number): Promise<CompiledList> {
+interface Shared {
+  /** Scriptlet exceptions from every list in this build. */
+  scriptletExceptions: ReturnType<typeof mergeExceptions>;
+  /** Sites without scriptlets (`$document`, `$elemhide`, `$jsinject`…) from every list in this build. */
+  noScriptletHosts: Set<string>;
+  /** `$generichide` sites from every list in this build. */
+  genericHideHosts: Set<string>;
+  /** Redirect resource files used by any list. */
+  redirects: Set<string>;
+}
+
+const sortedRecord = (map: Map<string, Set<string>>) => {
+  const out: SpecificSelectors = {};
+  let count = 0;
+  for (const [host, set] of [...map].sort(([a], [b]) => a.localeCompare(b))) {
+    out[host] = [...set];
+    count += set.size;
+  }
+  return { record: out, count };
+};
+
+async function compile(list: FilterList, index: number, split: SplitResult, shared: Shared): Promise<CompiledList> {
   const rulesetId = rulesetIdFor(list);
-  const text = await loadList(list);
-  const { network, cosmetic } = splitList(text);
+  const { network, cosmetic } = split;
 
   const converter = new FilterConverter();
   const [result] = await converter.convert([new Filter(index + 1, network.join('\n'))], {
     maxNumberOfRegexpRules: MAX_REGEX_RULES,
+    resourcesPath: REDIRECTS_PATH,
   });
   if (!result) throw new Error('converter returned no ruleset');
+  const redirected = await resolveRedirects(result.ruleset.getDeclarativeRules() as DnrRule[]);
+  for (const f of redirected.used) shared.redirects.add(f);
   // Merge plain `||host^` blocks into requestDomains rules; this also renumbers
   // ids sequentially (converter ids are hashes).
-  const rules = mergeDomainRules(result.ruleset.getDeclarativeRules() as DnrRule[]);
+  const rules = mergeDomainRules(redirected.rules);
   const regexRules = rules.filter((r) => r.condition.regexFilter).length;
+  const redirectRules = rules.filter((r) => r.action.type === 'redirect' && (r.action.redirect as { extensionPath?: string })?.extensionPath).length;
 
-  const specific: SpecificSelectors = {};
-  let specificSelectors = 0;
-  for (const [host, set] of [...cosmetic.specific].sort(([a], [b]) => a.localeCompare(b))) {
-    specific[host] = [...set];
-    specificSelectors += set.size;
-  }
+  const specific = sortedRecord(cosmetic.specific);
+  const procedural = sortedRecord(cosmetic.procedural);
+
+  const scriptlets = emitScriptletFiles(rulesetId, split.scriptlets, shared.scriptletExceptions, {
+    noScriptletHosts: shared.noScriptletHosts,
+    genericHideHosts: shared.genericHideHosts,
+  });
+  const registrations: ScriptletRegistration[] = scriptlets.files.map((f) => ({
+    file: f.file,
+    hosts: f.hosts,
+    entities: f.entities,
+    ...(f.all ? { all: true as const } : {}),
+  }));
+  await rm(path.join(SCRIPTLETS_DIR, rulesetId), { recursive: true, force: true });
+  if (scriptlets.files.length) await mkdir(path.join(SCRIPTLETS_DIR, rulesetId), { recursive: true });
 
   await Promise.all([
     writeFile(path.join(RULESETS_DIR, `${rulesetId}.json`), JSON.stringify(rules)),
     writeFile(path.join(COSMETIC_DIR, `${rulesetId}.css`), toHidingCss(cosmetic.generic)),
-    writeFile(path.join(COSMETIC_DIR, `${rulesetId}.json`), JSON.stringify(specific)),
+    writeFile(path.join(COSMETIC_DIR, `${rulesetId}.json`), JSON.stringify(specific.record)),
+    procedural.count
+      ? writeFile(path.join(COSMETIC_DIR, `${rulesetId}.procedural.json`), JSON.stringify(procedural.record))
+      : null,
+    scriptlets.files.length
+      ? writeFile(path.join(SCRIPTLETS_DIR, `${rulesetId}.json`), JSON.stringify(registrations))
+      : null,
+    ...scriptlets.files.map((f) => writeFile(path.join(ROOT, 'public', f.file), f.code)),
   ]);
 
+  const s = split.scriptlets.skipped;
   const skipped =
     result.errors.length +
     cosmetic.skipped.procedural +
-    cosmetic.skipped.scriptlet +
+    cosmetic.skipped.script +
     cosmetic.skipped.invalid +
-    cosmetic.skipped.negatedOnly;
+    cosmetic.skipped.negatedOnly +
+    s.unsupported +
+    s.untrusted +
+    s.invalid;
 
   console.log(
     `  ✓ ${list.name.padEnd(26)} ${String(rules.length).padStart(6)} network` +
-      ` (${regexRules} regex) · ${String(cosmetic.generic.length).padStart(5)} generic` +
-      ` · ${String(specificSelectors).padStart(5)} site-specific · ${skipped} skipped`,
+      ` (${regexRules} regex, ${redirectRules} redirect) · ${String(cosmetic.generic.length).padStart(5)} generic` +
+      ` · ${String(specific.count).padStart(5)} site-specific · ${String(procedural.count).padStart(4)} procedural` +
+      ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files) · ${skipped} skipped`,
   );
 
   return {
@@ -133,9 +188,15 @@ async function compile(list: FilterList, index: number): Promise<CompiledList> {
     networkFilters: network.length,
     networkRules: rules.length,
     regexRules,
+    redirectRules,
     genericSelectors: cosmetic.generic.length,
-    specificHosts: Object.keys(specific).length,
-    specificSelectors,
+    specificHosts: Object.keys(specific.record).length,
+    specificSelectors: specific.count,
+    proceduralHosts: Object.keys(procedural.record).length,
+    proceduralSelectors: procedural.count,
+    scriptletHosts: scriptlets.hosts,
+    scriptletCalls: scriptlets.calls,
+    scriptletFiles: scriptlets.files.length,
     genericHideHosts: [...cosmetic.genericHideHosts].sort(),
     elemHideHosts: [...cosmetic.elemHideHosts].sort(),
     fetchedAt: Math.round(await fetchedAt(list.url)),
@@ -143,28 +204,60 @@ async function compile(list: FilterList, index: number): Promise<CompiledList> {
   };
 }
 
+/** Copies the redirect resources referenced by the rulesets. */
+async function writeRedirects(files: Set<string>, partial: boolean) {
+  await mkdir(REDIRECTS_DIR, { recursive: true });
+  const existing = partial ? new Set(await readdir(REDIRECTS_DIR)) : new Set<string>();
+  const source = redirectSourceDir();
+  for (const f of new Set([...files, ...existing])) {
+    await copyFile(path.join(source, f), path.join(REDIRECTS_DIR, f)).catch(() => {});
+  }
+}
+
 // ── Main ────────────────────────────────────────────────────────────────────
 async function main() {
   await useNodeRegexValidator();
   if (!only) {
-    await rm(RULESETS_DIR, { recursive: true, force: true });
-    await rm(COSMETIC_DIR, { recursive: true, force: true });
+    for (const dir of [RULESETS_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR]) {
+      await rm(dir, { recursive: true, force: true });
+    }
   }
-  await mkdir(RULESETS_DIR, { recursive: true });
-  await mkdir(COSMETIC_DIR, { recursive: true });
+  for (const dir of [RULESETS_DIR, COSMETIC_DIR, SCRIPTLETS_DIR]) await mkdir(dir, { recursive: true });
   await mkdir(path.dirname(INDEX_FILE), { recursive: true });
 
   const lists = CATALOG.filter((l) => l.url && (!only || only.includes(l.id)));
   console.log(`Compiling ${lists.length} filter lists${offline ? ' (offline)' : ''}…`);
 
-  const compiled: CompiledList[] = [];
-  for (const [i, list] of lists.entries()) {
+  // Pass 1: download and split every list, so that scriptlet exceptions and
+  // site exceptions (`$document`, `$elemhide`, `$jsinject`…) from one list also
+  // apply to the others, as they would in a single filtering engine.
+  const splits = new Map<string, SplitResult>();
+  for (const list of lists) {
     try {
-      compiled.push(await compile(list, i));
+      splits.set(list.id, splitList(await loadList(list), { trusted: list.trusted }));
     } catch (err) {
       console.warn(`  ✗ ${list.name}: ${(err as Error).message} — not bundled`);
     }
   }
+  const shared: Shared = {
+    scriptletExceptions: mergeExceptions([...splits.values()].map((s) => s.scriptlets)),
+    noScriptletHosts: new Set([...splits.values()].flatMap((s) => [...s.noScriptletHosts])),
+    genericHideHosts: new Set([...splits.values()].flatMap((s) => [...s.cosmetic.genericHideHosts])),
+    redirects: new Set(),
+  };
+
+  // Pass 2: compile.
+  const compiled: CompiledList[] = [];
+  for (const [i, list] of lists.entries()) {
+    const split = splits.get(list.id);
+    if (!split) continue;
+    try {
+      compiled.push(await compile(list, i, split, shared));
+    } catch (err) {
+      console.warn(`  ✗ ${list.name}: ${(err as Error).message} — not bundled`);
+    }
+  }
+  await writeRedirects(shared.redirects, !!only);
 
   // With --only, keep previously compiled lists that weren't rebuilt.
   const previous: CompiledList[] = only
@@ -176,7 +269,17 @@ async function main() {
   await writeFile(INDEX_FILE, `${JSON.stringify(index, null, 2)}\n`);
 
   const total = compiled.reduce((n, l) => n + l.networkRules, 0);
-  console.log(`Done: ${compiled.length}/${lists.length} lists, ${total.toLocaleString('en')} network rules.`);
+  const defaults = merged
+    .filter((l) => CATALOG.find((c) => c.id === l.id)?.defaultEnabled)
+    .reduce((n, l) => n + l.networkRules, 0);
+  console.log(
+    `Done: ${compiled.length}/${lists.length} lists, ${total.toLocaleString('en')} network rules` +
+      ` (${defaults.toLocaleString('en')} enabled by default), ${shared.redirects.size} redirect resources.`,
+  );
+  if (defaults > DEFAULT_RULE_BUDGET) {
+    console.warn(`  ! default-enabled lists exceed the ${DEFAULT_RULE_BUDGET.toLocaleString('en')}-rule guaranteed quota`);
+    process.exitCode = 1;
+  }
   if (compiled.length < lists.length) process.exitCode = 1;
 }
 

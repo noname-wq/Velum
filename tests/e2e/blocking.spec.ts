@@ -37,7 +37,9 @@ test('blocks ads and trackers and hides ad elements', async ({ context, sw }) =>
   const page = await context.newPage();
   const blocked = await openTestPage(page);
 
-  await expect.poll(() => blocked.sort()).toEqual(['securepubads.g.doubleclick.net', 'www.googletagmanager.com']);
+  // doubleclick is blocked; gtag.js is answered with a surrogate by a
+  // `$redirect` rule (see redirects.spec.ts), so it is not in `blocked`.
+  await expect.poll(() => blocked).toContain('securepubads.g.doubleclick.net');
   await expect.poll(() => display(page, 'generic-ad')).toBe('none');
   await expect.poll(() => display(page, 'site-ad')).toBe('none');
   expect(await display(page, 'content')).toBe('block');
@@ -47,8 +49,10 @@ test('blocks ads and trackers and hides ad elements', async ({ context, sw }) =>
     const { rulesMatchedInfo } = await chrome.declarativeNetRequest.getMatchedRules({ tabId: tab!.id! });
     return rulesMatchedInfo.map((m) => m.rule.rulesetId.split('-', 1)[0]).sort();
   });
-  // doubleclick is an ad server, googletagmanager a tracker.
-  expect(matched).toEqual(['ads', 'trackers']);
+  // doubleclick and googletagmanager are both in ad and tracker lists; whichever
+  // rule wins, matches must map back to those counter categories.
+  expect(matched.length).toBeGreaterThanOrEqual(2);
+  expect(matched.every((c) => c === 'ads' || c === 'trackers')).toBe(true);
 });
 
 test('pausing a site lets everything through', async ({ context, sw }) => {
@@ -56,6 +60,15 @@ test('pausing a site lets everything through', async ({ context, sw }) => {
   await expect
     .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).length))
     .toBe(1);
+  // Content-script exclusions are applied in a separate, slower queue.
+  await expect
+    .poll(() =>
+      sw.evaluate(async () => {
+        const [generic] = await chrome.scripting.getRegisteredContentScripts({ ids: ['velum-generic-cosmetics'] });
+        return generic?.excludeMatches?.includes('*://www.bbc.com/*') ?? false;
+      }),
+    )
+    .toBe(true);
 
   const page = await context.newPage();
   const blocked = await openTestPage(page);

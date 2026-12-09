@@ -2,7 +2,8 @@ import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { countMatched, enableBadgeCount, syncPausedSites } from '@/src/engine/dnr';
 import { ENGINE_KEY, syncRulesets, type EngineStatus } from '@/src/engine/rulesets';
-import { injectSpecific, matchesAny, syncGenericCosmetics } from '@/src/engine/cosmetic';
+import { injectProcedural, injectSpecific, matchesAny, syncGenericCosmetics } from '@/src/engine/cosmetic';
+import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { DEFAULT_STATS, getSettings, getSites, getStats, KEYS, pausedHosts } from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
 
@@ -18,14 +19,33 @@ export default defineBackground(() => {
 
   async function syncEngine() {
     const [settings, sites] = await Promise.all([getSettings(), getSites()]);
-    const paused = pausedHosts(sites);
-    const status = await syncRulesets();
+    await syncRulesets();
     await Promise.all([
-      syncPausedSites(paused),
-      syncGenericCosmetics(status.enabled, paused),
+      syncPausedSites(pausedHosts(sites)),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
     ]);
+    scheduleContentScripts();
+  }
+
+  // Content-script registration (generic CSS, scriptlets) takes seconds when
+  // many patterns change, and the browser processes it serially. It runs in
+  // its own queue, coalesced to the latest state, so ruleset changes and
+  // per-site pausing in DNR are never held up behind it.
+  let scriptsQueue: Promise<void> = Promise.resolve();
+  let scriptsPending = false;
+  function scheduleContentScripts() {
+    if (scriptsPending) return;
+    scriptsPending = true;
+    scriptsQueue = scriptsQueue
+      .then(async () => {
+        scriptsPending = false;
+        const [engine, sites] = await Promise.all([kv.get<EngineStatus | null>(ENGINE_KEY, null), getSites()]);
+        const enabled = engine?.enabled ?? [];
+        const paused = pausedHosts(sites);
+        await Promise.all([syncGenericCosmetics(enabled, paused), syncScriptlets(enabled, paused)]);
+      })
+      .catch((err) => console.error('[velum] content scripts', err));
   }
 
   browser.runtime.onInstalled.addListener(({ reason }) => {
@@ -44,8 +64,8 @@ export default defineBackground(() => {
     }
   });
 
-  // ── Site-specific cosmetic filters ────────────────────────────────────────
-  browser.webNavigation.onCommitted.addListener(({ tabId, frameId, url }) => {
+  // ── Site-specific cosmetic filters and entity scriptlets ──────────────────
+  browser.webNavigation.onCommitted.addListener(({ tabId, frameId, documentId, url }) => {
     let hostname: string;
     try {
       const u = new URL(url);
@@ -61,7 +81,12 @@ export default defineBackground(() => {
       ]);
       if (!engine?.enabled.length) return;
       if (matchesAny(hostname, new Set(pausedHosts(sites)))) return;
-      await injectSpecific(tabId, frameId, hostname, engine.enabled);
+      const frame = { tabId, frameId, documentId };
+      await Promise.all([
+        injectEntityScriptlets(frame, hostname, engine.enabled),
+        injectSpecific(frame, hostname, engine.enabled),
+        injectProcedural(frame, hostname, engine.enabled),
+      ]);
     })();
   });
 

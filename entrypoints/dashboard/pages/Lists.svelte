@@ -45,9 +45,9 @@
   const builtOn = COMPILED.builtAt
     ? new Date(COMPILED.builtAt).toLocaleDateString(undefined, { dateStyle: 'medium' })
     : null;
-  const activeRules = $derived(
-    COMPILED.lists.filter((l) => engine?.enabled.includes(l.rulesetId)).reduce((n, l) => n + l.networkRules, 0),
-  );
+  const activeLists = $derived(COMPILED.lists.filter((l) => engine?.enabled.includes(l.rulesetId)));
+  const activeRules = $derived(activeLists.reduce((n, l) => n + l.networkRules, 0));
+  const activeScriptletSites = $derived(activeLists.reduce((n, l) => n + (l.scriptletHosts ?? 0), 0));
   const overBudgetNames = $derived(
     (engine?.overBudget ?? []).map((id) => CATALOG.find((l) => l.id === id)?.name ?? id),
   );
@@ -67,7 +67,7 @@
   {/snippet}
 </PageHeader>
 
-<section class="mb-6 grid grid-cols-3 gap-4">
+<section class="mb-6 grid grid-cols-4 gap-4">
   <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
     <div class="text-[12px] font-medium text-muted">Active network rules</div>
     <div class="mt-1 text-[22px] font-semibold tabular-nums">{fmt(activeRules)}</div>
@@ -75,6 +75,10 @@
   <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
     <div class="text-[12px] font-medium text-muted">Rule budget left</div>
     <div class="mt-1 text-[22px] font-semibold tabular-nums">{engine?.availableRules != null ? fmt(engine.availableRules) : '—'}</div>
+  </div>
+  <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset" title="Sites where scriptlets neutralise ad, anti-adblock or tracking code inside the page">
+    <div class="text-[12px] font-medium text-muted">Sites with scriptlets</div>
+    <div class="mt-1 text-[22px] font-semibold tabular-nums">{fmt(activeScriptletSites)}</div>
   </div>
   <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
     <div class="text-[12px] font-medium text-muted">Lists compiled</div>
@@ -120,8 +124,14 @@
             {#if c}
               <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
                 <span title="Source filters compiled into native rules">{plural(c.networkFilters, 'filter', 'filters')} → {plural(c.networkRules, 'rule', 'rules')}</span>
-                {#if c.genericSelectors + c.specificSelectors}
-                  <span>{plural(c.genericSelectors + c.specificSelectors, 'element-hiding rule', 'element-hiding rules')}</span>
+                {#if c.genericSelectors + c.specificSelectors + (c.proceduralSelectors ?? 0)}
+                  <span>{plural(c.genericSelectors + c.specificSelectors + (c.proceduralSelectors ?? 0), 'element-hiding rule', 'element-hiding rules')}</span>
+                {/if}
+                {#if c.scriptletCalls}
+                  <span title="Small scripts that run inside the page to neutralise ads, anti-adblock walls and trackers">{plural(c.scriptletCalls, 'scriptlet', 'scriptlets')} on {plural(c.scriptletHosts, 'site', 'sites')}</span>
+                {/if}
+                {#if c.redirectRules}
+                  <span title="Requests answered with a harmless stand-in resource instead of being blocked, so pages that depend on them keep working">{plural(c.redirectRules, 'redirect', 'redirects')}</span>
                 {/if}
               </p>
             {/if}

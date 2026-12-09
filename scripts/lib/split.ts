@@ -1,9 +1,12 @@
 /**
  * Splits a preprocessed filter list into network filters (fed to the DNR
- * converter) and cosmetic filters (compiled to CSS), and extracts per-site
- * cosmetic exceptions (`$generichide`, `$elemhide`, `$document`).
+ * converter), cosmetic filters (compiled to CSS or kept as procedural
+ * selectors) and scriptlet filters, and extracts per-site exceptions
+ * (`$generichide`, `$elemhide`, `$document`, `$jsinject`).
  */
 import { parse as parseCss } from 'css-tree';
+import { nativeFragments, parseProcedural, splitSelectorList } from '../../src/engine/procedural';
+import { collectScriptlet, emptyScriptletSet, type ScriptletSet } from './scriptlets';
 
 export interface CosmeticResult {
   /** Selectors applied on every site. */
@@ -14,12 +17,22 @@ export interface CosmeticResult {
   genericHideHosts: Set<string>;
   /** Sites where no cosmetic filters apply at all. */
   elemHideHosts: Set<string>;
-  skipped: { procedural: number; scriptlet: number; invalid: number; negatedOnly: number };
+  /** host (or `entity.*`) → procedural selectors (see `src/engine/procedural.ts`). */
+  procedural: Map<string, Set<string>>;
+  skipped: { procedural: number; script: number; invalid: number; negatedOnly: number };
 }
 
 export interface SplitResult {
   network: string[];
   cosmetic: CosmeticResult;
+  scriptlets: ScriptletSet;
+  /** Sites where scriptlets must not run (`$document`, `$elemhide`, `$specifichide`, `$jsinject`). */
+  noScriptletHosts: Set<string>;
+}
+
+export interface SplitOptions {
+  /** The list may use `trusted-*` scriptlets. */
+  trusted?: boolean;
 }
 
 /** Procedural / extended pseudo-classes that are not native CSS. */
@@ -70,21 +83,35 @@ export function isValidSelector(selector: string): boolean {
   }
 }
 
+/** A site-specific procedural selector this engine can run, with valid CSS parts. */
+export function isSupportedProcedural(selector: string): boolean {
+  const parts = splitSelectorList(selector);
+  return parts.every((part) => {
+    const parsed = parseProcedural(part);
+    if (parsed === null) return false;
+    if (parsed === false) return isValidSelector(part);
+    return nativeFragments(parsed).every((css) => isValidSelector(css));
+  });
+}
+
 function addSpecific(map: Map<string, Set<string>>, host: string, selector: string) {
   let set = map.get(host);
   if (!set) map.set(host, (set = new Set()));
   set.add(selector);
 }
 
-export function splitList(text: string): SplitResult {
+export function splitList(text: string, options: SplitOptions = {}): SplitResult {
   const network: string[] = [];
   const generic = new Set<string>();
   const specific = new Map<string, Set<string>>();
+  const procedural = new Map<string, Set<string>>();
   const genericExceptions = new Set<string>();
   const specificExceptions: [string, string][] = [];
   const genericHideHosts = new Set<string>();
   const elemHideHosts = new Set<string>();
-  const skipped = { procedural: 0, scriptlet: 0, invalid: 0, negatedOnly: 0 };
+  const noScriptletHosts = new Set<string>();
+  const scriptlets = emptyScriptletSet();
+  const skipped = { procedural: 0, script: 0, invalid: 0, negatedOnly: 0 };
 
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -94,22 +121,18 @@ export function splitList(text: string): SplitResult {
 
     const c = COSMETIC_RE.exec(line);
     if (c) {
-      const [, domainsPart = '', sep = '', body = ''] = c;
-      if (sep !== '##' && sep !== '#@#') {
-        // #?# procedural, #$# CSS injection, #%# JS — not supported yet.
-        if (sep.includes('%') || sep.includes('$')) skipped.scriptlet++;
-        else skipped.procedural++;
+      const [, domainsPart = '', rawSep = '', body = ''] = c;
+      if (collectScriptlet(scriptlets, domainsPart, rawSep, body, options.trusted ?? false)) continue;
+      if (rawSep.includes('%')) {
+        skipped.script++; // raw JavaScript (`#%#`) is never run
         continue;
       }
-      if (body.startsWith('+js(')) {
-        skipped.scriptlet++;
+      if (rawSep.includes('$')) {
+        skipped.procedural++; // `#$#` CSS injection
         continue;
       }
-      if (body.startsWith('^') || !isValidSelector(body)) {
-        if (EXTENDED_SYNTAX.test(body) || body.startsWith('^')) skipped.procedural++;
-        else skipped.invalid++;
-        continue;
-      }
+      // `#?#` (extended CSS) has the same meaning as `##` here.
+      const sep = rawSep.replace('?', '');
       const domains = domainsPart ? domainsPart.split(',').map((d) => d.trim()).filter(Boolean) : [];
       const positives = domains.filter((d) => !d.startsWith('~'));
       const negated = domains.length > 0 && positives.length === 0;
@@ -117,6 +140,18 @@ export function splitList(text: string): SplitResult {
       if (sep === '#@#') {
         if (positives.length === 0) genericExceptions.add(body);
         else for (const host of positives) specificExceptions.push([host, body]);
+        continue;
+      }
+      if (body.startsWith('^')) {
+        skipped.procedural++; // HTML filtering
+        continue;
+      }
+      if (!isValidSelector(body)) {
+        // Site-specific procedural selectors run in a content script.
+        if (positives.length && !negated && isSupportedProcedural(body)) {
+          for (const host of positives) addSpecific(procedural, host.toLowerCase(), body);
+        } else if (EXTENDED_SYNTAX.test(body) || /:style\(/.test(body)) skipped.procedural++;
+        else skipped.invalid++;
         continue;
       }
       if (negated) {
@@ -145,13 +180,18 @@ export function splitList(text: string): SplitResult {
     const ex = SITE_EXCEPTION_RE.exec(line);
     if (ex?.[1] && ex[2]) {
       const opts = ex[2].split(',').map((o) => o.trim());
+      const host = ex[1].toLowerCase();
       if (opts.some((o) => o === 'elemhide' || o === 'ehide' || o === 'document' || o === 'doc')) {
-        elemHideHosts.add(ex[1].toLowerCase());
+        elemHideHosts.add(host);
       } else if (opts.some((o) => o === 'generichide' || o === 'ghide')) {
-        genericHideHosts.add(ex[1].toLowerCase());
+        genericHideHosts.add(host);
       }
+      // Scriptlets are site-specific cosmetic filtering in uBlock Origin, so
+      // the exceptions that lift it (and AdGuard's `$jsinject`) disable them.
+      const noScriptlets = ['document', 'doc', 'elemhide', 'ehide', 'specifichide', 'shide', 'jsinject'];
+      if (opts.some((o) => noScriptlets.includes(o))) noScriptletHosts.add(host);
       // $document exceptions are also real network allow rules; keep the line.
-      if (!opts.every((o) => ['elemhide', 'ehide', 'generichide', 'ghide', 'specifichide', 'shide'].includes(o))) {
+      if (!opts.every((o) => ['elemhide', 'ehide', 'generichide', 'ghide', 'specifichide', 'shide', 'jsinject'].includes(o))) {
         network.push(line);
       }
       continue;
@@ -164,18 +204,23 @@ export function splitList(text: string): SplitResult {
   // generic CSS is injected statically and cannot be lifted per site.
   for (const [host, sel] of specificExceptions) {
     specific.get(host.toLowerCase())?.delete(sel);
+    procedural.get(host.toLowerCase())?.delete(sel);
     generic.delete(sel);
   }
   // A domain-less `#@#sel` lifts the selector everywhere.
   for (const sel of genericExceptions) generic.delete(sel);
-  for (const [host, set] of specific) {
-    for (const sel of genericExceptions) set.delete(sel);
-    if (set.size === 0) specific.delete(host);
+  for (const map of [specific, procedural]) {
+    for (const [host, set] of map) {
+      for (const sel of genericExceptions) set.delete(sel);
+      if (set.size === 0) map.delete(host);
+    }
   }
 
   return {
     network,
-    cosmetic: { generic: [...generic], specific, genericHideHosts, elemHideHosts, skipped },
+    cosmetic: { generic: [...generic], specific, genericHideHosts, elemHideHosts, procedural, skipped },
+    scriptlets,
+    noScriptletHosts,
   };
 }
 

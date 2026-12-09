@@ -8,6 +8,11 @@ export interface FilterList {
   url: string;
   homepage: string;
   defaultEnabled: boolean;
+  /**
+   * Maintained by a team whose lists are trusted to use `trusted-*` scriptlets
+   * (which can, for example, write arbitrary cookies or page content).
+   */
+  trusted?: boolean;
 }
 
 /**
@@ -44,6 +49,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://ublockorigin.github.io/uAssets/filters/filters.txt',
     homepage: 'https://github.com/uBlockOrigin/uAssets',
     defaultEnabled: true,
+    trusted: true,
   },
   {
     id: 'easyprivacy',
@@ -62,6 +68,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://ublockorigin.github.io/uAssets/filters/privacy.txt',
     homepage: 'https://github.com/uBlockOrigin/uAssets',
     defaultEnabled: true,
+    trusted: true,
   },
   {
     id: 'peter-lowe',
@@ -89,6 +96,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://filters.adtidy.org/extension/ublock/filters/18.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: true,
+    trusted: true,
   },
   {
     id: 'adguard-popups',
@@ -98,6 +106,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://filters.adtidy.org/extension/ublock/filters/19.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: true,
+    trusted: true,
   },
   {
     id: 'adguard-mobile-app',
@@ -107,6 +116,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://filters.adtidy.org/extension/ublock/filters/20.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: false,
+    trusted: true,
   },
   {
     id: 'adguard-widgets',
@@ -116,6 +126,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://filters.adtidy.org/extension/ublock/filters/22.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: false,
+    trusted: true,
   },
   {
     id: 'adguard-ukrainian',
@@ -125,6 +136,7 @@ export const CATALOG: FilterList[] = [
     url: 'https://filters.adtidy.org/extension/ublock/filters/23.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
     defaultEnabled: false,
+    trusted: true,
   },
 ];
 

@@ -30,11 +30,15 @@ site in one click and choose how strict each site should be, without learning fi
   `declarativeNetRequest` rules, so the browser does the matching itself, with no extension
   code on the request path.
 - **Lean rulesets.** A rule optimiser folds host-only filters into shared `requestDomains`
-  rules. All eleven bundled lists (≈140,000 network filters) fit in **≈26,000 rules**, under
-  Chromium's guaranteed per-extension quota.
+  rules. All eleven bundled lists (≈140,000 network filters) fit in **≈27,000 rules**; the lists
+  enabled by default use ≈24,500, under Chromium's guaranteed per-extension quota.
 - **Element hiding without page scripts.** Generic cosmetic filters ship as precompiled
   stylesheets that the browser injects natively. Site-specific filters are applied as user-origin
-  styles that pages cannot override.
+  styles that pages cannot override. Procedural filters (`:has-text`, `:upward`, `:remove()`, …)
+  run in a small content script that is injected only on sites that have them.
+- **Scriptlets and redirects.** The lists’ ≈39,000 site scriptlets (`+js(…)`) defuse video ads,
+  anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
+  that pages depend on are answered with harmless stand-ins (`$redirect`) instead of failing.
 - **Per-site control.** Pause protection or pick a protection level for any site from the popup.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
@@ -51,6 +55,7 @@ site in one click and choose how strict each site should be, without learning fi
 | Polished, modern interface | – | ◐ | ✓ |
 | Per-site pause and protection levels | ◐ | ◐ | ✓ |
 | Rule budget shown to the user | – | – | ✓ |
+| Scriptlets and `$redirect` resources | ✓ | ✓ | ✓ |
 | “Fix this site” assistant | – | – | Planned |
 | Cookie banners: hide | ✓ | ✓ | ✓ |
 | Cookie banners: automatic “reject all” | – | – | Planned |
@@ -107,23 +112,44 @@ npm run test:e2e       # end-to-end tests in real Chromium (Playwright; run `npm
 ```
 scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#include)
                            → network filters → DNR converter → optimiser → public/rulesets/*.json
-                           → cosmetic filters → public/cosmetic/*.css (generic), *.json (per-site)
-entrypoints/background.ts  enables rulesets within budget, registers generic CSS,
-                           injects per-site CSS on navigation, keeps statistics
+                             ($redirect targets → public/redirects/*)
+                           → cosmetic filters → public/cosmetic/*.css (generic), *.json (per-site),
+                             *.procedural.json (per-site procedural)
+                           → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables)
+entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
+                           scriptlets, injects per-site CSS and procedural filters on navigation,
+                           keeps statistics
+entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
 entrypoints/popup          per-site controls and live counters
 entrypoints/dashboard      overview, filter lists, sites, settings
-src/engine                 DNR, ruleset budget and cosmetic engines
+src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines
 src/ui                     design tokens and shared Svelte components
 ```
 
 **Stack:** [WXT](https://wxt.dev) · TypeScript · Svelte 5 · Tailwind CSS v4 ·
-[`@adguard/dnr-converter`](https://www.npmjs.com/package/@adguard/dnr-converter) · Vitest · Playwright.
+[`@adguard/dnr-converter`](https://www.npmjs.com/package/@adguard/dnr-converter) ·
+[`@adguard/scriptlets`](https://www.npmjs.com/package/@adguard/scriptlets) · Vitest · Playwright.
+
+**How scriptlets run.** The compiler writes one self-contained script per list and scriptlet
+(sharded for large lists), each with its own table of sites and arguments. The background registers
+them in the page’s main world at `document_start`, matched only on the sites that use them, so the
+browser runs them before any page script and a page loads only the scriptlets it needs. Sites given
+as `name.*` cannot be expressed as match patterns; for those, the same script is injected when the
+navigation commits. Exceptions (`#@#+js(…)`, `$document`, `$elemhide`, `$jsinject`) are honoured
+across lists, and `trusted-*` scriptlets are accepted only from uBlock Origin and AdGuard lists.
 
 ## Known limitations
 
-- **Scriptlets and redirect resources are not applied yet.** Some ads that need script injection,
-  such as video ads on large platforms, still get through. This is the next milestone.
-- Procedural cosmetic filters (`:has-text`, `:upward`, …) are skipped.
+- About 6% of the lists’ scriptlet filters use scriptlets that the bundled library does not
+  implement (mostly uBlock Origin’s `replace-node-text` and some `trusted-*` variants); they are
+  skipped.
+- Scriptlets for sites written as `name.*` are injected when the navigation commits. That is usually,
+  but not always, before the page’s first script.
+- Scriptlet registrations are rebuilt each time the browser starts (persisting tens of thousands of
+  site patterns would make every settings change take seconds). Tabs restored in the first moments
+  after start-up may load without them.
+- Not supported yet: generic procedural filters, `:matches-attr()`, `:watch-attr()`, `:others()`,
+  HTML filters (`##^`), CSS injection (`#$#`) and raw JavaScript rules (`#%#`).
 - Generic element-hiding filters that a list excepts on any site are dropped, to avoid hiding
   content where the list says not to.
 
@@ -142,3 +168,7 @@ Bug reports, filter issues and pull requests are welcome. Please read
 ## License
 
 Velum is free software, licensed under the [GNU General Public License v3.0 or later](LICENSE).
+
+The extension package bundles scriptlets and redirect resources from
+[AdGuard Scriptlets](https://github.com/AdguardTeam/Scriptlets) (GPL-3.0), so a built package as a
+whole is distributed under the terms of the GPL-3.0.

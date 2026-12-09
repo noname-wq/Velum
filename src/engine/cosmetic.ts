@@ -7,11 +7,29 @@
  * - Site-specific selectors: looked up per frame on navigation commit and
  *   injected with `scripting.insertCSS` as a USER-origin sheet, which page
  *   styles cannot override.
+ * - Site-specific procedural selectors (`:has-text`, `:upward`, `:remove()`…):
+ *   on navigation commit, and only for sites that have any, the small content
+ *   script `procedural.js` is injected into the frame and given the selectors.
  */
 import { browser } from 'wxt/browser';
 import { COMPILED, type CompiledList, type SpecificSelectors } from '../lists/compiled';
 
 const GENERIC_SCRIPT_ID = 'velum-generic-cosmetics';
+
+/**
+ * A committed document. Injecting by `documentId` (when the browser provides
+ * one) targets exactly the document that committed, never the frame's
+ * previous or initial empty document.
+ */
+export interface FrameTarget {
+  tabId: number;
+  frameId: number;
+  documentId?: string;
+}
+
+export function injectionTarget({ tabId, frameId, documentId }: FrameTarget) {
+  return documentId ? { tabId, documentIds: [documentId] } : { tabId, frameIds: [frameId] };
+}
 const HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 
 /** Host plus parent domains, and `name.*` entity forms (e.g. `google.*`). */
@@ -54,35 +72,43 @@ export async function syncGenericCosmetics(enabledRulesets: string[], pausedHost
     ...lists.flatMap((l) => [...l.genericHideHosts, ...l.elemHideHosts]),
   ]);
 
-  await browser.scripting.unregisterContentScripts({ ids: [GENERIC_SCRIPT_ID] }).catch(() => {});
-  if (!css.length) return;
-  await browser.scripting.registerContentScripts([
-    {
-      id: GENERIC_SCRIPT_ID,
-      css,
-      matches: ['http://*/*', 'https://*/*'],
-      excludeMatches: exclude,
-      allFrames: true,
-      runAt: 'document_start',
-      persistAcrossSessions: true,
-    },
-  ]);
+  const [current] = await browser.scripting.getRegisteredContentScripts({ ids: [GENERIC_SCRIPT_ID] });
+  if (!css.length) {
+    if (current) await browser.scripting.unregisterContentScripts({ ids: [GENERIC_SCRIPT_ID] });
+    return;
+  }
+  const same = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
+  // Re-registering parses every stylesheet again (seconds); skip when unchanged.
+  if (current && same(current.css, css) && same(current.excludeMatches, exclude)) return;
+  const script = {
+    id: GENERIC_SCRIPT_ID,
+    css,
+    matches: ['http://*/*', 'https://*/*'],
+    excludeMatches: exclude,
+    allFrames: true,
+    runAt: 'document_start' as const,
+    persistAcrossSessions: true,
+  };
+  if (current) await browser.scripting.updateContentScripts([script]);
+  else await browser.scripting.registerContentScripts([script]);
 }
 
 // ── Site-specific ───────────────────────────────────────────────────────────
 
 const specificCache = new Map<string, Promise<SpecificSelectors>>();
 
-function loadSpecific(rulesetId: string): Promise<SpecificSelectors> {
-  let p = specificCache.get(rulesetId);
+function loadSelectors(file: string): Promise<SpecificSelectors> {
+  let p = specificCache.get(file);
   if (!p) {
-    p = fetch(browser.runtime.getURL(`/cosmetic/${rulesetId}.json` as '/'))
+    p = fetch(browser.runtime.getURL(`/cosmetic/${file}` as '/'))
       .then((r) => r.json() as Promise<SpecificSelectors>)
       .catch(() => ({}));
-    specificCache.set(rulesetId, p);
+    specificCache.set(file, p);
   }
   return p;
 }
+
+const loadSpecific = (rulesetId: string) => loadSelectors(`${rulesetId}.json`);
 
 /** Site-specific CSS for a hostname across the enabled lists. */
 export async function specificCss(hostname: string, enabledRulesets: string[]): Promise<string> {
@@ -98,17 +124,44 @@ export async function specificCss(hostname: string, enabledRulesets: string[]): 
   return [...selectors].map((sel) => `${sel}{display:none!important}`).join('\n');
 }
 
-export async function injectSpecific(
-  tabId: number,
-  frameId: number,
-  hostname: string,
-  enabledRulesets: string[],
-): Promise<void> {
+export async function injectSpecific(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {
   const css = await specificCss(hostname, enabledRulesets);
   if (!css) return;
   await browser.scripting
-    .insertCSS({ target: { tabId, frameIds: [frameId] }, css, origin: 'USER' })
+    .insertCSS({ target: injectionTarget(frame), css, origin: 'USER' })
     .catch(() => {
       /* frame gone or restricted page */
     });
+}
+
+// ── Procedural ──────────────────────────────────────────────────────────────
+
+/** Site-specific procedural selectors for a hostname across the enabled lists. */
+export async function proceduralSelectors(hostname: string, enabledRulesets: string[]): Promise<string[]> {
+  const candidates = hostCandidates(hostname);
+  const selectors = new Set<string>();
+  for (const list of enabledLists(enabledRulesets)) {
+    if (!list.proceduralHosts) continue;
+    if (list.elemHideHosts.length && matchesAny(hostname, new Set(list.elemHideHosts))) continue;
+    const map = await loadSelectors(`${list.rulesetId}.procedural.json`);
+    for (const c of candidates) for (const sel of map[c] ?? []) selectors.add(sel);
+  }
+  return [...selectors];
+}
+
+export async function injectProcedural(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {
+  const selectors = await proceduralSelectors(hostname, enabledRulesets);
+  if (!selectors.length) return;
+  const target = injectionTarget(frame);
+  try {
+    await browser.scripting.executeScript({ target, files: ['/procedural.js'], injectImmediately: true });
+    await browser.scripting.executeScript({
+      target,
+      injectImmediately: true,
+      args: [selectors],
+      func: (s: string[]) => (globalThis as { __velumProcedural?: (s: string[]) => void }).__velumProcedural?.(s),
+    });
+  } catch {
+    /* frame gone or restricted page */
+  }
 }

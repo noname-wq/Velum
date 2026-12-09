@@ -33,14 +33,25 @@ no explanation of *why* something was blocked, and dated UX.
   user-origin `insertCSS`, `$generichide` / `$elemhide` exceptions
 - End-to-end tests in real Chromium (Playwright)
 
-## v0.3: Scriptlets and redirects
-- Bundle uBO scriptlets and redirect resources (GPL-3.0), injected in the page’s main world
-- `$redirect` rules with `web_accessible_resources`
-- Procedural cosmetic filters (`:has-text`, `:upward`, …) in a lightweight content script
-- Lazy generic cosmetics: match generic selectors against classes and ids actually present in the
-  page, so per-site generic exceptions can be honoured
+## ✅ v0.3: Scriptlets and redirects
+- Scriptlets from AdGuard Scriptlets (GPL-3.0), which also runs uBlock Origin `+js(…)` syntax
+  through its `ubo-*` aliases: ≈12,700 scriptlet filters, ≈94% supported, ≈39,000 site scriptlets
+- One self-contained script per list and scriptlet, sharded for large lists, registered in the
+  page’s main world at `document_start` only on the sites that need it; `name.*` sites injected on
+  navigation commit
+- Exceptions across lists: `#@#+js(…)`, `#@#+js()`, `$document`, `$elemhide`, `$jsinject`, and
+  `$generichide` for generic scriptlets; `trusted-*` scriptlets only from trusted lists
+- `$redirect` rules with 26 bundled resources (no-op scripts, transparent images, media and
+  surrogates), served through per-session web-accessible URLs
+- Procedural cosmetic filters (`:has-text`, `:upward`, `:matches-css`, `:min-text-length`,
+  `:xpath`, procedural `:has()` / `:not()`, `:remove()`, `:style()`, `:remove-attr()`,
+  `:remove-class()`): ≈17,000 site-specific selectors, run by a content script injected only on
+  sites that have them
+- Incremental content-script sync: toggling a list or pausing a site updates only what changed
 
 ## v0.4: The differentiators
+- **Lazy generic cosmetics:** match generic selectors against classes and ids actually present in
+  the page, so per-site generic exceptions can be honoured
 - **Fix this site:** bisect rule categories, find the offending filter, offer a scoped exception
 - **Protection levels** wired to rules (Strict: third-party fonts and frames; Lockdown: scripts)
 - **Cookie banners:** automatic “reject all” through consent-platform rules, then hide
@@ -51,6 +62,6 @@ no explanation of *why* something was blocked, and dated UX.
 - Rule editor (highlighting, linting, test on the current page) and command palette (Ctrl+K)
 - Filter updates between releases (diffs applied as dynamic rules)
 - `storage.sync` and encrypted backup export/import
-- Localisation: English and Ukrainian
+- Localisation: English only (other languages in the future)
 - Firefox backend using blocking `webRequest`
 - Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons
