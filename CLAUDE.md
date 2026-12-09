@@ -29,6 +29,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 
 ## Layout
+Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder notes: `src/engine/CLAUDE.md`.
+
 - `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `generic.ts`
   (unlisted content script registered with the generic CSS; reports class/id keys for lazy generic
   hiding), `procedural.ts` (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
@@ -63,12 +65,22 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   (line shapes, site-exception options), shared by the list compiler and the user's filters
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
-  scriptlet scripts, redirect resources), `lib/` (preprocess, split, optimise, scriptlets,
-  redirects), `screenshots.ts`
+  scriptlet scripts, redirect resources), `lib/` (split, optimise, scriptlets,
+  redirects, firefox, update-diff), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
   `public/redirects/`, `public/threats/` (security-list hosts), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
+
+## Working efficiently
+- Orient with Prowl before reading whole files: `prowl brief <path>`, `prowl search "<question>"`,
+  `prowl find <symbol>` then `prowl def <id>`, `prowl impact <path>` before a change.
+- Use an `Explore` or `prowl:code-scout` subagent on a cheaper model (sonnet or haiku) for broad searches,
+  and for running tests or builds and reporting only failures.
+- Keep design decisions, security-sensitive code (filter updates, selector validation, message sender
+  checks) and code review in the main session.
+- Record design decisions of multi-session work in memory as soon as they are made.
+- Update `docs/ARCHITECTURE.md` when a flow, a storage key, a message or a DNR id range changes.
 
 ## Conventions
 - All repo docs, comments and store texts are in English and professionally formatted

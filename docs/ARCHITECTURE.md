@@ -1,0 +1,170 @@
+# Architecture
+
+How Velum's parts connect at build time and at runtime. `CLAUDE.md` lists the rules and the
+file layout; this document explains the flows between files and where to add new features.
+Keep it current with each milestone, like the other docs.
+
+## 1. Two halves: build time and runtime
+
+```
+src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats}/
+                              │                     src/lists/generated/index.json (CompiledIndex, buildId)
+                              ▼
+                         wxt.config.ts ──► manifest (rule_resources, permissions, web-accessible pages)
+```
+
+- **Build time** (Node): downloads lists, preprocesses them (`src/lists/preprocess.ts`), splits them into
+  network, cosmetic and scriptlet filters (`scripts/lib/split.ts`), converts network filters to DNR with
+  `@adguard/dnr-converter`, merges host rules (`scripts/lib/optimize.ts`), and writes the generated files.
+  The build id is a hash of every generated file; filter updates are keyed by it.
+- **Runtime** never parses list text from the catalogue. It reads the generated JSON, CSS and JS through
+  `fetch(runtime.getURL(...))` and caches them per module. `COMPILED` (`src/lists/compiled.ts`) is the
+  index of what this build contains.
+- Code shared by both halves lives in `src/` (for example `generic.ts`, `procedural.ts`, `threats-core.ts`,
+  `updates-core.ts`, `src/lists/syntax.ts`) and must stay free of Node-only APIs.
+
+## 2. Runtime contexts
+
+| Context | Entry | Role |
+| --- | --- | --- |
+| Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
+| Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
+| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Overview, Lists, Sites, My filters, Request log, Settings). Hash routes `#/<route>?<params>` in `App.svelte`. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
+| Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
+| Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
+| Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
+
+UI code reads state through `src/platform/ext.ts` (`kv`), which falls back to `localStorage` and demo data
+outside the extension, so `npm run screenshots` and the design preview work without a browser profile.
+
+## 3. State
+
+**`storage.local`** (persistent; `kv.watch` in the background reacts to changes):
+
+| Key | Shape | Written by | Read by |
+| --- | --- | --- | --- |
+| `settings` | `GlobalSettings` | dashboard, popup | everything |
+| `sites` | `Record<host, SiteSettings>` | popup, dashboard, zapper, Fix this site | background, scopes |
+| `lists` | list-enabled overrides | dashboard | `rulesets.ts` |
+| `stats` | lifetime counters | background | Overview |
+| `engine` | `EngineStatus` (enabled rulesets, budget) | `syncRulesets` | background, dashboard |
+| `filterUpdate`, `filterUpdateRules`, `filterUpdateStatus` | verified update, rule origins, status | `updates.ts` | engine modules via `updates-data.ts` |
+| `userFilters` | My filters text and subscription settings | dashboard | background, `user-filters-data.ts` |
+| `userFilterData:<sourceId>` | one compiled source (`user-mine`, subscriptions) | dashboard, background (offscreen results) | engine modules via `user-filters-data.ts` |
+| `userFilterRules`, `userFilterStatus` | dynamic rule origins, budget status | `user-filters.ts` | request log, dashboard |
+
+A change to `settings`, `sites`, `lists`, `filterUpdate`, `userFilters` or any `userFilterData:*` triggers
+`syncEngine` in the background. Write a source's data and the settings in one `storage.local.set`.
+
+**`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state),
+`nav:<tabId>` (per-page counter window).
+
+## 4. Background flows
+
+### Engine sync (`syncEngine`, serialised by `enqueue`)
+1. `syncRulesets()` enables static rulesets within the rule budget and writes `engine`.
+2. `currentUpdate()` loads the filter update for this build (or drops it).
+3. In parallel: update rules, user-filter rules, threat rules, paused sites, per-site exceptions, levels,
+   privacy rules, GPC script, leak settings, badge.
+4. `scheduleContentScripts()` runs in its **own coalesced queue**, because registering content scripts
+   takes seconds: generic cosmetics (`syncGenericCosmetics`) and scriptlets (`syncScriptlets`).
+
+### Navigation commit (`webNavigation.onCommitted`)
+For each frame: compute `pageScopes`, then inject the user's zapper rules (top frame), cookie auto-reject
+(when in scope), the user's filters (`injectUserCosmetics`, `injectUserScriptlets`), entity and updated scriptlets, site-specific CSS (`insertCSS`, USER origin) and procedural
+selectors. Cookie-notice lists are held back until `autoReject:settled`.
+
+### Lazy generic hiding
+`generic.js` sends `generic:keys` batches (classes and ids seen); the background answers with `insertCSS`
+of the selectors filed under those keys (`lazyGenericSelectors`).
+
+### Scopes (`src/engine/scopes.ts`)
+`pageScopes(sites, settings)` returns `HostScope`s for cosmetics, scriptlets and auto-reject: above Relaxed,
+minus paused sites, per-site switches, site exceptions in the user's filters (`$elemhide`, `$jsinject`,
+`host#@#+js()`) and running Fix this site tests. **Injection and page activity must
+both use it**; never compute a scope ad hoc.
+
+## 5. Network rules (DNR)
+
+- Static rulesets: one per compiled list, id `<category>-<listId>`; the prefix drives counter categories
+  (`categories.ts`).
+- Dynamic and session rule ids and priorities are listed in `CLAUDE.md` and at the top of `dnr.ts`. When
+  adding a rule family, reserve an id range there, add an `is…Rule` helper, and name it in
+  `describeRule` (`request-log-client.ts`).
+- Priorities: `USER_PRIORITY` (pause, exceptions, tests) > `USER_PRIORITY - 1` (levels, privacy, warnings)
+  > list rules (including `$important`).
+
+## 6. Request log and attribution
+
+`request-log.ts` records `webRequest` events per tab into `log:<tabId>`, then pairs blocks, redirects and
+exceptions with `getMatchedRules` results (`attribute` in `request-log-core.ts`, checked by the local
+matcher `dnr-match.ts`). The dashboard resolves a `RuleRef` to its filter text and list through
+`describeRule` (static: `public/sources/<rulesetId>.json`; filter updates: `filterUpdateRules`).
+“On this page” (`page-activity.ts`) recomputes hiding and scriptlet activity on demand with the same
+scopes and lookups as injection.
+
+## 7. Fix this site
+
+`fix-core.ts` (pure) builds suspects from the request log (blocked hosts) plus `cosmetics`, `scriptlets`,
+`autoReject`, and bisects them. `fix.ts` applies each test: a tab-scoped session rule for hosts, and
+`testExclusions()` (read by `pageScopes`) for the other kinds. Keeping a culprit writes `SiteSettings.allow`
+or sets the matching `SiteSettings` switch to `false`.
+
+## 8. Filter updates
+
+`updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
+(`updates-core.ts`), then stores it. `syncEngine` applies it: network changes as dynamic rules 1000..9999
+plus `updateStaticRules`; selector and scriptlet patches are read by `cosmetic.ts` and `scriptlets.ts`
+through `updates-data.ts`. Any failure rolls back completely.
+
+## 9. The user's filters
+
+Sources are My filters (`user-mine`) and up to 20 subscriptions (`user-<sourceId>`); these ids act like
+ruleset ids, so the request log, page activity, counters and Fix this site name the source.
+
+1. **Compile** only in extension pages: `user-filters-compile.ts` runs `@adguard/dnr-converter` on top of the
+   parser and lint in `user-filters-core.ts`. The dashboard compiles on save; subscriptions are refreshed
+   daily by the background through the offscreen document (`userFilters:compile`), or by the dashboard on
+   open where there is none (Firefox). The converter must never reach the background or popup bundle.
+2. **Store** each source compiled under `userFilterData:<sourceId>`.
+3. **Apply**: `syncUserFilterRules` plans network rules per source, all or nothing, within `USER_CAPS` and ids
+   10000..29999, re-checking regexes with `isRegexSupported`. Element hiding and scriptlets are read through
+   `user-filters-data.ts` (`activeUserView`) and follow `pageScopes`; scriptlets run through the bundled
+   runners. User exceptions also narrow the bundled lists.
+4. **Test on a page** (dashboard) checks unsaved filters against a tab's request log and elements without
+   changing the page.
+
+## 10. Messages
+
+| Type | From → to | Handler |
+| --- | --- | --- |
+| `generic:keys` | `generic.js` → background | `background.ts` |
+| `autoReject:eval`, `autoReject:settled` | `auto-reject.js` → background | `auto-reject.ts` |
+| `zap:add`, `zap:remove` | zapper (top frame only) → background | `zapper.ts` |
+| `fix:start`, `fix:answer`, `fix:keep`, `fix:cancel` | popup → background | `fix.ts` |
+| `threat:lookup`, `threat:proceed` | warning page → background | `threats.ts` |
+| `updates:check` | dashboard → background | `updates.ts` (extension pages only) |
+| `userFilters:compile` | background → offscreen document | `entrypoints/offscreen/main.ts` |
+
+Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
+
+## 11. Where to change what
+
+| Task | Touch |
+| --- | --- |
+| Support new filter syntax in the user's filters | `user-filters-core.ts` (parse, lint), `filter-highlight.ts`, `tests/user-filters.test.ts`; shared shapes in `src/lists/syntax.ts`. |
+| Add a filter list | `src/lists/catalog.ts`, then `npm run lists`; check the default rule budget. |
+| Add a global setting | `GlobalSettings` and `DEFAULT_SETTINGS` (`settings.ts`), `Settings.svelte`, `syncEngine` if it changes rules. |
+| Add a per-site switch or Fix this site suspect | `SiteSettings`, `updateSite` cleanup, `hasExceptions`, `pageScopes`, `fix-core.ts` suspect kinds, Sites page. |
+| Add a dynamic rule family | id range in `dnr.ts` and `CLAUDE.md`, a `sync…` function called from `syncEngine`, `describeRule`, `countMatched` if it blocks. |
+| Inject something new into pages | background injection path, the scope it follows, and `page-activity.ts` so “On this page” reports it. |
+| Add a dashboard page | `entrypoints/dashboard/pages/`, route and nav entry in `App.svelte`, demo data for the preview. |
+| Add a message | sender check in the handler, a type guard, a row in the table above. |
+
+## 12. Tests
+
+- Unit tests (`tests/*.test.ts`, vitest) cover the pure modules: `*-core.ts`, compiler (`compiler.test.ts`),
+  `dnr-match`, scopes and levels.
+- End-to-end tests (`tests/e2e/*.spec.ts`, Playwright) load `.output/chrome-mv3` into real Chromium; build
+  first. `tests/e2e/fixtures.ts` launches Chromium with the build and exposes the service worker (`sw`);
+  `helpers.ts` picks real filters from the compiled assets, so tests survive upstream list changes.
