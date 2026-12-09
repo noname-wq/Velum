@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
-  import { getSites, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
+  import { getSites, hasExceptions, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
   import { kv } from '@/src/platform/ext';
 
   let sites = $state<[string, SiteSettings][]>([]);
@@ -19,11 +19,15 @@
   const profileLabel = (s: SiteSettings) => PROFILES.find((p) => p.id === s.profile)?.label ?? 'Default';
 
   async function reset(host: string) {
-    await updateSite(host, { enabled: true, profile: undefined });
+    await updateSite(host, { enabled: true, profile: undefined, allow: undefined, cosmetics: undefined, scriptlets: undefined });
+  }
+
+  async function removeAllowed(host: string, s: SiteSettings, allowed: string) {
+    await updateSite(host, { allow: (s.allow ?? []).filter((h) => h !== allowed) });
   }
 </script>
 
-<PageHeader title="Sites" subtitle="Sites where you paused Velum or picked a custom protection level." />
+<PageHeader title="Sites" subtitle="Sites where you paused Velum, picked a protection level or made an exception." />
 
 {#if sites.length}
   <div class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
@@ -31,7 +35,8 @@
       <span>Site</span><span>Protection</span><span>Level</span><span></span>
     </div>
     {#each sites as [host, s] (host)}
-      <div class="grid grid-cols-[1fr_140px_140px_48px] items-center border-b border-line px-5 py-3 text-[13.5px] last:border-b-0">
+      <div class="border-b border-line px-5 py-3 last:border-b-0">
+      <div class="grid grid-cols-[1fr_140px_140px_48px] items-center text-[13.5px]">
         <span class="flex items-center gap-2.5 font-medium"><Icon name="globe" size={16} class="text-subtle" />{host}</span>
         <span>
           {#if s.enabled}
@@ -51,6 +56,38 @@
           <Icon name="x" size={16} />
         </button>
       </div>
+      {#if hasExceptions(s)}
+        <div class="mt-2 flex flex-wrap items-center gap-1.5 pl-[26px] text-[12px]" aria-label={`Exceptions on ${host}`}>
+          <span class="mr-1 text-muted">Exceptions:</span>
+          {#each s.allow ?? [] as allowed (allowed)}
+            <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 py-0.5 pr-0.5 pl-2 ring-1 ring-line ring-inset">
+              <span class="text-muted">Allows</span> <span class="font-medium">{allowed}</span>
+              <button
+                type="button"
+                onclick={() => removeAllowed(host, s, allowed)}
+                class="grid size-5 place-items-center rounded-md text-subtle hover:bg-surface-3 hover:text-fg"
+                aria-label={`Block ${allowed} on ${host} again`}
+                title="Remove exception"
+              ><Icon name="x" size={12} /></button>
+            </span>
+          {/each}
+          {#each [{ key: 'cosmetics', label: 'Element hiding off' }, { key: 'scriptlets', label: 'Scriptlets off' }] as const as k (k.key)}
+            {#if s[k.key] === false}
+              <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 py-0.5 pr-0.5 pl-2 ring-1 ring-line ring-inset">
+                <span class="font-medium">{k.label}</span>
+                <button
+                  type="button"
+                  onclick={() => updateSite(host, { [k.key]: undefined })}
+                  class="grid size-5 place-items-center rounded-md text-subtle hover:bg-surface-3 hover:text-fg"
+                  aria-label={`Turn ${k.key === 'cosmetics' ? 'element hiding' : 'scriptlets'} back on for ${host}`}
+                  title="Remove exception"
+                ><Icon name="x" size={12} /></button>
+              </span>
+            {/if}
+          {/each}
+        </div>
+      {/if}
+      </div>
     {/each}
   </div>
 {:else}
@@ -58,7 +95,8 @@
     <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-surface-2 text-muted"><Icon name="globe" size={22} /></div>
     <h2 class="mt-4 text-[15px] font-semibold">Every site uses your defaults</h2>
     <p class="mx-auto mt-1 max-w-sm text-[13.5px] text-muted">
-      Pause Velum or choose a different protection level from the toolbar popup and the site will show up here.
+      Pause Velum, choose a different protection level or use “Fix this site” from the toolbar popup, and the
+      site will show up here.
     </p>
   </div>
 {/if}

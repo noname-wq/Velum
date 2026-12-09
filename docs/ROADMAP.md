@@ -54,9 +54,12 @@ no explanation of *why* something was blocked, and dated UX.
   or exception. Requests are observed with non-blocking `webRequest` and paired with the browser’s
   rule matches by a local DNR condition matcher; the compiler ships each rule’s source filter.
   Session storage only, cleared with the tab
+- ✅ **Fix this site:** bisects the hosts Velum blocked on the page, element hiding and scriptlets
+  with tab-scoped test rules, confirms the culprit and keeps it as an exception for that site only
+  (dynamic `allow` rule or per-site switch), listed and undoable under Sites. Pauses and exceptions
+  now outrank `$important` filters
 - **Lazy generic cosmetics:** match generic selectors against classes and ids actually present in
   the page, so per-site generic exceptions can be honoured
-- **Fix this site:** bisect rule categories, find the offending filter, offer a scoped exception
 - **Protection levels** wired to rules (Strict: third-party fonts and frames; Lockdown: scripts)
 - **Cookie banners:** automatic “reject all” through consent-platform rules, then hide
 - **Element zapper:** point-and-hide with a selector-precision slider and undo history

@@ -16,7 +16,7 @@ Velum stores the following in your browser’s local extension storage so it can
 | Data | Purpose |
 | --- | --- |
 | Your settings (theme, default protection level, badge preference) | Remember your choices |
-| Sites you paused or customised | Apply per-site behaviour |
+| Sites you paused or customised, and exceptions made with “Fix this site” | Apply per-site behaviour |
 | Enabled filter lists | Decide which rules are active |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
 
@@ -29,6 +29,9 @@ requests (address, type, time and outcome) for the page currently open in that t
 held in the browser’s **session storage**: it is kept in memory only, never written to disk, and
 is deleted when you close the tab, navigate to another page, or quit the browser. It is never sent
 anywhere.
+
+“Fix this site” keeps its progress (which tests ran and your answers) in session storage in the
+same way, and deletes it when the test ends or the tab closes.
 
 ## Permissions and why they are needed
 

@@ -40,6 +40,9 @@ site in one click and choose how strict each site should be, without learning fi
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
   that pages depend on are answered with harmless stand-ins (`$redirect`) instead of failing.
 - **Per-site control.** Pause protection or pick a protection level for any site from the popup.
+- **Fix this site.** When a page breaks, Velum reloads it a few times with parts of its protection
+  switched off, asks whether it works, and narrows the cause down to one blocked host, element
+  hiding or scriptlets. The fix is an exception for that site only, which you can undo any time.
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
   and list behind each block, replacement or exception. It lives in memory only and is cleared when
   the tab closes.
@@ -61,7 +64,7 @@ site in one click and choose how strict each site should be, without learning fi
 | Per-site pause and protection levels | ◐ | ◐ | ✓ |
 | Rule budget shown to the user | – | – | ✓ |
 | Scriptlets and `$redirect` resources | ✓ | ✓ | ✓ |
-| “Fix this site” assistant | – | – | Planned |
+| “Fix this site” assistant | – | – | ✓ |
 | Cookie banners: hide | ✓ | ✓ | ✓ |
 | Cookie banners: automatic “reject all” | – | – | Planned |
 | Request log explaining *why* | – | ✓ | ✓ |
@@ -124,12 +127,14 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables)
 entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
                            scriptlets, injects per-site CSS and procedural filters on navigation,
-                           records the per-tab request log, keeps statistics
+                           records the per-tab request log, runs “Fix this site” tests,
+                           keeps statistics
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
-entrypoints/popup          per-site controls and live counters
+entrypoints/popup          per-site controls, live counters, “Fix this site”
 entrypoints/dashboard      overview, filter lists, sites, request log, settings
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
-                           request log (recorder, rule matcher, attribution)
+                           request log (recorder, rule matcher, attribution),
+                           “Fix this site” (bisection, test and site exceptions)
 src/ui                     design tokens and shared Svelte components
 ```
 
@@ -144,6 +149,15 @@ excepted request with a local DNR condition matcher and pairs them. The compiler
 filter of every rule (`public/sources/`), so the log shows the filter as written in the list, even
 for rules merged from thousands of `||host^` filters. When a match cannot be confirmed against the
 URL, the log pairs it by time and marks it as a best match.
+
+**How “Fix this site” works.** The suspects are the hosts Velum blocked or replaced on the page
+(from the request log), element hiding and scriptlets. The first test reloads the page with all of
+Velum off; if it still breaks, Velum is not the cause. Each further test switches off half of the
+remaining suspects, so a page with a dozen suspects takes about five reloads. Tests are scoped to
+the tab with session rules (`tabIds`) and never change your settings. A confirmed request host
+becomes a dynamic `allow` rule limited to the site (`initiatorDomains`); element hiding or
+scriptlets are turned off for the site only. Pauses and exceptions use a priority above every
+filter-list rule, including `$important` ones.
 
 **How scriptlets run.** The compiler writes one self-contained script per list and scriptlet
 (sharded for large lists), each with its own table of sites and arguments. The background registers

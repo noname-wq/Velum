@@ -1,14 +1,37 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { countMatched, enableBadgeCount, syncPausedSites } from '@/src/engine/dnr';
+import { countMatched, enableBadgeCount, syncPausedSites, syncSiteExceptions } from '@/src/engine/dnr';
 import { ENGINE_KEY, syncRulesets, type EngineStatus } from '@/src/engine/rulesets';
 import { injectProcedural, injectSpecific, matchesAny, syncGenericCosmetics } from '@/src/engine/cosmetic';
 import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { startRequestLog } from '@/src/engine/request-log';
-import { DEFAULT_STATS, getSettings, getSites, getStats, KEYS, pausedHosts } from '@/src/storage/settings';
+import { startFixFlow, testExclusions } from '@/src/engine/fix';
+import {
+  DEFAULT_STATS,
+  getSettings,
+  getSites,
+  getStats,
+  KEYS,
+  noCosmeticHosts,
+  noScriptletHosts,
+  pausedHosts,
+  type SiteSettings,
+} from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
 
 const navKey = (tabId: number) => `nav:${tabId}`;
+
+/** Sites without element hiding / scriptlets: paused, turned off by the user, or off for a “Fix this site” test. */
+async function exclusions(sites: Record<string, SiteSettings>) {
+  const test = await testExclusions();
+  return {
+    cosmetics: [...new Set([...noCosmeticHosts(sites), ...test.cosmetics])].sort(),
+    scriptlets: [...new Set([...noScriptletHosts(sites), ...test.scriptlets])].sort(),
+  };
+}
+
+const siteAllowances = (sites: Record<string, SiteSettings>) =>
+  Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.allow?.length ? [[host, s.allow]] : [])));
 
 export default defineBackground(() => {
   // ── Serialised jobs ───────────────────────────────────────────────────────
@@ -23,6 +46,7 @@ export default defineBackground(() => {
     await syncRulesets();
     await Promise.all([
       syncPausedSites(pausedHosts(sites)),
+      syncSiteExceptions(siteAllowances(sites)),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
     ]);
@@ -33,20 +57,23 @@ export default defineBackground(() => {
   // many patterns change, and the browser processes it serially. It runs in
   // its own queue, coalesced to the latest state, so ruleset changes and
   // per-site pausing in DNR are never held up behind it.
+  // Resolves once registrations reflect the state at the time of the call.
   let scriptsQueue: Promise<void> = Promise.resolve();
-  let scriptsPending = false;
-  function scheduleContentScripts() {
-    if (scriptsPending) return;
-    scriptsPending = true;
-    scriptsQueue = scriptsQueue
+  let scriptsPending: Promise<void> | null = null;
+  function scheduleContentScripts(): Promise<void> {
+    if (scriptsPending) return scriptsPending;
+    const job = scriptsQueue
       .then(async () => {
-        scriptsPending = false;
+        scriptsPending = null;
         const [engine, sites] = await Promise.all([kv.get<EngineStatus | null>(ENGINE_KEY, null), getSites()]);
         const enabled = engine?.enabled ?? [];
-        const paused = pausedHosts(sites);
-        await Promise.all([syncGenericCosmetics(enabled, paused), syncScriptlets(enabled, paused)]);
+        const off = await exclusions(sites);
+        await Promise.all([syncGenericCosmetics(enabled, off.cosmetics), syncScriptlets(enabled, off.scriptlets)]);
       })
       .catch((err) => console.error('[velum] content scripts', err));
+    scriptsPending = job;
+    scriptsQueue = job;
+    return job;
   }
 
   browser.runtime.onInstalled.addListener(({ reason }) => {
@@ -68,6 +95,9 @@ export default defineBackground(() => {
   // ── Request log (per-tab timeline, session storage only) ──────────────────
   startRequestLog();
 
+  // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
+  startFixFlow(scheduleContentScripts);
+
   // ── Site-specific cosmetic filters and entity scriptlets ──────────────────
   browser.webNavigation.onCommitted.addListener(({ tabId, frameId, documentId, url }) => {
     let hostname: string;
@@ -84,12 +114,14 @@ export default defineBackground(() => {
         getSites(),
       ]);
       if (!engine?.enabled.length) return;
-      if (matchesAny(hostname, new Set(pausedHosts(sites)))) return;
+      const off = await exclusions(sites);
+      const cosmetics = !matchesAny(hostname, new Set(off.cosmetics));
+      const scriptlets = !matchesAny(hostname, new Set(off.scriptlets));
       const frame = { tabId, frameId, documentId };
       await Promise.all([
-        injectEntityScriptlets(frame, hostname, engine.enabled),
-        injectSpecific(frame, hostname, engine.enabled),
-        injectProcedural(frame, hostname, engine.enabled),
+        scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled) : null,
+        cosmetics ? injectSpecific(frame, hostname, engine.enabled) : null,
+        cosmetics ? injectProcedural(frame, hostname, engine.enabled) : null,
       ]);
     })();
   });

@@ -34,6 +34,10 @@ const read = (page: import('@playwright/test').Page, prop: string) =>
 
 test('injects scriptlets into the main world on mapped hosts', async ({ context, sw }) => {
   const { host, prop, value } = findSetConstant('host');
+  // Scriptlets are registered after the rulesets, in their own queue.
+  await expect
+    .poll(() => sw.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).filter((s) => s.id.startsWith('velum-sl:')).length))
+    .toBeGreaterThan(0);
   const page = await context.newPage();
   // The page script reads the property as early as it can.
   const url = `https://${host}/velum-test`;

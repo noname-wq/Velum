@@ -2,14 +2,25 @@
  * Chromium backend: declarativeNetRequest.
  *
  * Dynamic rule id space (Chromium allows 30k dynamic rules):
- *   1            — allowAllRequests for sites where the user paused protection
- *   1000..29999  — reserved: user rules and hot-fix rules (Phase 1+)
+ *   1              — allowAllRequests for sites where the user paused protection
+ *   1000..29999    — reserved: user rules and hot-fix rules
+ *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
+ *
+ * Session rules (cleared when the browser quits) hold the temporary
+ * exceptions of a running “Fix this site” test, scoped to one tab with
+ * `tabIds`; their id is the tab id.
  */
 import { browser } from 'wxt/browser';
 import { emptyCounts, tally, type MatchCounts } from './categories';
 
 export const PAUSED_SITES_RULE_ID = 1;
-const ALLOW_PRIORITY = 1_000_000;
+export const SITE_EXCEPTION_RULE_BASE = 100_000;
+/**
+ * Above every static rule: the list compiler gives `$important` filters
+ * priorities just over 1,000,000. A pause or an exception the user asked for
+ * must win over them too.
+ */
+export const USER_PRIORITY = 10_000_000;
 
 export async function syncPausedSites(hosts: string[]): Promise<void> {
   const dnr = browser.declarativeNetRequest;
@@ -19,13 +30,64 @@ export async function syncPausedSites(hosts: string[]): Promise<void> {
       ? [
           {
             id: PAUSED_SITES_RULE_ID,
-            priority: ALLOW_PRIORITY,
+            priority: USER_PRIORITY,
             action: { type: 'allowAllRequests' },
             condition: { requestDomains: hosts, resourceTypes: ['main_frame', 'sub_frame'] },
           },
         ]
       : [],
   });
+}
+
+/** site → request hosts allowed on it. */
+export type SiteAllowances = Record<string, string[]>;
+
+/** Dynamic rules for per-site exceptions: requests to `hosts` made by pages of `site`. */
+export function siteExceptionRules(allow: SiteAllowances): Browser.declarativeNetRequest.Rule[] {
+  return Object.entries(allow)
+    .filter(([, hosts]) => hosts.length)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([site, hosts], i) => ({
+      id: SITE_EXCEPTION_RULE_BASE + i,
+      priority: USER_PRIORITY,
+      action: { type: 'allow' },
+      condition: { requestDomains: [...hosts].sort(), initiatorDomains: [site] },
+    }));
+}
+
+export async function syncSiteExceptions(allow: SiteAllowances): Promise<void> {
+  const dnr = browser.declarativeNetRequest;
+  const current = (await dnr.getDynamicRules()).filter((r) => r.id >= SITE_EXCEPTION_RULE_BASE);
+  const next = siteExceptionRules(allow);
+  const same = JSON.stringify(current.map(({ id, condition }) => [id, condition.requestDomains, condition.initiatorDomains])) ===
+    JSON.stringify(next.map(({ id, condition }) => [id, condition.requestDomains, condition.initiatorDomains]));
+  if (same) return;
+  await dnr.updateDynamicRules({ removeRuleIds: current.map((r) => r.id), addRules: next });
+}
+
+/**
+ * Temporary exceptions for a “Fix this site” test in one tab: everything
+ * (`all`), or requests to the given hosts.
+ */
+export async function setTestRules(tabId: number, test: { all: boolean; hosts: string[] } | null): Promise<void> {
+  const rule: Browser.declarativeNetRequest.Rule | null = !test
+    ? null
+    : test.all
+      ? {
+          id: tabId,
+          priority: USER_PRIORITY,
+          action: { type: 'allowAllRequests' },
+          condition: { tabIds: [tabId], resourceTypes: ['main_frame', 'sub_frame'] },
+        }
+      : test.hosts.length
+        ? {
+            id: tabId,
+            priority: USER_PRIORITY,
+            action: { type: 'allow' },
+            condition: { tabIds: [tabId], requestDomains: test.hosts },
+          }
+        : null;
+  await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId], addRules: rule ? [rule] : [] });
 }
 
 /** Requests blocked in a tab since `since` (ms epoch). */
@@ -37,7 +99,8 @@ export async function countMatched(tabId: number, since: number): Promise<MatchC
     });
     return tally(
       rulesMatchedInfo
-        .filter((m) => m.rule.rulesetId !== '_dynamic' || m.rule.ruleId !== PAUSED_SITES_RULE_ID)
+        // Velum's own allow rules (pause, exceptions, tests) are not blocks.
+        .filter((m) => !m.rule.rulesetId.startsWith('_'))
         .map((m) => ({ rulesetId: m.rule.rulesetId })),
     );
   } catch {

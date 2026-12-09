@@ -20,6 +20,12 @@ export interface SiteSettings {
   /** false = protection paused on this site */
   enabled: boolean;
   profile?: Profile;
+  /** Request hosts allowed on this site (exceptions made with “Fix this site”). */
+  allow?: string[];
+  /** false = element hiding is off on this site. */
+  cosmetics?: false;
+  /** false = scriptlets are off on this site. */
+  scriptlets?: false;
 }
 
 export interface Stats {
@@ -70,14 +76,44 @@ export async function getSite(hostname: string): Promise<SiteSettings> {
 export async function updateSite(hostname: string, patch: Partial<SiteSettings>): Promise<void> {
   const sites = await getSites();
   const next: SiteSettings = { enabled: true, ...sites[hostname], ...patch };
-  // Keep storage lean: drop entries that equal the defaults.
-  if (next.enabled && next.profile === undefined) delete sites[hostname];
+  // Keep storage lean: drop empty and default-valued fields, then default entries.
+  if (!next.allow?.length) delete next.allow;
+  if (next.cosmetics !== false) delete next.cosmetics;
+  if (next.scriptlets !== false) delete next.scriptlets;
+  if (next.profile === undefined) delete next.profile;
+  if (isDefaultSite(next)) delete sites[hostname];
   else sites[hostname] = next;
   await kv.set(KEYS.sites, sites);
 }
 
 export async function getStats(): Promise<Stats> {
   return { ...DEFAULT_STATS, ...(await kv.get<Partial<Stats>>(KEYS.stats, {})) };
+}
+
+/** A site entry that changes nothing. */
+export function isDefaultSite(s: SiteSettings): boolean {
+  return s.enabled && s.profile === undefined && !s.allow?.length && s.cosmetics !== false && s.scriptlets !== false;
+}
+
+/** Whether a site has exceptions made with “Fix this site”. */
+export function hasExceptions(s: SiteSettings): boolean {
+  return !!s.allow?.length || s.cosmetics === false || s.scriptlets === false;
+}
+
+/** Hostnames where element hiding must not run: paused sites and sites with it turned off. */
+export function noCosmeticHosts(sites: Record<string, SiteSettings>): string[] {
+  return Object.entries(sites)
+    .filter(([, s]) => !s.enabled || s.cosmetics === false)
+    .map(([host]) => host)
+    .sort();
+}
+
+/** Hostnames where scriptlets must not run: paused sites and sites with them turned off. */
+export function noScriptletHosts(sites: Record<string, SiteSettings>): string[] {
+  return Object.entries(sites)
+    .filter(([, s]) => !s.enabled || s.scriptlets === false)
+    .map(([host]) => host)
+    .sort();
 }
 
 /** Hostnames where protection is paused, for the DNR allow rule. */

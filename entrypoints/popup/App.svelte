@@ -5,6 +5,9 @@
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import AnimatedNumber from '@/src/ui/components/AnimatedNumber.svelte';
+  import FixSite from './FixSite.svelte';
+  import { getFixState } from '@/src/engine/fix-client';
+  import type { FixState } from '@/src/engine/fix-core';
   import {
     applyTheme,
     getSettings,
@@ -31,6 +34,8 @@
   let counts = $state(emptyCounts());
   let needsReload = $state(false);
   let ready = $state(false);
+  let fixOpen = $state(false);
+  let fix = $state<FixState | null>(null);
 
   const supported = $derived(tab.hostname !== null);
   const profileHint = $derived(PROFILES.find((p) => p.id === profile)?.hint ?? '');
@@ -49,6 +54,10 @@
       enabled = site.enabled;
       profile = site.profile ?? s.defaultProfile;
       counts = await getPageCounts(t.id);
+      if (t.id !== null) {
+        fix = await getFixState(t.id);
+        fixOpen = fix !== null;
+      }
     }
     ready = true;
   });
@@ -93,7 +102,7 @@
   }
   const actions = $derived<Action[]>([
     { icon: 'crosshair', title: 'Hide element', caption: 'Point & remove', soon: true },
-    { icon: 'wrench', title: 'Fix this site', caption: 'Find what broke', soon: true },
+    { icon: 'wrench', title: 'Fix this site', caption: 'Find what broke', run: () => (fixOpen = true) },
     { icon: 'activity', title: 'Request log', caption: 'See what loaded', run: () => openDashboard(tab.id !== null ? `logger?tab=${tab.id}` : 'logger') },
     {
       icon: 'cookie',
@@ -123,7 +132,19 @@
     </button>
   </header>
 
-  {#if supported}
+  {#if supported && fixOpen && tab.id !== null && tab.hostname}
+    <FixSite
+      tabId={tab.id}
+      hostname={tab.hostname}
+      bind:fix
+      onclose={() => (fixOpen = false)}
+      onpause={async () => {
+        enabled = false;
+        await onToggle(false);
+        await reload();
+      }}
+    />
+  {:else if supported}
     <!-- Site card -->
     <section
       class={[
