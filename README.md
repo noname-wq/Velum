@@ -32,9 +32,12 @@ site in one click and choose how strict each site should be, without learning fi
 - **Lean rulesets.** A rule optimiser folds host-only filters into shared `requestDomains`
   rules. All eleven bundled lists (≈140,000 network filters) fit in **≈27,000 rules**; the lists
   enabled by default use ≈24,500, under Chromium's guaranteed per-extension quota.
-- **Element hiding without page scripts.** Generic cosmetic filters ship as precompiled
-  stylesheets that the browser injects natively. Site-specific filters are applied as user-origin
-  styles that pages cannot override. Procedural filters (`:has-text`, `:upward`, `:remove()`, …)
+- **Lean element hiding.** Generic cosmetic filters are applied lazily: a tiny content script
+  reports the classes and ids a page actually uses, and only the matching selectors are injected
+  (about 400 of EasyList’s 13,600 generic selectors remain in a precompiled stylesheet). That keeps
+  style recalculation cheap and lets per-site exceptions (`site#@#.ad`) lift a generic filter on one
+  site while it still applies everywhere else. All hiding uses user-origin styles that pages
+  cannot override. Procedural filters (`:has-text`, `:upward`, `:remove()`, …)
   run in a small content script that is injected only on sites that have them.
 - **Scriptlets and redirects.** The lists’ ≈39,000 site scriptlets (`+js(…)`) defuse video ads,
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
@@ -129,13 +132,16 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                            → network filters → DNR converter → optimiser → public/rulesets/*.json
                              (source filter per rule → public/sources/*.json, for the request log)
                              ($redirect targets → public/redirects/*)
-                           → cosmetic filters → public/cosmetic/*.css (generic), *.json (per-site),
+                           → cosmetic filters → public/cosmetic/*.css (static generic),
+                             *.generic.json (lazy generic + site exceptions), *.json (per-site),
                              *.procedural.json (per-site procedural)
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables)
 entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
-                           scriptlets, injects per-site CSS and procedural filters on navigation,
+                           scriptlets, injects lazy generic CSS for the classes and ids pages
+                           report, per-site CSS and procedural filters on navigation,
                            injects cookie auto-reject, records the per-tab request log,
                            runs “Fix this site” tests, keeps statistics
+entrypoints/generic.ts     reports the classes and ids a frame uses (lazy generic hiding)
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
 entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injected with the rules that
                            can apply to the frame
@@ -195,7 +201,7 @@ banners, detects the platform, and opts out with clicks or, for a few platforms,
 platform’s own API in the page (for example `Didomi.setUserDisagreeToAll()`). Those page steps are
 predefined functions bundled with the library and chosen by id; no code is evaluated from strings.
 Only “reject” is ever chosen, including by the heuristic detection of unknown banners. Then hide:
-in a frame where auto-reject runs, the Cookie notices list’s site-specific hiding waits until
+in a frame where auto-reject runs, the Cookie notices list’s hiding (site-specific and generic) waits until
 auto-reject has answered the banner (or found none, after about two seconds), because a hidden
 banner cannot be answered.
 
@@ -211,8 +217,10 @@ banner cannot be answered.
   after start-up may load without them.
 - Not supported yet: generic procedural filters, `:matches-attr()`, `:watch-attr()`, `:others()`,
   HTML filters (`##^`), CSS injection (`#$#`) and raw JavaScript rules (`#%#`).
-- Generic element-hiding filters that a list excepts on any site are dropped, to avoid hiding
-  content where the list says not to.
+- Generic element hiding keyed by a class or id is applied a moment after the element appears
+  (after the background answers the page’s first report), so a matching element may show
+  briefly on a slow start. Selectors without such a key stay in the static stylesheet.
+- Per-site exceptions to generic filters apply within the list that declares them.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Element hiding, scriptlets and cookie auto-reject are not part of the request log yet.

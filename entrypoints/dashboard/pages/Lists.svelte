@@ -124,8 +124,8 @@
             {#if c}
               <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
                 <span title="Source filters compiled into native rules">{plural(c.networkFilters, 'filter', 'filters')} → {plural(c.networkRules, 'rule', 'rules')}</span>
-                {#if c.genericSelectors + c.specificSelectors + (c.proceduralSelectors ?? 0)}
-                  <span>{plural(c.genericSelectors + c.specificSelectors + (c.proceduralSelectors ?? 0), 'element-hiding rule', 'element-hiding rules')}</span>
+                {#if c.genericSelectors + (c.lazyGenericSelectors ?? 0) + c.specificSelectors + (c.proceduralSelectors ?? 0)}
+                  <span>{plural(c.genericSelectors + (c.lazyGenericSelectors ?? 0) + c.specificSelectors + (c.proceduralSelectors ?? 0), 'element-hiding rule', 'element-hiding rules')}</span>
                 {/if}
                 {#if c.scriptletCalls}
                   <span title="Small scripts that run inside the page to neutralise ads, anti-adblock walls and trackers">{plural(c.scriptletCalls, 'scriptlet', 'scriptlets')} on {plural(c.scriptletHosts, 'site', 'sites')}</span>

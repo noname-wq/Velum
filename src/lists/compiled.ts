@@ -16,6 +16,8 @@ export interface CompiledList {
   redirectRules: number;
   /** Selectors in `cosmetic/<rulesetId>.css`. */
   genericSelectors: number;
+  /** Selectors in `cosmetic/<rulesetId>.generic.json` (see `src/engine/generic.ts`). */
+  lazyGenericSelectors: number;
   /** Hosts / selectors in `cosmetic/<rulesetId>.json`. */
   specificHosts: number;
   specificSelectors: number;

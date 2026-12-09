@@ -7,10 +7,18 @@
 import { parse as parseCss } from 'css-tree';
 import { nativeFragments, parseProcedural, splitSelectorList } from '../../src/engine/procedural';
 import { collectScriptlet, emptyScriptletSet, type ScriptletSet } from './scriptlets';
+import { ANY_KEY, genericKey } from '../../src/engine/generic';
 
 export interface CosmeticResult {
-  /** Selectors applied on every site. */
+  /**
+   * Generic selectors applied by static CSS: those with no class or id key
+   * (see `src/engine/generic.ts`) and no per-site exception.
+   */
   generic: string[];
+  /** Generic selectors applied lazily: key (`.class`, `#id`, `*`) → selectors. */
+  lazyGeneric: Map<string, Set<string>>;
+  /** host (or `entity.*`) → generic selectors lifted on that site. */
+  genericExceptions: Map<string, Set<string>>;
   /** host (or `entity.*`) → selectors. */
   specific: Map<string, Set<string>>;
   /** Sites where generic cosmetic filters must not apply. */
@@ -33,6 +41,11 @@ export interface SplitResult {
 export interface SplitOptions {
   /** The list may use `trusted-*` scriptlets. */
   trusted?: boolean;
+  /**
+   * Apply every generic selector lazily, none through static CSS. Cookie-notice
+   * lists need this: their hiding waits for cookie auto-reject in each frame.
+   */
+  allLazy?: boolean;
 }
 
 /** Procedural / extended pseudo-classes that are not native CSS. */
@@ -200,15 +213,27 @@ export function splitList(text: string, options: SplitOptions = {}): SplitResult
     network.push(line);
   }
 
-  // A generic selector excepted anywhere is dropped from the generic set:
-  // generic CSS is injected statically and cannot be lifted per site.
-  for (const [host, sel] of specificExceptions) {
-    specific.get(host.toLowerCase())?.delete(sel);
-    procedural.get(host.toLowerCase())?.delete(sel);
-    generic.delete(sel);
-  }
   // A domain-less `#@#sel` lifts the selector everywhere.
   for (const sel of genericExceptions) generic.delete(sel);
+  // A site exception lifts the selector there: site-specific copies are
+  // dropped, generic ones are kept and lifted at runtime for that site.
+  const liftedGeneric = new Map<string, Set<string>>();
+  for (const [rawHost, sel] of specificExceptions) {
+    const host = rawHost.toLowerCase();
+    specific.get(host)?.delete(sel);
+    procedural.get(host)?.delete(sel);
+    if (generic.has(sel)) addSpecific(liftedGeneric, host, sel);
+  }
+  // Selectors keyed by a class or id, and any selector lifted somewhere, are
+  // applied lazily; the rest stay in static CSS.
+  const lifted = new Set([...liftedGeneric.values()].flatMap((set) => [...set]));
+  const staticGeneric: string[] = [];
+  const lazyGeneric = new Map<string, Set<string>>();
+  for (const sel of generic) {
+    const key = genericKey(sel) ?? (lifted.has(sel) || options.allLazy ? ANY_KEY : null);
+    if (key) addSpecific(lazyGeneric, key, sel);
+    else staticGeneric.push(sel);
+  }
   for (const map of [specific, procedural]) {
     for (const [host, set] of map) {
       for (const sel of genericExceptions) set.delete(sel);
@@ -218,7 +243,16 @@ export function splitList(text: string, options: SplitOptions = {}): SplitResult
 
   return {
     network,
-    cosmetic: { generic: [...generic], specific, genericHideHosts, elemHideHosts, procedural, skipped },
+    cosmetic: {
+      generic: staticGeneric,
+      lazyGeneric,
+      genericExceptions: liftedGeneric,
+      specific,
+      genericHideHosts,
+      elemHideHosts,
+      procedural,
+      skipped,
+    },
     scriptlets,
     noScriptletHosts,
   };

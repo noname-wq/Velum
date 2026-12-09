@@ -34,7 +34,10 @@ async function load(page: Page) {
   await page.goto(SITE);
   await page.waitForLoadState('load');
   await page.evaluate(() => document.fonts.ready);
-  const hidden = await page.locator('#generic-ad').evaluate((el) => getComputedStyle(el).display === 'none');
+  // Generic hiding is applied once the page reports its classes; give it a moment.
+  const hidden = await page
+    .waitForFunction(() => getComputedStyle(document.querySelector('#generic-ad')!).display === 'none', null, { timeout: 1500 })
+    .then(() => true, () => false);
   return { font: hits.has(FONT), frame: hits.has(FRAME), lib: hits.has(LIB), own: hits.has(OWN), ad: hits.has(AD), hidden };
 }
 

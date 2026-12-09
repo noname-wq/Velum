@@ -50,7 +50,8 @@ describe('splitList', () => {
       ].join('\n'),
     );
     expect(network).toEqual(['||ads.com^', '||tracker.net^', '||wild.com^']);
-    expect(cosmetic.generic).toEqual(['.ad-banner']);
+    expect(cosmetic.generic).toEqual([]);
+    expect([...cosmetic.lazyGeneric]).toEqual([['.ad-banner', new Set(['.ad-banner'])]]);
     expect([...cosmetic.specific.get('example.com')!]).toEqual(['.sponsored']);
     expect([...cosmetic.specific.get('news.org')!]).toEqual(['.sponsored']);
     expect([...cosmetic.genericHideHosts]).toEqual(['safe.com']);
@@ -88,6 +89,26 @@ describe('splitList', () => {
     const { cosmetic } = splitList(['##.a', '##.b', 'x.com#@#.a', 'y.com##.c', 'y.com#@#.c', '#@#.b'].join('\n'));
     expect(cosmetic.generic).toEqual([]);
     expect(cosmetic.specific.has('y.com')).toBe(false);
+    // `.b` is lifted everywhere; `.a` only on x.com, so it is kept and lifted there.
+    expect([...cosmetic.lazyGeneric.keys()]).toEqual(['.a']);
+    expect([...cosmetic.genericExceptions]).toEqual([['x.com', new Set(['.a'])]]);
+  });
+
+  it('keeps keyless generic selectors static unless lifted on a site', () => {
+    const { cosmetic } = splitList(
+      ['##div[id^="ad-"]', '##a[href*="ads"]', 'x.com#@#a[href*="ads"]', '###sponsor > img', '##.x, .y'].join('\n'),
+    );
+    expect(cosmetic.generic.sort()).toEqual(['.x, .y', 'div[id^="ad-"]']);
+    expect(Object.fromEntries([...cosmetic.lazyGeneric].map(([k, v]) => [k, [...v]]))).toEqual({
+      '#sponsor': ['#sponsor > img'],
+      '*': ['a[href*="ads"]'],
+    });
+  });
+
+  it('applies every generic selector of a cookie-notice list lazily', () => {
+    const { cosmetic } = splitList(['##div[id^="cookie-"]', '##.consent'].join('\n'), { allLazy: true });
+    expect(cosmetic.generic).toEqual([]);
+    expect([...cosmetic.lazyGeneric.keys()].sort()).toEqual(['*', '.consent']);
   });
 
   it('rejects selectors browsers cannot parse', () => {

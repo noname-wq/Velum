@@ -29,11 +29,13 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 
 ## Layout
-- `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `procedural.ts`
-  (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
+- `entrypoints/` — WXT entrypoints: `background.ts`, `popup/`, `dashboard/`, `generic.ts`
+  (unlisted content script registered with the generic CSS; reports class/id keys for lazy generic
+  hiding), `procedural.ts` (unlisted content script, injected only on sites with procedural filters), `auto-reject.ts`
   (unlisted content script for cookie-banner “reject all”, injected on navigation commit)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
-- `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic,
+- `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
+  (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
   `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI),
@@ -45,7 +47,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   scriptlet scripts, redirect resources), `lib/` (preprocess, split, optimise, scriptlets,
   redirects), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
-  `public/cosmetic/`, `public/scriptlets/`,
+  `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
   `public/redirects/`, `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
@@ -73,6 +75,11 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   `autoRejectScope` (global switch, not Relaxed, not paused, not `SiteSettings.autoReject === false`).
   In frames where it runs, site-specific hiding of lists marked `consent: true` in the catalogue waits
   for `autoReject:settled` (reject first, then hide).
+- Lazy generic hiding: the compiler files generic selectors under their leading `.class` / `#id`
+  (`genericKey`), or `*` when lifted on some site; the rest stay static CSS. `generic.js` sends
+  `generic:keys` batches; the background answers with `insertCSS` (USER origin). Cookie-notice lists
+  are compiled fully lazy (`allLazy`) and held until `__velumGeneric.release()` (called by
+  auto-reject on settle).
 - Per-site switches and “Fix this site” suspect kinds share names (`cosmetics`, `scriptlets`,
   `autoReject`): keeping a found suspect sets that `SiteSettings` key to `false`.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only

@@ -3,7 +3,8 @@
  *
  *   public/rulesets/<rulesetId>.json              DNR static ruleset (network filters)
  *   public/sources/<rulesetId>.json               source filter text per DNR rule (request log)
- *   public/cosmetic/<rulesetId>.css               generic element-hiding CSS
+ *   public/cosmetic/<rulesetId>.css               generic element-hiding CSS (static part)
+ *   public/cosmetic/<rulesetId>.generic.json      lazily applied generic selectors and their site exceptions
  *   public/cosmetic/<rulesetId>.json              per-site element-hiding selectors
  *   public/cosmetic/<rulesetId>.procedural.json   per-site procedural selectors
  *   public/scriptlets/<rulesetId>/<fn>[.any].js   MAIN-world scriptlet scripts
@@ -20,6 +21,7 @@ import { Filter, FilterConverter } from '@adguard/dnr-converter';
 import { RE2 } from '@adguard/re2-wasm';
 import { CATALOG, rulesetIdFor, type FilterList } from '../src/lists/catalog';
 import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelectors } from '../src/lists/compiled';
+import type { LazyGeneric } from '../src/engine/generic';
 import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from './lib/preprocess';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
 import { splitList, toHidingCss, type SplitResult } from './lib/split';
@@ -150,6 +152,9 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
 
   const specific = sortedRecord(cosmetic.specific);
   const procedural = sortedRecord(cosmetic.procedural);
+  const lazy = sortedRecord(cosmetic.lazyGeneric);
+  const lifted = sortedRecord(cosmetic.genericExceptions);
+  const lazyData: LazyGeneric = { keyed: lazy.record, except: lifted.record };
 
   const scriptlets = emitScriptletFiles(rulesetId, split.scriptlets, shared.scriptletExceptions, {
     noScriptletHosts: shared.noScriptletHosts,
@@ -169,6 +174,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
     writeFile(path.join(SOURCES_DIR, `${rulesetId}.json`), JSON.stringify(sources)),
     writeFile(path.join(COSMETIC_DIR, `${rulesetId}.css`), toHidingCss(cosmetic.generic)),
     writeFile(path.join(COSMETIC_DIR, `${rulesetId}.json`), JSON.stringify(specific.record)),
+    lazy.count ? writeFile(path.join(COSMETIC_DIR, `${rulesetId}.generic.json`), JSON.stringify(lazyData)) : null,
     procedural.count
       ? writeFile(path.join(COSMETIC_DIR, `${rulesetId}.procedural.json`), JSON.stringify(procedural.record))
       : null,
@@ -191,7 +197,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
 
   console.log(
     `  ✓ ${list.name.padEnd(26)} ${String(rules.length).padStart(6)} network` +
-      ` (${regexRules} regex, ${redirectRules} redirect) · ${String(cosmetic.generic.length).padStart(5)} generic` +
+      ` (${regexRules} regex, ${redirectRules} redirect) · ${String(cosmetic.generic.length + lazy.count).padStart(5)} generic` +
       ` · ${String(specific.count).padStart(5)} site-specific · ${String(procedural.count).padStart(4)} procedural` +
       ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files) · ${skipped} skipped`,
   );
@@ -204,6 +210,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
     regexRules,
     redirectRules,
     genericSelectors: cosmetic.generic.length,
+    lazyGenericSelectors: lazy.count,
     specificHosts: Object.keys(specific.record).length,
     specificSelectors: specific.count,
     proceduralHosts: Object.keys(procedural.record).length,
@@ -248,7 +255,7 @@ async function main() {
   const splits = new Map<string, SplitResult>();
   for (const list of lists) {
     try {
-      splits.set(list.id, splitList(await loadList(list), { trusted: list.trusted }));
+      splits.set(list.id, splitList(await loadList(list), { trusted: list.trusted, allLazy: list.consent }));
     } catch (err) {
       console.warn(`  ✗ ${list.name}: ${(err as Error).message} — not bundled`);
     }

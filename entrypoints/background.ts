@@ -2,7 +2,14 @@ import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
 import { countMatched, enableBadgeCount, syncLevels, syncPausedSites, syncSiteExceptions } from '@/src/engine/dnr';
 import { ENGINE_KEY, syncRulesets, type EngineStatus } from '@/src/engine/rulesets';
-import { injectProcedural, injectSpecific, inScope, syncGenericCosmetics } from '@/src/engine/cosmetic';
+import {
+  injectLazyGeneric,
+  injectProcedural,
+  injectSpecific,
+  inScope,
+  isGenericMessage,
+  syncGenericCosmetics,
+} from '@/src/engine/cosmetic';
 import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { startRequestLog } from '@/src/engine/request-log';
 import { startFixFlow, testExclusions } from '@/src/engine/fix';
@@ -22,6 +29,7 @@ import {
   profileScope,
   withoutHosts,
   type GlobalSettings,
+  type HostScope,
   type SiteSettings,
 } from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
@@ -64,6 +72,17 @@ function webHostname(url: string | undefined): string | null {
 async function mainFrameHostname(tabId: number): Promise<string | null> {
   const frame = await browser.webNavigation.getFrame({ tabId, frameId: 0 }).catch(() => null);
   return webHostname(frame?.url);
+}
+
+/**
+ * Auto-reject rules for a committed frame, or null when auto-reject does not
+ * run there. It follows the site in the address bar, so a consent frame from
+ * another host is left alone on a paused or excluded site.
+ */
+async function rejectRulesFor(scope: HostScope, tabId: number, frameId: number, hostname: string, url: string) {
+  if (!scope.all && !scope.hosts.length) return null;
+  const site = frameId === 0 ? hostname : await mainFrameHostname(tabId);
+  return site && inScope(site, scope) ? autoRejectRules(url, frameId === 0) : null;
 }
 
 const siteAllowances = (sites: Record<string, SiteSettings>) =>
@@ -166,11 +185,7 @@ export default defineBackground(() => {
       ]);
       const scope = await pageScopes(sites, settings);
       const frame = { tabId, frameId, documentId };
-      // Auto-reject follows the site in the address bar, so a consent frame
-      // from another host is left alone on a paused or excluded site.
-      const anywhere = scope.autoReject.all || scope.autoReject.hosts.length > 0;
-      const site = !anywhere ? null : frameId === 0 ? hostname : await mainFrameHostname(tabId);
-      const rejectRules = site && inScope(site, scope.autoReject) ? await autoRejectRules(url, frameId === 0) : null;
+      const rejectRules = await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, url);
       if (rejectRules) void injectAutoReject(frame, rejectRules);
       if (!engine?.enabled.length) return;
       const cosmetics = inScope(hostname, scope.cosmetics);
@@ -183,6 +198,34 @@ export default defineBackground(() => {
         cosmetics ? injectSpecific(frame, hostname, hiding) : null,
         cosmetics ? injectProcedural(frame, hostname, hiding) : null,
       ]);
+    })();
+  });
+
+  // ── Lazy generic element hiding (classes and ids reported by `generic.js`) ─
+  browser.runtime.onMessage.addListener((msg: unknown, sender) => {
+    if (!isGenericMessage(msg)) return;
+    const tabId = sender.tab?.id;
+    const hostname = webHostname(sender.url);
+    if (tabId === undefined || !hostname) return;
+    const frameId = sender.frameId ?? 0;
+    void (async () => {
+      const [engine, sites, settings] = await Promise.all([
+        kv.get<EngineStatus | null>(ENGINE_KEY, null),
+        getSites(),
+        getSettings(),
+      ]);
+      const scope = await pageScopes(sites, settings);
+      if (!engine?.enabled.length || !inScope(hostname, scope.cosmetics)) return;
+      // Reject first, then hide: until auto-reject has settled in the frame,
+      // the cookie-notice lists wait (the content script then reports again).
+      const held =
+        !msg.settled && !msg.consentOnly && (await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, sender.url!));
+      const lists = engine.enabled.filter((id) =>
+        msg.consentOnly ? CONSENT_RULESETS.includes(id) : !held || !CONSENT_RULESETS.includes(id),
+      );
+      const keys = msg.keys.filter((k): k is string => typeof k === 'string');
+      const frame = { tabId, frameId, documentId: sender.documentId };
+      await injectLazyGeneric(frame, hostname, lists, keys, msg.any === true);
     })();
   });
 

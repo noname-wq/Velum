@@ -62,8 +62,11 @@ no explanation of *why* something was blocked, and dated UX.
   never changes the page (no element hiding or scriptlets); Balanced adds both; Strict also blocks
   third-party fonts and frames; Lockdown also blocks third-party scripts. Level blocks are dynamic
   rules above every list rule and below the user’s own exceptions, and the request log names them
-- **Lazy generic cosmetics:** match generic selectors against classes and ids actually present in
-  the page, so per-site generic exceptions can be honoured
+- ✅ **Lazy generic cosmetics:** generic selectors that start with a class or id (≈96% of them)
+  are injected only when a page uses that class or id, reported by a 1.4 kB content script in
+  batches as the page builds. The static stylesheet shrinks from ≈16,000 to ≈550 selectors, and
+  per-site exceptions to generic filters (≈580 selectors that used to be dropped) are honoured.
+  Cookie-notice lists are fully lazy, so their generic hiding also waits for auto-reject
 - ✅ **Cookie banners:** automatic “reject all” through the consent-platform rules of DuckDuckGo
   Autoconsent (MPL-2.0, bundled at build time; about 1,800 rules plus heuristic detection that only
   ever rejects), injected with only the rules that can apply to each frame, then hidden by the

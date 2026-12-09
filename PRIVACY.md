@@ -56,7 +56,9 @@ in Settings, or for a single site with “Fix this site”.
 
 Velum never reads page content for any purpose other than applying filters (for example,
 matching an element’s text against a filter that hides “Sponsored” posts), and never sends it
-anywhere.
+anywhere. To apply generic hiding filters only where they can match, a small script tells Velum’s
+own background which class names and ids a page uses; this stays inside the browser, is not
+stored, and is discarded once the matching styles are applied.
 
 When a filter replaces a request instead of blocking it (`$redirect`), the page receives a
 harmless stand-in file bundled with Velum, such as an empty script or a transparent image. These

@@ -1,9 +1,12 @@
 /**
  * Cosmetic filtering (element hiding).
  *
- * - Generic selectors: one registered content script per sync, carrying the
- *   precompiled CSS files of enabled lists. The browser injects them natively at
- *   document_start, so there is no per-page JavaScript cost.
+ * - Generic selectors: one registered content script per sync. Selectors with
+ *   no class or id to wait for ship as precompiled CSS files that the browser
+ *   injects natively at document_start. The rest are applied lazily: the
+ *   script `generic.js` reports the classes and ids each frame uses, and the
+ *   background inserts only the selectors filed under them, minus those lifted
+ *   for the site (see `generic.ts`).
  * - Site-specific selectors: looked up per frame on navigation commit and
  *   injected with `scripting.insertCSS` as a USER-origin sheet, which page
  *   styles cannot override.
@@ -14,6 +17,7 @@
 import { browser } from 'wxt/browser';
 import { COMPILED, type CompiledList, type SpecificSelectors } from '../lists/compiled';
 import type { HostScope } from '../storage/settings';
+import { ANY_KEY, lazySelectors, type LazyGeneric } from './generic';
 
 const GENERIC_SCRIPT_ID = 'velum-generic-cosmetics';
 
@@ -86,29 +90,106 @@ function enabledLists(enabledRulesets: string[]): CompiledList[] {
 export async function syncGenericCosmetics(enabledRulesets: string[], scope: HostScope): Promise<void> {
   const lists = enabledLists(enabledRulesets);
   const css = lists.filter((l) => l.genericSelectors > 0).map((l) => `cosmetic/${l.rulesetId}.css`);
+  const js = lists.some((l) => l.lazyGenericSelectors > 0) ? ['generic.js'] : [];
   const listExceptions = lists.flatMap((l) => [...l.genericHideHosts, ...l.elemHideHosts]);
   const matches = scope.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(scope.hosts);
   const exclude = excludePatterns(scope.all ? [...scope.hosts, ...listExceptions] : listExceptions);
 
   const [current] = await browser.scripting.getRegisteredContentScripts({ ids: [GENERIC_SCRIPT_ID] });
-  if (!css.length || !matches.length) {
+  if ((!css.length && !js.length) || !matches.length) {
     if (current) await browser.scripting.unregisterContentScripts({ ids: [GENERIC_SCRIPT_ID] });
     return;
   }
   const same = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
   // Re-registering parses every stylesheet again (seconds); skip when unchanged.
-  if (current && same(current.css, css) && same(current.matches, matches) && same(current.excludeMatches, exclude)) return;
+  if (
+    current &&
+    same(current.css, css) &&
+    same(current.js, js) &&
+    same(current.matches, matches) &&
+    same(current.excludeMatches, exclude)
+  )
+    return;
   const script = {
     id: GENERIC_SCRIPT_ID,
-    css,
     matches,
     excludeMatches: exclude,
     allFrames: true,
     runAt: 'document_start' as const,
     persistAcrossSessions: true,
+    // The browser requires at least one of `css` and `js`, and no empty list.
+    ...(js.length ? (css.length ? { css, js } : { js }) : { css }),
   };
-  if (current) await browser.scripting.updateContentScripts([script]);
-  else await browser.scripting.registerContentScripts([script]);
+  // An update keeps fields it is not given, so dropping `css` or `js` takes a re-registration.
+  const sameShape = current && !!current.css?.length === !!css.length && !!current.js?.length === !!js.length;
+  if (sameShape) await browser.scripting.updateContentScripts([script]);
+  else {
+    if (current) await browser.scripting.unregisterContentScripts({ ids: [GENERIC_SCRIPT_ID] });
+    await browser.scripting.registerContentScripts([script]);
+  }
+}
+
+// ── Lazy generic ────────────────────────────────────────────────────────────
+
+/** Messages from `generic.js`. */
+export interface GenericMessage {
+  type: 'generic:keys';
+  /** Classes (`.name`) and ids (`#name`) newly seen in the frame. */
+  keys: string[];
+  /** Also apply the selectors that wait for no key (first report of a frame). */
+  any?: boolean;
+  /** Cookie auto-reject has settled in the frame (or never ran there). */
+  settled?: boolean;
+  /** Only the cookie-notice lists, held back until auto-reject settled. */
+  consentOnly?: boolean;
+}
+
+export const isGenericMessage = (m: unknown): m is GenericMessage =>
+  (m as Partial<GenericMessage> | null)?.type === 'generic:keys' && Array.isArray((m as GenericMessage).keys);
+
+const lazyCache = new Map<string, Promise<LazyGeneric>>();
+
+function loadLazy(rulesetId: string): Promise<LazyGeneric> {
+  let p = lazyCache.get(rulesetId);
+  if (!p) {
+    p = fetch(browser.runtime.getURL(`/cosmetic/${rulesetId}.generic.json` as '/'))
+      .then((r) => r.json() as Promise<LazyGeneric>)
+      .catch(() => ({ keyed: {}, except: {} }));
+    lazyCache.set(rulesetId, p);
+  }
+  return p;
+}
+
+/**
+ * CSS for the lazily applied generic selectors of `rulesetIds` filed under
+ * `keys` (plus `ANY_KEY` when `any`), minus those lifted for `hostname` and
+ * lists whose generic hiding is off there (`$generichide`, `$elemhide`).
+ */
+export async function lazyGenericCss(hostname: string, rulesetIds: string[], keys: string[], any = false): Promise<string> {
+  const candidates = hostCandidates(hostname);
+  const lookup = any ? [...keys, ANY_KEY] : keys;
+  const selectors = new Set<string>();
+  for (const list of enabledLists(rulesetIds)) {
+    if (!list.lazyGenericSelectors) continue;
+    const off = [...list.genericHideHosts, ...list.elemHideHosts];
+    if (off.length && matchesAny(hostname, new Set(off))) continue;
+    for (const sel of lazySelectors(await loadLazy(list.rulesetId), lookup, candidates)) selectors.add(sel);
+  }
+  return [...selectors].map((sel) => `${sel}{display:none!important}`).join('\n');
+}
+
+export async function injectLazyGeneric(
+  frame: FrameTarget,
+  hostname: string,
+  rulesetIds: string[],
+  keys: string[],
+  any = false,
+): Promise<void> {
+  const css = await lazyGenericCss(hostname, rulesetIds, keys, any);
+  if (!css) return;
+  await browser.scripting.insertCSS({ target: injectionTarget(frame), css, origin: 'USER' }).catch(() => {
+    /* frame gone or restricted page */
+  });
 }
 
 // ── Site-specific ───────────────────────────────────────────────────────────

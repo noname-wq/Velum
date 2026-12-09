@@ -34,6 +34,8 @@ export default defineUnlistedScript(() => {
       settled = true;
       clearTimeout(timer);
       void browser.runtime.sendMessage({ type: 'autoReject:settled' }).catch(() => {});
+      // Lazy generic hiding (`generic.js`, same world) held back the cookie-notice lists too.
+      (globalThis as { __velumGeneric?: { release(): void } }).__velumGeneric?.release();
     };
     const settleIn = (ms: number) => {
       clearTimeout(timer);
