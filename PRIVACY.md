@@ -67,12 +67,24 @@ nothing about you beyond that preference.
 
 All three are on by default, are off on sites where Velum is paused, and can be turned off in Settings.
 
+### Leak protection
+
+With **Block link-click pings** on (the default), Velum turns off the browser's hyperlink
+auditing, so a link marked with a `ping` address no longer sends a separate request there when you
+click it. With **Keep WebRTC behind your proxy** on (off by default), the browser routes WebRTC
+traffic through your proxy, so pages cannot use it to learn the IP address behind the proxy.
+
+Both are browser-wide settings, so they also apply on sites where Velum is paused. When you
+turn one off, Velum hands the setting back to the browser instead of changing it further. If your
+organisation or another extension controls a setting, Velum leaves it alone and says so in Settings.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
 | --- | --- |
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively, remove tracking parameters from addresses, skip tracking redirects, send the Global Privacy Control header, and count what was blocked on the current page |
 | `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) and reject cookie banners on the pages you visit |
+| `privacy` | Turn off hyperlink auditing (link-click pings) and, if you choose, keep WebRTC behind your proxy |
 | `webNavigation` | Apply site-specific rules as soon as a page starts loading |
 | `webRequest` | Observe (never modify or block) requests to build the request log described above |
 | `tabs` | Show the current site in the popup and reload it when you change settings |

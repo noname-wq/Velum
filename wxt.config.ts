@@ -65,6 +65,8 @@ export default defineConfig({
       'webRequest',
       'declarativeNetRequest',
       'declarativeNetRequestFeedback',
+      // Leak hardening: hyperlink auditing and the WebRTC IP handling policy (`src/engine/leaks.ts`).
+      'privacy',
     ],
     host_permissions: ['<all_urls>'],
     options_ui: { page: 'dashboard.html', open_in_tab: true },

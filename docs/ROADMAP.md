@@ -95,8 +95,11 @@ no explanation of *why* something was blocked, and dated UX.
   that decodes the destination before any request reaches the redirector, and neither stays in
   history. Google AMP viewer and AMP cache addresses go straight to the publisher’s page. The
   page has a per-session address, so sites cannot probe for Velum through it. Off on paused sites
-- **Leak hardening:** block hyperlink-auditing `ping` requests and limit WebRTC to the proxied
-  interface (`chrome.privacy`), each a switch in Settings
+- ✅ **Leak hardening:** turns hyperlink auditing off, so links send no `<a ping>` request when
+  clicked (on by default), and can keep WebRTC behind the user's proxy (`disable_non_proxied_udp`,
+  off by default since calls may fail without a proxy). Both are browser settings set through the
+  `privacy` API, released rather than reversed when switched off, with a note in Settings when a
+  policy or another extension controls them
 - **Malicious-site warning:** a Velum interstitial for phishing and malware hosts (URLhaus and
   similar lists) with “Go back” and “Continue anyway”, instead of a silent block
 

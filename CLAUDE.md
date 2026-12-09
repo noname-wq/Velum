@@ -50,7 +50,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
   `zapper-client.ts` popup), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
-  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page)
+  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `leaks.ts`: hyperlink auditing
+  and WebRTC IP handling through the `privacy` API)
 - `src/lists/` — filter-list catalogue, download, cache
 - `src/storage/` — typed storage, sync & backup
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
@@ -84,6 +85,9 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   address can always be unwrapped (the unwrap page cannot fall through to the redirector: the rule
   would fire again). `unwrap.html` is web-accessible with `use_dynamic_url`; Chrome resolves
   `runtime.getURL` in `regexSubstitution` to the per-session address.
+- Leak hardening uses browser-wide `privacy` settings, so it also applies on paused sites. A switch
+  that is off releases the setting (`clear`), never forces the opposite value; settings controlled by
+  a policy or another extension are left alone and flagged in Settings (`blockedLeakSettings`).
 - Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
   sites, paused sites, per-site switches and running “Fix this site” tests all narrow it.
 - Cookie auto-reject uses `@duckduckgo/autoconsent` (MPL-2.0). Its `compact-rules.json` and licence

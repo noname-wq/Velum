@@ -61,6 +61,10 @@ export interface GlobalSettings {
   unwrapLinks: boolean;
   /** Send Global Privacy Control (`Sec-GPC: 1`, `navigator.globalPrivacyControl`). */
   gpc: boolean;
+  /** Turn hyperlink auditing (`<a ping>` requests) off in the browser. */
+  blockPings: boolean;
+  /** Limit WebRTC to the proxied interface, so it cannot reveal the address behind a proxy. */
+  webrtcProxyOnly: boolean;
 }
 
 export interface SiteSettings {
@@ -101,6 +105,8 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   cleanLinks: true,
   unwrapLinks: true,
   gpc: true,
+  blockPings: true,
+  webrtcProxyOnly: false,
 };
 
 export const DEFAULT_STATS: Stats = {

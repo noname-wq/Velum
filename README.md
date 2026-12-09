@@ -55,6 +55,9 @@ site in one click and choose how strict each site should be, without learning fi
   Global Privacy Control signal (`Sec-GPC: 1`, `navigator.globalPrivacyControl`), which sites in
   some jurisdictions must honour as an opt-out of the sale or sharing of your data. Both are on by
   default and can be switched off in Settings.
+- **Leak protection.** Links no longer send hidden “ping” requests when clicked, and WebRTC can be
+  kept behind your proxy so it cannot reveal your IP address. Both are browser settings that
+  Velum sets for you and hands back when switched off.
 - **Skip tracking redirects.** Links from search results and social networks that pass through a
   click-logging redirect (`google.com/url`, `l.facebook.com/l.php`, `out.reddit.com` and a dozen
   others) open the destination directly, before the redirect is ever requested, and AMP links
@@ -170,7 +173,8 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
                            element zapper (selector candidates, the user's hiding rules),
-                           privacy rules (clean links, link unwrapping, Global Privacy Control)
+                           privacy rules (clean links, link unwrapping, Global Privacy Control),
+                           leak hardening (hyperlink auditing, WebRTC through the privacy API)
 src/ui                     design tokens and shared Svelte components
 ```
 

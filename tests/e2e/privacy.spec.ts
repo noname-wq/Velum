@@ -115,3 +115,41 @@ test('tracking redirects and AMP addresses go straight to the destination', asyn
   await broken.goto('https://www.bing.com/ck/a?u=a1aHR0c%25%25&ntb=1');
   await expect(broken.getByRole('heading', { name: 'This link could not be unwrapped' })).toBeVisible();
 });
+
+test('link-click pings are blocked by default and WebRTC is limited on request', async ({ context, sw }) => {
+  const hyperlinkAuditing = () =>
+    sw.evaluate(async () => (await chrome.privacy.websites.hyperlinkAuditingEnabled.get({})) as { value: boolean; levelOfControl: string });
+  const webrtcPolicy = () => sw.evaluate(async () => (await chrome.privacy.network.webRTCIPHandlingPolicy.get({})).value);
+  await expect.poll(hyperlinkAuditing).toEqual({ value: false, levelOfControl: 'controlled_by_this_extension' });
+  expect(await webrtcPolicy()).toBe('default');
+
+  const clickPingLink = async () => {
+    const page = await context.newPage();
+    await page.goto(`${site}/links`);
+    await page.setContent(`<a href="${site}/target" ping="${site}/ping">go</a>`);
+    await Promise.all([page.waitForURL(`${site}/target`), page.click('a')]);
+    // A ping is sent alongside the navigation; give it time to arrive.
+    await page.goto(`${site}/after`);
+    await page.close();
+  };
+  seen.length = 0;
+  await clickPingLink();
+  expect(seen.map((s) => s.path)).toContain('/target');
+  expect(seen.map((s) => s.path)).not.toContain('/ping');
+
+  const id = new URL(sw.url()).host;
+  const dash = await context.newPage();
+  await dash.goto(`chrome-extension://${id}/dashboard.html#/settings`);
+  await dash.getByRole('switch', { name: 'Keep WebRTC behind your proxy' }).click();
+  await expect.poll(webrtcPolicy).toBe('disable_non_proxied_udp');
+
+  // Turned off, the setting goes back to the browser's own value.
+  await dash.getByRole('switch', { name: 'Block link-click pings' }).click();
+  await expect.poll(hyperlinkAuditing).toEqual({ value: true, levelOfControl: 'controllable_by_this_extension' });
+  seen.length = 0;
+  await clickPingLink();
+  await expect.poll(() => seen.map((s) => s.path)).toContain('/ping');
+
+  await dash.getByRole('switch', { name: 'Keep WebRTC behind your proxy' }).click();
+  await expect.poll(webrtcPolicy).toBe('default');
+});

@@ -13,14 +13,37 @@
     type Theme,
   } from '@/src/storage/settings';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
+  import { blockedLeakSettings, type LeakSetting, type LevelOfControl } from '@/src/engine/leaks';
+  import { isExtension } from '@/src/platform/ext';
 
   let s = $state<GlobalSettings>({ ...DEFAULT_SETTINGS });
   let lists = $state<Record<string, boolean>>({});
+  /** Leak settings Velum cannot change, because a policy or another extension controls them. */
+  let leakBlocked = $state<Partial<Record<LeakSetting, LevelOfControl>>>({});
 
   onMount(async () => {
     s = await getSettings();
     lists = await getListOverrides();
+    if (isExtension) leakBlocked = await blockedLeakSettings();
   });
+
+  const LEAKS: { key: LeakSetting; title: string; text: string }[] = [
+    {
+      key: 'blockPings',
+      title: 'Block link-click pings',
+      text: 'Stops the hidden request some links send to a tracking address when you click them (hyperlink auditing).',
+    },
+    {
+      key: 'webrtcProxyOnly',
+      title: 'Keep WebRTC behind your proxy',
+      text: 'Stops calls and other real-time features from revealing your IP address when you use a proxy. Without a proxy, some video calls may fail to connect.',
+    },
+  ];
+
+  const blockedNote = (level: LevelOfControl) =>
+    level === 'controlled_by_other_extensions'
+      ? 'Another extension controls this browser setting, so Velum cannot change it.'
+      : 'Your browser or organisation controls this setting, so Velum cannot change it.';
 
   // Content toggles map onto filter lists; the badge toggle is a plain setting.
   const ROWS = [
@@ -115,6 +138,25 @@
       </div>
       <Toggle label="Send Global Privacy Control" checked={s.gpc} onchange={(v) => save({ gpc: v })} />
     </div>
+  </section>
+
+  <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
+    <div class="px-6 pt-5 pb-3">
+      <h2 class="text-[15px] font-semibold">Leak protection</h2>
+      <p class="mt-0.5 text-[13px] text-muted">Browser settings that apply everywhere, including paused sites.</p>
+    </div>
+    {#each LEAKS as row (row.key)}
+      <div class="flex items-center gap-4 px-6 py-4">
+        <div class="flex-1">
+          <div class="text-[14px] font-medium">{row.title}</div>
+          <div class="text-[13px] text-muted">{row.text}</div>
+          {#if s[row.key] && leakBlocked[row.key]}
+            <div class="mt-1 text-[12.5px] text-warn">{blockedNote(leakBlocked[row.key]!)}</div>
+          {/if}
+        </div>
+        <Toggle label={row.title} checked={s[row.key]} onchange={(v) => save({ [row.key]: v })} />
+      </div>
+    {/each}
   </section>
 
   <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
