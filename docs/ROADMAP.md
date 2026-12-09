@@ -58,9 +58,12 @@ no explanation of *why* something was blocked, and dated UX.
   with tab-scoped test rules, confirms the culprit and keeps it as an exception for that site only
   (dynamic `allow` rule or per-site switch), listed and undoable under Sites. Pauses and exceptions
   now outrank `$important` filters
+- ✅ **Protection levels** wired to rules, per site or as the default: Relaxed blocks requests but
+  never changes the page (no element hiding or scriptlets); Balanced adds both; Strict also blocks
+  third-party fonts and frames; Lockdown also blocks third-party scripts. Level blocks are dynamic
+  rules above every list rule and below the user’s own exceptions, and the request log names them
 - **Lazy generic cosmetics:** match generic selectors against classes and ids actually present in
   the page, so per-site generic exceptions can be honoured
-- **Protection levels** wired to rules (Strict: third-party fonts and frames; Lockdown: scripts)
 - **Cookie banners:** automatic “reject all” through consent-platform rules, then hide
 - **Element zapper:** point-and-hide with a selector-precision slider and undo history
 - **Request log, part 2:** cosmetic and scriptlet activity per page

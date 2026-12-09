@@ -39,7 +39,10 @@ site in one click and choose how strict each site should be, without learning fi
 - **Scriptlets and redirects.** The lists’ ≈39,000 site scriptlets (`+js(…)`) defuse video ads,
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
   that pages depend on are answered with harmless stand-ins (`$redirect`) instead of failing.
-- **Per-site control.** Pause protection or pick a protection level for any site from the popup.
+- **Protection levels.** Choose how strict Velum is, by default or per site: **Relaxed** blocks
+  requests but never changes the page, **Balanced** also hides leftovers and runs scriptlets,
+  **Strict** also blocks third-party fonts and frames, **Lockdown** also blocks third-party scripts.
+  Pause protection on any site from the popup.
 - **Fix this site.** When a page breaks, Velum reloads it a few times with parts of its protection
   switched off, asks whether it works, and narrows the cause down to one blocked host, element
   hiding or scriptlets. The fix is an exception for that site only, which you can undo any time.
@@ -158,6 +161,13 @@ the tab with session rules (`tabIds`) and never change your settings. A confirme
 becomes a dynamic `allow` rule limited to the site (`initiatorDomains`); element hiding or
 scriptlets are turned off for the site only. Pauses and exceptions use a priority above every
 filter-list rule, including `$important` ones.
+
+**How protection levels map to rules.** Filter lists are static rulesets that Chromium enables
+for the whole browser, so a level cannot switch a list off for one site. Levels instead change what
+Velum adds on top: Relaxed leaves out element hiding and scriptlets (their content-script
+registrations exclude the site, or include only the stricter sites when Relaxed is the default);
+Strict and Lockdown add one dynamic third-party block rule each, scoped with `initiatorDomains` or
+`excludedInitiatorDomains`.
 
 **How scriptlets run.** The compiler writes one self-contained script per list and scriptlet
 (sharded for large lists), each with its own table of sites and arguments. The background registers

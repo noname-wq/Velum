@@ -3,6 +3,8 @@
  *
  * Dynamic rule id space (Chromium allows 30k dynamic rules):
  *   1              — allowAllRequests for sites where the user paused protection
+ *   2, 3           — Strict and Lockdown protection levels (third-party fonts and
+ *                    frames; third-party scripts)
  *   1000..29999    — reserved: user rules and hot-fix rules
  *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
  *
@@ -12,8 +14,11 @@
  */
 import { browser } from 'wxt/browser';
 import { emptyCounts, tally, type MatchCounts } from './categories';
+import type { HostScope } from '../storage/settings';
 
 export const PAUSED_SITES_RULE_ID = 1;
+export const STRICT_RULE_ID = 2;
+export const LOCKDOWN_RULE_ID = 3;
 export const SITE_EXCEPTION_RULE_BASE = 100_000;
 /**
  * Above every static rule: the list compiler gives `$important` filters
@@ -21,6 +26,43 @@ export const SITE_EXCEPTION_RULE_BASE = 100_000;
  * must win over them too.
  */
 export const USER_PRIORITY = 10_000_000;
+
+/** Where the Strict and Lockdown levels apply (see `profileScope`). */
+export interface LevelScopes {
+  strict: HostScope;
+  lockdown: HostScope;
+}
+
+/**
+ * Protection-level rules. They block below `USER_PRIORITY`, so exceptions
+ * made with “Fix this site” still win, and above every list rule, so a list's
+ * own exceptions do not undo a level the user chose.
+ */
+export function levelRules(scopes: LevelScopes): Browser.declarativeNetRequest.Rule[] {
+  const rule = (id: number, scope: HostScope, resourceTypes: `${Browser.declarativeNetRequest.ResourceType}`[]) => {
+    if (!scope.all && !scope.hosts.length) return [];
+    const sites = scope.all
+      ? scope.hosts.length ? { excludedInitiatorDomains: scope.hosts } : {}
+      : { initiatorDomains: scope.hosts };
+    return [{
+      id,
+      priority: USER_PRIORITY - 1,
+      action: { type: 'block' },
+      condition: { domainType: 'thirdParty', resourceTypes, ...sites },
+    } as Browser.declarativeNetRequest.Rule];
+  };
+  return [
+    ...rule(STRICT_RULE_ID, scopes.strict, ['font', 'sub_frame']),
+    ...rule(LOCKDOWN_RULE_ID, scopes.lockdown, ['script']),
+  ];
+}
+
+export async function syncLevels(scopes: LevelScopes): Promise<void> {
+  await browser.declarativeNetRequest.updateDynamicRules({
+    removeRuleIds: [STRICT_RULE_ID, LOCKDOWN_RULE_ID],
+    addRules: levelRules(scopes),
+  });
+}
 
 export async function syncPausedSites(hosts: string[]): Promise<void> {
   const dnr = browser.declarativeNetRequest;
@@ -90,6 +132,9 @@ export async function setTestRules(tabId: number, test: { all: boolean; hosts: s
   await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId], addRules: rule ? [rule] : [] });
 }
 
+export const isLevelRule = (rulesetId: string, ruleId: number) =>
+  rulesetId === '_dynamic' && (ruleId === STRICT_RULE_ID || ruleId === LOCKDOWN_RULE_ID);
+
 /** Requests blocked in a tab since `since` (ms epoch). */
 export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {
   try {
@@ -99,8 +144,8 @@ export async function countMatched(tabId: number, since: number): Promise<MatchC
     });
     return tally(
       rulesMatchedInfo
-        // Velum's own allow rules (pause, exceptions, tests) are not blocks.
-        .filter((m) => !m.rule.rulesetId.startsWith('_'))
+        // Velum's own allow rules (pause, exceptions, tests) are not blocks; its level rules are.
+        .filter((m) => !m.rule.rulesetId.startsWith('_') || isLevelRule(m.rule.rulesetId, m.rule.ruleId))
         .map((m) => ({ rulesetId: m.rule.rulesetId })),
     );
   } catch {

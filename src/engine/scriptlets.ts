@@ -15,28 +15,19 @@
  *   injectImmediately: true })` when a matching navigation commits. That is
  *   usually, but not always, before the page's first script.
  *
- * Paused sites are excluded in both paths. Registrations are session-scoped
+ * Sites outside the scope (paused, Relaxed level, turned off) are excluded in both paths. Registrations are session-scoped
  * (re-created on browser startup) because persisting their match patterns
  * makes each change take seconds.
  */
 import { browser } from 'wxt/browser';
 import type { ScriptPublicPath } from 'wxt/utils/inject-script';
 import { COMPILED, type CompiledList, type ScriptletRegistration } from '../lists/compiled';
-import { excludePatterns, hostCandidates, injectionTarget, matchesAny, type FrameTarget } from './cosmetic';
+import type { HostScope } from '../storage/settings';
+import { excludePatterns, hostCandidates, hostMatchPatterns, injectionTarget, matchesAny, type FrameTarget } from './cosmetic';
+
+export { hostMatchPatterns };
 
 const ID_PREFIX = 'velum-sl:';
-const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
-const HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
-
-/** One match pattern per host; `*.host` also matches the host itself. */
-export function hostMatchPatterns(hosts: Iterable<string>): string[] {
-  const out: string[] = [];
-  for (const h of hosts) {
-    if (IPV4_RE.test(h)) out.push(`*://${h}/*`);
-    else if (HOST_RE.test(h)) out.push(`*://*.${h}/*`);
-  }
-  return out;
-}
 
 const manifests = new Map<string, Promise<ScriptletRegistration[]>>();
 
@@ -74,21 +65,39 @@ export function relevantPaused(reg: ScriptletRegistration, pausedHosts: string[]
   return pausedHosts.filter((p) => reg.hosts.some((h) => isSubdomainOf(p, h) || isSubdomainOf(h, p)));
 }
 
-/** Content-script registrations for the enabled lists. */
+/**
+ * For a scope limited to some sites: the hosts where both the script and the
+ * scope apply (the narrower of each overlapping pair).
+ */
+export function overlapHosts(reg: ScriptletRegistration, only: string[]): string[] {
+  if (reg.all) return only;
+  const out = new Set<string>();
+  for (const s of only) {
+    for (const h of reg.hosts) {
+      if (isSubdomainOf(s, h)) out.add(s);
+      else if (isSubdomainOf(h, s)) out.add(h);
+    }
+  }
+  return [...out].sort();
+}
+
+/** Content-script registrations for the enabled lists, limited to the sites in `scope`. */
 export async function scriptletRegistrations(
   enabledRulesets: string[],
-  pausedHosts: string[],
+  scope: HostScope,
 ): Promise<Browser.scripting.RegisteredContentScript[]> {
   const out: Browser.scripting.RegisteredContentScript[] = [];
   for (const list of listsWithScriptlets(enabledRulesets)) {
     for (const reg of await loadManifest(list.rulesetId)) {
-      const matches = reg.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(reg.hosts);
+      const matches = scope.all
+        ? reg.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(reg.hosts)
+        : hostMatchPatterns(overlapHosts(reg, scope.hosts));
       if (!matches.length) continue;
       out.push({
         id: `${idPrefix()}${reg.file}`,
         js: [reg.file],
         matches,
-        excludeMatches: excludePatterns(relevantPaused(reg, pausedHosts)),
+        excludeMatches: scope.all ? excludePatterns(relevantPaused(reg, scope.hosts)) : [],
         allFrames: true,
         runAt: 'document_start',
         world: 'MAIN',
@@ -111,11 +120,11 @@ const sameList = (a: string[] = [], b: string[] = []) =>
  * match patterns is the slow part, and toggling one list or pausing a site
  * should not redo all of it.
  */
-export async function syncScriptlets(enabledRulesets: string[], pausedHosts: string[]): Promise<void> {
+export async function syncScriptlets(enabledRulesets: string[], scope: HostScope): Promise<void> {
   const scripting = browser.scripting;
   const [registered, desired] = await Promise.all([
     scripting.getRegisteredContentScripts(),
-    scriptletRegistrations(enabledRulesets, pausedHosts),
+    scriptletRegistrations(enabledRulesets, scope),
   ]);
   const current = new Map(registered.filter((s) => s.id.startsWith(ID_PREFIX)).map((s) => [s.id, s]));
   const wanted = new Set(desired.map((s) => s.id));
@@ -123,8 +132,11 @@ export async function syncScriptlets(enabledRulesets: string[], pausedHosts: str
   const remove = [...current.keys()].filter((id) => !wanted.has(id));
   const add = desired.filter((s) => !current.has(s.id));
   const update = desired
-    .filter((s) => current.has(s.id) && !sameList(current.get(s.id)!.excludeMatches, s.excludeMatches))
-    .map((s) => ({ id: s.id, js: s.js!, excludeMatches: s.excludeMatches }));
+    .filter((s) => {
+      const c = current.get(s.id);
+      return c && (!sameList(c.excludeMatches, s.excludeMatches) || !sameList(c.matches, s.matches));
+    })
+    .map((s) => ({ id: s.id, js: s.js!, matches: s.matches, excludeMatches: s.excludeMatches }));
 
   if (remove.length) await scripting.unregisterContentScripts({ ids: remove });
   if (update.length) await scripting.updateContentScripts(update);

@@ -6,7 +6,7 @@
 import { browser } from 'wxt/browser';
 import { isExtension } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
-import { PAUSED_SITES_RULE_ID } from './dnr';
+import { LOCKDOWN_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE, STRICT_RULE_ID } from './dnr';
 import { categorize, type Category } from './categories';
 import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
 
@@ -97,11 +97,19 @@ export interface RuleInfo {
 }
 
 export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
-  if (rule.rulesetId === '_dynamic' || rule.rulesetId === '_session') {
-    return {
-      list: rule.ruleId === PAUSED_SITES_RULE_ID ? 'Velum is paused on this site' : 'Your rules',
-      category: 'velum',
-    };
+  if (rule.rulesetId === '_session') return { list: '“Fix this site” test', category: 'velum' };
+  if (rule.rulesetId === '_dynamic') {
+    const list =
+      rule.ruleId === PAUSED_SITES_RULE_ID
+        ? 'Velum is paused on this site'
+        : rule.ruleId === STRICT_RULE_ID
+          ? 'Strict protection level'
+          : rule.ruleId === LOCKDOWN_RULE_ID
+            ? 'Lockdown protection level'
+            : rule.ruleId >= SITE_EXCEPTION_RULE_BASE
+              ? 'Your exception for this site'
+              : 'Your rules';
+    return { list, category: 'velum' };
   }
   const list = CATALOG.find((l) => rulesetIdFor(l) === rule.rulesetId);
   const filter = filterText((await sources(rule.rulesetId))[rule.ruleId - 1], rule);

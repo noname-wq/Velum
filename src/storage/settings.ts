@@ -4,11 +4,50 @@ export type Profile = 'relaxed' | 'balanced' | 'strict' | 'lockdown';
 export type Theme = 'system' | 'light' | 'dark';
 
 export const PROFILES: { id: Profile; label: string; hint: string }[] = [
-  { id: 'relaxed', label: 'Relaxed', hint: 'Ads only. Maximum compatibility.' },
-  { id: 'balanced', label: 'Balanced', hint: 'Ads, trackers and annoyances.' },
+  { id: 'relaxed', label: 'Relaxed', hint: 'Blocks requests only; never changes the page. Maximum compatibility.' },
+  { id: 'balanced', label: 'Balanced', hint: 'Blocks ads, trackers and annoyances, and hides what is left of them.' },
   { id: 'strict', label: 'Strict', hint: 'Also blocks third-party fonts and frames.' },
-  { id: 'lockdown', label: 'Lockdown', hint: 'Also blocks scripts. Expect breakage.' },
+  { id: 'lockdown', label: 'Lockdown', hint: 'Also blocks third-party scripts. Expect breakage.' },
 ];
+
+const RANK: Record<Profile, number> = { relaxed: 0, balanced: 1, strict: 2, lockdown: 3 };
+
+/** Whether `profile` is at least as strict as `level`. */
+export const atLeast = (profile: Profile, level: Profile) => RANK[profile] >= RANK[level];
+
+/**
+ * Where something applies: on every site except `hosts` (`all`), or only on
+ * `hosts`. Hosts cover their subdomains.
+ */
+export interface HostScope {
+  all: boolean;
+  hosts: string[];
+}
+
+/**
+ * Sites whose protection level satisfies `test`: the default level decides
+ * for every site, and sites with their own level are the exceptions.
+ */
+export function profileScope(
+  sites: Record<string, SiteSettings>,
+  defaultProfile: Profile,
+  test: (p: Profile) => boolean,
+): HostScope {
+  const all = test(defaultProfile);
+  const hosts = Object.entries(sites)
+    .filter(([, s]) => s.profile !== undefined && test(s.profile) !== all)
+    .map(([host]) => host)
+    .sort();
+  return { all, hosts };
+}
+
+/** Removes `hosts` from a scope. */
+export function withoutHosts(scope: HostScope, hosts: Iterable<string>): HostScope {
+  const drop = new Set(hosts);
+  return scope.all
+    ? { all: true, hosts: [...new Set([...scope.hosts, ...drop])].sort() }
+    : { all: false, hosts: scope.hosts.filter((h) => !drop.has(h)) };
+}
 
 export interface GlobalSettings {
   theme: Theme;

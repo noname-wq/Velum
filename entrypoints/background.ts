@@ -1,12 +1,13 @@
 import { browser } from 'wxt/browser';
 import { defineBackground } from 'wxt/utils/define-background';
-import { countMatched, enableBadgeCount, syncPausedSites, syncSiteExceptions } from '@/src/engine/dnr';
+import { countMatched, enableBadgeCount, syncLevels, syncPausedSites, syncSiteExceptions } from '@/src/engine/dnr';
 import { ENGINE_KEY, syncRulesets, type EngineStatus } from '@/src/engine/rulesets';
-import { injectProcedural, injectSpecific, matchesAny, syncGenericCosmetics } from '@/src/engine/cosmetic';
+import { injectProcedural, injectSpecific, inScope, syncGenericCosmetics } from '@/src/engine/cosmetic';
 import { injectEntityScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { startRequestLog } from '@/src/engine/request-log';
 import { startFixFlow, testExclusions } from '@/src/engine/fix';
 import {
+  atLeast,
   DEFAULT_STATS,
   getSettings,
   getSites,
@@ -15,20 +16,34 @@ import {
   noCosmeticHosts,
   noScriptletHosts,
   pausedHosts,
+  profileScope,
+  withoutHosts,
+  type GlobalSettings,
   type SiteSettings,
 } from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
 
 const navKey = (tabId: number) => `nav:${tabId}`;
 
-/** Sites without element hiding / scriptlets: paused, turned off by the user, or off for a “Fix this site” test. */
-async function exclusions(sites: Record<string, SiteSettings>) {
+/**
+ * Where element hiding and scriptlets run: sites above the Relaxed level,
+ * minus paused sites, sites where the user turned them off, and sites in a
+ * running “Fix this site” test.
+ */
+async function pageScopes(sites: Record<string, SiteSettings>, settings: GlobalSettings) {
   const test = await testExclusions();
+  const changesPages = profileScope(sites, settings.defaultProfile, (p) => p !== 'relaxed');
   return {
-    cosmetics: [...new Set([...noCosmeticHosts(sites), ...test.cosmetics])].sort(),
-    scriptlets: [...new Set([...noScriptletHosts(sites), ...test.scriptlets])].sort(),
+    cosmetics: withoutHosts(changesPages, [...noCosmeticHosts(sites), ...test.cosmetics]),
+    scriptlets: withoutHosts(changesPages, [...noScriptletHosts(sites), ...test.scriptlets]),
   };
 }
+
+/** Where the Strict and Lockdown levels add their blocks. */
+const levelScopes = (sites: Record<string, SiteSettings>, settings: GlobalSettings) => ({
+  strict: profileScope(sites, settings.defaultProfile, (p) => atLeast(p, 'strict')),
+  lockdown: profileScope(sites, settings.defaultProfile, (p) => atLeast(p, 'lockdown')),
+});
 
 const siteAllowances = (sites: Record<string, SiteSettings>) =>
   Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.allow?.length ? [[host, s.allow]] : [])));
@@ -47,6 +62,7 @@ export default defineBackground(() => {
     await Promise.all([
       syncPausedSites(pausedHosts(sites)),
       syncSiteExceptions(siteAllowances(sites)),
+      syncLevels(levelScopes(sites, settings)),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
     ]);
@@ -65,10 +81,14 @@ export default defineBackground(() => {
     const job = scriptsQueue
       .then(async () => {
         scriptsPending = null;
-        const [engine, sites] = await Promise.all([kv.get<EngineStatus | null>(ENGINE_KEY, null), getSites()]);
+        const [engine, sites, settings] = await Promise.all([
+          kv.get<EngineStatus | null>(ENGINE_KEY, null),
+          getSites(),
+          getSettings(),
+        ]);
         const enabled = engine?.enabled ?? [];
-        const off = await exclusions(sites);
-        await Promise.all([syncGenericCosmetics(enabled, off.cosmetics), syncScriptlets(enabled, off.scriptlets)]);
+        const scope = await pageScopes(sites, settings);
+        await Promise.all([syncGenericCosmetics(enabled, scope.cosmetics), syncScriptlets(enabled, scope.scriptlets)]);
       })
       .catch((err) => console.error('[velum] content scripts', err));
     scriptsPending = job;
@@ -86,10 +106,8 @@ export default defineBackground(() => {
   browser.runtime.onStartup.addListener(() => enqueue('sync', syncEngine));
 
   kv.watch((changes) => {
-    if (KEYS.sites in changes || KEYS.lists in changes) enqueue('sync', syncEngine);
-    if (KEYS.settings in changes) {
-      void getSettings().then((s) => enableBadgeCount(s.showBadgeCount));
-    }
+    // Settings hold the default protection level, which shapes rules and content scripts.
+    if (KEYS.sites in changes || KEYS.lists in changes || KEYS.settings in changes) enqueue('sync', syncEngine);
   });
 
   // ── Request log (per-tab timeline, session storage only) ──────────────────
@@ -109,14 +127,15 @@ export default defineBackground(() => {
       return;
     }
     void (async () => {
-      const [engine, sites] = await Promise.all([
+      const [engine, sites, settings] = await Promise.all([
         kv.get<EngineStatus | null>(ENGINE_KEY, null),
         getSites(),
+        getSettings(),
       ]);
       if (!engine?.enabled.length) return;
-      const off = await exclusions(sites);
-      const cosmetics = !matchesAny(hostname, new Set(off.cosmetics));
-      const scriptlets = !matchesAny(hostname, new Set(off.scriptlets));
+      const scope = await pageScopes(sites, settings);
+      const cosmetics = inScope(hostname, scope.cosmetics);
+      const scriptlets = inScope(hostname, scope.scriptlets);
       const frame = { tabId, frameId, documentId };
       await Promise.all([
         scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled) : null,

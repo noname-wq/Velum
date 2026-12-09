@@ -1,0 +1,90 @@
+/// <reference types="chrome" />
+import type { Page, Worker } from '@playwright/test';
+import { expect, test } from './fixtures';
+
+const SITE = 'https://www.bbc.com/velum-levels-test';
+const FONT = 'https://fonts.velum-cdn.test/inter.woff2';
+const FRAME = 'https://widgets.velum-cdn.test/frame.html';
+const LIB = 'https://cdn.velum-lib.test/lib.js';
+const OWN = 'https://www.bbc.com/app.js';
+const AD = 'https://securepubads.g.doubleclick.net/pagead/ad.gif';
+
+const PAGE = `<!doctype html><html><head><style>
+  @font-face { font-family: Velum; src: url(${FONT}); }
+  h1 { font-family: Velum, sans-serif; }
+</style></head><body>
+  <h1>Levels test</h1>
+  <div class="sponsored-ad" id="generic-ad">generic ad</div>
+  <iframe src="${FRAME}"></iframe>
+  <script src="${LIB}"></script>
+  <script src="${OWN}"></script>
+  <img src="${AD}">
+</body></html>`;
+
+/** Loads the page and returns which test resources reached the network. */
+async function load(page: Page) {
+  const hits = new Set<string>();
+  await page.unroute('**/*');
+  await page.route('**/*', (route) => {
+    const url = route.request().url();
+    hits.add(url);
+    if (url === SITE) return route.fulfill({ contentType: 'text/html', body: PAGE });
+    return route.fulfill({ status: 200, body: '' });
+  });
+  await page.goto(SITE);
+  await page.waitForLoadState('load');
+  await page.evaluate(() => document.fonts.ready);
+  const hidden = await page.locator('#generic-ad').evaluate((el) => getComputedStyle(el).display === 'none');
+  return { font: hits.has(FONT), frame: hits.has(FRAME), lib: hits.has(LIB), own: hits.has(OWN), ad: hits.has(AD), hidden };
+}
+
+async function setSite(sw: Worker, site: object, settings: object = {}) {
+  await sw.evaluate(([s, g]) => chrome.storage.local.set({ sites: { 'www.bbc.com': s }, settings: g }), [site, settings] as const);
+}
+
+const levelRuleIds = (sw: Worker) =>
+  sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).filter((id) => id === 2 || id === 3));
+
+test('levels add third-party blocks and Relaxed leaves the page untouched', async ({ context, sw }) => {
+  const page = await context.newPage();
+
+  // Balanced (default): list blocks and element hiding only.
+  expect(await load(page)).toEqual({ font: true, frame: true, lib: true, own: true, ad: false, hidden: true });
+
+  await setSite(sw, { enabled: true, profile: 'strict' });
+  await expect.poll(() => levelRuleIds(sw)).toEqual([2]);
+  expect(await load(page)).toEqual({ font: false, frame: false, lib: true, own: true, ad: false, hidden: true });
+
+  await setSite(sw, { enabled: true, profile: 'lockdown' });
+  await expect.poll(() => levelRuleIds(sw)).toEqual([2, 3]);
+  expect(await load(page)).toEqual({ font: false, frame: false, lib: false, own: true, ad: false, hidden: true });
+
+  // Relaxed: network blocking stays, nothing on the page changes.
+  await setSite(sw, { enabled: true, profile: 'relaxed' });
+  await expect.poll(() => levelRuleIds(sw)).toEqual([]);
+  await expect
+    .poll(() => sw.evaluate(async () => {
+      const [generic] = await chrome.scripting.getRegisteredContentScripts({ ids: ['velum-generic-cosmetics'] });
+      return generic?.excludeMatches?.includes('*://www.bbc.com/*') ?? false;
+    }))
+    .toBe(true);
+  expect(await load(page)).toEqual({ font: true, frame: true, lib: true, own: true, ad: false, hidden: false });
+});
+
+test('a default level applies everywhere, and a site exception still wins', async ({ context, sw }) => {
+  await setSite(sw, { enabled: true, allow: ['fonts.velum-cdn.test'] }, { defaultProfile: 'strict' });
+  await expect
+    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).sort((a, b) => a - b)))
+    .toEqual([2, 100_000]);
+  const page = await context.newPage();
+  expect(await load(page)).toMatchObject({ font: true, frame: false, lib: true });
+
+  // The request log names the level behind the block.
+  await expect
+    .poll(() => sw.evaluate(async () => {
+      const [tab] = await chrome.tabs.query({ url: 'https://www.bbc.com/*' });
+      const log = (await chrome.storage.session.get(`log:${tab!.id}`))[`log:${tab!.id}`] as { entries: { url: string; rule?: { rulesetId: string; ruleId: number } }[] } | undefined;
+      return log?.entries.find((e) => e.url.includes('widgets.velum-cdn.test'))?.rule ?? null;
+    }))
+    .toMatchObject({ rulesetId: '_dynamic', ruleId: 2 });
+});

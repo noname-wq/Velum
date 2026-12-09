@@ -13,6 +13,7 @@
  */
 import { browser } from 'wxt/browser';
 import { COMPILED, type CompiledList, type SpecificSelectors } from '../lists/compiled';
+import type { HostScope } from '../storage/settings';
 
 const GENERIC_SCRIPT_ID = 'velum-generic-cosmetics';
 
@@ -60,30 +61,47 @@ export function excludePatterns(hosts: Iterable<string>): string[] {
   return out;
 }
 
+const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+/** One match pattern per host; `*.host` also matches the host itself. */
+export function hostMatchPatterns(hosts: Iterable<string>): string[] {
+  const out: string[] = [];
+  for (const h of new Set(hosts)) {
+    if (IPV4_RE.test(h)) out.push(`*://${h}/*`);
+    else if (HOST_RE.test(h)) out.push(`*://*.${h}/*`);
+  }
+  return out;
+}
+
+/** Whether a page on `hostname` is in `scope`. */
+export function inScope(hostname: string, scope: HostScope): boolean {
+  return matchesAny(hostname, new Set(scope.hosts)) !== scope.all;
+}
+
 function enabledLists(enabledRulesets: string[]): CompiledList[] {
   return COMPILED.lists.filter((l) => enabledRulesets.includes(l.rulesetId));
 }
 
-export async function syncGenericCosmetics(enabledRulesets: string[], pausedHosts: string[]): Promise<void> {
+/** Registers generic element hiding for the enabled lists on the sites in `scope`. */
+export async function syncGenericCosmetics(enabledRulesets: string[], scope: HostScope): Promise<void> {
   const lists = enabledLists(enabledRulesets);
   const css = lists.filter((l) => l.genericSelectors > 0).map((l) => `cosmetic/${l.rulesetId}.css`);
-  const exclude = excludePatterns([
-    ...pausedHosts,
-    ...lists.flatMap((l) => [...l.genericHideHosts, ...l.elemHideHosts]),
-  ]);
+  const listExceptions = lists.flatMap((l) => [...l.genericHideHosts, ...l.elemHideHosts]);
+  const matches = scope.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(scope.hosts);
+  const exclude = excludePatterns(scope.all ? [...scope.hosts, ...listExceptions] : listExceptions);
 
   const [current] = await browser.scripting.getRegisteredContentScripts({ ids: [GENERIC_SCRIPT_ID] });
-  if (!css.length) {
+  if (!css.length || !matches.length) {
     if (current) await browser.scripting.unregisterContentScripts({ ids: [GENERIC_SCRIPT_ID] });
     return;
   }
   const same = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x, i) => x === b[i]);
   // Re-registering parses every stylesheet again (seconds); skip when unchanged.
-  if (current && same(current.css, css) && same(current.excludeMatches, exclude)) return;
+  if (current && same(current.css, css) && same(current.matches, matches) && same(current.excludeMatches, exclude)) return;
   const script = {
     id: GENERIC_SCRIPT_ID,
     css,
-    matches: ['http://*/*', 'https://*/*'],
+    matches,
     excludeMatches: exclude,
     allFrames: true,
     runAt: 'document_start' as const,

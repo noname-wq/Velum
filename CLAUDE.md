@@ -59,8 +59,10 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
-- Dynamic rule ids: 1 = paused sites, 1000..29999 reserved for user rules, 100000+n = per-site
+- Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 1000..29999 reserved for user rules, 100000+n = per-site
   exceptions; session rule id = tab id for “Fix this site” tests. User overrides use
-  `USER_PRIORITY` (above `$important` list rules).
+  `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
+- Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
+  sites, paused sites, per-site switches and running “Fix this site” tests all narrow it.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.

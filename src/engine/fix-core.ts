@@ -12,6 +12,17 @@
  * This module is pure; `fix.ts` applies each test to the browser.
  */
 import type { LogEntry, RuleRef, TabLog } from './request-log-core';
+import { LOCKDOWN_RULE_ID, STRICT_RULE_ID } from './dnr';
+
+/** Pseudo ruleset ids for blocks by the Strict and Lockdown levels. */
+export const LEVEL_SOURCES: Record<string, string> = { 'level-strict': 'Strict level', 'level-lockdown': 'Lockdown level' };
+
+function sourceOf(rule: RuleRef): string | null {
+  if (!rule.rulesetId.startsWith('_')) return rule.rulesetId;
+  if (rule.rulesetId === '_dynamic' && rule.ruleId === STRICT_RULE_ID) return 'level-strict';
+  if (rule.rulesetId === '_dynamic' && rule.ruleId === LOCKDOWN_RULE_ID) return 'level-lockdown';
+  return null;
+}
 
 export type Suspect =
   | {
@@ -20,7 +31,7 @@ export type Suspect =
       host: string;
       /** Requests to the host that were blocked or replaced. */
       count: number;
-      /** Rulesets whose rules blocked them. */
+      /** Rulesets whose rules blocked them (`level-*` for protection levels). */
       rulesets: string[];
     }
   | { kind: 'cosmetics' }
@@ -84,7 +95,8 @@ export function collectSuspects(log: TabLog | null): Suspect[] {
     }
     const s = byHost.get(host) ?? { count: 0, rulesets: new Set<string>() };
     s.count++;
-    if (e.rule && !e.rule.rulesetId.startsWith('_')) s.rulesets.add((e.rule as RuleRef).rulesetId);
+    const source = e.rule ? sourceOf(e.rule) : null;
+    if (source) s.rulesets.add(source);
     byHost.set(host, s);
   }
   const requests: Suspect[] = [...byHost]
