@@ -1,0 +1,139 @@
+import type { Category } from '../engine/categories';
+
+export interface FilterList {
+  id: string;
+  name: string;
+  description: string;
+  category: Category | 'security' | 'regional';
+  url: string;
+  homepage: string;
+  defaultEnabled: boolean;
+  /** Bundled with the extension today (others are compiled in Phase 1). */
+  bundled?: boolean;
+}
+
+/**
+ * Curated filter-list catalogue. Phase 1's build script downloads these,
+ * compiles network rules to DNR rulesets (`<category>-<id>`) and cosmetic
+ * rules to per-domain selector indexes.
+ */
+export const CATALOG: FilterList[] = [
+  {
+    id: 'velum-starter',
+    name: 'Velum Starter',
+    description: 'Small built-in set of the most common ad and tracker domains.',
+    category: 'ads',
+    url: '',
+    homepage: '',
+    defaultEnabled: true,
+    bundled: true,
+  },
+  {
+    id: 'easylist',
+    name: 'EasyList',
+    description: 'The primary filter list that removes most adverts from international pages.',
+    category: 'ads',
+    url: 'https://easylist.to/easylist/easylist.txt',
+    homepage: 'https://easylist.to/',
+    defaultEnabled: true,
+  },
+  {
+    id: 'ubo-filters',
+    name: 'uBlock filters',
+    description: 'Fixes and additions maintained by the uBlock Origin team.',
+    category: 'ads',
+    url: 'https://ublockorigin.github.io/uAssets/filters/filters.txt',
+    homepage: 'https://github.com/uBlockOrigin/uAssets',
+    defaultEnabled: true,
+  },
+  {
+    id: 'easyprivacy',
+    name: 'EasyPrivacy',
+    description: 'Removes tracking scripts, web bugs and analytics beacons.',
+    category: 'trackers',
+    url: 'https://easylist.to/easylist/easyprivacy.txt',
+    homepage: 'https://easylist.to/',
+    defaultEnabled: true,
+  },
+  {
+    id: 'ubo-privacy',
+    name: 'uBlock filters – Privacy',
+    description: 'Additional tracker and fingerprinting protection.',
+    category: 'trackers',
+    url: 'https://ublockorigin.github.io/uAssets/filters/privacy.txt',
+    homepage: 'https://github.com/uBlockOrigin/uAssets',
+    defaultEnabled: true,
+  },
+  {
+    id: 'peter-lowe',
+    name: "Peter Lowe's list",
+    description: 'Compact hosts list of ad and tracking servers.',
+    category: 'trackers',
+    url: 'https://pgl.yoyo.org/adservers/serverlist.php?hostformat=hosts&showintro=1&mimetype=plaintext',
+    homepage: 'https://pgl.yoyo.org/adservers/',
+    defaultEnabled: true,
+  },
+  {
+    id: 'urlhaus',
+    name: 'Malicious URL Blocklist',
+    description: 'URLhaus feed of sites distributing malware.',
+    category: 'security',
+    url: 'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-ag-online.txt',
+    homepage: 'https://gitlab.com/malware-filter/urlhaus-filter',
+    defaultEnabled: true,
+  },
+  {
+    id: 'adguard-cookies',
+    name: 'Cookie notices',
+    description: 'Hides cookie consent banners. Velum also auto-rejects where it can.',
+    category: 'annoyances',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/18.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: true,
+  },
+  {
+    id: 'adguard-popups',
+    name: 'Pop-ups & newsletters',
+    description: 'Subscription prompts, push-notification nags and overlays.',
+    category: 'annoyances',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/19.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: true,
+  },
+  {
+    id: 'adguard-mobile-app',
+    name: '“Open in app” banners',
+    description: 'Hides banners pushing you to install a site’s mobile app.',
+    category: 'annoyances',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/20.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+  },
+  {
+    id: 'adguard-widgets',
+    name: 'Chat & social widgets',
+    description: 'Support chats, share bars and other floating widgets.',
+    category: 'annoyances',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/22.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+  },
+  {
+    id: 'adguard-ukrainian',
+    name: 'Ukrainian',
+    description: 'Ads on Ukrainian-language websites.',
+    category: 'regional',
+    url: 'https://filters.adtidy.org/extension/ublock/filters/23.txt',
+    homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    defaultEnabled: false,
+  },
+];
+
+export const CATEGORY_LABELS: Record<FilterList['category'], string> = {
+  ads: 'Ads',
+  trackers: 'Privacy',
+  annoyances: 'Annoyances',
+  security: 'Security',
+  regional: 'Regional',
+  other: 'Other',
+};

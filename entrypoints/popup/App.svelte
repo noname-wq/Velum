@@ -1,0 +1,238 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import Logo from '@/src/ui/components/Logo.svelte';
+  import Icon, { type IconName } from '@/src/ui/components/Icon.svelte';
+  import Toggle from '@/src/ui/components/Toggle.svelte';
+  import Segmented from '@/src/ui/components/Segmented.svelte';
+  import AnimatedNumber from '@/src/ui/components/AnimatedNumber.svelte';
+  import {
+    applyTheme,
+    getSettings,
+    getSite,
+    getStats,
+    PROFILES,
+    updateSettings,
+    updateSite,
+    DEFAULT_SETTINGS,
+    DEFAULT_STATS,
+    type Profile,
+  } from '@/src/storage/settings';
+  import { versionLabel, getActiveTab, isExtension, openDashboard, reloadTab, type ActiveTab } from '@/src/platform/ext';
+  import { getPageCounts } from '@/src/engine/page-stats';
+  import { emptyCounts } from '@/src/engine/categories';
+
+  let tab = $state<ActiveTab>({ id: null, url: null, hostname: null, favIconUrl: null });
+  let enabled = $state(true);
+  let profile = $state<Profile>('balanced');
+  let settings = $state({ ...DEFAULT_SETTINGS });
+  let stats = $state({ ...DEFAULT_STATS });
+  let counts = $state(emptyCounts());
+  let needsReload = $state(false);
+  let ready = $state(false);
+
+  const supported = $derived(tab.hostname !== null);
+  const profileHint = $derived(PROFILES.find((p) => p.id === profile)?.hint ?? '');
+  const share = (n: number) => (counts.total ? `${(n / counts.total) * 100}%` : '0%');
+
+  onMount(async () => {
+    const [t, s, st] = await Promise.all([getActiveTab(), getSettings(), getStats()]);
+    tab = t;
+    settings = s;
+    stats = isExtension ? st : { ...st, lifetimeBlocked: 12480 };
+    applyTheme(s.theme);
+    profile = s.defaultProfile;
+    if (t.hostname) {
+      const site = await getSite(t.hostname);
+      enabled = site.enabled;
+      profile = site.profile ?? s.defaultProfile;
+      counts = await getPageCounts(t.id);
+    }
+    ready = true;
+  });
+
+  async function onToggle(value: boolean) {
+    if (!tab.hostname) return;
+    await updateSite(tab.hostname, { enabled: value });
+    needsReload = true;
+  }
+
+  async function onProfile(value: Profile) {
+    if (!tab.hostname) return;
+    await updateSite(tab.hostname, {
+      profile: value === settings.defaultProfile ? undefined : value,
+    });
+    needsReload = true;
+  }
+
+  async function reload() {
+    await reloadTab(tab.id);
+    window.close();
+  }
+
+  async function toggleCookies() {
+    settings = await updateSettings({ cookieBanners: !settings.cookieBanners });
+  }
+
+  const since = $derived(
+    new Date(stats.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+  );
+
+  interface Action {
+    icon: IconName;
+    title: string;
+    caption: string;
+    soon?: boolean;
+    active?: boolean;
+    run?: () => void;
+  }
+  const actions = $derived<Action[]>([
+    { icon: 'crosshair', title: 'Hide element', caption: 'Point & remove', soon: true },
+    { icon: 'wrench', title: 'Fix this site', caption: 'Find what broke', soon: true },
+    { icon: 'activity', title: 'Request log', caption: 'See what loaded', run: () => openDashboard('logger') },
+    {
+      icon: 'cookie',
+      title: 'Cookie banners',
+      caption: settings.cookieBanners ? 'Auto-reject on' : 'Off',
+      active: settings.cookieBanners,
+      run: toggleCookies,
+    },
+  ]);
+</script>
+
+<main class="flex w-[360px] flex-col gap-3 bg-bg p-3 text-fg" class:opacity-0={!ready}>
+  <!-- Header -->
+  <header class="flex items-center justify-between px-1">
+    <div class="flex items-center gap-2">
+      <Logo size={26} />
+      <span class="text-[15px] font-semibold tracking-tight">Velum</span>
+    </div>
+    <button
+      type="button"
+      class="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
+      title="Open dashboard"
+      aria-label="Open dashboard"
+      onclick={() => openDashboard()}
+    >
+      <Icon name="sliders" />
+    </button>
+  </header>
+
+  {#if supported}
+    <!-- Site card -->
+    <section
+      class={[
+        'rounded-2xl p-4 ring-1 ring-inset transition-colors duration-300',
+        enabled ? 'bg-surface ring-line shadow-card' : 'bg-off-soft ring-off/25',
+      ]}
+    >
+      <div class="flex items-center gap-3">
+        <div class="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-2 ring-1 ring-line">
+          {#if tab.favIconUrl}
+            <img src={tab.favIconUrl} alt="" class="size-5" />
+          {:else}
+            <Icon name="globe" class="text-muted" />
+          {/if}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="truncate text-[14px] font-semibold" title={tab.hostname}>{tab.hostname}</div>
+          <div class="flex items-center gap-1.5 text-[12px] text-muted">
+            <span class={['size-1.5 rounded-full', enabled ? 'bg-ok' : 'bg-off']}></span>
+            {enabled ? 'Protected' : 'Paused on this site'}
+          </div>
+        </div>
+        <Toggle size="lg" label="Protection on this site" bind:checked={enabled} onchange={onToggle} />
+      </div>
+
+      {#if enabled}
+        <div class="mt-4 flex items-end justify-between">
+          <div>
+            <div class="text-[34px] leading-none font-semibold tracking-tight">
+              <AnimatedNumber value={counts.total} />
+            </div>
+            <div class="mt-1 text-[12px] text-muted">blocked on this page</div>
+          </div>
+          <dl class="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-[12px]">
+            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-ads"></span>Ads</dt>
+            <dd class="text-right font-medium tabular-nums">{counts.ads}</dd>
+            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-trackers"></span>Trackers</dt>
+            <dd class="text-right font-medium tabular-nums">{counts.trackers}</dd>
+            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-annoyances"></span>Annoyances</dt>
+            <dd class="text-right font-medium tabular-nums">{counts.annoyances}</dd>
+          </dl>
+        </div>
+        <div class="mt-3 flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+          <span class="bg-cat-ads transition-[width] duration-700" style:width={share(counts.ads)}></span>
+          <span class="bg-cat-trackers transition-[width] duration-700" style:width={share(counts.trackers)}></span>
+          <span class="bg-cat-annoyances transition-[width] duration-700" style:width={share(counts.annoyances)}></span>
+        </div>
+      {:else}
+        <p class="mt-3 text-[12.5px] leading-relaxed text-muted">
+          Velum isn’t blocking anything on <span class="font-medium text-fg">{tab.hostname}</span>.
+          Turn it back on any time.
+        </p>
+      {/if}
+
+      {#if needsReload}
+        <button
+          type="button"
+          onclick={reload}
+          class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
+        >
+          <Icon name="refresh" size={15} /> Reload to apply
+        </button>
+      {/if}
+    </section>
+
+    <!-- Protection level -->
+    <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset" class:opacity-60={!enabled}>
+      <div class="mb-2 flex items-center justify-between px-1">
+        <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">Protection level</h2>
+        <span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">this site</span>
+      </div>
+      <Segmented label="Protection level" options={PROFILES} bind:value={profile} disabled={!enabled} onchange={onProfile} />
+      <p class="mt-2 px-1 text-[12px] text-muted">{profileHint}</p>
+    </section>
+
+    <!-- Quick actions -->
+    <section class="grid grid-cols-2 gap-2">
+      {#each actions as a (a.title)}
+        <button
+          type="button"
+          disabled={a.soon}
+          onclick={a.run}
+          class={[
+            'group relative flex items-start gap-2.5 rounded-xl p-3 text-left ring-1 ring-inset transition-all',
+            'disabled:cursor-default',
+            a.active ? 'bg-brand-soft ring-brand/30' : 'bg-surface ring-line hover:ring-line-strong',
+            !a.soon && 'hover:-translate-y-px hover:shadow-card',
+          ]}
+        >
+          <span class={['mt-0.5', a.active ? 'text-brand' : 'text-muted group-hover:text-fg', a.soon && 'opacity-50']}>
+            <Icon name={a.icon} size={17} />
+          </span>
+          <span class={['min-w-0', a.soon && 'opacity-50']}>
+            <span class="block text-[13px] font-medium">{a.title}</span>
+            <span class="block truncate text-[11.5px] text-muted">{a.soon ? 'Coming soon' : a.caption}</span>
+          </span>
+        </button>
+      {/each}
+    </section>
+  {:else}
+    <section class="rounded-2xl bg-surface p-5 text-center shadow-card ring-1 ring-line ring-inset">
+      <div class="mx-auto grid size-11 place-items-center rounded-xl bg-surface-2 text-muted">
+        <Icon name="shield" size={22} />
+      </div>
+      <h1 class="mt-3 text-[14px] font-semibold">Nothing to filter here</h1>
+      <p class="mt-1 text-[12.5px] text-muted">Velum works on regular web pages. Open a site to see what it blocks.</p>
+    </section>
+  {/if}
+
+  <!-- Footer -->
+  <footer class="flex items-center justify-between px-1 pt-0.5 text-[11.5px] text-subtle">
+    <span class="flex items-center gap-1.5">
+      <Icon name="shield" size={13} />
+      <span><span class="font-medium text-muted tabular-nums">{stats.lifetimeBlocked.toLocaleString()}</span> blocked since {since}</span>
+    </span>
+    <span>{versionLabel()}</span>
+  </footer>
+</main>

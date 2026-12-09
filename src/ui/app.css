@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@theme inline {
+  --color-brand: var(--v-brand);
+  --color-brand-strong: var(--v-brand-strong);
+  --color-brand-soft: var(--v-brand-soft);
+  --color-on-brand: var(--v-on-brand);
+  --color-bg: var(--v-bg);
+  --color-surface: var(--v-surface);
+  --color-surface-2: var(--v-surface-2);
+  --color-surface-3: var(--v-surface-3);
+  --color-line: var(--v-line);
+  --color-line-strong: var(--v-line-strong);
+  --color-fg: var(--v-fg);
+  --color-muted: var(--v-muted);
+  --color-subtle: var(--v-subtle);
+  --color-ok: var(--v-ok);
+  --color-ok-soft: var(--v-ok-soft);
+  --color-warn: var(--v-warn);
+  --color-warn-soft: var(--v-warn-soft);
+  --color-off: var(--v-off);
+  --color-off-soft: var(--v-off-soft);
+  --color-cat-ads: var(--v-cat-ads);
+  --color-cat-trackers: var(--v-cat-trackers);
+  --color-cat-annoyances: var(--v-cat-annoyances);
+  --shadow-card: var(--v-shadow);
+  --shadow-ring: var(--v-ring);
+  --font-sans: 'Inter', 'InterVariable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--v-bg);
+    color: var(--v-fg);
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss01', 'tnum';
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--v-ring);
+  }
+
+  ::selection {
+    background: var(--v-brand-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

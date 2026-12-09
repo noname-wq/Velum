@@ -1,0 +1,71 @@
+/*
+ * Velum design tokens.
+ * Raw values live here only; components use the semantic Tailwind utilities
+ * generated from @theme below (bg-surface, text-muted, border-line, …).
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Brand: deep velvet violet */
+  --v-brand: oklch(0.55 0.2 285);
+  --v-brand-strong: oklch(0.47 0.21 285);
+  --v-brand-soft: oklch(0.95 0.035 285);
+  --v-on-brand: oklch(0.99 0 0);
+
+  /* Neutrals */
+  --v-bg: oklch(0.985 0.003 285);
+  --v-surface: oklch(1 0 0);
+  --v-surface-2: oklch(0.965 0.006 285);
+  --v-surface-3: oklch(0.935 0.008 285);
+  --v-line: oklch(0.91 0.008 285);
+  --v-line-strong: oklch(0.84 0.01 285);
+  --v-fg: oklch(0.21 0.02 285);
+  --v-muted: oklch(0.5 0.02 285);
+  --v-subtle: oklch(0.64 0.015 285);
+
+  /* Status */
+  --v-ok: oklch(0.62 0.15 160);
+  --v-ok-soft: oklch(0.95 0.045 160);
+  --v-warn: oklch(0.72 0.16 70);
+  --v-warn-soft: oklch(0.96 0.05 80);
+  --v-off: oklch(0.6 0.19 25);
+  --v-off-soft: oklch(0.95 0.035 25);
+
+  /* Data categories */
+  --v-cat-ads: oklch(0.6 0.19 285);
+  --v-cat-trackers: oklch(0.68 0.14 200);
+  --v-cat-annoyances: oklch(0.74 0.15 70);
+
+  --v-shadow: 0 1px 2px oklch(0.2 0.02 285 / 0.06), 0 4px 16px oklch(0.2 0.02 285 / 0.06);
+  --v-ring: 0 0 0 3px oklch(0.55 0.2 285 / 0.25);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --v-brand: oklch(0.68 0.17 285);
+  --v-brand-strong: oklch(0.75 0.15 285);
+  --v-brand-soft: oklch(0.3 0.07 285);
+  --v-on-brand: oklch(0.16 0.02 285);
+
+  --v-bg: oklch(0.15 0.012 285);
+  --v-surface: oklch(0.19 0.014 285);
+  --v-surface-2: oklch(0.225 0.016 285);
+  --v-surface-3: oklch(0.27 0.018 285);
+  --v-line: oklch(0.28 0.016 285);
+  --v-line-strong: oklch(0.36 0.018 285);
+  --v-fg: oklch(0.95 0.006 285);
+  --v-muted: oklch(0.72 0.015 285);
+  --v-subtle: oklch(0.58 0.015 285);
+
+  --v-ok: oklch(0.74 0.15 160);
+  --v-ok-soft: oklch(0.3 0.06 160);
+  --v-warn: oklch(0.8 0.14 75);
+  --v-warn-soft: oklch(0.32 0.06 75);
+  --v-off: oklch(0.7 0.17 25);
+  --v-off-soft: oklch(0.3 0.07 25);
+
+  --v-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px oklch(0 0 0 / 0.25);
+  --v-ring: 0 0 0 3px oklch(0.68 0.17 285 / 0.35);
+}
