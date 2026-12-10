@@ -3,6 +3,8 @@
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
   import { ago } from '@/src/ui/format';
   import { errorMessage, showText, t, tp, type Text } from '@/src/i18n';
   import { kv } from '@/src/platform/ext';
@@ -40,6 +42,8 @@
   let settings = $state<UserFilterSettings | null>(null);
   let sources = $state<Record<string, StoredSource>>({});
   let status = $state<UserRulesStatus | null>(null);
+  /** false while the organisation's policy turns the user's own filters off (`allowCustomFilters`). */
+  let customAllowed = $state(true);
 
   // ── Editor ────────────────────────────────────────────────────────────────
   let text = $state('');
@@ -198,7 +202,8 @@
 
   // ── Loading ───────────────────────────────────────────────────────────────
   async function loadSources() {
-    const s = await getUserFilters();
+    const [s, policy] = await Promise.all([getUserFilters(), getPolicy()]);
+    customAllowed = policy.allowCustomFilters;
     const ids = [MINE, ...s.subscriptions.map((sub) => sub.id)];
     const stored = await Promise.all(ids.map(readSource));
     settings = s;
@@ -262,9 +267,16 @@
   </div>
 {/if}
 
+{#if !customAllowed}
+  <div class="mb-6 flex items-start gap-3 rounded-xl bg-surface-2 px-4 py-3 text-[13px] ring-1 ring-line ring-inset" id="filters-managed">
+    <Icon name="building" size={17} class="mt-0.5 shrink-0 text-muted" />
+    <p>{t('managed_filters_off')}</p>
+  </div>
+{/if}
+
 <section class="mb-7 overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('my_filters')}>
-  <div class="flex items-center gap-4 border-b border-line px-5 py-3.5">
-    <Toggle label={t('filters_use')} checked={settings?.enabled ?? true} onchange={(v) => setMineEnabled(v)} />
+  <div class="flex flex-wrap items-center gap-4 border-b border-line px-5 py-3.5">
+    <Toggle label={t('filters_use')} checked={settings?.enabled ?? true} disabled={!customAllowed} onchange={(v) => setMineEnabled(v)} />
     <div class="min-w-0 flex-1">
       <div class="text-[14px] font-medium">{t('my_filters')}</div>
       <p class="text-[12px] text-subtle tabular-nums" id="mine-summary">
@@ -288,7 +300,7 @@
     <button
       type="button"
       onclick={save}
-      disabled={!dirty || saving}
+      disabled={!dirty || saving || !customAllowed}
       class="rounded-xl bg-brand px-3.5 py-1.5 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
       title={t('filters_save_hint')}
     >{saving ? t('filters_saving') : t('filters_save')}</button>
@@ -313,7 +325,7 @@
           spellcheck="false"
           autocomplete="off"
           wrap="off"
-          readonly={!loaded}
+          readonly={!loaded || !customAllowed}
           aria-label={t('my_filters')}
           placeholder={t('filters_placeholder')}
           class="absolute inset-0 m-0 resize-none overflow-hidden bg-transparent py-3 pr-6 pl-3 whitespace-pre text-transparent caret-fg outline-none placeholder:text-subtle"
@@ -403,10 +415,12 @@
     {#each settings?.subscriptions ?? [] as sub (sub.id)}
       {@const stored = sources[sub.id]}
       {@const counts = stored?.data ? compiledCounts(stored.data) : null}
+      {@const title = sub.managed ? (stored?.data?.title ?? sub.title) : sub.title}
       <div class="flex items-center gap-4 px-5 py-4">
         <div class="min-w-0 flex-1">
-          <div class="truncate text-[14px] font-medium">{sub.title}</div>
+          <div class="truncate text-[14px] font-medium">{title}</div>
           <p class="truncate text-[12px] text-subtle">{sub.url}</p>
+          {#if sub.managed}<ManagedNote class="mt-0.5" />{/if}
           <p class="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
             {#if stored?.data && counts}
               <span>{t('filters_counts', { filters: tp('n_filters', stored.data.filters), network: tp('n_network_rules', counts.network), hiding: tp('n_hiding_short', counts.hiding), scriptlets: tp('n_scriptlets', counts.scriptlets) })}</span>
@@ -424,26 +438,30 @@
           title={t('filters_update_now')}
           aria-label={t('filters_update_name', { name: sub.title })}
         ><Icon name="refresh" size={16} class={updating === sub.id ? 'animate-spin' : ''} /></button>
-        <button type="button" onclick={() => removeSubscription(sub.id)} class="text-subtle transition-colors hover:text-off" title={t('filters_remove')} aria-label={t('filters_remove_name', { name: sub.title })}>
-          <Icon name="x" size={16} />
-        </button>
-        <Toggle label={t('lists_enable', { name: sub.title })} checked={sub.enabled} onchange={(v) => setSubscriptionEnabled(sub.id, v)} />
+        {#if !sub.managed}
+          <button type="button" onclick={() => removeSubscription(sub.id)} class="text-subtle transition-colors hover:text-off" title={t('filters_remove')} aria-label={t('filters_remove_name', { name: sub.title })}>
+            <Icon name="x" size={16} />
+          </button>
+        {/if}
+        <Toggle label={t('lists_enable', { name: title })} checked={sub.enabled} disabled={sub.managed} onchange={(v) => setSubscriptionEnabled(sub.id, v)} />
       </div>
     {/each}
-    <form class="flex items-center gap-3 px-5 py-4" onsubmit={add}>
-      <input
-        bind:value={address}
-        type="url"
-        placeholder="https://example.com/filters.txt"
-        aria-label={t('filters_address')}
-        class="min-w-0 flex-1 rounded-xl bg-surface-2 px-3 py-2 text-[13.5px] ring-1 ring-line ring-inset outline-none placeholder:text-subtle focus:shadow-ring"
-      />
-      <button
-        type="submit"
-        disabled={!address.trim() || adding}
-        class="rounded-xl bg-brand px-3.5 py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
-      >{adding ? t('filters_adding') : t('filters_subscribe')}</button>
-    </form>
+    {#if customAllowed}
+      <form class="flex items-center gap-3 px-5 py-4" onsubmit={add}>
+        <input
+          bind:value={address}
+          type="url"
+          placeholder="https://example.com/filters.txt"
+          aria-label={t('filters_address')}
+          class="min-w-0 flex-1 rounded-xl bg-surface-2 px-3 py-2 text-[13.5px] ring-1 ring-line ring-inset outline-none placeholder:text-subtle focus:shadow-ring"
+        />
+        <button
+          type="submit"
+          disabled={!address.trim() || adding}
+          class="rounded-xl bg-brand px-3.5 py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
+        >{adding ? t('filters_adding') : t('filters_subscribe')}</button>
+      </form>
+    {/if}
     {#if addError}<p class="px-5 pb-4 text-[12.5px] text-off" id="add-error">{addError}</p>{/if}
   </div>
 </section>

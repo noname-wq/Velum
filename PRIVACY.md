@@ -133,6 +133,14 @@ end to end only if you set a sync passphrase). Velum has no server of its own, a
 sees nothing of it outside your browsers. Turning sync off removes Velum's data from your account;
 your browsers keep their current settings.
 
+### Policies set by an organisation
+
+If your organisation manages your browser, it may set some of Velum's settings through the
+browser's enterprise policies (`storage.managed`). Velum reads that policy from the browser on your
+device, applies it and marks what it sets as “Set by your organisation”. It does not store a copy,
+report anything back to your organisation, or include the policy in backups or sync. A policy may
+subscribe to filter lists, which Velum then downloads like lists you subscribe to yourself.
+
 ### Filter updates
 
 Filter lists change every day, so between releases Velum downloads the changes to its bundled lists

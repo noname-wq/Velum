@@ -29,11 +29,15 @@ import {
   type UserSource,
 } from './user-filters-core';
 import { validateRule } from './updates-core';
-import { enabledSources, staleJobs, storeResult } from './user-filters-data';
+import { enabledSources, getUserFilters, staleJobs, storeResult } from './user-filters-data';
+import { kv } from '../platform/ext';
+import { userDataKey } from './user-filters-core';
 
 export { isUserRule };
 
 const ALARM = 'velum-user-filters';
+/** `storage.local`: source ids of the managed subscriptions last seen, so their data goes when the policy drops them. */
+export const MANAGED_SOURCES_KEY = 'managedSources';
 const OFFSCREEN_URL = 'offscreen.html';
 
 // ── Network rules ───────────────────────────────────────────────────────────
@@ -185,11 +189,27 @@ export function refreshUserFilters(): Promise<void> {
   return refreshing;
 }
 
+/**
+ * Deletes the compiled data of subscriptions an organisation's policy no
+ * longer lists. Runs at start and whenever the policy changes.
+ */
+export async function pruneManagedSources(): Promise<void> {
+  const now = (await getUserFilters()).subscriptions.filter((s) => s.managed).map((s) => s.id);
+  const before = await kv.get<string[]>(MANAGED_SOURCES_KEY, []);
+  const gone = before.filter((id) => !now.includes(id));
+  if (gone.length) await browser.storage.local.remove(gone.map(userDataKey));
+  if (gone.length || now.length !== before.length) await kv.set(MANAGED_SOURCES_KEY, now);
+}
+
 /** Hourly look for stale subscriptions; each is downloaded once a day. */
 export async function startUserFilters(): Promise<void> {
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === ALARM) void refreshUserFilters();
   });
+  browser.storage.onChanged.addListener((_changes, area) => {
+    if (area === 'managed') void pruneManagedSources().catch((err) => console.error('[velum] managed sources', err));
+  });
+  void pruneManagedSources().catch((err) => console.error('[velum] managed sources', err));
   if (!canCompileInBackground()) return;
   if (!(await browser.alarms.get(ALARM))) await browser.alarms.create(ALARM, { delayInMinutes: 2, periodInMinutes: 60 });
 }

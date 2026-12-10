@@ -7,8 +7,8 @@
 // from the browser chrome (system access). Environment: FIREFOX (binary, default `firefox`),
 // VELUM_FIREFOX_PORT (BiDi port, default 9339).
 import http from 'node:http';
-import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -86,7 +86,7 @@ const proxy = http.createServer((req, res) => {
   seen.push({ url: req.url.startsWith('/') ? `http://${req.headers.host}${req.url}` : req.url, gpc: req.headers['sec-gpc'] });
   const u = new URL(req.url, 'http://x');
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
-  if (u.hostname === 'test.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
+  if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
   if (u.hostname === 'frame.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(FRAME);
   const type = u.pathname.endsWith('.js') || u.hostname === 'www.velum-pop.com' ? 'text/javascript' : u.pathname.endsWith('.png') ? 'image/png' : 'text/plain';
   // A uBlock filter blocks these scripts by a response header (`$header=popads-node`).
@@ -97,6 +97,23 @@ await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
 const port = proxy.address().port;
 
 const profile = mkdtempSync(path.join(tmpdir(), 'velum-ff-'));
+// Managed configuration: an enterprise policy for Velum (`3rdparty.Extensions`). Release
+// builds read policies only from system places (`/etc/firefox/policies/policies.json` on
+// Linux), so Firefox runs in its own user and mount namespace with an overlay on `/etc`
+// that holds the test's file. Where unprivileged namespaces are not allowed, the policy
+// checks are skipped. The policy touches only its own site, so the other checks run as
+// without one.
+const POLICY = { sites: { 'managed.velum': { enabled: false } }, allowSync: false, lists: { 'no-such-list': true } };
+const etc = mkdtempSync(path.join(tmpdir(), 'velum-ff-etc-'));
+mkdirSync(path.join(etc, 'upper/firefox/policies'), { recursive: true });
+mkdirSync(path.join(etc, 'work'));
+writeFileSync(path.join(etc, 'upper/firefox/policies/policies.json'), JSON.stringify({ policies: { '3rdparty': { Extensions: { 'velum@velum.dev': POLICY } } } }));
+let namespaces = true;
+try {
+  execFileSync('unshare', ['--user', '--map-root-user', '--mount', 'true'], { stdio: 'ignore' });
+} catch {
+  namespaces = false;
+}
 const prefs = {
   'network.proxy.type': 1,
   'network.proxy.http': '127.0.0.1',
@@ -114,7 +131,11 @@ const prefs = {
 };
 writeFileSync(path.join(profile, 'user.js'), Object.entries(prefs).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
 
-const ff = spawn(process.env.FIREFOX ?? 'firefox', ['--headless', '--no-remote', '--profile', profile, '--remote-debugging-port', process.env.VELUM_FIREFOX_PORT ?? '9339'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } });
+const ffArgs = [process.env.FIREFOX ?? 'firefox', '--headless', '--no-remote', '--profile', profile, '--remote-debugging-port', process.env.VELUM_FIREFOX_PORT ?? '9339'];
+const MOUNT = 'mount -t overlay overlay -o "lowerdir=/etc,upperdir=$1,workdir=$2" /etc || exit 1; shift 2; exec "$@"';
+const ff = namespaces
+  ? spawn('unshare', ['--user', '--map-root-user', '--mount', '--', '/bin/sh', '-c', MOUNT, 'sh', path.join(etc, 'upper'), path.join(etc, 'work'), ...ffArgs], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } })
+  : spawn(ffArgs[0], ffArgs.slice(1), { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } });
 let wsUrl;
 await new Promise((resolve, reject) => {
   const t = setTimeout(() => reject(new Error('Firefox did not start')), 30000);
@@ -163,7 +184,24 @@ try {
     return seen.map((s) => s.url);
   };
 
-  let urls = await load('http://test.velum/page.html?utm_source=news&id=3');
+  // Managed configuration: the policy reaches Velum, applies, and is shown locked.
+  let urls;
+  if (!namespaces) console.log('SKIP policy checks — unprivileged user namespaces are not available');
+  else {
+    const managed = await ext(`try { return JSON.stringify(await browser.storage.managed.get()); } catch (e) { return String(e); }`);
+    check('policy reaches storage.managed', managed.value === JSON.stringify(POLICY), managed.value);
+    urls = await load('http://managed.velum/page.html');
+    check('policy: a managed pause lets everything through', urls.some((u) => u.includes('000491b06a.com/ad.js')));
+    await send('browsingContext.navigate', { context: extTab, url: `${EXT_ORIGIN}/dashboard.html#/settings`, wait: 'complete' });
+    await sleep(1500);
+    const settingsText = (await ext(`return document.body.innerText;`)).value;
+    check('policy: Settings names it and lists ignored entries', settingsText.includes('Managed by your organisation') && settingsText.includes('lists.no-such-list'));
+    check('policy: sync is locked off', settingsText.includes('Sync is turned off by your organisation.'));
+    const stored = await ext(`return JSON.stringify((await browser.storage.local.get('sites')).sites ?? {});`);
+    check('policy: the user\'s stored sites are untouched', !stored.value.includes('managed.velum'), stored.value);
+  }
+
+  urls = await load('http://test.velum/page.html?utm_source=news&id=3');
   check('clean links removed utm_source from the page address', urls.includes('http://test.velum/page.html?id=3'), urls[0]);
   check('list block rule stops the ad script', !urls.some((u) => u.includes('000491b06a.com/ad.js')));
   check('block rule applies inside a frame', !urls.some((u) => u.includes('in-frame.js')) && urls.some((u) => u.includes('frame.velum-test.org')));
@@ -285,6 +323,9 @@ try {
   proxy.close();
   await sleep(500);
   rmSync(profile, { recursive: true, force: true });
+  // The overlay leaves its work directory without permissions.
+  execFileSync('chmod', ['-R', 'u+rwx', etc]);
+  rmSync(etc, { recursive: true, force: true });
 }
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} passed`);

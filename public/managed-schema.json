@@ -1,0 +1,126 @@
+{
+  "type": "object",
+  "properties": {
+    "settings": {
+      "type": "object",
+      "properties": {
+        "defaultProfile": {
+          "type": "string",
+          "enum": [
+            "relaxed",
+            "balanced",
+            "strict",
+            "lockdown"
+          ],
+          "description": "Default protection level."
+        },
+        "autoReject": {
+          "type": "boolean",
+          "description": "Reject cookie banners automatically."
+        },
+        "cleanLinks": {
+          "type": "boolean",
+          "description": "Strip tracking parameters from addresses."
+        },
+        "unwrapLinks": {
+          "type": "boolean",
+          "description": "Skip tracking redirectors and AMP pages."
+        },
+        "gpc": {
+          "type": "boolean",
+          "description": "Send Global Privacy Control."
+        },
+        "uncloakCname": {
+          "type": "boolean",
+          "description": "Firefox only: block trackers hidden behind CNAME records."
+        },
+        "blockPings": {
+          "type": "boolean",
+          "description": "Turn hyperlink auditing off."
+        },
+        "webrtcProxyOnly": {
+          "type": "boolean",
+          "description": "Keep WebRTC on the proxied interface."
+        },
+        "filterUpdates": {
+          "type": "boolean",
+          "description": "Download signed filter updates between releases."
+        },
+        "breakageHint": {
+          "type": "boolean",
+          "description": "Suggest Fix this site when a page looks broken."
+        },
+        "privacyReport": {
+          "type": "boolean",
+          "description": "Keep the weekly privacy report on the device."
+        },
+        "showBadgeCount": {
+          "type": "boolean",
+          "description": "Show the blocked-request count on the toolbar icon."
+        }
+      },
+      "description": "Global settings set and locked for every user. Keys not listed stay the user's."
+    },
+    "lists": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "description": "Filter lists switched on (true) or off (false) and locked, by list id."
+    },
+    "sites": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "false pauses protection on the site; true keeps it from being paused."
+          },
+          "profile": {
+            "type": "string",
+            "enum": [
+              "relaxed",
+              "balanced",
+              "strict",
+              "lockdown"
+            ],
+            "description": "Protection level on the site."
+          },
+          "cosmetics": {
+            "type": "boolean",
+            "description": "Element hiding on the site."
+          },
+          "scriptlets": {
+            "type": "boolean",
+            "description": "Scriptlets on the site."
+          },
+          "autoReject": {
+            "type": "boolean",
+            "description": "Cookie-banner rejection on the site."
+          }
+        }
+      },
+      "description": "Per-site settings set and locked, by hostname (exact host)."
+    },
+    "allowPause": {
+      "type": "boolean",
+      "description": "false: users cannot pause protection on any site."
+    },
+    "allowCustomFilters": {
+      "type": "boolean",
+      "description": "false: My filters and the user's own subscriptions are off and cannot be changed."
+    },
+    "allowSync": {
+      "type": "boolean",
+      "description": "false: sync through the browser account is off and cannot be turned on."
+    },
+    "subscriptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Filter lists (http or https addresses) subscribed to for every user; they cannot be removed."
+    }
+  }
+}

@@ -16,6 +16,7 @@ import { browser } from 'wxt/browser';
 import { kv } from '../platform/ext';
 import { USER_FILTERS_KEY } from '../engine/user-filters-core';
 import { KEYS } from './settings';
+import { getPolicy } from './managed';
 import { applySnapshot, readSnapshot } from './backup';
 import {
   decodeFromSync,
@@ -58,7 +59,7 @@ function failure(err: unknown): Pick<SyncState, 'error' | 'errorText'> {
 /** Writes this browser's snapshot to the account if it changed since the last sync. */
 async function push(force = false): Promise<void> {
   const state = await readState();
-  if (!state.enabled) return;
+  if (!state.enabled || !(await getPolicy()).allowSync) return;
   const snapshot = await readSnapshot();
   const hash = await snapshotHash(snapshot);
   if (!force && hash === state.localHash && !state.error) return;
@@ -78,7 +79,8 @@ async function push(force = false): Promise<void> {
 /** Applies the snapshot in the account if it is complete and differs from the last one seen. */
 async function pull(force = false): Promise<'applied' | 'unchanged' | 'empty' | 'incomplete'> {
   const state = await readState();
-  if (!state.enabled) return 'unchanged';
+  // An organisation's policy may turn sync off: nothing moves, and the account's data is left alone.
+  if (!state.enabled || !(await getPolicy()).allowSync) return 'unchanged';
   const items = await browser.storage.sync.get(null);
   const meta = items[SYNC_META_KEY];
   if (!isSyncMeta(meta)) return 'empty';
@@ -123,6 +125,10 @@ export function startSync(run: (label: string, job: () => Promise<void>) => void
     const keys = Object.keys(changes);
     if (area === 'local' && keys.some((k) => SYNCED_KEYS.includes(k))) schedulePush();
     if (area === 'sync' && keys.some(isSyncKey)) guarded('sync pull', () => pull());
+    // A policy that allowed sync again: catch up as at start.
+    if (area === 'managed') guarded('sync policy', async () => {
+      if ((await pull()) !== 'applied') await push();
+    });
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {
@@ -130,6 +136,10 @@ export function startSync(run: (label: string, job: () => Promise<void>) => void
     if (!isSyncMessage(msg) || sender.id !== browser.runtime.id || !sender.url?.startsWith(browser.runtime.getURL('/'))) return;
     run(msg.type, async () => {
       try {
+        if (msg.type !== 'sync:disable' && !(await getPolicy()).allowSync) {
+          sendResponse({ ok: false, error: 'Sync is turned off by your organisation.', errorText: { key: 'managed_sync_off' } });
+          return;
+        }
         if (msg.type === 'sync:disable') await disable();
         else if (msg.type === 'sync:enable') {
           await kv.set(SYNC_STATE_KEY, { enabled: true } satisfies SyncState);

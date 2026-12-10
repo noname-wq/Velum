@@ -42,6 +42,9 @@ import {
 } from '../lists/syntax';
 
 import { USER_RULE_BASE, USER_RULE_END } from './user-filters-ids';
+import { MAX_SUBSCRIPTIONS, subscriptionUrl } from './subscription-url';
+
+export { MAX_SUBSCRIPTIONS, subscriptionUrl };
 
 export type { ScriptletCall };
 export { isUserRule, USER_RULE_BASE, USER_RULE_END, USER_RULES_KEY } from './user-filters-ids';
@@ -69,7 +72,6 @@ export const USER_FORMAT = 1;
 export const USER_CAPS = { rules: USER_RULE_END - USER_RULE_BASE, regex: 800, unsafe: 3500 } as const;
 export type UserCaps = { [K in keyof typeof USER_CAPS]: number };
 
-export const MAX_SUBSCRIPTIONS = 20;
 /** Largest subscribed list Velum downloads. */
 export const MAX_LIST_BYTES = 10 * 1024 * 1024;
 /** Largest text “My filters” may hold. */
@@ -87,6 +89,8 @@ export interface Subscription {
   title: string;
   enabled: boolean;
   addedAt: number;
+  /** Set by the organisation's policy (`managed-core.ts`): always on, cannot be removed. Never stored. */
+  managed?: true;
 }
 
 export interface UserFilterSettings {
@@ -487,18 +491,6 @@ export function compiledFrom(
 export function listTitle(text: string): string | undefined {
   const m = /^!\s*Title\s*:\s*(.+)$/im.exec(text.slice(0, 4096));
   return m?.[1]?.trim().slice(0, 120) || undefined;
-}
-
-/** A subscription address Velum may download: http(s) only, no credentials. */
-export function subscriptionUrl(raw: string): URL | null {
-  try {
-    const url = new URL(raw.trim());
-    if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return null;
-    url.hash = '';
-    return url;
-  } catch {
-    return null;
-  }
 }
 
 // ── Network budget ──────────────────────────────────────────────────────────

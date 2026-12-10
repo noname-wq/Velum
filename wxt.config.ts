@@ -97,6 +97,9 @@ export default defineConfig({
     action: { default_title: 'Velum' },
     // Firefox reads the same rulesets from `rulesets/*.json` in its webRequest engine.
     ...(browser === 'firefox' ? {} : { declarative_net_request: { rule_resources: ruleResources() } }),
+    // Chromium: the policies an organisation may set (`src/storage/managed-core.ts`). Firefox
+    // reads them from `policies.json` (`3rdparty.Extensions`) without a schema.
+    ...(browser === 'firefox' ? {} : { storage: { managed_schema: 'managed-schema.json' } }),
     // `$redirect` targets (copied by `npm run lists`). A dynamic URL keeps
     // pages from probing for the extension through these files.
     web_accessible_resources: [

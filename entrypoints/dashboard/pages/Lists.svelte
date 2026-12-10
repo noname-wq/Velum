@@ -3,6 +3,9 @@
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, listLocked } from '@/src/storage/managed-core';
   import { CATALOG, CATEGORY_LABELS, type FilterList } from '@/src/lists/catalog';
   import { COMPILED, compiledList } from '@/src/lists/compiled';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
@@ -19,6 +22,8 @@
 
   let overrides = $state<Record<string, boolean>>({});
   let engine = $state<EngineStatus | null>(null);
+  /** The organisation's policy, for the lists it switches on or off. */
+  let policy = $state(EMPTY_POLICY);
   let query = $state('');
   let updates = $state<UpdateStatus>({});
   let updatesOn = $state(true);
@@ -42,7 +47,7 @@
   }
 
   async function load() {
-    [overrides, engine] = await Promise.all([getListOverrides(), kv.get<EngineStatus | null>(ENGINE_KEY, null)]);
+    [overrides, engine, policy] = await Promise.all([getListOverrides(), kv.get<EngineStatus | null>(ENGINE_KEY, null), getPolicy()]);
     if (!isExtension) {
       // Design preview: pretend the browser enabled every list the user wants.
       const wanted = CATALOG.filter((l) => isEnabled(l.id, overrides)).map((l) => compiledList(l.id)?.rulesetId);
@@ -189,6 +194,7 @@
               {/if}
             </div>
             <p class="mt-0.5 text-[13px] text-muted">{listDescription(l)}</p>
+            {#if listLocked(policy, l.id)}<ManagedNote class="mt-1" />{/if}
             {#if c}
               <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
                 <span title={t('lists_filters_hint')}>{tp('n_filters', c.networkFilters)} → {tp('n_rules', c.networkRules)}</span>
@@ -209,7 +215,7 @@
               <Icon name="external" size={16} />
             </a>
           {/if}
-          <Toggle label={t('lists_enable', { name: listName(l) })} checked={on} disabled={!c} onchange={(v) => toggle(l.id, v)} />
+          <Toggle label={t('lists_enable', { name: listName(l) })} checked={on} disabled={!c || listLocked(policy, l.id)} onchange={(v) => toggle(l.id, v)} />
         </div>
       {/each}
     </div>

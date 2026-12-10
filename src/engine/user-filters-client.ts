@@ -31,7 +31,7 @@ import {
   type UserFilterSettings,
   type UserRulesStatus,
 } from './user-filters-core';
-import { getUserFilters, readSource, staleJobs, storeResult } from './user-filters-data';
+import { getStoredUserFilters, getUserFilters, readSource, staleJobs, storeResult } from './user-filters-data';
 
 export { getUserFilters, readSource, USER_FILTERS_KEY, USER_STATUS_KEY };
 
@@ -47,7 +47,7 @@ export async function lint(text: string): Promise<CompiledFilters> {
 export async function saveMine(text: string): Promise<CompiledFilters> {
   if (new Blob([text]).size > MAX_MINE_BYTES) throw new TextError('filters_err_mine_too_large');
   const data = await lint(text);
-  const settings = await getUserFilters();
+  const settings = await getStoredUserFilters();
   const stored: StoredSource = { data };
   // One write: the background sees the text and its compiled form together.
   await setMany({ [USER_FILTERS_KEY]: { ...settings, text }, [userDataKey(MINE)]: stored });
@@ -55,7 +55,7 @@ export async function saveMine(text: string): Promise<CompiledFilters> {
 }
 
 export async function setMineEnabled(enabled: boolean): Promise<void> {
-  await kv.set(USER_FILTERS_KEY, { ...(await getUserFilters()), enabled });
+  await kv.set(USER_FILTERS_KEY, { ...(await getStoredUserFilters()), enabled });
 }
 
 async function setMany(items: Record<string, unknown>): Promise<void> {
@@ -72,9 +72,10 @@ const newId = () => {
 export async function addSubscription(address: string): Promise<Subscription> {
   const url = subscriptionUrl(address);
   if (!url) throw new TextError('filters_err_address');
-  const settings = await getUserFilters();
+  const settings = await getStoredUserFilters();
   if (settings.subscriptions.length >= MAX_SUBSCRIPTIONS) throw new TextError('filters_err_too_many', { max: MAX_SUBSCRIPTIONS });
-  if (settings.subscriptions.some((s) => s.url === url.href)) throw new TextError('filters_err_duplicate');
+  // Managed subscriptions count as present too.
+  if ((await getUserFilters()).subscriptions.some((s) => s.url === url.href)) throw new TextError('filters_err_duplicate');
   if (!isExtension) throw new TextError('filters_err_preview');
   const data = await (await compiler()).compileSubscription(url.href);
   if (!data.filters) throw new TextError('filters_err_empty');
@@ -88,13 +89,13 @@ export async function addSubscription(address: string): Promise<Subscription> {
 }
 
 export async function removeSubscription(id: string): Promise<void> {
-  const settings = await getUserFilters();
+  const settings = await getStoredUserFilters();
   await kv.set(USER_FILTERS_KEY, { ...settings, subscriptions: settings.subscriptions.filter((s) => s.id !== id) });
   if (isExtension) await browser.storage.local.remove(userDataKey(id));
 }
 
 export async function setSubscriptionEnabled(id: string, enabled: boolean): Promise<void> {
-  const settings = await getUserFilters();
+  const settings = await getStoredUserFilters();
   await kv.set(USER_FILTERS_KEY, {
     ...settings,
     subscriptions: settings.subscriptions.map((s) => (s.id === id ? { ...s, enabled } : s)),

@@ -13,6 +13,7 @@ import { TWEAK_GROUPS, TWEAKS, withTweak } from '@/src/lists/tweaks';
 import { listDescription, listName, tweakDescription, tweakGroupName, tweakTitle } from '@/src/lists/texts';
 import { hasExceptions, hasUserHiding, PROFILES, type GlobalSettings, type SiteSettings, type Theme } from '@/src/storage/settings';
 import type { LoggedTab } from '@/src/engine/request-log-client';
+import { EMPTY_POLICY, listLocked, settingLocked, type Policy } from '@/src/storage/managed-core';
 import { NAV } from './routes';
 import { t, type MessageKey } from '@/src/i18n';
 
@@ -41,6 +42,8 @@ export interface Command extends Searchable {
   state?: 'on' | 'off' | 'current';
   /** Switches and choices keep the palette open, so the new state shows. */
   keepOpen?: boolean;
+  /** Set by the organisation's policy: shown with its state, but running it changes nothing. */
+  locked?: boolean;
   run: () => unknown;
 }
 
@@ -49,6 +52,8 @@ export interface PaletteData {
   lists: Record<string, boolean>;
   sites: Record<string, SiteSettings>;
   tabs: LoggedTab[];
+  /** The organisation's policy (`src/storage/managed-core.ts`); none when omitted. */
+  policy?: Policy;
 }
 
 export interface PaletteActions {
@@ -112,6 +117,8 @@ export const SUGGESTED: readonly Group[] = ['go', 'actions'];
 
 export function buildCommands(data: PaletteData, act: PaletteActions): Command[] {
   const { settings } = data;
+  const policy = data.policy ?? EMPTY_POLICY;
+  const managedHint = t('managed_note');
   const out: Command[] = [];
 
   for (const page of NAV) {
@@ -164,13 +171,14 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       group: 'actions',
       icon: 'cloud',
       title: t('cmd_sync'),
-      hint: t('cmd_sync_hint'),
+      hint: policy.allowSync ? t('cmd_sync_hint') : t('managed_sync_off'),
       keywords: ['sync', 'storage.sync', 'other devices', 'account'],
       boost: 5,
       run: () => act.go('settings?section=sync'),
     },
   );
 
+  const levelLocked = settingLocked(policy, 'defaultProfile');
   for (const p of PROFILES) {
     const current = settings.defaultProfile === p.id;
     out.push({
@@ -178,7 +186,8 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       group: 'settings',
       icon: 'shield',
       title: t('cmd_default_level', { level: p.label }),
-      hint: p.hint,
+      hint: levelLocked ? managedHint : p.hint,
+      locked: levelLocked,
       keywords: ['profile', 'strictness'],
       state: current ? 'current' : undefined,
       keepOpen: true,
@@ -193,7 +202,8 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       group: 'settings',
       icon: 'sliders',
       title: t(`cmd_switch_${s.key}` as MessageKey),
-      hint: t(`cmd_switch_${s.key}_hint` as MessageKey),
+      hint: settingLocked(policy, s.key) ? managedHint : t(`cmd_switch_${s.key}_hint` as MessageKey),
+      locked: settingLocked(policy, s.key),
       keywords: s.keywords,
       state: on ? 'on' : 'off',
       keepOpen: true,
@@ -241,7 +251,8 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       group: 'lists',
       icon: 'list',
       title: listName(list),
-      hint: `${CATEGORY_LABELS[list.category]} · ${listDescription(list)}`,
+      hint: listLocked(policy, list.id) ? managedHint : `${CATEGORY_LABELS[list.category]} · ${listDescription(list)}`,
+      locked: listLocked(policy, list.id),
       keywords: [
         list.name,
         CATEGORY_LABELS[list.category],

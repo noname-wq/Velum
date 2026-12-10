@@ -26,6 +26,8 @@ import {
 } from './user-filters-core';
 import { TWEAKS_FILE, tweakSources, type CompiledTweaks } from './tweaks-core';
 import { getSettings, KEYS, type GlobalSettings } from '../storage/settings';
+import { getPolicy } from '../storage/managed';
+import { effectiveUserFilters } from '../storage/managed-core';
 
 let view: Promise<UserView> | null = null;
 let origins: Promise<Record<number, [string, string]>> | null = null;
@@ -33,6 +35,12 @@ const listeners = new Set<() => void>();
 
 if (isExtension) {
   browser.storage.onChanged.addListener((changes, area) => {
+    // The organisation's policy may add subscriptions or turn the user's filters off.
+    if (area === 'managed') {
+      view = null;
+      for (const fn of listeners) fn();
+      return;
+    }
     if (area !== 'local') return;
     const keys = Object.keys(changes);
     const tweaksChanged =
@@ -47,7 +55,17 @@ if (isExtension) {
   });
 }
 
+/**
+ * The user's filters in effect: managed subscriptions first, then the user's
+ * own (none, and “My filters” off, when the policy does not allow them).
+ */
 export async function getUserFilters(): Promise<UserFilterSettings> {
+  const [stored, policy] = await Promise.all([getStoredUserFilters(), getPolicy()]);
+  return effectiveUserFilters(stored, policy);
+}
+
+/** The user's own filters as stored: for writes, backups and sync. */
+export async function getStoredUserFilters(): Promise<UserFilterSettings> {
   return { ...DEFAULT_USER_FILTERS, ...(await kv.get<Partial<UserFilterSettings>>(USER_FILTERS_KEY, {})) };
 }
 

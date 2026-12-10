@@ -23,6 +23,12 @@ export function markMobile(): void {
 }
 
 type Listener = (changes: Record<string, unknown>) => void;
+
+/**
+ * Keys `kv.watch` reports as changed when the organisation's policy changes:
+ * the ones a policy is laid over at read time, and `managed` itself.
+ */
+const MANAGED_KEYS = ['settings', 'sites', 'lists', 'userFilters', 'managed'];
 const previewListeners = new Set<Listener>();
 
 export const kv = {
@@ -48,6 +54,12 @@ export const kv = {
   watch(fn: Listener): () => void {
     if (isExtension) {
       const handler = (changes: Record<string, { newValue?: unknown }>, area: string) => {
+        // A new policy changes what the user's choices read as (`src/storage/managed.ts`
+        // drops its cached copy first, from a listener added when it loads).
+        if (area === 'managed') {
+          fn(Object.fromEntries(MANAGED_KEYS.map((k) => [k, undefined])));
+          return;
+        }
         if (area !== 'local') return;
         const flat: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(changes)) flat[k] = v.newValue;

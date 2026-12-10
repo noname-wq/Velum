@@ -2167,5 +2167,26 @@
   },
   "log_rule_tweak_removed": {
     "message": "removed tweak"
+  },
+  "managed_note": {
+    "message": "Set by your organisation"
+  },
+  "managed_title": {
+    "message": "Managed by your organisation"
+  },
+  "managed_text": {
+    "message": "Your organisation sets some of Velum’s settings. They are marked here and in the popup; if the policy is removed, your own choices come back."
+  },
+  "managed_problems": {
+    "message": "Some policy entries were ignored because they are not valid: {entries}"
+  },
+  "managed_sync_off": {
+    "message": "Sync is turned off by your organisation."
+  },
+  "managed_filters_off": {
+    "message": "Your organisation has turned off your own filters and subscriptions."
+  },
+  "managed_subscription": {
+    "message": "Added by your organisation"
   }
 }

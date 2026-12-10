@@ -1,5 +1,7 @@
 import { kv } from '../platform/ext';
 import { t, type LanguagePref } from '../i18n';
+import { getPolicy } from './managed';
+import { effectiveSettings, effectiveSites } from './managed-core';
 
 export type Profile = 'relaxed' | 'balanced' | 'strict' | 'lockdown';
 export type Theme = 'system' | 'light' | 'dark';
@@ -145,17 +147,35 @@ export const DEFAULT_STATS: Stats = {
   since: Date.now(),
 };
 
+/**
+ * Settings in effect: the user's, with the organisation's policy laid over
+ * them (`managed-core.ts`). Everything that applies or shows settings reads these.
+ */
 export async function getSettings(): Promise<GlobalSettings> {
+  const [stored, policy] = await Promise.all([getStoredSettings(), getPolicy()]);
+  return effectiveSettings(stored, policy);
+}
+
+/** The user's own settings as stored, without the policy: for writes, backups and sync. */
+export async function getStoredSettings(): Promise<GlobalSettings> {
   return { ...DEFAULT_SETTINGS, ...(await kv.get<Partial<GlobalSettings>>(KEYS.settings, {})) };
 }
 
+/** Changes the user's own settings; returns the settings in effect afterwards. */
 export async function updateSettings(patch: Partial<GlobalSettings>): Promise<GlobalSettings> {
-  const next = { ...(await getSettings()), ...patch };
+  const next = { ...(await getStoredSettings()), ...patch };
   await kv.set(KEYS.settings, next);
-  return next;
+  return effectiveSettings(next, await getPolicy());
 }
 
+/** Per-site settings in effect (the user's, with the policy's sites and pause rule laid over them). */
 export async function getSites(): Promise<Record<string, SiteSettings>> {
+  const [stored, policy] = await Promise.all([getStoredSites(), getPolicy()]);
+  return effectiveSites(stored, policy);
+}
+
+/** The user's own per-site settings as stored: for writes, backups and sync. */
+export async function getStoredSites(): Promise<Record<string, SiteSettings>> {
   return kv.get<Record<string, SiteSettings>>(KEYS.sites, {});
 }
 
@@ -164,7 +184,7 @@ export async function getSite(hostname: string): Promise<SiteSettings> {
 }
 
 export async function updateSite(hostname: string, patch: Partial<SiteSettings>): Promise<void> {
-  const sites = await getSites();
+  const sites = await getStoredSites();
   const next: SiteSettings = { enabled: true, ...sites[hostname], ...patch };
   // Keep storage lean: drop empty and default-valued fields, then default entries.
   if (!next.allow?.length) delete next.allow;

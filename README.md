@@ -113,6 +113,11 @@ site in one click and choose how strict each site should be, without learning fi
 - **Your setup, backed up and in sync.** Export everything you chose to a password-encrypted file
   and restore it anywhere, or turn on sync to keep every browser on your account the same. No Velum
   server, no identifiers; turning sync off removes the data from your account.
+- **Ready for organisations.** Administrators set Velum through the browser's own policies (Chrome,
+  Edge and other Chromium browsers, and Firefox): the default protection level, lists, privacy
+  switches, sites to pause or protect, company filter lists, and whether users may pause
+  protection, write their own filters or sync. What a policy sets is locked and marked “Set by your
+  organisation”; everything else stays the user's. See [For organisations](#for-organisations).
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -174,6 +179,61 @@ the same rules and features, with no limit on how many lists are on.
 debugging on in Firefox's settings), run
 `npx web-ext run -t firefox-android -s .output/firefox-mv2 --adb-device <device id>`. The popup opens
 from the main menu under **Extensions › Velum**; the dashboard is under **Add-ons › Velum › Settings**.
+
+## For organisations
+
+Velum reads a policy from the browser's managed storage (`storage.managed`). Whatever the policy
+sets is enforced and shown locked, with the note “Set by your organisation”, in the popup, the
+dashboard and the command palette; everything else stays the user's to choose. The user's own
+choices are kept underneath, so removing the policy brings them back, and backups and sync never
+carry the policy. Settings lists policy entries that were ignored because they are not valid.
+
+| Key | Value | Effect |
+| --- | --- | --- |
+| `settings` | `defaultProfile` (`relaxed`, `balanced`, `strict`, `lockdown`) and the switches `autoReject`, `cleanLinks`, `unwrapLinks`, `gpc`, `uncloakCname` (Firefox), `blockPings`, `webrtcProxyOnly`, `filterUpdates`, `breakageHint`, `privacyReport`, `showBadgeCount` (`true` / `false`) | Each key given is set and locked |
+| `lists` | `{ "<list id>": true \| false }`, ids as in [`catalog.ts`](src/lists/catalog.ts) | Lists switched on or off and locked; other lists stay the user's |
+| `sites` | `{ "<host>": { "enabled", "profile", "cosmetics", "scriptlets", "autoReject" } }` (exact host) | Per-site settings set and locked; `enabled: false` pauses protection there |
+| `allowPause` | `false` | Protection cannot be paused on any site; pauses the user made are ignored |
+| `allowCustomFilters` | `false` | My filters and the user's own subscriptions are off and cannot be changed |
+| `subscriptions` | Up to 20 `http`/`https` addresses of filter lists | Subscribed for every user, always on, cannot be removed; scriptlets in them may not use `trusted-*` |
+| `allowSync` | `false` | Sync through the browser account is off and cannot be turned on (data already in the account is left alone) |
+
+An example policy:
+
+```json
+{
+  "settings": { "defaultProfile": "strict", "gpc": true, "filterUpdates": true },
+  "lists": { "adguard-cookies": true },
+  "sites": { "intranet.example.com": { "enabled": false } },
+  "allowPause": false,
+  "allowSync": false,
+  "subscriptions": ["https://filters.example.com/company.txt"]
+}
+```
+
+**Chrome, Edge and other Chromium browsers** check the policy against
+[`managed-schema.json`](public/managed-schema.json) and apply changes while running. Put it under
+`3rdparty.extensions.<extension id>`, for example in `/etc/opt/chrome/policies/managed/velum.json` on
+Linux (`/etc/chromium/policies/managed/` for Chromium):
+
+```json
+{ "3rdparty": { "extensions": { "<extension id>": { "settings": { "defaultProfile": "strict" } } } } }
+```
+
+On Windows the same values go under
+`HKLM\Software\Policies\Google\Chrome\3rdparty\extensions\<extension id>\policy` (Edge:
+`Microsoft\Edge`), and the Google Admin console takes the policy object as JSON in the app's settings.
+The extension id is shown at `chrome://extensions`.
+
+**Firefox** reads it from `3rdparty.Extensions["velum@velum.dev"]` in `policies.json` (in the
+`distribution` folder of the Firefox installation, or `/etc/firefox/policies/` on Linux) when it
+starts:
+
+```json
+{ "policies": { "3rdparty": { "Extensions": { "velum@velum.dev": { "allowSync": false } } } } }
+```
+
+Firefox for Android has no enterprise policies, so Velum there is never managed.
 
 ## Development
 

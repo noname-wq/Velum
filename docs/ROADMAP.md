@@ -218,7 +218,16 @@ no explanation of *why* something was blocked, and dated UX.
   windows and the DevTools panel benefit too), the request log keeps its key columns, and the
   element zapper picks with a tap and fits its panel to the screen. Sync is not offered on Android,
   where Firefox keeps extension sync storage on the device; a backup file moves choices instead
-- Managed configuration for organisations (`storage.managed` policies)
+- ✅ **Managed configuration for organisations:** administrators set Velum through the browser's
+  enterprise policies (`storage.managed`; Chromium checks them against `managed-schema.json`,
+  Firefox reads `3rdparty.Extensions` in `policies.json`): the default level, privacy switches,
+  filter lists, settings of particular sites, company filter lists, and whether users may pause
+  protection, write their own filters or sync. What a policy sets is enforced and locked, marked
+  “Set by your organisation” in the popup, the dashboard and the command palette; the rest stays
+  the user's. Policies are laid over the user's choices when read, so removing one restores them,
+  and backups and sync carry only the user's own. Invalid entries are ignored one by one and listed
+  in Settings. Inert on Firefox for Android, which has no policies. Checked with real policy files in
+  Chromium and Firefox by the end-to-end tests
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline
 - Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons
 

@@ -5,15 +5,25 @@
  */
 import { browser } from 'wxt/browser';
 import { isExtension, kv } from '../platform/ext';
-import { getListOverrides } from '../lists/state';
-import { getUserFilters, readSource } from '../engine/user-filters-data';
+import { getStoredListOverrides } from '../lists/state';
+import { getStoredUserFilters, readSource } from '../engine/user-filters-data';
 import { MINE, USER_FILTERS_KEY, userDataKey, type CompiledFilters, type StoredSource } from '../engine/user-filters-core';
-import { getSettings, getSites, KEYS } from './settings';
+import { getStoredSettings, getStoredSites, KEYS } from './settings';
 import { validateSnapshot, type Snapshot } from './backup-core';
 
-/** This profile's choices, normalised the same way as incoming snapshots. */
+/**
+ * This profile's choices, normalised the same way as incoming snapshots. The
+ * user's own, as stored: an organisation's policy never leaves the device in
+ * a backup or through sync, and a restored or synced snapshot only replaces
+ * the user's choices, which a policy still overrides where it sets something.
+ */
 export async function readSnapshot(): Promise<Snapshot> {
-  const [settings, sites, lists, userFilters] = await Promise.all([getSettings(), getSites(), getListOverrides(), getUserFilters()]);
+  const [settings, sites, lists, userFilters] = await Promise.all([
+    getStoredSettings(),
+    getStoredSites(),
+    getStoredListOverrides(),
+    getStoredUserFilters(),
+  ]);
   return validateSnapshot({ settings, sites, lists, userFilters });
 }
 
@@ -24,7 +34,7 @@ export async function readSnapshot(): Promise<Snapshot> {
  * subscriptions is deleted.
  */
 export async function applySnapshot(snapshot: Snapshot, compiledMine?: CompiledFilters): Promise<void> {
-  const before = await getUserFilters();
+  const before = await getStoredUserFilters();
   const items: Record<string, unknown> = {
     [KEYS.settings]: snapshot.settings,
     [KEYS.sites]: snapshot.sites,
@@ -51,6 +61,6 @@ export async function applySnapshot(snapshot: Snapshot, compiledMine?: CompiledF
 /** Whether My filters in a snapshot need compiling before they apply. */
 export async function mineNeedsCompile(snapshot: Snapshot): Promise<boolean> {
   if (!snapshot.userFilters.text.trim()) return false;
-  const [before, stored] = await Promise.all([getUserFilters(), readSource(MINE)]);
+  const [before, stored] = await Promise.all([getStoredUserFilters(), readSource(MINE)]);
   return snapshot.userFilters.text !== before.text || !stored.data;
 }

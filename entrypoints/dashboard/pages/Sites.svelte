@@ -4,15 +4,22 @@
   import Icon from '@/src/ui/components/Icon.svelte';
   import { getSites, hasExceptions, hasUserHiding, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
   import { kv } from '@/src/platform/ext';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, siteLocked } from '@/src/storage/managed-core';
   import { t } from '@/src/i18n';
 
   /** A site to bring into view, from the command palette (`#/sites?host=…`). */
   let { focusHost = null }: { focusHost?: string | null } = $props();
 
   let sites = $state<[string, SiteSettings][]>([]);
+  /** The organisation's policy: sites it sets are marked, and what it sets cannot be removed here. */
+  let policy = $state(EMPTY_POLICY);
 
   async function load() {
-    sites = Object.entries(await getSites()).sort(([a], [b]) => a.localeCompare(b));
+    const [all, p] = await Promise.all([getSites(), getPolicy()]);
+    sites = Object.entries(all).sort(([a], [b]) => a.localeCompare(b));
+    policy = p;
   }
 
   const rowId = (host: string) => `site-${host}`;
@@ -75,6 +82,7 @@
           <span class="min-w-0">
             <span class="block truncate">{host}</span>
             <span class="block text-[12px] font-normal text-muted sm:hidden">{profileLabel(s)}</span>
+            {#if policy.sites[host]}<ManagedNote class="mt-0.5 font-normal" />{/if}
           </span>
         </span>
         <span>
@@ -111,7 +119,12 @@
             </span>
           {/each}
           {#each SWITCHES as k (k.key)}
-            {#if s[k.key] === false}
+            {#if s[k.key] === false && siteLocked(policy, host, k.key)}
+              <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 ring-1 ring-line ring-inset" title={t('managed_note')}>
+                <span class="font-medium">{t(k.label)}</span>
+                <Icon name="building" size={12} class="text-subtle" />
+              </span>
+            {:else if s[k.key] === false}
               <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 py-0.5 pr-0.5 pl-2 ring-1 ring-line ring-inset">
                 <span class="font-medium">{t(k.label)}</span>
                 <button

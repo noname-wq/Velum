@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
   import { ago } from '@/src/ui/format';
   import { errorMessage, showText, t, tp } from '@/src/i18n';
   import { PROFILES } from '@/src/storage/settings';
@@ -132,11 +134,16 @@
   // The design preview shows the switch working.
   const available = canSync() || !isExtension;
 
+  /** false while the organisation's policy turns sync off (`allowSync`). */
+  let syncAllowed = $state(true);
+
   onMount(() => {
-    const load = async () => (sync = await readSyncState());
+    const load = async () => {
+      [sync, syncAllowed] = await Promise.all([readSyncState(), getPolicy().then((p) => p.allowSync)]);
+    };
     void load();
     return kv.watch((changes) => {
-      if (SYNC_STATE_KEY in changes) void load();
+      if (SYNC_STATE_KEY in changes || 'managed' in changes) void load();
     });
   });
 
@@ -251,6 +258,9 @@
       </div>
       {#if !available}
         <div class="mt-1 text-[12.5px] text-warn">{t(isAndroid ? 'sync_unavailable_android' : 'sync_unavailable')}</div>
+      {:else if !syncAllowed}
+        <div class="mt-1 text-[12.5px] text-muted">{t('managed_sync_off')}</div>
+        <ManagedNote class="mt-1" />
       {:else if sync.enabled}
         <div class="mt-1 flex items-center gap-3 text-[12.5px]">
           {#if sync.error}
@@ -265,7 +275,12 @@
       {/if}
       {#if syncError && !sync.error}<div class="mt-1 text-[12.5px] text-off">{syncError}</div>{/if}
     </div>
-    <Toggle label={t('sync_title')} checked={sync.enabled || !!choosing} disabled={!available || syncBusy} onchange={toggleSync} />
+    <Toggle
+      label={t('sync_title')}
+      checked={syncAllowed && (sync.enabled || !!choosing)}
+      disabled={!available || !syncAllowed || syncBusy}
+      onchange={toggleSync}
+    />
   </div>
   {#if choosing}
     <div class="border-t border-line px-6 py-4 text-[13px]" role="region" aria-label={t('sync_start')}>

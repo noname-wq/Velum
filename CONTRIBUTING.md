@@ -29,7 +29,9 @@ npm test           # unit tests
 npm run build && npm run test:e2e   # end-to-end, in real Chromium
 ```
 
-All three must pass.
+All three must pass. The managed-configuration tests (Chromium and `npm run test:e2e:firefox`) give
+the browser a real policy file by running it in a user and mount namespace (`unshare`); where
+unprivileged user namespaces are disabled they are skipped.
 
 ## Guidelines
 

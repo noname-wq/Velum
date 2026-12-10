@@ -4,6 +4,9 @@
   import Icon, { type IconName } from '@/src/ui/components/Icon.svelte';
   import AnimatedNumber from '@/src/ui/components/AnimatedNumber.svelte';
   import { getSettings, updateSettings, DEFAULT_SETTINGS } from '@/src/storage/settings';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
+  import { settingLocked } from '@/src/storage/managed-core';
   import { kv } from '@/src/platform/ext';
   import { clearInsights, getInsights } from '@/src/engine/insights-client';
   import { INSIGHTS_KEY, KEEP_DAYS, summarizeWeek, type Insights, type WeekSummary } from '@/src/engine/insights-core';
@@ -15,14 +18,17 @@
   const TOP = 12;
 
   let enabled = $state(DEFAULT_SETTINGS.privacyReport);
+  /** The organisation's policy sets the report on or off. */
+  let locked = $state(false);
   let data = $state.raw<Insights | null>(null);
   let loaded = $state(false);
   let showAll = $state(false);
   let confirming = $state(false);
 
   async function load() {
-    const [settings, insights] = await Promise.all([getSettings(), getInsights()]);
+    const [settings, insights, policy] = await Promise.all([getSettings(), getInsights(), getPolicy()]);
     enabled = settings.privacyReport;
+    locked = settingLocked(policy, 'privacyReport');
     data = insights;
     loaded = true;
   }
@@ -105,11 +111,15 @@
     <p class="mx-auto mt-1.5 max-w-md text-[13.5px] text-muted">
       {t('insights_off_body')}
     </p>
-    <button
-      type="button"
-      onclick={() => void updateSettings({ privacyReport: true })}
-      class="mt-5 rounded-xl bg-brand px-5 py-2 text-[13.5px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
-    >{t('turn_on')}</button>
+    {#if locked}
+      <ManagedNote class="mt-4 justify-center" />
+    {:else}
+      <button
+        type="button"
+        onclick={() => void updateSettings({ privacyReport: true })}
+        class="mt-5 rounded-xl bg-brand px-5 py-2 text-[13.5px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
+      >{t('turn_on')}</button>
+    {/if}
   </section>
 {:else if !week || week.blocked === 0}
   <section class="rounded-2xl bg-surface p-8 text-center shadow-card ring-1 ring-line ring-inset">

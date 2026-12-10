@@ -34,6 +34,9 @@ import {
   type SiteSettings,
   type Theme,
 } from './settings';
+import { isHostname } from './hostname';
+
+export { isHostname };
 
 export interface Snapshot {
   settings: GlobalSettings;
@@ -63,16 +66,6 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'obj
 const THEMES: readonly Theme[] = ['system', 'light', 'dark'];
 const PROFILE_IDS: readonly string[] = PROFILES.map((p) => p.id);
 const isProfile = (v: unknown): v is Profile => typeof v === 'string' && PROFILE_IDS.includes(v);
-
-/** A hostname as `URL.hostname` gives it: lower case, no port, IPv6 in brackets. */
-export function isHostname(v: unknown): v is string {
-  return (
-    typeof v === 'string' &&
-    v.length > 0 &&
-    v.length <= 253 &&
-    (/^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.?$/.test(v) || /^\[[0-9a-f:.]+\]$/.test(v))
-  );
-}
 
 function validateSettings(raw: unknown): GlobalSettings {
   if (!isRecord(raw)) return fail('backup_err_settings_missing');

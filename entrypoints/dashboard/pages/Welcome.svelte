@@ -2,6 +2,9 @@
   import { onMount } from 'svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, listLocked, settingLocked } from '@/src/storage/managed-core';
   import { DEFAULT_SETTINGS, getSettings, PROFILES, updateSettings, type Profile } from '@/src/storage/settings';
   import { CATALOG, suggestedLists, type FilterList } from '@/src/lists/catalog';
   import { compiledList } from '@/src/lists/compiled';
@@ -34,13 +37,18 @@
   /** Lists enabled before setup, which already count against the rule budget. */
   let enabledBefore = $state<string[]>([]);
   let available = $state<number | null>(null);
+  /** The organisation's policy: choices it sets are shown locked and not written on “Finish”. */
+  let policy = $state(EMPTY_POLICY);
+  const profileLocked = $derived(settingLocked(policy, 'defaultProfile'));
 
   onMount(async () => {
-    const [settings, overrides, engine] = await Promise.all([
+    const [settings, overrides, engine, p] = await Promise.all([
       getSettings(),
       getListOverrides(),
       kv.get<EngineStatus | null>(ENGINE_KEY, null),
+      getPolicy(),
     ]);
+    policy = p;
     profile = settings.defaultProfile;
     autoReject = settings.autoReject;
     hideBanners = isEnabled(COOKIE_LIST, overrides);
@@ -61,8 +69,13 @@
   async function finish() {
     saving = true;
     try {
-      await setListsEnabled({ ...regional, [COOKIE_LIST]: hideBanners });
-      await updateSettings({ defaultProfile: profile, autoReject });
+      // What the organisation's policy sets stays the user's own choice underneath: leave it as stored.
+      const lists = Object.entries({ ...regional, [COOKIE_LIST]: hideBanners }).filter(([id]) => !listLocked(policy, id));
+      await setListsEnabled(Object.fromEntries(lists));
+      await updateSettings({
+        ...(profileLocked ? {} : { defaultProfile: profile }),
+        ...(settingLocked(policy, 'autoReject') ? {} : { autoReject }),
+      });
       location.hash = '#/overview';
     } finally {
       saving = false;
@@ -96,10 +109,12 @@
             type="button"
             role="radio"
             aria-checked={profile === p.id}
+            disabled={profileLocked}
             onclick={() => (profile = p.id)}
             class={[
               'flex items-start gap-3 rounded-xl px-4 py-3 text-left ring-1 transition-colors ring-inset',
               profile === p.id ? 'bg-brand-soft ring-brand' : 'ring-line hover:bg-surface-2',
+              'disabled:cursor-not-allowed disabled:opacity-60',
             ]}
           >
             <span
@@ -122,6 +137,7 @@
           </button>
         {/each}
       </div>
+      {#if profileLocked}<ManagedNote class="mt-2" />{/if}
     {:else if step === 1}
       <h2 class="text-[16px] font-semibold">{t('welcome_languages_title')}</h2>
       <p class="mt-0.5 text-[13px] text-muted">
@@ -135,8 +151,9 @@
               {#if suggestion}<span class="rounded bg-brand-soft px-1.5 py-px text-[10.5px] font-medium text-brand">{t('welcome_suggested')}</span>{/if}
             </div>
             <div class="text-[13px] text-muted">{listDescription(l)} {t('welcome_network_rules', { count: fmt(rules(l.id)) })}</div>
+            {#if listLocked(policy, l.id)}<ManagedNote class="mt-1" />{/if}
           </div>
-          <Toggle label={t('lists_enable', { name: listName(l) })} bind:checked={regional[l.id]} />
+          <Toggle label={t('lists_enable', { name: listName(l) })} bind:checked={regional[l.id]} disabled={listLocked(policy, l.id)} />
         </div>
       {/snippet}
       <div class="mt-3 divide-y divide-line">
@@ -178,15 +195,17 @@
             <div class="text-[13px] text-muted">
               {t('welcome_autoReject_text')}
             </div>
+            {#if settingLocked(policy, 'autoReject')}<ManagedNote class="mt-1" />{/if}
           </div>
-          <Toggle label={t('cmd_switch_autoReject')} bind:checked={autoReject} />
+          <Toggle label={t('cmd_switch_autoReject')} bind:checked={autoReject} disabled={settingLocked(policy, 'autoReject')} />
         </div>
         <div class="flex items-center gap-4 py-3">
           <div class="flex-1">
             <div class="text-[14px] font-medium">{t('settings_hide_cookies')}</div>
             <div class="text-[13px] text-muted">{t('welcome_hide_text')}</div>
+            {#if listLocked(policy, COOKIE_LIST)}<ManagedNote class="mt-1" />{/if}
           </div>
-          <Toggle label={t('settings_hide_cookies')} bind:checked={hideBanners} />
+          <Toggle label={t('settings_hide_cookies')} bind:checked={hideBanners} disabled={listLocked(policy, COOKIE_LIST)} />
         </div>
       </div>
     {/if}

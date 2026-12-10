@@ -5,6 +5,9 @@
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import AnimatedNumber from '@/src/ui/components/AnimatedNumber.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, listLocked, settingLocked, siteLocked } from '@/src/storage/managed-core';
   import FixSite from './FixSite.svelte';
   import { getFixState } from '@/src/engine/fix-client';
   import { clearBreakageHint, describeReason, getBreakageHint } from '@/src/engine/breakage-client';
@@ -47,6 +50,12 @@
   let hint = $state<HintReason[] | null>(null);
 
   const supported = $derived(tab.hostname !== null);
+  /** The organisation's policy: what it sets for this site is locked here. */
+  let policy = $state(EMPTY_POLICY);
+  const pauseLocked = $derived(!!tab.hostname && siteLocked(policy, tab.hostname, 'enabled'));
+  const levelLocked = $derived(!!tab.hostname && siteLocked(policy, tab.hostname, 'profile'));
+  const cookiesLocked = $derived(settingLocked(policy, 'autoReject') || listLocked(policy, COOKIE_LIST));
+  const tweakLocked = (t: Tweak) => !!t.list && listLocked(policy, t.list);
   let lists = $state<Record<string, boolean>>({});
   /** Site tweaks for the page's site (YouTube, X…), with the group's name. */
   const siteTweaks = $derived(
@@ -64,8 +73,9 @@
   const share = (n: number) => (counts.total ? `${(n / counts.total) * 100}%` : '0%');
 
   onMount(async () => {
-    const [t, s, st] = await Promise.all([getActiveTab(), getSettings(), getStats()]);
+    const [t, s, st, p] = await Promise.all([getActiveTab(), getSettings(), getStats(), getPolicy()]);
     tab = t;
+    policy = p;
     settings = s;
     stats = isExtension ? st : { ...st, lifetimeBlocked: 12480 };
     applyTheme(s.theme);
@@ -162,8 +172,9 @@
     {
       icon: 'cookie',
       title: t('popup_cookie_banners'),
-      caption: cookieCaption,
+      caption: cookiesLocked ? t('managed_note') : cookieCaption,
       active: cookiesActive,
+      disabled: cookiesLocked,
       run: toggleCookies,
     },
   ]);
@@ -193,6 +204,7 @@
       hostname={tab.hostname}
       pageUrl={tab.url}
       bind:fix
+      canPause={!pauseLocked}
       onclose={() => {
         fixOpen = false;
         hint = null;
@@ -256,8 +268,9 @@
             {enabled ? t('popup_protected') : t('popup_paused_site')}
           </div>
         </div>
-        <Toggle size="lg" label={t('popup_protection_toggle')} bind:checked={enabled} onchange={onToggle} />
+        <Toggle size="lg" label={t('popup_protection_toggle')} bind:checked={enabled} disabled={pauseLocked} onchange={onToggle} />
       </div>
+      {#if pauseLocked}<ManagedNote class="mt-2 justify-end" />{/if}
 
       {#if enabled}
         <div class="mt-4 flex items-end justify-between">
@@ -304,8 +317,9 @@
         <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{t('protection_level')}</h2>
         <span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">{t('popup_this_site')}</span>
       </div>
-      <Segmented label={t('protection_level')} options={PROFILES} bind:value={profile} disabled={!enabled} onchange={onProfile} />
+      <Segmented label={t('protection_level')} options={PROFILES} bind:value={profile} disabled={!enabled || levelLocked} onchange={onProfile} />
       <p class="mt-2 px-1 text-[12px] text-muted">{profileHint}</p>
+      {#if levelLocked}<ManagedNote class="mt-1 px-1" />{/if}
     </section>
 
     {#if siteTweaks.length && enabled}
@@ -320,7 +334,7 @@
         {#each siteTweaks as { tweak } (tweak.id)}
           <div class="flex items-center gap-3 px-1 py-1.5">
             <span class="min-w-0 flex-1 truncate text-[13px]" title={tweakDescription(tweak)}>{tweakTitle(tweak)}</span>
-            <Toggle label={tweakTitle(tweak)} checked={tweakIsOn(tweak)} onchange={(v) => onTweak(tweak, v)} />
+            <Toggle label={tweakTitle(tweak)} checked={tweakIsOn(tweak)} disabled={tweakLocked(tweak)} onchange={(v) => onTweak(tweak, v)} />
           </div>
         {/each}
       </section>

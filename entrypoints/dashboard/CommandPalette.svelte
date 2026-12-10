@@ -7,6 +7,7 @@
   import { loggedTabs } from '@/src/engine/request-log-client';
   import { checkUpdatesNow } from '@/src/engine/updates-client';
   import { kv } from '@/src/platform/ext';
+  import { getPolicy } from '@/src/storage/managed';
   import { buildCommands, groupLabel, SUGGESTED, type Command, type Group, type PaletteData } from './commands';
   import { t } from '@/src/i18n';
 
@@ -23,13 +24,14 @@
   let pointerMoved = false;
 
   async function load() {
-    const [settings, lists, sites, tabs] = await Promise.all([
+    const [settings, lists, sites, tabs, policy] = await Promise.all([
       getSettings(),
       getListOverrides(),
       getSites(),
       loggedTabs().catch(() => []),
+      getPolicy(),
     ]);
-    data = { settings, lists, sites, tabs };
+    data = { settings, lists, sites, tabs, policy };
   }
 
   const commands = $derived(
@@ -112,6 +114,10 @@
 
   async function run(command: Command | undefined) {
     if (!command) return;
+    if (command.locked) {
+      status = `${command.title}: ${t('managed_note')}`;
+      return;
+    }
     if (!command.keepOpen) {
       open = false;
       await command.run();
@@ -196,6 +202,7 @@
             role="option"
             tabindex="-1"
             aria-selected={i === active}
+            aria-disabled={c.locked ? 'true' : undefined}
             onmouseenter={() => {
               if (pointerMoved) active = i;
             }}
@@ -217,6 +224,9 @@
             </span>
             {#if !section.group}
               <span class="shrink-0 text-[11.5px] text-subtle">{groupLabel(c.group)}</span>
+            {/if}
+            {#if c.locked}
+              <span class="shrink-0 text-subtle" title={t('managed_note')}><Icon name="building" size={14} /></span>
             {/if}
             {#if c.state === 'current'}
               <span class="flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-brand"><Icon name="check" size={13} />{STATE_LABEL.current}</span>

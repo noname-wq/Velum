@@ -80,11 +80,16 @@ outside the extension, so `npm run screenshots` and the design preview work with
 | `userFilterData:<sourceId>` | one compiled source (`user-mine`, subscriptions) | dashboard, background (offscreen results) | engine modules via `user-filters-data.ts` |
 | `userFilterRules`, `userFilterStatus` | dynamic rule origins, budget status | `user-filters.ts` | request log, dashboard |
 | `syncState` | `SyncState` (on/off, hashes last synced, time, error) | `sync.ts` (background) | Settings |
+| `managedSources` | source ids of the managed subscriptions last seen (`pruneManagedSources`) | `user-filters.ts` (background) | `user-filters.ts` |
 | `webRequestRules` | Firefox only: the dynamic rules (`updateDynamicRules`) | `webrequest.ts` | `webrequest.ts` |
 | `webRequestState` | Firefox only: enabled static rulesets and their switched-off rule ids (`updateStaticRules`) | `webrequest.ts` | `webrequest.ts` |
 
 A change to `settings`, `sites`, `lists`, `filterUpdate`, `userFilters` or any `userFilterData:*` triggers
 `syncEngine` in the background. Write a source's data and the settings in one `storage.local.set`.
+
+**`storage.managed`** (read-only, set by an organisation through browser policies; empty on Firefox for
+Android and in the design preview): the `Policy` of `src/storage/managed-core.ts`. It is never copied
+into `storage.local`; section 4 explains how it is laid over the user's choices.
 
 **`storage.sync`** (only while sync is on): `velum:meta` (`SyncMeta`: hash, chunk count, time) and
 `velum:<n>`, the gzip + base64 chunks of the snapshot's canonical JSON. Written only by the background.
@@ -133,6 +138,31 @@ subscriptions follow the usual stale-jobs path).
   synced, so a pull is never pushed back and a push is never pulled. An incomplete set of chunks (sync
   delivers items one by one) is ignored until the rest arrives. Both run in the engine queue. Add a
   synced setting by extending `GlobalSettings` (it is covered) or `Snapshot` and `validateSnapshot`.
+
+### Managed configuration (`src/storage/managed*.ts`)
+An organisation's policy arrives through `storage.managed`: Chromium takes it from
+`3rdparty.extensions.<id>` and checks it against `public/managed-schema.json` (the manifest's
+`storage.managed_schema`); Firefox takes `3rdparty.Extensions["velum@velum.dev"]` from `policies.json`
+at start-up. `readPolicy` (`managed.ts`) reads it once per context, checks it with `validatePolicy`
+(`managed-core.ts`: each setting, list, site and subscription whole or ignored, ignored entries kept as
+`problems` for Settings) and keeps it until `storage.onChanged` reports area `managed`.
+
+- **Read-time merge.** `getSettings`, `getSites`, `getListOverrides` and `getUserFilters` return the
+  user's stored values with the policy laid over them (`effective*`), so the background, the content
+  script scopes and every page see the same result. Writers, backups and sync use the `getStored*`
+  variants, so a policy never overwrites the user's choices or leaves the device, and removing it
+  restores them. A restored or synced snapshot replaces only the user's values; locked ones still win.
+- **Locks.** `settingLocked`, `listLocked` and `siteLocked` tell the interface what to disable; the
+  shared `ManagedNote` component says “Set by your organisation”. Palette commands carry `locked`.
+- **Changes.** `kv.watch` reports a policy change as a change of `settings`, `sites`, `lists`,
+  `userFilters` and `managed`, so the background syncs the engine and pages reload their state.
+  `user-filters-data.ts` drops its cached view, `sync.ts` catches up if sync became allowed, and
+  `pruneManagedSources` deletes compiled data of managed subscriptions the policy no longer lists.
+- **Managed subscriptions** have stable ids (`m` + FNV-1a hash of the address, `managedSubscriptionId`),
+  carry `managed: true` (never stored) and compile like the user's own subscriptions, as untrusted.
+  Without `allowCustomFilters` the user's My filters and subscriptions are left out of the view.
+- **Sync** without `allowSync` neither pushes nor pulls and refuses `sync:enable`; the account's data
+  is left alone, so a policy that allows sync again just resumes.
 
 ## 5. Network rules (DNR)
 

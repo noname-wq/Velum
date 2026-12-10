@@ -2,6 +2,9 @@
   import { onMount } from 'svelte';
   import PageHeader from './PageHeader.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import { getPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, listLocked } from '@/src/storage/managed-core';
   import { DEFAULT_SETTINGS, getSettings, KEYS, type GlobalSettings } from '@/src/storage/settings';
   import { getListOverrides, isEnabled, setTweak } from '@/src/lists/state';
   import { TWEAK_GROUPS, TWEAKS, tweakOn, type Tweak } from '@/src/lists/tweaks';
@@ -18,10 +21,13 @@
 
   let settings = $state<GlobalSettings>({ ...DEFAULT_SETTINGS });
   let lists = $state<Record<string, boolean>>({});
+  /** List tweaks follow their list, which the organisation's policy may lock. */
+  let policy = $state(EMPTY_POLICY);
+  const locked = (tw: Tweak) => !!tw.list && listLocked(policy, tw.list);
 
   onMount(() => {
     const load = async () => {
-      [settings, lists] = await Promise.all([getSettings(), getListOverrides()]);
+      [settings, lists, policy] = await Promise.all([getSettings(), getListOverrides(), getPolicy()]);
     };
     void load();
     // The popup, the command palette and Settings change these too.
@@ -50,8 +56,9 @@
           <div class="flex-1">
             <div class="text-[14px] font-medium">{tweakTitle(tw)}</div>
             <div class="text-[13px] text-muted">{tweakDescription(tw)}</div>
+            {#if locked(tw)}<ManagedNote class="mt-1" />{/if}
           </div>
-          <Toggle label={tweakTitle(tw)} checked={on(tw)} onchange={(v) => setTweak(tw, v)} />
+          <Toggle label={tweakTitle(tw)} checked={on(tw)} disabled={locked(tw)} onchange={(v) => setTweak(tw, v)} />
         </div>
       {/each}
     </section>

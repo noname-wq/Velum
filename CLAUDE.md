@@ -75,7 +75,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `src/lists/` — filter-list catalogue, download, cache; `entities.ts` (Velum's own company map for the privacy report); site tweaks catalogue (`tweaks.ts`, compiled by
   `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
   (line shapes, site-exception options), shared by the list compiler and the user's filters
-- `src/storage/` — typed settings (`settings.ts`); backup and sync: `backup-core.ts` (snapshot, validator,
+- `src/storage/` — typed settings (`settings.ts`); managed configuration (`managed-core.ts` policy validator,
+  locks and read-time merge; `managed.ts` reads `storage.managed`; schema in `public/managed-schema.json`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
   `sync.ts` (background)
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
@@ -225,6 +226,13 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   own, so they follow `pageScopes` like My filters. List tweaks are the list's state; filter and script
   tweaks live in `settings.tweaks` (known ids only, catalogue order: `withTweak`). Script tweaks run in
   the isolated world wherever scriptlets run and expose nothing to the page.
+- Managed configuration (organisations, `storage.managed`): a policy is merged at read time in `getSettings`,
+  `getSites`, `getListOverrides` and `getUserFilters`; never write it into `storage.local`. Writers, backups and
+  sync use the `getStored*` readers. Whatever a policy sets is locked: disable the control and show
+  `ManagedNote` (`settingLocked` / `listLocked` / `siteLocked`). Policy data is untrusted: `validatePolicy` takes
+  each entry whole or ignores it. A new manageable setting goes into `MANAGED_SETTINGS` and the schema
+  (`tests/managed.test.ts` compares them). Inert on Android (`isAndroid`). The e2e tests run the browsers in a user
+  and mount namespace with an overlay on `/etc` to give them real policy files.
 - Privacy report: `insights` in `storage.local` keeps, per local day, blocked third-party domains with
   request counts and salted 32-bit hashes of the sites (never site names), for `KEEP_DAYS`. Only blocks
   of `ads-`/`trackers-` rulesets the request log attributed count (`takeBlocks`, marked `inReport`).

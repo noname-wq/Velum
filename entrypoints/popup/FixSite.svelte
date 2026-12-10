@@ -16,6 +16,7 @@
     fix = $bindable(),
     onclose,
     onpause,
+    canPause = true,
   }: {
     tabId: number;
     hostname: string;
@@ -24,6 +25,8 @@
     fix: FixState | null;
     onclose: () => void;
     onpause: () => void;
+    /** false when the organisation's policy keeps protection on for the site. */
+    canPause?: boolean;
   } = $props();
 
   let busy = $state(false);
@@ -233,10 +236,12 @@
         <span class="text-muted">{t('fix_no_cause_detail')}</span>
       </p>
     </div>
-    <div class="mt-3 grid grid-cols-2 gap-2">
-      <button type="button" onclick={async () => { await finish(); onpause(); }} class="rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand hover:bg-brand-strong">
-        {t('fix_pause_site')}
-      </button>
+    <div class={['mt-3 grid gap-2', canPause && 'grid-cols-2']}>
+      {#if canPause}
+        <button type="button" onclick={async () => { await finish(); onpause(); }} class="rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand hover:bg-brand-strong">
+          {t('fix_pause_site')}
+        </button>
+      {/if}
       <button type="button" onclick={finish} class="rounded-xl bg-surface-2 py-2 text-[13px] font-medium ring-1 ring-line ring-inset hover:ring-line-strong">
         {t('done')}
       </button>

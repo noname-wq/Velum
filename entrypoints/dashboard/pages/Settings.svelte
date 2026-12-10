@@ -6,6 +6,10 @@
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import Message from '@/src/ui/components/Message.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
+  import Icon from '@/src/ui/components/Icon.svelte';
+  import { readPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, isManaged, listLocked, settingLocked, type PolicyCheck } from '@/src/storage/managed-core';
   import {
     applyTheme,
     DEFAULT_SETTINGS,
@@ -29,12 +33,15 @@
 
   let s = $state<GlobalSettings>({ ...DEFAULT_SETTINGS });
   let lists = $state<Record<string, boolean>>({});
+  /** The organisation's policy: what it locks, and entries it had that were ignored. */
+  let managed = $state<PolicyCheck>({ policy: EMPTY_POLICY, problems: [] });
+  const lk = (key: keyof GlobalSettings) => settingLocked(managed.policy, key);
   /** Leak settings Velum cannot change, because a policy or another extension controls them. */
   let leakBlocked = $state<Partial<Record<LeakSetting, LevelOfControl>>>({});
 
   onMount(() => {
     const load = async () => {
-      [s, lists] = await Promise.all([getSettings(), getListOverrides()]);
+      [s, lists, managed] = await Promise.all([getSettings(), getListOverrides(), readPolicy()]);
       if (isExtension) leakBlocked = await blockedLeakSettings();
     };
     void load();
@@ -87,12 +94,32 @@
 </PageHeader>
 
 <div class="flex flex-col gap-4">
+  {#if isManaged(managed.policy) || managed.problems.length}
+    <!-- The organisation's policy (storage.managed): what it sets is locked below. -->
+    <section class="flex gap-3 rounded-2xl bg-surface-2 p-5 ring-1 ring-line ring-inset" id="managed" aria-labelledby="managed-title">
+      <Icon name="building" size={20} class="mt-0.5 shrink-0 text-muted" />
+      <div class="min-w-0">
+        <h2 class="text-[15px] font-semibold" id="managed-title">{t('managed_title')}</h2>
+        <p class="mt-0.5 text-[13px] text-muted">{t('managed_text')}</p>
+        {#if managed.problems.length}
+          <p class="mt-2 text-[12.5px] break-words text-warn">{t('managed_problems', { entries: managed.problems.join(', ') })}</p>
+        {/if}
+      </div>
+    </section>
+  {/if}
   <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
     <h2 class="text-[15px] font-semibold">{t('settings_default_level')}</h2>
     <p class="mt-0.5 mb-4 text-[13px] text-muted">{t('settings_default_level_text')}</p>
     <div class="max-w-xl">
-      <Segmented label={t('settings_default_level')} options={PROFILES} bind:value={s.defaultProfile} onchange={(v) => save({ defaultProfile: v })} />
+      <Segmented
+        label={t('settings_default_level')}
+        options={PROFILES}
+        bind:value={s.defaultProfile}
+        disabled={lk('defaultProfile')}
+        onchange={(v) => save({ defaultProfile: v })}
+      />
     </div>
+    {#if lk('defaultProfile')}<ManagedNote class="mt-2" />{/if}
     <p class="mt-2 text-[12.5px] text-subtle">{PROFILES.find((p) => p.id === s.defaultProfile)?.hint}</p>
   </section>
 
@@ -103,16 +130,18 @@
         <div class="text-[13px] text-muted">
           {t('settings_autoReject_text')}
         </div>
+        {#if lk('autoReject')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_autoReject')} checked={s.autoReject} onchange={(v) => save({ autoReject: v })} />
+      <Toggle label={t('cmd_switch_autoReject')} checked={s.autoReject} disabled={lk('autoReject')} onchange={(v) => save({ autoReject: v })} />
     </div>
     {#each ROWS as row (row.list)}
       <div class="flex items-center gap-4 px-6 py-4">
         <div class="flex-1">
           <div class="text-[14px] font-medium">{t(row.title)}</div>
           <div class="text-[13px] text-muted">{t(row.text)}</div>
+          {#if listLocked(managed.policy, row.list)}<ManagedNote class="mt-1" />{/if}
         </div>
-        <Toggle label={t(row.title)} checked={isEnabled(row.list, lists)} onchange={(v) => toggleList(row.list, v)} />
+        <Toggle label={t(row.title)} checked={isEnabled(row.list, lists)} disabled={listLocked(managed.policy, row.list)} onchange={(v) => toggleList(row.list, v)} />
       </div>
     {/each}
   </section>
@@ -131,8 +160,9 @@
           {#snippet code2()}<code>fbclid</code>{/snippet}
           {#snippet code3()}<code>gclid</code>{/snippet}
         </div>
+        {#if lk('cleanLinks')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_cleanLinks')} checked={s.cleanLinks} onchange={(v) => save({ cleanLinks: v })} />
+      <Toggle label={t('cmd_switch_cleanLinks')} checked={s.cleanLinks} disabled={lk('cleanLinks')} onchange={(v) => save({ cleanLinks: v })} />
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
@@ -140,8 +170,9 @@
         <div class="text-[13px] text-muted">
           {t('settings_unwrapLinks_text')}
         </div>
+        {#if lk('unwrapLinks')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_unwrapLinks')} checked={s.unwrapLinks} onchange={(v) => save({ unwrapLinks: v })} />
+      <Toggle label={t('cmd_switch_unwrapLinks')} checked={s.unwrapLinks} disabled={lk('unwrapLinks')} onchange={(v) => save({ unwrapLinks: v })} />
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
@@ -149,8 +180,9 @@
         <div class="text-[13px] text-muted">
           {t('settings_gpc_text')}
         </div>
+        {#if lk('gpc')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_gpc')} checked={s.gpc} onchange={(v) => save({ gpc: v })} />
+      <Toggle label={t('cmd_switch_gpc')} checked={s.gpc} disabled={lk('gpc')} onchange={(v) => save({ gpc: v })} />
     </div>
     {#if import.meta.env.FIREFOX}
       <div class="flex items-center gap-4 px-6 py-4">
@@ -159,10 +191,12 @@
           <div class="text-[13px] text-muted">
             {t('settings_uncloakCname_text')}
           </div>
+          {#if lk('uncloakCname')}<ManagedNote class="mt-1" />{/if}
         </div>
         <Toggle
           label={t('cmd_switch_uncloakCname')}
           checked={s.uncloakCname}
+          disabled={lk('uncloakCname')}
           onchange={(v) => save({ uncloakCname: v })}
         />
       </div>
@@ -182,8 +216,9 @@
           {#if s[row.key] && leakBlocked[row.key]}
             <div class="mt-1 text-[12.5px] text-warn">{blockedNote(leakBlocked[row.key]!)}</div>
           {/if}
+          {#if lk(row.key)}<ManagedNote class="mt-1" />{/if}
         </div>
-        <Toggle label={t(row.title)} checked={s[row.key]} onchange={(v) => save({ [row.key]: v })} />
+        <Toggle label={t(row.title)} checked={s[row.key]} disabled={lk(row.key)} onchange={(v) => save({ [row.key]: v })} />
       </div>
     {/each}
   </section>
@@ -195,8 +230,9 @@
         <div class="text-[13px] text-muted">
           {t('settings_filterUpdates_text')}
         </div>
+        {#if lk('filterUpdates')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_filterUpdates')} checked={s.filterUpdates} onchange={(v) => save({ filterUpdates: v })} />
+      <Toggle label={t('cmd_switch_filterUpdates')} checked={s.filterUpdates} disabled={lk('filterUpdates')} onchange={(v) => save({ filterUpdates: v })} />
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
@@ -204,8 +240,9 @@
         <div class="text-[13px] text-muted">
           {t('settings_breakageHint_text')}
         </div>
+        {#if lk('breakageHint')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_breakageHint')} checked={s.breakageHint} onchange={(v) => save({ breakageHint: v })} />
+      <Toggle label={t('cmd_switch_breakageHint')} checked={s.breakageHint} disabled={lk('breakageHint')} onchange={(v) => save({ breakageHint: v })} />
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
@@ -214,8 +251,9 @@
           <Message key="settings_privacyReport_text" slots={{ report: reportLink }} />
           {#snippet reportLink()}<a href="#/insights" class="text-brand hover:underline">{t('nav_insights')}</a>{/snippet}
         </div>
+        {#if lk('privacyReport')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_privacyReport')} checked={s.privacyReport} onchange={(v) => save({ privacyReport: v })} />
+      <Toggle label={t('cmd_switch_privacyReport')} checked={s.privacyReport} disabled={lk('privacyReport')} onchange={(v) => save({ privacyReport: v })} />
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
@@ -223,8 +261,9 @@
         <div class="text-[13px] text-muted">
           {t('settings_showBadgeCount_text')}
         </div>
+        {#if lk('showBadgeCount')}<ManagedNote class="mt-1" />{/if}
       </div>
-      <Toggle label={t('cmd_switch_showBadgeCount')} checked={s.showBadgeCount} onchange={(v) => save({ showBadgeCount: v })} />
+      <Toggle label={t('cmd_switch_showBadgeCount')} checked={s.showBadgeCount} disabled={lk('showBadgeCount')} onchange={(v) => save({ showBadgeCount: v })} />
     </div>
   </section>
 
