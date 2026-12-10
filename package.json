@@ -19,6 +19,7 @@
     "icons": "node scripts/build-icons.mjs",
     "postinstall": "node scripts/ensure-generated.mjs && wxt prepare",
     "test:e2e": "playwright test",
+    "test:e2e:firefox": "node tests/e2e-firefox/run.mjs",
     "screenshots": "tsx scripts/screenshots.ts"
   },
   "devDependencies": {

@@ -1,0 +1,179 @@
+// End-to-end check of the Firefox build (blocking webRequest engine) in a real
+// Firefox, driven through WebDriver BiDi: Playwright's Firefox cannot load
+// extensions. Run `npm run build:firefox` first, then `npm run test:e2e:firefox`.
+//
+// A local HTTP proxy stands in for every host, so the test sees exactly which
+// requests left the browser. Environment: FIREFOX (binary, default `firefox`),
+// VELUM_FIREFOX_PORT (BiDi port, default 9339).
+import http from 'node:http';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
+const EXT = path.resolve(process.argv[2] ?? '.output/firefox-mv2');
+if (!existsSync(path.join(EXT, 'manifest.json'))) {
+  console.error(`No Firefox build at ${EXT}: run \`npm run build:firefox\` first.`);
+  process.exit(1);
+}
+const THREAT_HOST = JSON.parse(readFileSync(path.join(EXT, 'threats/security-urlhaus.json'), 'utf8'))[0];
+const UUID = '6f0f9d39-0d3b-4c39-9f5e-5d3d2f1c9a11';
+const EXT_ORIGIN = `moz-extension://${UUID}`;
+const seen = [];
+const PAGE = `<!doctype html><title>t</title>
+<script src="http://000491b06a.com/ad.js"></script>
+<script src="http://pcoptimizedsettings.com/wp-content/plugins/koko-analytics/a.js"></script>
+<script src="http://cdn.velum-test.org/app.js"></script>
+<img src="http://cdn.velum-test.org/pic.png">
+<iframe src="http://frame.velum-test.org/f.html"></iframe>
+<script src="http://www.velum-pop.com/a.css" onload="document.title += ' a:loaded'" onerror="document.title += ' a:blocked'"></script>
+<script src="http://www.velum-pop.com/b.css" onload="document.title += ' b:loaded'" onerror="document.title += ' b:blocked'"></script>`;
+const FRAME = `<!doctype html><script src="http://000491b06a.com/in-frame.js"></script>`;
+
+const proxy = http.createServer((req, res) => {
+  seen.push({ url: req.url, gpc: req.headers['sec-gpc'] });
+  const u = new URL(req.url, 'http://x');
+  if (u.hostname === 'test.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
+  if (u.hostname === 'frame.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(FRAME);
+  const type = u.pathname.endsWith('.js') || u.hostname === 'www.velum-pop.com' ? 'text/javascript' : u.pathname.endsWith('.png') ? 'image/png' : 'text/plain';
+  // A uBlock filter blocks these scripts by a response header (`$header=popads-node`).
+  const extra = u.pathname === '/a.css' ? { 'popads-node': '1' } : {};
+  res.writeHead(200, { 'content-type': type, ...extra }).end('');
+});
+await new Promise((r) => proxy.listen(0, '127.0.0.1', r));
+const port = proxy.address().port;
+
+const profile = mkdtempSync(path.join(tmpdir(), 'velum-ff-'));
+const prefs = {
+  'network.proxy.type': 1,
+  'network.proxy.http': '127.0.0.1',
+  'network.proxy.http_port': port,
+  'network.proxy.no_proxies_on': '',
+  'network.proxy.allow_hijacking_localhost': true,
+  'extensions.webextensions.uuids': JSON.stringify({ 'velum@velum.dev': UUID }),
+  'browser.shell.checkDefaultBrowser': false,
+  'datareporting.policy.dataSubmissionEnabled': false,
+  'toolkit.telemetry.reportingpolicy.firstRun': false,
+  'browser.startup.homepage_override.mstone': 'ignore',
+  'network.captive-portal-service.enabled': false,
+  'network.connectivity-service.enabled': false,
+  'extensions.autoDisableScopes': 0,
+};
+writeFileSync(path.join(profile, 'user.js'), Object.entries(prefs).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
+
+const ff = spawn(process.env.FIREFOX ?? 'firefox', ['--headless', '--no-remote', '--profile', profile, '--remote-debugging-port', process.env.VELUM_FIREFOX_PORT ?? '9339'], { stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, MOZ_REMOTE_ALLOW_SYSTEM_ACCESS: '1' } });
+let wsUrl;
+await new Promise((resolve, reject) => {
+  const t = setTimeout(() => reject(new Error('Firefox did not start')), 30000);
+  ff.on('error', (err) => { clearTimeout(t); reject(err); });
+  ff.stderr.on('data', (d) => {
+    const m = /WebDriver BiDi listening on (ws:\/\/\S+)/.exec(String(d));
+    if (m) { wsUrl = m[1]; clearTimeout(t); resolve(); }
+  });
+});
+
+const ws = new WebSocket(`${wsUrl}/session`);
+await new Promise((r) => ws.addEventListener('open', r));
+let nextId = 1;
+const waiting = new Map();
+ws.addEventListener('message', (ev) => {
+  const msg = JSON.parse(ev.data);
+  if (msg.id && waiting.has(msg.id)) {
+    waiting.get(msg.id)(msg);
+    waiting.delete(msg.id);
+  }
+});
+const send = (method, params) => new Promise((resolve, reject) => {
+  const id = nextId++;
+  waiting.set(id, (m) => (m.type === 'error' ? reject(new Error(`${method}: ${m.error} ${m.message}`)) : resolve(m.result)));
+  ws.send(JSON.stringify({ id, method, params }));
+});
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [];
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`); };
+
+try {
+  await send('session.new', { capabilities: {} });
+  await send('webExtension.install', { extensionData: { type: 'path', path: EXT } });
+  await sleep(4000); // first-run sync
+  const { contexts } = await send('browsingContext.getTree', {});
+  // onInstalled opened the welcome page (an extension page we can script); the first tab is ours.
+  const extTab = contexts.find((c) => c.url.startsWith(EXT_ORIGIN))?.context;
+  if (!extTab) throw new Error(`no extension tab: ${contexts.map((c) => c.url)}`);
+  const tab = contexts.find((c) => c.context !== extTab).context;
+  const ext = async (expr) => (await send('script.evaluate', { expression: `(async () => { ${expr} })()`, target: { context: extTab }, awaitPromise: true })).result;
+
+  const load = async (url) => {
+    seen.length = 0;
+    await send('browsingContext.navigate', { context: tab, url, wait: 'complete' });
+    await sleep(1500);
+    return seen.map((s) => s.url);
+  };
+
+  let urls = await load('http://test.velum/page.html?utm_source=news&id=3');
+  check('clean links removed utm_source from the page address', urls.includes('http://test.velum/page.html?id=3'), urls[0]);
+  check('list block rule stops the ad script', !urls.some((u) => u.includes('000491b06a.com/ad.js')));
+  check('block rule applies inside a frame', !urls.some((u) => u.includes('in-frame.js')) && urls.some((u) => u.includes('frame.velum-test.org')));
+  check('$redirect rule never reaches the network', !urls.some((u) => u.includes('koko-analytics')));
+  check('allowed requests go through', urls.includes('http://cdn.velum-test.org/app.js') && urls.includes('http://cdn.velum-test.org/pic.png'));
+  check('Sec-GPC header is sent', seen.length > 0 && seen.every((s) => s.gpc === '1'));
+  const title = (await send('script.evaluate', { expression: 'document.title', target: { context: tab }, awaitPromise: false })).result.value;
+  check('response-header rule blocks only the response that carries the header', title.includes('a:blocked') && title.includes('b:loaded'), title);
+
+  const tabId = await ext(`const [t] = await browser.tabs.query({ url: 'http://test.velum/*' }); return t.id;`);
+  const counts = await ext(`return JSON.stringify(await browser.runtime.sendMessage({ type: 'page:counts', tabId: ${tabId.value} }));`);
+  const total = JSON.parse(counts.value)?.total;
+  check('popup counter (page:counts) reports blocks', total >= 2, `total=${total}`);
+  await sleep(1000);
+  const log = await ext(`const k = 'log:${tabId.value}'; return JSON.stringify((await browser.storage.session.get(k))[k]);`);
+  const entries = JSON.parse(log.value).entries;
+  const adEntry = entries.find((e) => e.url.includes('000491b06a.com/ad.js'));
+  check('request log marks the block and names the list', adEntry?.outcome === 'blocked' && adEntry?.rule?.rulesetId === 'ads-easylist', JSON.stringify(adEntry?.rule ?? adEntry?.outcome));
+  const red = entries.find((e) => e.url.includes('koko-analytics'));
+  check('request log marks the redirect', red?.outcome === 'redirected', red?.outcome);
+  const engine = await ext(`return JSON.stringify((await browser.storage.local.get('engine')).engine);`);
+  const eng = JSON.parse(engine.value);
+  check('engine status: rulesets enabled, no budget', eng.enabled.length >= 8 && eng.unlimited === true && !eng.error, `${eng.enabled.length} rulesets, error=${eng.error}`);
+
+  // Pause the site: everything goes through, GPC header included.
+  await ext(`const s = (await browser.storage.local.get('sites')).sites ?? {}; s['test.velum'] = { ...(s['test.velum'] ?? {}), enabled: false }; await browser.storage.local.set({ sites: s });`);
+  await sleep(1500);
+  urls = await load('http://test.velum/page.html?utm_source=news');
+  check('paused site: list rules do not apply', urls.some((u) => u.includes('000491b06a.com/ad.js')));
+  check('paused site: frames inherit the pause', urls.some((u) => u.includes('in-frame.js')));
+  check('paused site: clean links leave the address alone', urls.includes('http://test.velum/page.html?utm_source=news'));
+  check('paused site: no GPC header on the page', seen.find((s) => s.url.startsWith('http://test.velum/'))?.gpc === undefined);
+
+  // Lockdown on the site: third-party scripts blocked above list exceptions.
+  await ext(`const s = (await browser.storage.local.get('sites')).sites; s['test.velum'] = { enabled: true, profile: 'lockdown' }; await browser.storage.local.set({ sites: s });`);
+  await sleep(1500);
+  urls = await load('http://test.velum/page.html');
+  check('Lockdown blocks third-party scripts', !urls.includes('http://cdn.velum-test.org/app.js') && urls.includes('http://cdn.velum-test.org/pic.png'));
+  // Lists off: the engine follows ruleset changes.
+  await ext(`const s = (await browser.storage.local.get('sites')).sites; delete s['test.velum']; await browser.storage.local.set({ sites: s, lists: { easylist: false } });`);
+  await sleep(2000);
+  urls = await load('http://test.velum/page.html');
+  check('turning EasyList off lifts its rules', urls.some((u) => u.includes('000491b06a.com/ad.js')));
+  const eng2 = JSON.parse((await ext(`return JSON.stringify((await browser.storage.local.get('engine')).engine);`)).value);
+  check('engine status follows the list switch', !eng2.enabled.includes('ads-easylist'));
+
+  // Malicious-site warning: a security-list host is sent to warning.html before any request.
+  seen.length = 0;
+  await send('browsingContext.navigate', { context: tab, url: `http://${THREAT_HOST}/x`, wait: 'complete' }).catch(() => {});
+  await sleep(1000);
+  const { contexts: now } = await send('browsingContext.getTree', {});
+  const at = now.find((c) => c.context === tab)?.url ?? '';
+  check('malicious host opens the warning page', at.startsWith(`${EXT_ORIGIN}/warning.html`) && !seen.some((s) => s.url.includes(THREAT_HOST)), at);
+} catch (err) {
+  console.error('ERROR', err);
+  results.push({ name: 'run', ok: false });
+} finally {
+  ws.close();
+  ff.kill();
+  proxy.close();
+  await sleep(500);
+  rmSync(profile, { recursive: true, force: true });
+}
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} passed`);
+process.exit(failed ? 1 : 0);
