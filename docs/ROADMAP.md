@@ -156,9 +156,15 @@ no explanation of *why* something was blocked, and dated UX.
   event name picked at random before the page can listen. Signals stay in session memory and go
   with the tab; nothing is reported. Never on paused sites or where nothing was blocked; “Not now”
   quiets it for the site in that tab, and a switch in Settings turns it off
-- **Site tweaks:** plain-language switches for popular sites (hide Shorts, sponsored posts in
-  feeds, “open in app” banners) and for common annoyances (newsletter pop-ups, chat widgets,
-  push-notification prompts, autoplaying video)
+- ✅ **Site tweaks:** a new dashboard page, the popup and the command palette offer plain switches
+  for popular sites (YouTube: Shorts, recommendations beside videos, end-of-video suggestions,
+  comments; X: trends and “Who to follow”, Grok) and for annoyances on every site (pop-ups and
+  newsletter prompts, chat widgets and “open in app” banners through their filter lists,
+  notification requests through scriptlets, autoplaying video through a small content script that
+  pauses media started without a click or key press). Filter tweaks are written in uBlock Origin
+  syntax, compiled at build time by the parser of the user's filters (the build fails on any filter
+  it cannot apply) and applied like a source of “My filters”, with the same scopes, page activity
+  and “Fix this site”. Sponsored posts in feeds stay with the ad lists, which already hide them
 - **Report to list maintainers:** from the zapper or “Fix this site”, open a prefilled issue for
   the list that should change. The user sees and sends it; Velum sends nothing itself
 

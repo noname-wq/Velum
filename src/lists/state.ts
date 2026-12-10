@@ -1,6 +1,7 @@
 import { kv } from '../platform/ext';
-import { KEYS } from '../storage/settings';
+import { getSettings, KEYS, updateSettings } from '../storage/settings';
 import { CATALOG } from './catalog';
+import { withTweak, type Tweak } from './tweaks';
 
 /** User overrides on top of each list's `defaultEnabled`. */
 type ListOverrides = Record<string, boolean>;
@@ -31,4 +32,11 @@ export async function setListsEnabled(patch: Record<string, boolean>): Promise<v
     else o[id] = enabled;
   }
   await kv.set(KEYS.lists, o);
+}
+
+/** Switches a tweak: a list tweak switches its list, the others are kept in `settings.tweaks`. */
+export async function setTweak(tweak: Tweak, on: boolean): Promise<void> {
+  if (tweak.list) return setListEnabled(tweak.list, on);
+  const settings = await getSettings();
+  await updateSettings({ tweaks: withTweak(settings.tweaks, tweak.id, on) });
 }

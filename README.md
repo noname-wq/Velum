@@ -75,6 +75,10 @@ site in one click and choose how strict each site should be, without learning fi
   broad selector (every matching ad slot) to one that matches only the element you picked, with
   the matches outlined live; “Wider” selects the enclosing element. Each hide can be undone while
   the zapper is open, and later under Sites. The page never sees your clicks while you pick.
+- **Site tweaks.** Plain switches for distractions the ad lists leave alone: Shorts,
+  recommendations, end screens and comments on YouTube, trends, “Who to follow” and Grok on X, and
+  on every site pop-ups and newsletter prompts, chat widgets, “open in app” banners, notification
+  requests and autoplaying video. Sites you visit show their tweaks in the popup.
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
   and list behind each block, replacement or exception, plus what Velum does on the page itself:
   the hiding rules that match elements (with how many, the filter and its list) and the scriptlets
@@ -206,12 +210,14 @@ entrypoints/gpc.ts         exposes navigator.globalPrivacyControl (main world, e
 entrypoints/unwrap         decodes a tracking redirect and opens its destination
 entrypoints/warning        malicious-site warning (“Go back”, “Continue anyway”)
 entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
+entrypoints/autoplay.ts    “Stop autoplaying video” tweak: pauses media the page starts on its own
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/breakage-*.ts  breakage hint: counts the top frame's script errors (main world) and
                            relays the counts (isolated world); not on paused sites
 entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
-entrypoints/dashboard      overview, filter lists, sites, my filters, request log, settings, command palette
+entrypoints/dashboard      overview, filter lists, site tweaks, sites, my filters, request log, settings,
+                           command palette
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),
@@ -222,7 +228,8 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),
                            malicious-site warning (security-list hosts → warning page),
                            filter updates (signature check, validation, rule budget, rollback),
-                           the user's filters (parser and lint, compiler, rule budget, lookups)
+                           the user's filters (parser and lint, compiler, rule budget, lookups),
+                           site tweaks (compiled filter tweaks as sources, script tweaks)
 src/ui                     design tokens and shared Svelte components
 ```
 
@@ -365,6 +372,11 @@ level, but not while Velum is paused on the site.
   answered.
 - The element zapper works in the page’s top frame and applies its rules there, on the exact host
   it was used on (not on other subdomains). Elements that appear only on hover cannot be picked.
+- Site tweaks follow the markup of the sites they target and stop working when it changes until
+  Velum is updated. “Stop autoplaying video” cannot reach media a page never adds to the document or
+  keeps in a closed shadow root, and pauses media only after it started, so a moment of sound may
+  play. “Stop notification requests” stops sites from asking; sites you already allowed are
+  unaffected.
 - Auto-reject can be turned off for a site with “Fix this site” or switched back on under Sites;
   the popup has no per-site switch for it yet.
 - Filter updates leave some changes for the next release: generic selectors removed from the

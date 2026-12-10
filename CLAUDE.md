@@ -37,7 +37,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (unlisted content script for cookie-banner “reject all”, injected on navigation commit), `zapper.ts`
   (unlisted content script, the element zapper; injected into the top frame from the popup),
   `warning/` (the malicious-site warning page dangerous-host navigations are sent to),
-  `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
+  `autoplay.ts` (unlisted content script for the “Stop autoplaying video” tweak, registered in every frame
+  where scriptlets run while it is on), `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
   dashboard on request), `breakage-probe.ts` / `breakage-relay.ts` (registered top-frame scripts for the
   breakage hint: main-world error counter and its isolated-world relay), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
@@ -64,7 +65,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   read side and store helpers; `user-filters.ts` background; `user-filters-client.ts` dashboard;
   `user-filters-ids.ts` rule ids for `dnr.ts`; `filter-highlight.ts` editor tokens), shared syntax helpers
   (`selectors.ts` selector checks, `scriptlet-args.ts`)
-- `src/lists/` — filter-list catalogue, download, cache; `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
+- `src/lists/` — filter-list catalogue, download, cache; site tweaks catalogue (`tweaks.ts`, compiled by
+  `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
   (line shapes, site-exception options), shared by the list compiler and the user's filters
 - `src/storage/` — typed settings (`settings.ts`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
@@ -74,7 +76,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   redirects, firefox, update-diff), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
-  `public/redirects/`, `public/threats/` (security-list hosts), `src/lists/generated/index.json` (an empty index is created on
+  `public/redirects/`, `public/threats/` (security-list hosts), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
 ## Working efficiently
@@ -180,3 +182,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `$generichide`, `$jsinject`, `host#@#+js()`) also narrow the bundled lists. Scriptlets run through the bundled
   runners (`runScriptletCalls`); subscriptions may not use `trusted-*`. Ruleset-like ids are `user-<sourceId>`
   (`user-mine` for My filters), so the request log, page activity and counters name the source.
+- Site tweaks (`src/lists/tweaks.ts`) work through filters, a catalogue list or a bundled script, never
+  more than one. Filter tweaks are uBlock Origin syntax without network filters, compiled at build time
+  (a problem fails the build) and applied as `tweak-<id>` sources of `activeUserView`, after the user's
+  own, so they follow `pageScopes` like My filters. List tweaks are the list's state; filter and script
+  tweaks live in `settings.tweaks` (known ids only, catalogue order: `withTweak`). Script tweaks run in
+  the isolated world wherever scriptlets run and expose nothing to the page.

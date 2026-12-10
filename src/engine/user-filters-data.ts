@@ -23,6 +23,8 @@ import {
   type UserSource,
   type UserView,
 } from './user-filters-core';
+import { TWEAKS_FILE, tweakSources, type CompiledTweaks } from './tweaks-core';
+import { getSettings, KEYS, type GlobalSettings } from '../storage/settings';
 
 let view: Promise<UserView> | null = null;
 let origins: Promise<Record<number, [string, string]>> | null = null;
@@ -32,7 +34,11 @@ if (isExtension) {
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
     const keys = Object.keys(changes);
-    if (keys.some((k) => k === USER_FILTERS_KEY || isUserDataKey(k))) {
+    const tweaksChanged =
+      KEYS.settings in changes &&
+      JSON.stringify((changes[KEYS.settings]!.oldValue as Partial<GlobalSettings> | undefined)?.tweaks ?? []) !==
+        JSON.stringify((changes[KEYS.settings]!.newValue as Partial<GlobalSettings> | undefined)?.tweaks ?? []);
+    if (tweaksChanged || keys.some((k) => k === USER_FILTERS_KEY || isUserDataKey(k))) {
       view = null;
       for (const fn of listeners) fn();
     }
@@ -60,16 +66,37 @@ export async function enabledSources(settings?: UserFilterSettings): Promise<Use
   });
 }
 
-/** The enabled sources merged for lookups (cached until they change). */
+let compiledTweaks: Promise<CompiledTweaks> | null = null;
+
+/** The compiled filter tweaks bundled with this build (`public/tweaks/index.json`). */
+function loadTweaks(): Promise<CompiledTweaks> {
+  compiledTweaks ??= fetch(browser.runtime.getURL(TWEAKS_FILE as '/'))
+    .then((r) => r.json() as Promise<CompiledTweaks>)
+    .catch(() => ({}));
+  return compiledTweaks;
+}
+
+/** Filter tweaks that are on, as sources (after the user's own). */
+export async function enabledTweakSources(): Promise<UserSource[]> {
+  const [settings, compiled] = await Promise.all([getSettings(), loadTweaks()]);
+  return tweakSources(settings.tweaks, compiled);
+}
+
+/**
+ * The enabled sources merged for lookups (cached until they change): the
+ * user's filters, then the filter tweaks that are on, which inject, scope and
+ * report like the user's filters. Tweaks have no network filters, so the
+ * network budget (`enabledSources`) leaves them out.
+ */
 export function activeUserView(): Promise<UserView> {
   if (!isExtension) return Promise.resolve(EMPTY_VIEW);
-  view ??= enabledSources()
-    .then(userView)
+  view ??= Promise.all([enabledSources(), enabledTweakSources()])
+    .then(([user, tweaks]) => userView([...user, ...tweaks]))
     .catch(() => EMPTY_VIEW);
   return view;
 }
 
-/** Calls `fn` when the user's filters change. */
+/** Calls `fn` when the user's filters or the tweaks that are on change. */
 export function onUserFiltersChange(fn: () => void): void {
   listeners.add(fn);
 }

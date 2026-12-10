@@ -14,6 +14,7 @@
  * worker and Node.
  */
 import { CATALOG } from '../lists/catalog';
+import { isTweakId } from '../lists/tweaks';
 import { isSafeSelector, MAX_RULES_PER_SITE } from '../engine/zapper-core';
 import {
   DEFAULT_USER_FILTERS,
@@ -45,6 +46,8 @@ export interface Snapshot {
 export const MAX_SITES = 20_000;
 /** Most request hosts allowed on one site (“Fix this site”). */
 export const MAX_ALLOW_PER_SITE = 500;
+/** Upper bound on `settings.tweaks` in a snapshot (far above the catalogue). */
+const MAX_TWEAKS = 200;
 
 // ── Validation ──────────────────────────────────────────────────────────────
 
@@ -82,6 +85,10 @@ function validateSettings(raw: unknown): GlobalSettings {
     } else if (key === 'defaultProfile') {
       if (!isProfile(v)) fail('Unknown protection level');
       out.defaultProfile = v as Profile;
+    } else if (key === 'tweaks') {
+      if (!Array.isArray(v) || v.length > MAX_TWEAKS || !v.every((t) => typeof t === 'string')) fail('Site tweaks are malformed');
+      // Tweaks this version does not know (a newer Velum's) are left out.
+      out.tweaks = (v as string[]).filter(isTweakId);
     } else {
       if (typeof v !== 'boolean') fail(`Setting “${key}” is not on or off`);
       (out as unknown as Record<string, boolean>)[key] = v as boolean;

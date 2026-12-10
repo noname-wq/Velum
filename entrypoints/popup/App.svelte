@@ -25,7 +25,8 @@
   import { versionLabel, getActiveTab, isExtension, openDashboard, reloadTab, type ActiveTab } from '@/src/platform/ext';
   import { getPageCounts } from '@/src/engine/page-stats';
   import { emptyCounts } from '@/src/engine/categories';
-  import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
+  import { getListOverrides, isEnabled, setListEnabled, setTweak } from '@/src/lists/state';
+  import { TWEAKS, tweakGroupsFor, tweakOn, type Tweak } from '@/src/lists/tweaks';
   import { startZapper } from '@/src/engine/zapper-client';
 
   const COOKIE_LIST = 'adguard-cookies';
@@ -44,6 +45,19 @@
   let hint = $state<HintReason[] | null>(null);
 
   const supported = $derived(tab.hostname !== null);
+  let lists = $state<Record<string, boolean>>({});
+  /** Site tweaks for the page's site (YouTube, X…), with the group's name. */
+  const siteTweaks = $derived(
+    tab.hostname
+      ? tweakGroupsFor(tab.hostname).flatMap((g) => TWEAKS.filter((t) => t.group === g.id).map((t) => ({ tweak: t, site: g.name })))
+      : [],
+  );
+  const tweakIsOn = (t: Tweak) => tweakOn(t, settings.tweaks, (id) => isEnabled(id, lists));
+  async function onTweak(t: Tweak, value: boolean) {
+    await setTweak(t, value);
+    [settings, lists] = await Promise.all([getSettings(), getListOverrides()]);
+    needsReload = true;
+  }
   const profileHint = $derived(PROFILES.find((p) => p.id === profile)?.hint ?? '');
   const share = (n: number) => (counts.total ? `${(n / counts.total) * 100}%` : '0%');
 
@@ -53,7 +67,8 @@
     settings = s;
     stats = isExtension ? st : { ...st, lifetimeBlocked: 12480 };
     applyTheme(s.theme);
-    cookiesOn = isEnabled(COOKIE_LIST, await getListOverrides());
+    lists = await getListOverrides();
+    cookiesOn = isEnabled(COOKIE_LIST, lists);
     profile = s.defaultProfile;
     if (t.hostname) {
       const site = await getSite(t.hostname);
@@ -290,6 +305,24 @@
       <Segmented label="Protection level" options={PROFILES} bind:value={profile} disabled={!enabled} onchange={onProfile} />
       <p class="mt-2 px-1 text-[12px] text-muted">{profileHint}</p>
     </section>
+
+    {#if siteTweaks.length && enabled}
+      <!-- Site tweaks for this site -->
+      <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset">
+        <div class="mb-1 flex items-center justify-between px-1">
+          <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{siteTweaks[0]!.site} tweaks</h2>
+          <button type="button" class="text-[11.5px] font-medium text-brand hover:underline" onclick={() => openDashboard('tweaks')}>
+            All tweaks
+          </button>
+        </div>
+        {#each siteTweaks as { tweak } (tweak.id)}
+          <div class="flex items-center gap-3 px-1 py-1.5">
+            <span class="min-w-0 flex-1 truncate text-[13px]" title={tweak.description}>{tweak.title}</span>
+            <Toggle label={tweak.title} checked={tweakIsOn(tweak)} onchange={(v) => onTweak(tweak, v)} />
+          </div>
+        {/each}
+      </section>
+    {/if}
 
     <!-- Quick actions -->
     <section class="grid grid-cols-2 gap-2">

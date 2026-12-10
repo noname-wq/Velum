@@ -13,6 +13,7 @@ import { categorize, type Category } from './categories';
 import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRuleset, MINE, sourceIdOf, userRulesetId } from './user-filters-core';
+import { isTweakRuleset, tweakOf } from '../lists/tweaks';
 import { getUserFilters, userRuleOrigins } from './user-filters-data';
 
 export interface LoggedTab {
@@ -161,6 +162,7 @@ export function describeList(rulesetId: string): Omit<RuleInfo, 'filter'> {
     const id = sourceIdOf(rulesetId);
     return { list: id === MINE ? 'My filters' : (sourceNames[rulesetId] ?? 'Subscribed list'), category: 'velum' };
   }
+  if (isTweakRuleset(rulesetId)) return { list: `Site tweak: ${tweakOf(rulesetId)?.title ?? 'removed tweak'}`, category: 'velum' };
   const list = CATALOG.find((l) => rulesetIdFor(l) === rulesetId);
   return {
     list: list?.name ?? rulesetId,

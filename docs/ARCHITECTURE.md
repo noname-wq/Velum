@@ -7,7 +7,8 @@ Keep it current with each milestone, like the other docs.
 ## 1. Two halves: build time and runtime
 
 ```
-src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats}/
+src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,tweaks}/
+src/lists/tweaks.ts ──┘
                               │                     src/lists/generated/index.json (CompiledIndex, buildId)
                               ▼
                          wxt.config.ts ──► manifest (rule_resources, permissions, web-accessible pages)
@@ -29,8 +30,8 @@ src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets
 | --- | --- | --- |
 | Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
-| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Overview, Lists, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
-| Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
+| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Overview, Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
+| Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts`, `autoplay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
 
@@ -43,7 +44,7 @@ outside the extension, so `npm run screenshots` and the design preview work with
 
 | Key | Shape | Written by | Read by |
 | --- | --- | --- | --- |
-| `settings` | `GlobalSettings` | dashboard, popup | everything |
+| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on) | dashboard, popup | everything |
 | `sites` | `Record<host, SiteSettings>` | popup, dashboard, zapper, Fix this site | background, scopes |
 | `lists` | list-enabled overrides | dashboard | `rulesets.ts` |
 | `stats` | lifetime counters | background | Overview |
@@ -72,7 +73,8 @@ error counts, dismissal).
 3. In parallel: update rules, user-filter rules, threat rules, paused sites, per-site exceptions, levels,
    privacy rules, GPC script, leak settings, badge.
 4. `scheduleContentScripts()` runs in its **own coalesced queue**, because registering content scripts
-   takes seconds: generic cosmetics (`syncGenericCosmetics`) and scriptlets (`syncScriptlets`).
+   takes seconds: generic cosmetics (`syncGenericCosmetics`), scriptlets (`syncScriptlets`) and script
+   tweaks (`syncTweakScripts`).
 
 ### Navigation commit (`webNavigation.onCommitted`)
 For each frame: compute `pageScopes`, then inject the user's zapper rules (top frame), cookie auto-reject
@@ -167,6 +169,24 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 4. **Test on a page** (dashboard) checks unsaved filters against a tab's request log and elements without
    changing the page.
 
+## 9a. Site tweaks
+
+`src/lists/tweaks.ts` is the catalogue: groups (a site's hosts, or every site) and tweaks, each working
+one way:
+
+- **Filter tweaks** (`filters`, uBlock Origin syntax, no network filters): `compileTweaks`
+  (`tweaks-core.ts`) runs them through `parseFilters` at build time into `public/tweaks/index.json`; any
+  problem fails the build. At runtime `activeUserView` adds the ones in `settings.tweaks` as sources
+  `tweak-<id>` after the user's own (`enabledTweakSources`), so injection, `pageScopes`, page activity and
+  Fix this site treat them like My filters, and `describeList` names them. They never reach the network
+  budget (`enabledSources`).
+- **List tweaks** (`list`) switch a catalogue list; their state is the list's.
+- **Script tweaks** (`script`) are bundled content scripts (`entrypoints/<script>.ts`) registered by
+  `syncTweakScripts` (`tweaks.ts`) wherever scriptlets run (`pageScopes().scriptlets`).
+
+`setTweak` (`src/lists/state.ts`) is the one writer for the dashboard page and the popup; the palette
+saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
+
 ## 10. Messages
 
 | Type | From → to | Handler |
@@ -196,6 +216,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | Add a per-site switch or Fix this site suspect | `SiteSettings`, `updateSite` cleanup, `hasExceptions`, `pageScopes`, `fix-core.ts` suspect kinds, Sites page. |
 | Add a dynamic rule family | id range in `dnr.ts` and `CLAUDE.md`, a `sync…` function called from `syncEngine`, `describeRule`, `countMatched` if it blocks. |
 | Inject something new into pages | background injection path, the scope it follows, and `page-activity.ts` so “On this page” reports it. |
+| Add a site tweak | `TWEAKS` (and `TWEAK_GROUPS` for a new site) in `src/lists/tweaks.ts`, then `npm run lists`; `tests/tweaks.test.ts` checks it compiles cleanly. A new script tweak also needs `TweakScript`, `SCRIPTS` in `tweaks.ts` and its entrypoint. |
 | Add a dashboard page | `entrypoints/dashboard/pages/`, the entry in `routes.ts` (sidebar and palette), its branch in `App.svelte`, demo data for the preview. |
 | Add a message | sender check in the handler, a type guard, a row in the table above. |
 

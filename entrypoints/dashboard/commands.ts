@@ -9,11 +9,12 @@ import type { IconName } from '@/src/ui/components/Icon.svelte';
 import type { Searchable } from '@/src/ui/palette';
 import { CATALOG, CATEGORY_LABELS } from '@/src/lists/catalog';
 import { isEnabled } from '@/src/lists/state';
+import { TWEAK_GROUPS, TWEAKS, withTweak } from '@/src/lists/tweaks';
 import { hasExceptions, hasUserHiding, PROFILES, type GlobalSettings, type SiteSettings, type Theme } from '@/src/storage/settings';
 import type { LoggedTab } from '@/src/engine/request-log-client';
 import { NAV } from './routes';
 
-export type Group = 'Go to' | 'Actions' | 'Settings' | 'Filter lists' | 'Sites' | 'Request log';
+export type Group = 'Go to' | 'Actions' | 'Settings' | 'Site tweaks' | 'Filter lists' | 'Sites' | 'Request log';
 
 export interface Command extends Searchable {
   id: string;
@@ -60,12 +61,11 @@ const SWITCHES: { key: BooleanSetting; title: string; hint: string; keywords: st
   { key: 'showBadgeCount', title: 'Show count on toolbar icon', hint: 'Requests blocked on the current page', keywords: ['badge', 'counter'] },
 ];
 
-/** The Settings page shows these lists as switches; find them by those names too. */
+/** Settings and Site tweaks show some lists as switches; find them by those names too. */
 const LIST_KEYWORDS: Record<string, string[]> = {
   'adguard-cookies': ['hide cookie banners', 'consent'],
-  'adguard-popups': ['hide pop-ups and newsletters'],
-  'adguard-widgets': ['hide chat and social widgets'],
 };
+for (const t of TWEAKS) if (t.list) (LIST_KEYWORDS[t.list] ??= []).push(t.title.toLowerCase(), 'site tweak', ...(t.keywords ?? []));
 
 const THEMES: { id: Theme; label: string }[] = [
   { id: 'system', label: 'System' },
@@ -194,6 +194,24 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       state: current ? 'current' : undefined,
       keepOpen: true,
       run: () => (current ? undefined : act.saveSettings({ theme: t.id })),
+    });
+  }
+
+  // List tweaks are the filter-list commands below, found by the tweak's name too.
+  for (const t of TWEAKS) {
+    if (t.list) continue;
+    const on = settings.tweaks.includes(t.id);
+    const group = TWEAK_GROUPS.find((g) => g.id === t.group)!;
+    out.push({
+      id: `tweak:${t.id}`,
+      group: 'Site tweaks',
+      icon: 'wand',
+      title: group.hosts.length ? `${group.name}: ${t.title}` : t.title,
+      hint: t.description,
+      keywords: ['site tweak', group.name, ...(t.keywords ?? [])],
+      state: on ? 'on' : 'off',
+      keepOpen: true,
+      run: () => act.saveSettings({ tweaks: withTweak(settings.tweaks, t.id, !on) }),
     });
   }
 

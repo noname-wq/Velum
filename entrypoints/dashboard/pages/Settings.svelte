@@ -60,11 +60,9 @@
       ? 'Another extension controls this browser setting, so Velum cannot change it.'
       : 'Your browser or organisation controls this setting, so Velum cannot change it.';
 
-  // Content toggles map onto filter lists; the badge toggle is a plain setting.
+  // Content toggles map onto filter lists (pop-ups, widgets and app banners are under Site tweaks).
   const ROWS = [
     { list: 'adguard-cookies', title: 'Hide cookie banners', text: 'Hides cookie consent pop-ups that are left on the page.' },
-    { list: 'adguard-popups', title: 'Hide pop-ups and newsletters', text: 'Subscription prompts, push-notification nags and overlays.' },
-    { list: 'adguard-widgets', title: 'Hide chat and social widgets', text: 'Support chats, share bars and other floating widgets.' },
   ] as const;
 
   async function toggleList(id: string, value: boolean) {

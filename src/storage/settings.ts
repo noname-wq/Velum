@@ -69,6 +69,8 @@ export interface GlobalSettings {
   filterUpdates: boolean;
   /** Suggest “Fix this site” in the popup when a page looks broken (`src/engine/breakage.ts`). */
   breakageHint: boolean;
+  /** Site tweaks that are on (filter and script tweaks; list tweaks follow their list). See `src/lists/tweaks.ts`. */
+  tweaks: string[];
 }
 
 export interface SiteSettings {
@@ -113,6 +115,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   webrtcProxyOnly: false,
   filterUpdates: true,
   breakageHint: true,
+  tweaks: [],
 };
 
 export const DEFAULT_STATS: Stats = {

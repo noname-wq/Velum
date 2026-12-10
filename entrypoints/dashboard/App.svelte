@@ -4,6 +4,7 @@
   import Icon from '@/src/ui/components/Icon.svelte';
   import Overview from './pages/Overview.svelte';
   import Lists from './pages/Lists.svelte';
+  import Tweaks from './pages/Tweaks.svelte';
   import Sites from './pages/Sites.svelte';
   import Settings from './pages/Settings.svelte';
   import RequestLog from './pages/RequestLog.svelte';
@@ -111,6 +112,8 @@
         <Overview />
       {:else if route === 'lists'}
         <Lists />
+      {:else if route === 'tweaks'}
+        <Tweaks {section} />
       {:else if route === 'sites'}
         {#key siteHost}<Sites focusHost={siteHost} />{/key}
       {:else if route === 'settings'}

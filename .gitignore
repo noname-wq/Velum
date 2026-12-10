@@ -16,6 +16,7 @@ public/cosmetic
 public/scriptlets
 public/redirects
 public/threats
+public/tweaks
 src/lists/generated
 test-results
 playwright-report

@@ -159,6 +159,15 @@ describe('dashboard commands', async () => {
     expect(rank(commands, 'sites')[0]?.item.id).toBe('go:sites');
   });
 
+  it('flips site tweaks and finds list tweaks by their name', () => {
+    expect(byId('tweak:youtube-shorts').state).toBe('off');
+    expect(byId('tweak:youtube-shorts').title).toBe('YouTube: Hide Shorts');
+    byId('tweak:youtube-shorts').run();
+    expect(calls.splice(0)).toEqual([['save', { tweaks: ['youtube-shorts'] }]]);
+    expect(commands.some((c) => c.id === 'tweak:newsletters')).toBe(false);
+    expect(rank(commands, 'open in app banners')[0]?.item.id).toBe('list:adguard-mobile-app');
+  });
+
   it('summarises a site', () => {
     expect(siteSummary({ enabled: true, profile: 'strict', hide: ['.ad', '.b'], allow: ['x.com'] })).toBe('Strict · exceptions · 2 hidden');
     expect(siteSummary({ enabled: false })).toBe('Paused');

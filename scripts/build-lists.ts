@@ -12,6 +12,7 @@
  *   public/scriptlets/lib/<fn>.js, index.json     code-only scriptlet runners (filter updates)
  *   public/redirects/*                            `$redirect` resources
  *   public/threats/<rulesetId>.json               hosts of security lists (malicious-site warning)
+ *   public/tweaks/index.json                      compiled filter tweaks (`src/lists/tweaks.ts`)
  *   src/lists/generated/index.json                metadata read by wxt.config.ts and the runtime,
  *                                                 with the build id filter updates are keyed by
  *
@@ -28,7 +29,8 @@ import type { LazyGeneric } from '../src/engine/generic';
 import { blockedHosts } from '../src/engine/threats-core';
 import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from '../src/lists/preprocess';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
-import { splitList, toHidingCss, type SplitResult } from './lib/split';
+import { isSupportedProcedural, isValidSelector, splitList, toHidingCss, type SplitResult } from './lib/split';
+import { compileTweaks, TWEAKS_FILE } from '../src/engine/tweaks-core';
 import { emitRunners, emitScriptletFiles, mergeExceptions } from './lib/scriptlets';
 import { REDIRECTS_PATH, redirectSourceDir, resolveRedirects } from './lib/redirects';
 
@@ -40,6 +42,7 @@ const COSMETIC_DIR = path.join(ROOT, 'public/cosmetic');
 const SCRIPTLETS_DIR = path.join(ROOT, 'public/scriptlets');
 const REDIRECTS_DIR = path.join(ROOT, `public${REDIRECTS_PATH}`);
 const THREATS_DIR = path.join(ROOT, 'public/threats');
+const TWEAKS_DIR = path.join(ROOT, 'public/tweaks');
 const INDEX_FILE = path.join(ROOT, 'src/lists/generated/index.json');
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 /** Chromium caps regex rules per static ruleset at 1000; keep headroom. */
@@ -248,7 +251,7 @@ async function writeRedirects() {
 }
 
 /** Code-only runners for every AdGuard scriptlet, so filter updates can add calls as data. */
-async function writeRunners(): Promise<number> {
+async function writeRunners(): Promise<Record<string, string>> {
   // The package does not export its name list; read it next to the entry point.
   const entry = new URL(import.meta.resolve('@adguard/scriptlets'));
   const corelibs = JSON.parse(await readFile(new URL('./scriptlets.corelibs.json', entry), 'utf8')) as { scriptlets: { names: string[] }[] };
@@ -260,7 +263,23 @@ async function writeRunners(): Promise<number> {
     ...files.map((f) => writeFile(path.join(ROOT, 'public', f.file), f.code)),
     writeFile(path.join(dir, 'index.json'), JSON.stringify(index)),
   ]);
-  return files.length;
+  return index;
+}
+
+/**
+ * Site tweaks (`src/lists/tweaks.ts`) compiled with the parser of the user's
+ * filters. A tweak filter Velum cannot apply as written fails the build.
+ */
+async function writeTweaks(runners: Record<string, string>): Promise<number> {
+  const { data, problems } = compileTweaks({
+    checks: { isValidSelector, isSupportedProcedural },
+    scriptletNames: new Set(Object.keys(runners)),
+  });
+  if (problems.length) throw new Error(`Site tweaks have problems:\n  ${problems.join('\n  ')}`);
+  await rm(TWEAKS_DIR, { recursive: true, force: true });
+  await mkdir(TWEAKS_DIR, { recursive: true });
+  await writeFile(path.join(ROOT, 'public', TWEAKS_FILE), JSON.stringify(data));
+  return Object.keys(data).length;
 }
 
 /**
@@ -280,7 +299,7 @@ async function buildId(): Promise<string> {
     }
     return out;
   };
-  const dirs = [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR];
+  const dirs = [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, TWEAKS_DIR];
   const files = (await Promise.all(dirs.map(walk))).flat().sort();
   for (const f of files) {
     hash.update(path.relative(ROOT, f).split(path.sep).join('/'));
@@ -336,6 +355,7 @@ async function main() {
   }
   await writeRedirects();
   const runners = await writeRunners();
+  const tweaks = await writeTweaks(runners);
 
   // With --only, keep previously compiled lists that weren't rebuilt.
   const previous: CompiledList[] = only
@@ -353,7 +373,7 @@ async function main() {
   console.log(
     `Done: ${compiled.length}/${lists.length} lists, ${total.toLocaleString('en')} network rules` +
       ` (${defaults.toLocaleString('en')} enabled by default), ${shared.redirects.size} redirect resources in use,` +
-      ` ${runners} scriptlet runners. Build ${index.buildId}.`,
+      ` ${Object.keys(runners).length} scriptlet names, ${tweaks} filter tweaks. Build ${index.buildId}.`,
   );
   if (defaults > DEFAULT_RULE_BUDGET) {
     console.warn(`  ! default-enabled lists exceed the ${DEFAULT_RULE_BUDGET.toLocaleString('en')}-rule guaranteed quota`);

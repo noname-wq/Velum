@@ -14,6 +14,7 @@ import {
 import { injectEntityScriptlets, injectUpdatedScriptlets, injectUserScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { refreshUserFilters, startUserFilters, syncUserFilterRules } from '@/src/engine/user-filters';
 import { activeUserView } from '@/src/engine/user-filters-data';
+import { syncTweakScripts } from '@/src/engine/tweaks';
 import { isUserDataKey, USER_FILTERS_KEY } from '@/src/engine/user-filters-core';
 import { currentUpdate, scheduleUpdateChecks, startFilterUpdates, syncUpdateRules } from '@/src/engine/updates';
 import { UPDATE_KEY } from '@/src/engine/updates-data';
@@ -122,7 +123,11 @@ export default defineBackground(() => {
         ]);
         const enabled = engine?.enabled ?? [];
         const [scope, user] = await Promise.all([pageScopes(sites, settings), activeUserView()]);
-        await Promise.all([syncGenericCosmetics(enabled, scope.cosmetics, user), syncScriptlets(enabled, scope.scriptlets)]);
+        await Promise.all([
+          syncGenericCosmetics(enabled, scope.cosmetics, user),
+          syncScriptlets(enabled, scope.scriptlets),
+          syncTweakScripts(settings.tweaks, scope.scriptlets),
+        ]);
       })
       .catch((err) => console.error('[velum] content scripts', err));
     scriptsPending = job;
