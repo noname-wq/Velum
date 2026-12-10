@@ -102,14 +102,17 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
   `warning.html#<url>`), 1000..9999 = filter updates, 10000..29999 = the user's filters (My filters, then subscriptions), 100000+n = per-site
   exceptions; session rule id = tab id for “Fix this site” tests, and ids counting down from 2^31 - 1 for
-  “Continue anyway” on the warning page (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
+  “Continue anyway” on the warning page, and from 2_099_999_999 down for “Continue anyway” on the unwrap page
+  (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
   so the paused-site `allowAllRequests` rule turns them off. A DNR rule without `resourceTypes`
   skips `main_frame`; list every type when a rule must apply to pages too. User overrides use
   `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
 - Link unwrapping: each redirector pattern must require an http(s) destination, so a matched
   address can always be unwrapped (the unwrap page cannot fall through to the redirector: the rule
   would fire again). `unwrap.html` is web-accessible with `use_dynamic_url`; Chrome resolves
-  `runtime.getURL` in `regexSubstitution` to the per-session address.
+  `runtime.getURL` in `regexSubstitution` to the per-session address. Redirector filters match the whole address
+  (`pattern.*`): Firefox replaces the URL with the substitution, Chrome only the matched part. “Continue anyway”
+  is a session `allow` rule for that exact address in that tab (main frame only), removed when the tab closes.
 - Malicious-site warning: security lists stay static rulesets for subresources; the compiler also
   writes the hosts they block outright to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
   background builds `main_frame` redirect rules from the enabled ones. “Continue anyway” is a session

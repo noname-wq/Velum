@@ -162,6 +162,7 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 | `zap:add`, `zap:remove` | zapper (top frame only) → background | `zapper.ts` |
 | `fix:start`, `fix:answer`, `fix:keep`, `fix:cancel` | popup → background | `fix.ts` |
 | `threat:lookup`, `threat:proceed` | warning page → background | `threats.ts` |
+| `unwrap:proceed` | unwrap page → background | `privacy.ts` |
 | `updates:check` | dashboard → background | `updates.ts` (extension pages only) |
 | `userFilters:compile` | background → offscreen document | `entrypoints/offscreen/main.ts` |
 | `sync:enable`, `sync:disable`, `sync:now` | dashboard → background | `sync.ts` (extension pages only) |

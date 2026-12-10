@@ -6,11 +6,13 @@ import {
   GPC_RULE_ID,
   hasTrackingParam,
   isCleanLinksRule,
+  isUnwrapBypassRule,
   isUnwrapRule,
   privacyRules,
   TRACKING_PARAM_REGEXES,
   TRACKING_PARAMS,
   UNWRAP_RULE_BASE,
+  unwrapBypassRule,
 } from '../src/engine/privacy';
 import { AMP_REWRITES, REDIRECTORS, unwrapTarget } from '../src/engine/unwrap';
 import { USER_PRIORITY } from '../src/engine/dnr';
@@ -151,5 +153,31 @@ describe('link unwrapping', () => {
     });
     expect(rules[0]!.action.redirect?.regexSubstitution).toBe(`${PAGE}#\\0`);
     expect(rules.at(-1)!.action.redirect?.regexSubstitution).toBe('https://\\1');
+  });
+
+  it('matches the whole redirector address, so Firefox keeps all of it in the fragment', () => {
+    const url = 'https://www.youtube.com/redirect?event=video_description&q=https%3A%2F%2Fnews.example%2Fa&v=x';
+    const rules = privacyRules({ cleanLinks: false, unwrapLinks: true, gpc: false }, PAGE);
+    const yt = rules[REDIRECTORS.findIndex((r) => r.name === 'YouTube')]!;
+    const m = new RegExp(yt.condition.regexFilter!).exec(url);
+    expect(m?.[0]).toBe(url);
+    expect(unwrapTarget(m![0])).toBe('https://news.example/a');
+    for (const r of rules.slice(0, REDIRECTORS.length))
+      expect(() => new RE2(r.condition.regexFilter!, 'u', RE2_MAX_MEMORY)).not.toThrow();
+  });
+
+  it('lets one exact redirector address through in one tab', () => {
+    const url = 'https://www.youtube.com/redirect?event=x&q=https%3A&v=(1)';
+    const rule = unwrapBypassRule(2_099_999_999, 7, `${url}#frag`);
+    expect(isUnwrapBypassRule(rule.id)).toBe(true);
+    expect(isUnwrapBypassRule(2 ** 31 - 1)).toBe(false);
+    expect(isUnwrapBypassRule(7)).toBe(false);
+    expect(rule.action.type).toBe('allow');
+    expect(rule.priority).toBe(USER_PRIORITY - 1);
+    expect(rule.condition).toMatchObject({ tabIds: [7], resourceTypes: ['main_frame'] });
+    const re = new RegExp(rule.condition.regexFilter!);
+    expect(re.test(url)).toBe(true);
+    expect(re.test(`${url}&more=1`)).toBe(false);
+    expect(re.test(url.replace('(1)', 'x1)'))).toBe(false);
   });
 });

@@ -293,7 +293,8 @@
   </div>
 
   <div bind:this={scroller} class="relative max-h-[460px] min-h-[220px] overflow-auto bg-surface-2/50 font-mono text-[13px]">
-    <div class="flex min-w-full w-max" style:line-height="{LINE_HEIGHT}px">
+    <!-- At least as tall as the scroller, so the textarea (and its placeholder) fills the empty editor. -->
+    <div class="flex min-h-[220px] min-w-full w-max" style:line-height="{LINE_HEIGHT}px">
       <div class="sticky left-0 z-10 shrink-0 bg-surface-2 py-3 pr-3 pl-4 text-right text-subtle select-none tabular-nums" aria-hidden="true">
         {#each lines as _, i (i)}
           {@const p = problemsByLine.get(i + 1)}

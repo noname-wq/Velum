@@ -16,7 +16,8 @@
  * Session rules (cleared when the browser quits) hold the temporary
  * exceptions of a running “Fix this site” test, scoped to one tab with
  * `tabIds`; their id is the tab id. “Continue anyway” on the malicious-site
- * warning adds a session `allow` rule per tab, with ids from 2^31 - 1 down.
+ * warning adds a session `allow` rule per tab, with ids from 2^31 - 1 down; “Continue anyway” on the
+ * unwrap page adds one per tab from 2_099_999_999 down.
  */
 import { browser } from 'wxt/browser';
 import { emptyCounts, tally, type MatchCounts } from './categories';

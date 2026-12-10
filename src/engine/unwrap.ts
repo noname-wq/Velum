@@ -157,3 +157,15 @@ export function unwrapTarget(url: string): string | null {
 
 /** Path of the unwrap page in the extension. */
 export const UNWRAP_PAGE = '/unwrap.html';
+
+/** “Continue anyway” from the unwrap page: open this redirector address in the tab. */
+export interface UnwrapMessage {
+  type: 'unwrap:proceed';
+  url: string;
+}
+
+export const isUnwrapMessage = (m: unknown): m is UnwrapMessage =>
+  typeof m === 'object' &&
+  m !== null &&
+  (m as UnwrapMessage).type === 'unwrap:proceed' &&
+  typeof (m as UnwrapMessage).url === 'string';

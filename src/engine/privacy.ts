@@ -21,7 +21,7 @@
 import { browser } from 'wxt/browser';
 import { USER_PRIORITY } from './dnr';
 import { excludePatterns } from './cosmetic';
-import { AMP_REWRITES, REDIRECTORS, UNWRAP_PAGE } from './unwrap';
+import { AMP_REWRITES, isUnwrapMessage, REDIRECTORS, UNWRAP_PAGE } from './unwrap';
 
 export const GPC_RULE_ID = 4;
 /** Clean-links rules take ids `CLEAN_LINKS_RULE_BASE..CLEAN_LINKS_RULE_BASE + 19`. */
@@ -107,8 +107,10 @@ export function privacyRules(
         action: { type: 'redirect', redirect: { regexSubstitution } },
         condition: { regexFilter, isUrlFilterCaseSensitive: true, resourceTypes: ['main_frame'] },
       } as Browser.declarativeNetRequest.Rule);
-    // The redirector URL travels in the fragment, so it is never sent anywhere.
-    REDIRECTORS.forEach((r, i) => rewrite(UNWRAP_RULE_BASE + i, r.pattern, `${unwrapPage}#\\0`));
+    // The redirector URL travels in the fragment, so it is never sent anywhere. The filter
+    // matches the whole address: Chrome keeps the unmatched rest after the substitution,
+    // Firefox drops it, so `\\0` must already be all of it.
+    REDIRECTORS.forEach((r, i) => rewrite(UNWRAP_RULE_BASE + i, `${r.pattern}.*`, `${unwrapPage}#\\0`));
     AMP_REWRITES.forEach((a, i) => rewrite(UNWRAP_RULE_BASE + REDIRECTORS.length + i, a.pattern, 'https://\\1'));
   }
   if (opts.cleanLinks)
@@ -180,3 +182,97 @@ export async function syncGpcScript(enabled: boolean, pausedHosts: string[]): Pr
 export const isCleanLinksRule = (ruleId: number) =>
   ruleId >= CLEAN_LINKS_RULE_BASE && ruleId < CLEAN_LINKS_RULE_BASE + CLEAN_LINKS_RULE_MAX;
 export const isUnwrapRule = (ruleId: number) => ruleId >= UNWRAP_RULE_BASE && ruleId < UNWRAP_RULE_BASE + UNWRAP_RULE_MAX;
+
+/**
+ * Session rules for “Continue anyway” on the unwrap page (one per tab) take
+ * ids from `UNWRAP_BYPASS_RULE_MAX` down, below the malicious-site warning's
+ * range and far above tab ids (“Fix this site” tests).
+ */
+const UNWRAP_BYPASS_RULE_MAX = 2_099_999_999;
+const UNWRAP_BYPASS_RULE_MIN = 2_000_000_000;
+export const isUnwrapBypassRule = (ruleId: number) =>
+  ruleId >= UNWRAP_BYPASS_RULE_MIN && ruleId <= UNWRAP_BYPASS_RULE_MAX;
+
+/**
+ * The rule that lets one redirector address through in one tab: `allow` at
+ * the unwrap rules' priority (an `allow` wins a tie with a `redirect`), for
+ * that exact address and the top frame only.
+ */
+export function unwrapBypassRule(id: number, tabId: number, url: string): Browser.declarativeNetRequest.Rule {
+  return {
+    id,
+    priority: USER_PRIORITY - 1,
+    action: { type: 'allow' },
+    condition: {
+      regexFilter: `^${escapeRe(url.split('#')[0]!)}$`,
+      isUrlFilterCaseSensitive: true,
+      tabIds: [tabId],
+      resourceTypes: ['main_frame'],
+    },
+  } as Browser.declarativeNetRequest.Rule;
+}
+
+/** Whether a sender is the unwrap page (it may run at the per-session address). */
+function isUnwrapPage(url: string | undefined): boolean {
+  try {
+    const u = new URL(url ?? '');
+    return (u.protocol === 'chrome-extension:' || u.protocol === 'moz-extension:') && u.pathname === UNWRAP_PAGE;
+  } catch {
+    return false;
+  }
+}
+
+let unwrapBypassQueue: Promise<unknown> = Promise.resolve();
+const queueUnwrapBypass = <T>(job: () => Promise<T>): Promise<T> => {
+  const run = unwrapBypassQueue.then(job);
+  unwrapBypassQueue = run.catch(() => {});
+  return run;
+};
+
+async function unwrapBypassOf(tabId: number) {
+  const rules = await browser.declarativeNetRequest.getSessionRules();
+  return { rules, rule: rules.find((r) => isUnwrapBypassRule(r.id) && r.condition.tabIds?.includes(tabId)) };
+}
+
+/**
+ * Answers “Continue anyway” on the unwrap page: lets that tab open the
+ * redirector address once more without being unwrapped. Only addresses of a
+ * known redirector are accepted, so the rule cannot lift anything else.
+ */
+export function startUnwrapBypass(): void {
+  browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {
+    if (!isUnwrapMessage(msg)) return;
+    const tabId = sender.tab?.id;
+    const bare = msg.url.split('#')[0]!;
+    if (
+      tabId === undefined ||
+      sender.frameId !== 0 ||
+      sender.id !== browser.runtime.id ||
+      !isUnwrapPage(sender.url) ||
+      !REDIRECTORS.some((r) => new RegExp(r.pattern).test(bare))
+    ) {
+      sendResponse(false);
+      return;
+    }
+    void queueUnwrapBypass(async () => {
+      const { rules, rule } = await unwrapBypassOf(tabId);
+      const used = new Set(rules.map((r) => r.id));
+      let id = rule?.id ?? UNWRAP_BYPASS_RULE_MAX;
+      while (!rule && used.has(id)) id--;
+      if (id < UNWRAP_BYPASS_RULE_MIN) return false;
+      await browser.declarativeNetRequest.updateSessionRules({
+        removeRuleIds: [id],
+        addRules: [unwrapBypassRule(id, tabId, msg.url)],
+      });
+      return true;
+    }).then(sendResponse, () => sendResponse(false));
+    return true;
+  });
+
+  browser.tabs.onRemoved.addListener((tabId) => {
+    void queueUnwrapBypass(async () => {
+      const { rule } = await unwrapBypassOf(tabId);
+      if (rule) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [rule.id] });
+    }).catch(() => {});
+  });
+}

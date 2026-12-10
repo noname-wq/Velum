@@ -7,7 +7,7 @@ import { browser } from 'wxt/browser';
 import { isExtension } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
 import { LOCKDOWN_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE, STRICT_RULE_ID } from './dnr';
-import { GPC_RULE_ID, isCleanLinksRule, isUnwrapRule } from './privacy';
+import { GPC_RULE_ID, isCleanLinksRule, isUnwrapBypassRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
 import { categorize, type Category } from './categories';
 import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
@@ -127,7 +127,9 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
   if (rule.rulesetId === '_session')
     return isThreatBypassRule(rule.ruleId)
       ? { list: 'You chose to open this dangerous site', category: 'security' }
-      : { list: '“Fix this site” test', category: 'velum' };
+      : isUnwrapBypassRule(rule.ruleId)
+        ? { list: 'You chose to open this redirect', category: 'velum' }
+        : { list: '“Fix this site” test', category: 'velum' };
   if (rule.rulesetId === '_dynamic') {
     const list =
       rule.ruleId === PAUSED_SITES_RULE_ID

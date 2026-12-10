@@ -22,7 +22,7 @@ import { startFixFlow } from '@/src/engine/fix';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
-import { syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
+import { startUnwrapBypass, syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
 import { syncLeakSettings } from '@/src/engine/leaks';
 import { startThreatWarnings, syncThreatRules } from '@/src/engine/threats';
 import { CONSENT_RULESETS } from '@/src/lists/catalog';
@@ -168,6 +168,7 @@ export default defineBackground(() => {
 
   // ── Malicious-site warning (“Continue anyway” from the warning page) ──────
   startThreatWarnings();
+  startUnwrapBypass();
 
   // ── Element zapper (the user's own hiding rules, per site) ────────────────
   startZapper();
