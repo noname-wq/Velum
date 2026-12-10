@@ -237,7 +237,13 @@ no explanation of *why* something was blocked, and dated UX.
   than broken, and known issues are kept in a reviewed baseline, so only new breakage fails the run.
   The report shows every load side by side with screenshots. Runs on demand, locally or as a manual
   CI workflow, never in the regular test run
-- Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons
+- **Store listings:** Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons (desktop and
+  Android). Prepared: the English listing, single-purpose statement, permission
+  justifications and data disclosures, screenshots and promo tiles generated from the design preview
+  (`npm run store:images`), notes for Firefox reviewers, and a reproducible Firefox
+  build (the sources zip carries the release's list downloads and rebuilds the package file for
+  file, offline). A manual workflow submits a release's packages to all three stores. Remaining:
+  the developer accounts and the first submission in each store (`store/README.md`)
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

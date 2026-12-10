@@ -35,8 +35,21 @@ export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
   srcDir: '.',
   ...(process.env.VELUM_OUT_DIR ? { outDir: process.env.VELUM_OUT_DIR } : {}),
-  // The sources zip for Firefox Add-ons review: WXT does not read .gitignore, so leave out test reports.
-  zip: { excludeSources: ['breakage-report/**', 'test-results/**', 'playwright-report/**'] },
+  // The sources zip for Firefox Add-ons review (`store/firefox-review-notes.md`). It carries the
+  // downloaded filter lists (`.cache/lists`), so reviewers compile the very same lists offline,
+  // and not what they compile to. WXT does not read .gitignore, so leave out test reports too.
+  zip: {
+    includeSources: ['**/*', '.cache/lists/**'],
+    excludeSources: [
+      'breakage-report/**',
+      'test-results/**',
+      'playwright-report/**',
+      'public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,tweaks}/**',
+      'src/lists/generated/**',
+      'docs/screenshots/**',
+      'store/images/**',
+    ],
+  },
   hooks: {
     // Cookie auto-reject rules (DuckDuckGo Autoconsent, MPL-2.0) ship with the
     // extension and are read by the background; nothing is fetched at runtime.

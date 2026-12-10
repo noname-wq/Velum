@@ -1,0 +1,86 @@
+# Submits the packages of a release to the extension stores. Manual only: run it
+# from the Actions tab after the release workflow has published the tag. It
+# uploads the release's own zips (never rebuilds them), so every store gets the
+# files whose build id the filter updates are keyed to.
+#
+# Store credentials are repository secrets; `store/README.md` explains how to get
+# them. A store whose secrets are missing is skipped. Start with "dry run", which
+# only checks that the credentials work.
+name: Publish to stores
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish (for example v0.9.0)
+        required: true
+      stores:
+        description: Stores to submit to
+        type: choice
+        default: all
+        options: [all, chrome, edge, firefox]
+      dry_run:
+        description: Dry run (check the credentials, upload nothing)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Download the release packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.tag }}" --pattern '*.zip' --dir release
+      - name: Notes to Firefox reviewers
+        run: |
+          jq -n --rawfile notes store/firefox-review-notes.md \
+            '{ version: { approval_notes: $notes, license: "GPL-3.0-or-later" } }' > release/amo-metadata.json
+      - name: Submit
+        env:
+          STORES: ${{ inputs.stores }}
+          CHECK_ONLY: ${{ inputs.dry_run }}
+          CHROME_EXTENSION_ID: ${{ secrets.CHROME_EXTENSION_ID }}
+          CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+          CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+          CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+          CHROME_API_VERSION: v2
+          EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+          FIREFOX_EXTENSION_ID: velum@velum.dev
+          FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+          FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+          FIREFOX_COMPATIBILITY: firefox,android
+        run: |
+          set -euo pipefail
+          want() { [ "$STORES" = all ] || [ "$STORES" = "$1" ]; }
+          args=()
+          if want chrome && [ -n "$CHROME_EXTENSION_ID" ]; then
+            args+=(--chrome-zip "$(ls release/*-chrome.zip)")
+          fi
+          if want edge && [ -n "$EDGE_PRODUCT_ID" ]; then
+            args+=(--edge-zip "$(ls release/*-chrome.zip)")
+          fi
+          if want firefox && [ -n "$FIREFOX_JWT_ISSUER" ]; then
+            args+=(--firefox-zip "$(ls release/*-firefox.zip)" \
+              --firefox-sources-zip "$(ls release/*-sources.zip)" \
+              --firefox-amo-metadata-file release/amo-metadata.json)
+          fi
+          if [ ${#args[@]} -eq 0 ]; then
+            echo "::error::No store selected has its secrets set (see store/README.md)."
+            exit 1
+          fi
+          if [ "$CHECK_ONLY" = true ]; then args+=(--dry-run); fi
+          npx wxt submit "${args[@]}"

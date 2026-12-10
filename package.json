@@ -2,7 +2,7 @@
   "name": "velum",
   "description": "Velum — a modern, privacy-first content blocker",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.9.0",
   "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
@@ -21,7 +21,9 @@
     "test:e2e": "playwright test",
     "test:e2e:firefox": "node tests/e2e-firefox/run.mjs",
     "test:breakage": "tsx tests/breakage/run.ts",
-    "screenshots": "tsx scripts/screenshots.ts"
+    "screenshots": "tsx scripts/screenshots.ts",
+    "build:firefox:offline": "tsx scripts/build-lists.ts --offline && wxt build -b firefox",
+    "store:images": "tsx scripts/store-images.ts"
   },
   "devDependencies": {
     "@adguard/dnr-converter": "^2.1.1",

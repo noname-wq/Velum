@@ -95,10 +95,11 @@ export function loadRunnerIndex(): Promise<Record<string, string>> {
 }
 
 /**
- * Registration ids embed the build time, so scripts registered by a previous
- * version of the extension (whose files and hosts may differ) are replaced.
+ * Registration ids embed the version and the build id (a hash of the generated
+ * files), so scripts registered by a previous version of the extension (whose
+ * files and hosts may differ) are replaced.
  */
-const idPrefix = () => `${ID_PREFIX}${COMPILED.builtAt}:`;
+const idPrefix = () => `${ID_PREFIX}${browser.runtime.getManifest().version}-${COMPILED.buildId ?? COMPILED.builtAt}:`;
 
 const isSubdomainOf = (host: string, parent: string) => host === parent || host.endsWith(`.${parent}`);
 

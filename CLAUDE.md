@@ -30,6 +30,9 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run test:breakage` — breakage regression suite on live sites (`tests/breakage/`; network, build first, `--strict`,
   `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
+- `npm run store:images` — store screenshots and promo tiles in `store/images/` (build first; listings are English only)
+- `npm run build:firefox:offline` — Firefox build from `.cache/lists` only; the sources zip rebuilds the
+  package file for file this way (keep the build reproducible: no run times or absolute paths in generated files)
 
 ## Layout
 Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder notes: `src/engine/CLAUDE.md`.
@@ -81,6 +84,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   locks and read-time merge; `managed.ts` reads `storage.managed`; schema in `public/managed-schema.json`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
   `sync.ts` (background)
+- `store/` — store submissions: listing text (English only), permission and privacy answers, Firefox review notes,
+  generated images; `.github/workflows/publish.yml` submits a release's packages
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, redirect resources), `lib/` (split, optimise, scriptlets,
   redirects, firefox, update-diff), `screenshots.ts`

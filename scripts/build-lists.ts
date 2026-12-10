@@ -76,8 +76,24 @@ async function useNodeRegexValidator() {
 }
 
 // ── Download with cache ─────────────────────────────────────────────────────
+const cacheFile = (url: string) =>
+  path.join(CACHE_DIR, `${createHash('sha1').update(url).digest('hex').slice(0, 16)}.txt`);
+
+/**
+ * When each cached list was downloaded, kept beside the cache rather than read
+ * from file times: a sources zip (Firefox Add-ons review) does not keep those
+ * exactly, and the times end up in the compiled index.
+ */
+const FETCHED_FILE = path.join(CACHE_DIR, 'fetched.json');
+let fetchedTimes: Promise<Record<string, number>> | undefined;
+const loadFetchedTimes = () =>
+  (fetchedTimes ??= readFile(FETCHED_FILE, 'utf8')
+    .then((t) => JSON.parse(t) as Record<string, number>)
+    .catch((): Record<string, number> => ({})));
+let fetchedSaved = Promise.resolve();
+
 async function fetchText(url: string): Promise<string> {
-  const file = path.join(CACHE_DIR, `${createHash('sha1').update(url).digest('hex').slice(0, 16)}.txt`);
+  const file = cacheFile(url);
   const cached = await stat(file).catch(() => null);
   const fresh = cached && Date.now() - cached.mtimeMs < CACHE_TTL_MS;
   if (cached && (offline || (fresh && !refresh))) return readFile(file, 'utf8');
@@ -88,6 +104,10 @@ async function fetchText(url: string): Promise<string> {
     const text = await res.text();
     await mkdir(CACHE_DIR, { recursive: true });
     await writeFile(file, text);
+    const times = await loadFetchedTimes();
+    times[url] = Date.now();
+    // Includes may download in parallel: write one copy at a time.
+    await (fetchedSaved = fetchedSaved.then(() => writeFile(FETCHED_FILE, `${JSON.stringify(times, null, 2)}\n`)));
     return text;
   } catch (err) {
     if (cached) {
@@ -99,8 +119,7 @@ async function fetchText(url: string): Promise<string> {
 }
 
 async function fetchedAt(url: string): Promise<number> {
-  const file = path.join(CACHE_DIR, `${createHash('sha1').update(url).digest('hex').slice(0, 16)}.txt`);
-  return (await stat(file)).mtimeMs;
+  return (await loadFetchedTimes())[url] ?? (await stat(cacheFile(url))).mtimeMs;
 }
 
 /** Downloads a list, applies `!#if` blocks and inlines `!#include`s. */
@@ -367,7 +386,10 @@ async function main() {
     : [];
   const merged = [...previous.filter((p) => !compiled.some((c) => c.id === p.id)), ...compiled];
   merged.sort((a, b) => CATALOG.findIndex((l) => l.id === a.id) - CATALOG.findIndex((l) => l.id === b.id));
-  const index: CompiledIndex = { builtAt: Date.now(), buildId: await buildId(), lists: merged };
+  // The newest download, not the time of this run: compiling the same downloads
+  // again gives the same files (reproducible builds for Firefox Add-ons review).
+  const builtAt = Math.max(0, ...merged.map((l) => l.fetchedAt));
+  const index: CompiledIndex = { builtAt, buildId: await buildId(), lists: merged };
   await writeFile(INDEX_FILE, `${JSON.stringify(index, null, 2)}\n`);
 
   const total = compiled.reduce((n, l) => n + l.networkRules, 0);

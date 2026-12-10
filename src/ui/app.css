@@ -1,4 +1,9 @@
-@import 'tailwindcss';
+/* Classes come from Velum's own code only, never from what git happens to ignore (the
+   downloaded filter lists are full of class names): the same sources give the same stylesheet
+   in a checkout and in the sources zip for Firefox Add-ons review. */
+@import 'tailwindcss' source(none);
+@source '../../entrypoints';
+@source '..';
 @import './tokens.css';
 
 /* Firefox for Android: pages set `<html data-mobile>` (`markMobile` in `src/platform/ext.ts`). */

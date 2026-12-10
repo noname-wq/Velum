@@ -18,6 +18,11 @@ src/lists/tweaks.ts ──┘
   network, cosmetic and scriptlet filters (`scripts/lib/split.ts`), converts network filters to DNR with
   `@adguard/dnr-converter`, merges host rules (`scripts/lib/optimize.ts`), and writes the generated files.
   The build id is a hash of every generated file; filter updates are keyed by it.
+- **Reproducible:** the same downloads compile to the same files. Downloads are cached in `.cache/lists`
+  with their fetch times in `fetched.json`; `builtAt` is the newest fetch time, not the time of the run.
+  Tailwind reads only `entrypoints/` and `src/` (`source(none)` in `src/ui/app.css`). The Firefox sources
+  zip carries `.cache/lists`, so `npm run build:firefox:offline` in it rebuilds the package file for file
+  (`store/firefox-review-notes.md`). Scriptlet registration ids embed the version and the build id.
 - **Runtime** never parses list text from the catalogue. It reads the generated JSON, CSS and JS through
   `fetch(runtime.getURL(...))` and caches them per module. `COMPILED` (`src/lists/compiled.ts`) is the
   index of what this build contains.

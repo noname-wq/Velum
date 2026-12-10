@@ -164,7 +164,7 @@ Lists are maintained by their respective authors and remain under their own lice
 
 ## Installation
 
-Velum is in **alpha** and not yet published to extension stores.
+Velum is not yet published to extension stores; the submissions are prepared in [`store/`](store/README.md).
 
 1. Build it (see [Development](#development)).
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select
@@ -271,6 +271,8 @@ The suite needs the network and live sites, so it is not part of `npm test` or `
 | `npm run lists` | Download (cached for 24 h) and compile filter lists |
 | `npm run lists:refresh` | Same, ignoring the download cache |
 | `npm run screenshots` | Regenerate the images in `docs/screenshots` |
+| `npm run store:images` | Regenerate the store screenshots and promo tiles in `store/images` (build first) |
+| `npm run build:firefox:offline` | Firefox build from the cached list downloads only (how Firefox Add-ons reviewers rebuild the package) |
 | `npm run test:breakage -- --strict` | Breakage regression suite on live sites, Balanced and Strict (see above) |
 | `npm run dev:firefox` · `build:firefox` | Firefox variants |
 | `npm run zip` | Store-ready archive |
@@ -284,6 +286,12 @@ compiles the lists once and publishes the Chrome and Firefox packages together w
 then publishes the signed update for the latest release to GitHub Pages every day. It needs
 **Settings → Pages → Source: GitHub Actions** and the private key from `keygen` as the repository
 secret `VELUM_UPDATE_KEY`; the matching public key is `keys/filter-updates.pub`.
+
+**Store submissions.** The English listing, permission and privacy answers,
+images and the notes for Firefox Add-ons reviewers are in [`store/`](store/README.md). After a
+release, the manual *Publish to stores* workflow (`.github/workflows/publish.yml`) submits its
+packages to the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons with the store keys
+kept as repository secrets.
 
 **Design preview.** Serve `.output/chrome-mv3` with any static server and open `popup.html` or
 `dashboard.html`. Outside the extension the UI switches to demo data and `localStorage`.
