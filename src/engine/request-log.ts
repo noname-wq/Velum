@@ -10,6 +10,7 @@
  * never written to disk, cleared when the tab closes or the browser quits.
  */
 import { browser } from 'wxt/browser';
+import { net } from './net';
 import { toResourceType, type Rule } from './dnr-match';
 import {
   attribute,
@@ -59,8 +60,8 @@ function loadRuleset(rulesetId: string): Promise<Map<number, Rule>> {
 function loadDynamic(): Promise<Map<number, Rule>> {
   if (!dynamicRules || Date.now() - dynamicRules.at > 5000) {
     const rules = Promise.all([
-      browser.declarativeNetRequest.getDynamicRules(),
-      browser.declarativeNetRequest.getSessionRules(),
+      net().getDynamicRules(),
+      net().getSessionRules(),
     ])
       .then(([d, s]) => new Map([...d, ...s].map((r) => [r.id, r as unknown as Rule])))
       .catch(() => new Map<number, Rule>());
@@ -83,7 +84,7 @@ async function resolveRules(matches: RuleMatch[]): Promise<(m: RuleMatch) => Rul
 async function matchedRules(tabId: number, since: number): Promise<RuleMatch[]> {
   try {
     const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
-      browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
+      net().getMatchedRules({ tabId, minTimeStamp: since }),
       updateRuleOrigins(),
       userRuleOrigins(),
     ]);

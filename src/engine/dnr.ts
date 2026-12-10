@@ -1,5 +1,7 @@
 /**
- * Chromium backend: declarativeNetRequest.
+ * Network rules in declarativeNetRequest form, applied through `net()`: the
+ * browser's DNR on Chromium, the blocking `webRequest` engine on Firefox
+ * (`webrequest.ts`), which keeps these ids and priorities.
  *
  * Dynamic rule id space (Chromium allows 30k dynamic rules):
  *   1              — allowAllRequests for sites where the user paused protection
@@ -20,6 +22,7 @@
  * unwrap page adds one per tab from 2_099_999_999 down.
  */
 import { browser } from 'wxt/browser';
+import { net } from './net';
 import { emptyCounts, tally, type MatchCounts } from './categories';
 import type { HostScope } from '../storage/settings';
 import { isUpdateRule } from './updates-core';
@@ -68,14 +71,14 @@ export function levelRules(scopes: LevelScopes): Browser.declarativeNetRequest.R
 }
 
 export async function syncLevels(scopes: LevelScopes): Promise<void> {
-  await browser.declarativeNetRequest.updateDynamicRules({
+  await net().updateDynamicRules({
     removeRuleIds: [STRICT_RULE_ID, LOCKDOWN_RULE_ID],
     addRules: levelRules(scopes),
   });
 }
 
 export async function syncPausedSites(hosts: string[]): Promise<void> {
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   await dnr.updateDynamicRules({
     removeRuleIds: [PAUSED_SITES_RULE_ID],
     addRules: hosts.length
@@ -108,7 +111,7 @@ export function siteExceptionRules(allow: SiteAllowances): Browser.declarativeNe
 }
 
 export async function syncSiteExceptions(allow: SiteAllowances): Promise<void> {
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   const current = (await dnr.getDynamicRules()).filter((r) => r.id >= SITE_EXCEPTION_RULE_BASE);
   const next = siteExceptionRules(allow);
   const same = JSON.stringify(current.map(({ id, condition }) => [id, condition.requestDomains, condition.initiatorDomains])) ===
@@ -139,7 +142,7 @@ export async function setTestRules(tabId: number, test: { all: boolean; hosts: s
             condition: { tabIds: [tabId], requestDomains: test.hosts },
           }
         : null;
-  await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [tabId], addRules: rule ? [rule] : [] });
+  await net().updateSessionRules({ removeRuleIds: [tabId], addRules: rule ? [rule] : [] });
 }
 
 export const isLevelRule = (rulesetId: string, ruleId: number) =>
@@ -149,7 +152,7 @@ export const isLevelRule = (rulesetId: string, ruleId: number) =>
 export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {
   try {
     const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
-      browser.declarativeNetRequest.getMatchedRules({ tabId, minTimeStamp: since }),
+      net().getMatchedRules({ tabId, minTimeStamp: since }),
       updateRuleOrigins(),
       browser.storage.local.get(USER_RULES_KEY).then((r) => (r[USER_RULES_KEY] ?? {}) as Record<number, [string, string]>),
     ]);
@@ -172,7 +175,7 @@ export async function countMatched(tabId: number, since: number): Promise<MatchC
 }
 
 export async function enableBadgeCount(enabled: boolean): Promise<void> {
-  await browser.declarativeNetRequest.setExtensionActionOptions({
+  await net().setExtensionActionOptions({
     displayActionCountAsBadgeText: enabled,
   });
 }

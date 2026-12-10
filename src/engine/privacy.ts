@@ -19,6 +19,7 @@
  *   `navigator.globalPrivacyControl` (https://w3c.github.io/gpc/).
  */
 import { browser } from 'wxt/browser';
+import { net } from './net';
 import { USER_PRIORITY } from './dnr';
 import { excludePatterns } from './cosmetic';
 import { AMP_REWRITES, isUnwrapMessage, REDIRECTORS, UNWRAP_PAGE } from './unwrap';
@@ -108,8 +109,8 @@ export function privacyRules(
         condition: { regexFilter, isUrlFilterCaseSensitive: true, resourceTypes: ['main_frame'] },
       } as Browser.declarativeNetRequest.Rule);
     // The redirector URL travels in the fragment, so it is never sent anywhere. The filter
-    // matches the whole address: Chrome keeps the unmatched rest after the substitution,
-    // Firefox drops it, so `\\0` must already be all of it.
+    // matches the whole address: Chrome (and Velum's Firefox engine) keep the unmatched rest
+    // after the substitution, Firefox's own DNR drops it, so `\\0` must already be all of it.
     REDIRECTORS.forEach((r, i) => rewrite(UNWRAP_RULE_BASE + i, `${r.pattern}.*`, `${unwrapPage}#\\0`));
     AMP_REWRITES.forEach((a, i) => rewrite(UNWRAP_RULE_BASE + REDIRECTORS.length + i, a.pattern, 'https://\\1'));
   }
@@ -149,7 +150,7 @@ const PRIVACY_RULE_IDS = [
 ];
 
 export async function syncPrivacyRules(opts: PrivacyOptions): Promise<void> {
-  await browser.declarativeNetRequest.updateDynamicRules({
+  await net().updateDynamicRules({
     removeRuleIds: PRIVACY_RULE_IDS,
     addRules: privacyRules(opts),
   });
@@ -230,7 +231,7 @@ const queueUnwrapBypass = <T>(job: () => Promise<T>): Promise<T> => {
 };
 
 async function unwrapBypassOf(tabId: number) {
-  const rules = await browser.declarativeNetRequest.getSessionRules();
+  const rules = await net().getSessionRules();
   return { rules, rule: rules.find((r) => isUnwrapBypassRule(r.id) && r.condition.tabIds?.includes(tabId)) };
 }
 
@@ -260,7 +261,7 @@ export function startUnwrapBypass(): void {
       let id = rule?.id ?? UNWRAP_BYPASS_RULE_MAX;
       while (!rule && used.has(id)) id--;
       if (id < UNWRAP_BYPASS_RULE_MIN) return false;
-      await browser.declarativeNetRequest.updateSessionRules({
+      await net().updateSessionRules({
         removeRuleIds: [id],
         addRules: [unwrapBypassRule(id, tabId, msg.url)],
       });
@@ -272,7 +273,7 @@ export function startUnwrapBypass(): void {
   browser.tabs.onRemoved.addListener((tabId) => {
     void queueUnwrapBypass(async () => {
       const { rule } = await unwrapBypassOf(tabId);
-      if (rule) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [rule.id] });
+      if (rule) await net().updateSessionRules({ removeRuleIds: [rule.id] });
     }).catch(() => {});
   });
 }

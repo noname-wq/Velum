@@ -812,6 +812,12 @@
   "lists_budget_left": {
     "message": "Rule budget left"
   },
+  "lists_budget_unlimited": {
+    "message": "No limit"
+  },
+  "lists_budget_unlimited_hint": {
+    "message": "Firefox applies Velum’s rules itself, so every list you turn on is used."
+  },
   "lists_scriptlet_sites_hint": {
     "message": "Sites where scriptlets neutralise ad, anti-adblock or tracking code inside the page"
   },

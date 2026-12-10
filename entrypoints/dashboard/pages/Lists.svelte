@@ -104,9 +104,11 @@
     <div class="text-[12px] font-medium text-muted">{t('lists_active_rules')}</div>
     <div class="mt-1 text-[22px] font-semibold tabular-nums">{fmt(activeRules)}</div>
   </div>
-  <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
+  <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset" title={engine?.unlimited ? t('lists_budget_unlimited_hint') : undefined}>
     <div class="text-[12px] font-medium text-muted">{t('lists_budget_left')}</div>
-    <div class="mt-1 text-[22px] font-semibold tabular-nums">{engine?.availableRules != null ? fmt(engine.availableRules) : '—'}</div>
+    <div class="mt-1 text-[22px] font-semibold tabular-nums">
+      {engine?.unlimited ? t('lists_budget_unlimited') : engine?.availableRules != null ? fmt(engine.availableRules) : '—'}
+    </div>
   </div>
   <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset" title={t('lists_scriptlet_sites_hint')}>
     <div class="text-[12px] font-medium text-muted">{t('lists_scriptlet_sites')}</div>

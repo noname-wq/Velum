@@ -1,8 +1,9 @@
 /**
- * Keeps enabled DNR static rulesets in line with the user's filter-list
- * choices, within Chrome's static-rule budget.
+ * Keeps enabled static rulesets in line with the user's filter-list choices,
+ * within Chrome's static-rule budget. Firefox's `webRequest` engine has no
+ * budget (`net.ts`): every list the user picks is on.
  */
-import { browser } from 'wxt/browser';
+import { net, USES_WEBREQUEST } from './net';
 import { COMPILED, type CompiledList } from '../lists/compiled';
 import { CATALOG } from '../lists/catalog';
 import { getListOverrides, isEnabled } from '../lists/state';
@@ -15,8 +16,10 @@ export interface EngineStatus {
   enabled: string[];
   /** Lists the user enabled that did not fit the browser's rule budget. */
   overBudget: string[];
-  /** Static rules still available to the extension after syncing. */
+  /** Static rules still available to the extension after syncing (null when unknown or unlimited). */
   availableRules: number | null;
+  /** The engine has no static-rule budget (Firefox). */
+  unlimited?: boolean;
   error: string | null;
   syncedAt: number;
 }
@@ -51,7 +54,7 @@ export function planRulesets(
 }
 
 export async function syncRulesets(): Promise<EngineStatus> {
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   const status: EngineStatus = {
     enabled: [],
     overBudget: [],
@@ -77,7 +80,8 @@ export async function syncRulesets(): Promise<EngineStatus> {
     }
     status.enabled = await dnr.getEnabledRulesets();
     status.overBudget = plan.overBudget;
-    status.availableRules = await dnr.getAvailableStaticRuleCount();
+    if (USES_WEBREQUEST) status.unlimited = true;
+    else status.availableRules = await dnr.getAvailableStaticRuleCount();
   } catch (err) {
     status.error = err instanceof Error ? err.message : String(err);
   }

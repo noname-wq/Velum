@@ -14,6 +14,7 @@
  *   opens.
  */
 import { browser } from 'wxt/browser';
+import { net } from './net';
 import {
   isUserRule,
   planUserRules,
@@ -41,7 +42,7 @@ const regexVerdicts = new Map<string, Promise<boolean>>();
 
 /** Whether the browser can run a regular-expression filter (cached per expression). */
 function regexSupported(regex: string, caseSensitive: boolean): Promise<boolean> {
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   if (typeof dnr.isRegexSupported !== 'function') return Promise.resolve(true);
   const key = `${caseSensitive ? 1 : 0}${regex}`;
   let p = regexVerdicts.get(key);
@@ -94,7 +95,7 @@ const sameRules = (a: Browser.declarativeNetRequest.Rule[], b: Browser.declarati
   a.length === b.length && JSON.stringify([...a].sort((x, y) => x.id - y.id)) === JSON.stringify([...b].sort((x, y) => x.id - y.id));
 
 async function applyRules(rules: Browser.declarativeNetRequest.Rule[]): Promise<void> {
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   const current = (await dnr.getDynamicRules()).filter((r) => r.id >= USER_RULE_BASE && r.id < USER_RULE_END);
   if (sameRules(current, rules)) return;
   await dnr.updateDynamicRules({ removeRuleIds: current.map((r) => r.id), addRules: rules });

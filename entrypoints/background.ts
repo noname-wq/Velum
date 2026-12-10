@@ -19,6 +19,9 @@ import { isUserDataKey, USER_FILTERS_KEY } from '@/src/engine/user-filters-core'
 import { currentUpdate, scheduleUpdateChecks, startFilterUpdates, syncUpdateRules } from '@/src/engine/updates';
 import { UPDATE_KEY } from '@/src/engine/updates-data';
 import { startRequestLog } from '@/src/engine/request-log';
+import { USES_WEBREQUEST } from '@/src/engine/net';
+import { countPage, isPageCountsMessage } from '@/src/engine/page-stats';
+import { startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
@@ -75,6 +78,10 @@ const siteAllowances = (sites: Record<string, SiteSettings>) =>
   Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.allow?.length ? [[host, s.allow]] : [])));
 
 export default defineBackground(() => {
+  // Firefox: Velum's own blocking `webRequest` engine applies the network rules.
+  // Its listeners go first, so requests at browser start wait for the rules.
+  if (USES_WEBREQUEST) startWebRequestEngine();
+
   // ── Serialised jobs ───────────────────────────────────────────────────────
   // Engine syncs and stats updates are read-modify-write; run them one at a time.
   let queue: Promise<void> = Promise.resolve();
@@ -103,7 +110,10 @@ export default defineBackground(() => {
       syncInsights(settings.privacyReport),
       syncLeakSettings({ blockPings: settings.blockPings, webrtcProxyOnly: settings.webrtcProxyOnly }),
       enableBadgeCount(settings.showBadgeCount),
-      browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
+      // Firefox's MV2 build has `browserAction` instead of `action`.
+      (browser.action ?? (browser as unknown as { browserAction: typeof browser.action }).browserAction).setBadgeBackgroundColor({
+        color: '#5b45d6',
+      }),
     ]);
   }
 
@@ -293,4 +303,14 @@ export default defineBackground(() => {
   browser.tabs.onRemoved.addListener((tabId) => {
     void browser.storage.session.remove(navKey(tabId));
   });
+
+  // Firefox: the popup's counters come from the webRequest engine, which lives here.
+  if (USES_WEBREQUEST) {
+    browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {
+      if (!isPageCountsMessage(msg)) return;
+      if (sender.id !== browser.runtime.id || !sender.url?.startsWith(browser.runtime.getURL('/'))) return;
+      void countPage(msg.tabId).then(sendResponse, () => sendResponse(null));
+      return true;
+    });
+  }
 });

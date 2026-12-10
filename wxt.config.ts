@@ -45,7 +45,7 @@ export default defineConfig({
         { absoluteSrc: path.join(path.dirname(rules), '../LICENSE'), relativeDest: 'autoconsent/LICENSE.txt' },
       );
     },
-    // Firefox rejects rules that use Chromium-only features; adapt the copies in its build.
+    // Firefox's webRequest engine knows no Chromium-only resource types; adapt the copies in its build.
     'build:done': (wxt) => {
       if (wxt.config.browser !== 'firefox') return;
       const dir = path.join(wxt.config.outDir, 'rulesets');
@@ -77,10 +77,10 @@ export default defineConfig({
       'tabs',
       'scripting',
       'webNavigation',
-      // Observe-only (no blocking): feeds the per-tab request log.
+      // Chromium: observe-only, feeds the per-tab request log. Firefox: also
+      // Velum's network engine (blocking `webRequest`, `src/engine/webrequest.ts`).
       'webRequest',
-      'declarativeNetRequest',
-      'declarativeNetRequestFeedback',
+      ...(browser === 'firefox' ? ['webRequestBlocking'] : ['declarativeNetRequest', 'declarativeNetRequestFeedback']),
       // Leak hardening: hyperlink auditing and the WebRTC IP handling policy (`src/engine/leaks.ts`).
       'privacy',
       // The daily check for signed filter updates (`src/engine/updates.ts`).
@@ -92,7 +92,8 @@ export default defineConfig({
     host_permissions: ['<all_urls>'],
     options_ui: { page: 'dashboard.html', open_in_tab: true },
     action: { default_title: 'Velum' },
-    declarative_net_request: { rule_resources: ruleResources() },
+    // Firefox reads the same rulesets from `rulesets/*.json` in its webRequest engine.
+    ...(browser === 'firefox' ? {} : { declarative_net_request: { rule_resources: ruleResources() } }),
     // `$redirect` targets (copied by `npm run lists`). A dynamic URL keeps
     // pages from probing for the extension through these files.
     web_accessible_resources: [

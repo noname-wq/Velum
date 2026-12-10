@@ -884,6 +884,12 @@
   "lists_budget_left": {
     "message": "Залишок ліміту правил"
   },
+  "lists_budget_unlimited": {
+    "message": "Без обмежень"
+  },
+  "lists_budget_unlimited_hint": {
+    "message": "Firefox застосовує правила Velum напряму, тож працюють усі списки, які ви ввімкнете."
+  },
   "lists_scriptlet_sites_hint": {
     "message": "Сайти, де скриптлети знешкоджують рекламний, антиблокувальний чи стежувальний код на сторінці"
   },

@@ -12,6 +12,7 @@
  *   session.
  */
 import { browser } from 'wxt/browser';
+import { net } from './net';
 import { USER_PRIORITY } from './dnr';
 import { ALL_RESOURCE_TYPES } from './privacy';
 import { ENGINE_KEY, type EngineStatus } from './rulesets';
@@ -112,7 +113,7 @@ async function enabledThreatHosts(enabled: readonly string[], update: UpdatePayl
 export async function syncThreatRules(enabled: readonly string[], update: UpdatePayload | null): Promise<void> {
   const hosts = [...new Set([...(await enabledThreatHosts(enabled, update)).values()].flat())].sort();
   const next = threatRules(hosts);
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   const current = (await dnr.getDynamicRules()).filter((r) => isThreatRule(r.id));
   const key = (rules: Browser.declarativeNetRequest.Rule[]) =>
     JSON.stringify(rules.map((r) => [r.id, r.condition.requestDomains, r.action.redirect?.regexSubstitution]));
@@ -138,7 +139,7 @@ function isWarningPage(url: string | undefined): boolean {
 
 /** The “Continue anyway” rule of a tab, if any. */
 async function bypassRuleOf(tabId: number) {
-  const rules = await browser.declarativeNetRequest.getSessionRules();
+  const rules = await net().getSessionRules();
   return { rules, rule: rules.find((r) => isThreatBypassRule(r.id) && r.condition.tabIds?.includes(tabId)) };
 }
 
@@ -153,7 +154,7 @@ function allowInTab(tabId: number, hosts: string[]): Promise<void> {
     let id = rule?.id ?? THREAT_BYPASS_RULE_MAX;
     while (!rule && used.has(id)) id--;
     const requestDomains = [...new Set([...(rule?.condition.requestDomains ?? []), ...hosts])].sort();
-    await browser.declarativeNetRequest.updateSessionRules({
+    await net().updateSessionRules({
       removeRuleIds: [id],
       addRules: [{ id, priority: USER_PRIORITY, action: { type: 'allow' }, // The page itself and everything it loads from the host; without `resourceTypes` a rule skips `main_frame`.
       condition: { tabIds: [tabId], requestDomains, resourceTypes: ALL_RESOURCE_TYPES } }],
@@ -197,7 +198,7 @@ export function startThreatWarnings(): void {
   browser.tabs.onRemoved.addListener((tabId) => {
     bypassQueue = bypassQueue.then(async () => {
       const { rule } = await bypassRuleOf(tabId);
-      if (rule) await browser.declarativeNetRequest.updateSessionRules({ removeRuleIds: [rule.id] });
+      if (rule) await net().updateSessionRules({ removeRuleIds: [rule.id] });
     }).catch(() => {});
   });
 }

@@ -14,6 +14,7 @@
  *   rules back on and drops the stored update.
  */
 import { browser } from 'wxt/browser';
+import { net } from './net';
 import { kv } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
 import { COMPILED } from '../lists/compiled';
@@ -148,7 +149,7 @@ export async function currentUpdate(enabled: boolean): Promise<UpdatePayload | n
  * no network changes apply.
  */
 export function networkPlan(enabledRulesets: readonly string[], update: UpdatePayload | null): NetworkPlan {
-  const canDisable = typeof browser.declarativeNetRequest.updateStaticRules === 'function';
+  const canDisable = typeof net().updateStaticRules === 'function';
   return planNetwork(canDisable ? update : null, ORDER.filter((id) => enabledRulesets.includes(id)));
 }
 
@@ -162,7 +163,7 @@ const sameRules = (a: Browser.declarativeNetRequest.Rule[], b: Browser.declarati
  * the bundled rules are switched back on and the update is dropped.
  */
 export async function syncUpdateRules(enabledRulesets: readonly string[], update: UpdatePayload | null): Promise<void> {
-  const canDisable = typeof browser.declarativeNetRequest.updateStaticRules === 'function';
+  const canDisable = typeof net().updateStaticRules === 'function';
   const plan = networkPlan(enabledRulesets, update);
   try {
     await applyPlan(plan.rules as Browser.declarativeNetRequest.Rule[], plan.disabled, canDisable);
@@ -203,7 +204,7 @@ async function applyPlan(
   disabled: Record<string, number[]>,
   canDisable: boolean,
 ): Promise<void> {
-  const dnr = browser.declarativeNetRequest;
+  const dnr = net();
   const current = (await dnr.getDynamicRules()).filter((r) => r.id >= UPDATE_RULE_BASE && r.id < UPDATE_RULE_END);
   if (!sameRules(current, rules)) {
     await dnr.updateDynamicRules({ removeRuleIds: current.map((r) => r.id), addRules: rules });
