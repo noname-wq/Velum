@@ -17,11 +17,13 @@ import {
   tParts,
   type MessageFile,
 } from '../src/i18n';
-import { CATALOG } from '../src/lists/catalog';
+import { CATALOG, CATEGORY_LABELS } from '../src/lists/catalog';
 import { TWEAK_GROUPS, TWEAKS } from '../src/lists/tweaks';
 import {
   listDescription,
   listDescriptionKey,
+  listGroupKey,
+  listGroupName,
   listName,
   listNameKey,
   trackerNote,
@@ -156,6 +158,9 @@ describe('engine texts', () => {
       expect(messages[tweakTitleKey(tw.id)]?.message, tw.id).toBe(tw.title);
       expect(messages[tweakDescriptionKey(tw.id)]?.message, tw.id).toBe(tw.description);
     }
+    for (const [category, label] of Object.entries(CATEGORY_LABELS)) {
+      expect(messages[listGroupKey(category as keyof typeof CATEGORY_LABELS)]?.message, category).toBe(label);
+    }
     for (const g of TWEAK_GROUPS) {
       const name = messages[tweakGroupKey(g.id)];
       if (name) expect(name.message, g.id).toBe(g.name);
@@ -170,6 +175,7 @@ describe('engine texts', () => {
     expect(listName(CATALOG.find((l) => l.id === 'easylist')!)).toBe('EasyList');
     expect(trackerNote(ukrainian.report)).toMatch(/^У формі AdGuard/);
     expect(tweakTitle(TWEAKS.find((tw) => tw.id === 'youtube-comments')!)).toBe('Приховувати коментарі');
+    expect(listGroupName('trackers')).toBe('Приватність');
   });
 
   it('keep errors by key and show them in the language of the moment', () => {

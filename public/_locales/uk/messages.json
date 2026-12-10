@@ -2288,6 +2288,24 @@
   "report_note_adguardteam": {
     "message": "У формі AdGuard виберіть продукт «Other ad blocker» і позначте списки, якими користуєтеся."
   },
+  "listgroup_ads_name": {
+    "message": "Реклама"
+  },
+  "listgroup_trackers_name": {
+    "message": "Приватність"
+  },
+  "listgroup_annoyances_name": {
+    "message": "Подразники"
+  },
+  "listgroup_security_name": {
+    "message": "Безпека"
+  },
+  "listgroup_regional_name": {
+    "message": "Регіональні"
+  },
+  "listgroup_other_name": {
+    "message": "Інші"
+  },
   "tweakgroup_annoyances": {
     "message": "Подразники на всіх сайтах"
   },

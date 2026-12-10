@@ -6,7 +6,7 @@
   import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
   import { getPolicy } from '@/src/storage/managed';
   import { EMPTY_POLICY, listLocked } from '@/src/storage/managed-core';
-  import { CATALOG, CATEGORY_LABELS, type FilterList } from '@/src/lists/catalog';
+  import { CATALOG, type FilterList } from '@/src/lists/catalog';
   import { COMPILED, compiledList } from '@/src/lists/compiled';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
   import { ENGINE_KEY, type EngineStatus } from '@/src/engine/rulesets';
@@ -14,7 +14,7 @@
   import { getSettings, KEYS } from '@/src/storage/settings';
   import { ago } from '@/src/ui/format';
   import { fmt, locale, t, tp } from '@/src/i18n';
-  import { listDescription, listName } from '@/src/lists/texts';
+  import { listDescription, listGroupName, listName } from '@/src/lists/texts';
 
   /** A catalogue list's name in the interface language, by list id. */
   const nameOf = (id: string) => CATALOG.filter((l) => l.id === id).map(listName)[0] ?? id;
@@ -177,7 +177,7 @@
 
 {#each groups as [category, lists] (category)}
   <section class="mb-7">
-    <h2 class="mb-3 text-[12px] font-semibold tracking-wide text-muted uppercase">{CATEGORY_LABELS[category]}</h2>
+    <h2 class="mb-3 text-[12px] font-semibold tracking-wide text-muted uppercase">{listGroupName(category)}</h2>
     <div class="divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
       {#each lists as l (l.id)}
         {@const c = compiledList(l.id)}

@@ -10,7 +10,7 @@ import type { Searchable } from '@/src/ui/palette';
 import { CATALOG, CATEGORY_LABELS } from '@/src/lists/catalog';
 import { isEnabled } from '@/src/lists/state';
 import { TWEAK_GROUPS, TWEAKS, withTweak } from '@/src/lists/tweaks';
-import { listDescription, listName, tweakDescription, tweakGroupName, tweakTitle } from '@/src/lists/texts';
+import { listDescription, listGroupName, listName, tweakDescription, tweakGroupName, tweakTitle } from '@/src/lists/texts';
 import { hasExceptions, hasUserHiding, PROFILES, type GlobalSettings, type SiteSettings, type Theme } from '@/src/storage/settings';
 import type { LoggedTab } from '@/src/engine/request-log-client';
 import { EMPTY_POLICY, listLocked, settingLocked, type Policy } from '@/src/storage/managed-core';
@@ -251,11 +251,12 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       group: 'lists',
       icon: 'list',
       title: listName(list),
-      hint: listLocked(policy, list.id) ? managedHint : `${CATEGORY_LABELS[list.category]} · ${listDescription(list)}`,
+      hint: listLocked(policy, list.id) ? managedHint : `${listGroupName(list.category)} · ${listDescription(list)}`,
       locked: listLocked(policy, list.id),
       keywords: [
         list.name,
         CATEGORY_LABELS[list.category],
+        listGroupName(list.category),
         ...(LIST_KEYWORDS[list.id] ?? []),
         ...TWEAKS.filter((tw) => tw.list === list.id).map((tw) => tweakTitle(tw).toLowerCase()),
         ...(list.languages ?? []),

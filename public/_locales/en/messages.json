@@ -2054,6 +2054,24 @@
   "report_note_adguardteam": {
     "message": "In AdGuard’s form, choose “Other ad blocker” as the product and tick the lists you use."
   },
+  "listgroup_ads_name": {
+    "message": "Ads"
+  },
+  "listgroup_trackers_name": {
+    "message": "Privacy"
+  },
+  "listgroup_annoyances_name": {
+    "message": "Annoyances"
+  },
+  "listgroup_security_name": {
+    "message": "Security"
+  },
+  "listgroup_regional_name": {
+    "message": "Regional"
+  },
+  "listgroup_other_name": {
+    "message": "Other"
+  },
   "tweakgroup_annoyances": {
     "message": "Annoyances on every site"
   },
