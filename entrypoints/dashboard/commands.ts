@@ -13,8 +13,22 @@ import { TWEAK_GROUPS, TWEAKS, withTweak } from '@/src/lists/tweaks';
 import { hasExceptions, hasUserHiding, PROFILES, type GlobalSettings, type SiteSettings, type Theme } from '@/src/storage/settings';
 import type { LoggedTab } from '@/src/engine/request-log-client';
 import { NAV } from './routes';
+import { t, type MessageKey } from '@/src/i18n';
 
-export type Group = 'Go to' | 'Actions' | 'Settings' | 'Site tweaks' | 'Filter lists' | 'Sites' | 'Request log';
+export type Group = 'go' | 'actions' | 'settings' | 'tweaks' | 'lists' | 'sites' | 'log';
+
+const GROUP_LABELS: Record<Group, MessageKey> = {
+  go: 'cmd_group_go',
+  actions: 'cmd_group_actions',
+  settings: 'nav_settings',
+  tweaks: 'nav_tweaks',
+  lists: 'nav_lists',
+  sites: 'nav_sites',
+  log: 'nav_logger',
+};
+
+/** A group's heading in the interface language. */
+export const groupLabel = (g: Group): string => t(GROUP_LABELS[g]);
 
 export interface Command extends Searchable {
   id: string;
@@ -48,37 +62,37 @@ type BooleanSetting = {
   [K in keyof GlobalSettings]: GlobalSettings[K] extends boolean ? K : never;
 }[keyof GlobalSettings];
 
-/** Switches from the Settings page, with the words people may look for them by. */
-const SWITCHES: { key: BooleanSetting; title: string; hint: string; keywords: string[] }[] = [
-  { key: 'autoReject', title: 'Reject cookies automatically', hint: 'Answer cookie banners with “reject all”', keywords: ['cookie banners', 'consent', 'gdpr', 'auto-reject'] },
-  { key: 'cleanLinks', title: 'Clean links', hint: 'Remove tracking tags from addresses', keywords: ['utm', 'fbclid', 'gclid', 'tracking parameters'] },
-  { key: 'unwrapLinks', title: 'Skip tracking redirects', hint: 'Open the destination of redirect links directly', keywords: ['unwrap links', 'amp', 'redirectors'] },
-  { key: 'gpc', title: 'Send Global Privacy Control', hint: 'Tell sites not to sell or share your data', keywords: ['gpc', 'sec-gpc', 'do not sell', 'do not track'] },
-  { key: 'blockPings', title: 'Block link-click pings', hint: 'Turn hyperlink auditing off', keywords: ['hyperlink auditing', 'ping', 'leak protection'] },
-  { key: 'webrtcProxyOnly', title: 'Keep WebRTC behind your proxy', hint: 'Stop real-time features from revealing your IP address', keywords: ['ip leak', 'webrtc', 'leak protection'] },
-  { key: 'filterUpdates', title: 'Update filters between releases', hint: 'Check daily for signed list updates', keywords: ['automatic updates', 'filter updates'] },
-  { key: 'breakageHint', title: 'Suggest a fix when a page looks broken', hint: 'Notice reloads and script errors on this device', keywords: ['breakage hint', 'fix this site', 'broken page'] },
-  { key: 'privacyReport', title: 'Keep a privacy report', hint: 'Count blocked trackers by company on this device', keywords: ['insights', 'privacy report', 'statistics', 'companies'] },
-  { key: 'showBadgeCount', title: 'Show count on toolbar icon', hint: 'Requests blocked on the current page', keywords: ['badge', 'counter'] },
+/** Switches from the Settings page, with the (English) words people may look for them by. */
+const SWITCHES: { key: BooleanSetting; keywords: string[] }[] = [
+  { key: 'autoReject', keywords: ['cookie banners', 'consent', 'gdpr', 'auto-reject'] },
+  { key: 'cleanLinks', keywords: ['utm', 'fbclid', 'gclid', 'tracking parameters'] },
+  { key: 'unwrapLinks', keywords: ['unwrap links', 'amp', 'redirectors'] },
+  { key: 'gpc', keywords: ['gpc', 'sec-gpc', 'do not sell', 'do not track'] },
+  { key: 'blockPings', keywords: ['hyperlink auditing', 'ping', 'leak protection'] },
+  { key: 'webrtcProxyOnly', keywords: ['ip leak', 'webrtc', 'leak protection'] },
+  { key: 'filterUpdates', keywords: ['automatic updates', 'filter updates'] },
+  { key: 'breakageHint', keywords: ['breakage hint', 'fix this site', 'broken page'] },
+  { key: 'privacyReport', keywords: ['insights', 'privacy report', 'statistics', 'companies'] },
+  { key: 'showBadgeCount', keywords: ['badge', 'counter'] },
 ];
 
 /** Settings and Site tweaks show some lists as switches; find them by those names too. */
 const LIST_KEYWORDS: Record<string, string[]> = {
   'adguard-cookies': ['hide cookie banners', 'consent'],
 };
-for (const t of TWEAKS) if (t.list) (LIST_KEYWORDS[t.list] ??= []).push(t.title.toLowerCase(), 'site tweak', ...(t.keywords ?? []));
+for (const tw of TWEAKS) if (tw.list) (LIST_KEYWORDS[tw.list] ??= []).push(tw.title.toLowerCase(), 'site tweak', ...(tw.keywords ?? []));
 
-const THEMES: { id: Theme; label: string }[] = [
-  { id: 'system', label: 'System' },
-  { id: 'light', label: 'Light' },
-  { id: 'dark', label: 'Dark' },
+const THEMES: { id: Theme; key: MessageKey }[] = [
+  { id: 'system', key: 'theme_system' },
+  { id: 'light', key: 'theme_light' },
+  { id: 'dark', key: 'theme_dark' },
 ];
 
 /** Short description of a site's own settings, as on the Sites page. */
 export function siteSummary(s: SiteSettings): string {
-  const parts = [s.enabled ? (PROFILES.find((p) => p.id === s.profile)?.label ?? 'Default level') : 'Paused'];
-  if (hasExceptions(s)) parts.push('exceptions');
-  if (hasUserHiding(s)) parts.push(`${s.hide!.length} hidden`);
+  const parts = [s.enabled ? (PROFILES.find((p) => p.id === s.profile)?.label ?? t('site_default_level')) : t('site_paused')];
+  if (hasExceptions(s)) parts.push(t('site_exceptions'));
+  if (hasUserHiding(s)) parts.push(t('site_hidden_count', { count: s.hide!.length }));
   return parts.join(' · ');
 }
 
@@ -91,7 +105,7 @@ const hostOf = (url: string) => {
 };
 
 /** Starting suggestions shown before the user types. */
-export const SUGGESTED: readonly Group[] = ['Go to', 'Actions'];
+export const SUGGESTED: readonly Group[] = ['go', 'actions'];
 
 export function buildCommands(data: PaletteData, act: PaletteActions): Command[] {
   const { settings } = data;
@@ -100,7 +114,7 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
   for (const page of NAV) {
     out.push({
       id: `go:${page.id}`,
-      group: 'Go to',
+      group: 'go',
       icon: page.icon,
       title: page.label,
       keywords: page.keywords,
@@ -112,10 +126,10 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
   out.push(
     {
       id: 'action:updates',
-      group: 'Actions',
+      group: 'actions',
       icon: 'refresh',
-      title: 'Check for filter updates',
-      hint: settings.filterUpdates ? undefined : 'Filter updates are off',
+      title: t('cmd_check_updates'),
+      hint: settings.filterUpdates ? undefined : t('cmd_check_updates_off'),
       keywords: ['update lists', 'refresh filters'],
       boost: 5,
       run: () => {
@@ -125,29 +139,29 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
     },
     {
       id: 'action:setup',
-      group: 'Actions',
+      group: 'actions',
       icon: 'sparkle',
-      title: 'Run first-run setup again',
+      title: t('cmd_setup'),
       keywords: ['welcome', 'onboarding', 'regional lists'],
       boost: 5,
       run: () => act.go('welcome'),
     },
     {
       id: 'action:backup',
-      group: 'Actions',
+      group: 'actions',
       icon: 'archive',
-      title: 'Back up or restore settings',
-      hint: 'Save your settings to a file, or load them from one',
+      title: t('cmd_backup'),
+      hint: t('cmd_backup_hint'),
       keywords: ['export', 'import', 'backup file', 'restore', 'migrate'],
       boost: 5,
       run: () => act.go('settings?section=backup'),
     },
     {
       id: 'action:sync',
-      group: 'Actions',
+      group: 'actions',
       icon: 'cloud',
-      title: 'Sync settings across browsers',
-      hint: 'Through your browser account',
+      title: t('cmd_sync'),
+      hint: t('cmd_sync_hint'),
       keywords: ['sync', 'storage.sync', 'other devices', 'account'],
       boost: 5,
       run: () => act.go('settings?section=sync'),
@@ -158,9 +172,9 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
     const current = settings.defaultProfile === p.id;
     out.push({
       id: `level:${p.id}`,
-      group: 'Settings',
+      group: 'settings',
       icon: 'shield',
-      title: `Default protection level: ${p.label}`,
+      title: t('cmd_default_level', { level: p.label }),
       hint: p.hint,
       keywords: ['profile', 'strictness'],
       state: current ? 'current' : undefined,
@@ -173,10 +187,10 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
     const on = settings[s.key];
     out.push({
       id: `setting:${s.key}`,
-      group: 'Settings',
+      group: 'settings',
       icon: 'sliders',
-      title: s.title,
-      hint: s.hint,
+      title: t(`cmd_switch_${s.key}` as MessageKey),
+      hint: t(`cmd_switch_${s.key}_hint` as MessageKey),
       keywords: s.keywords,
       state: on ? 'on' : 'off',
       keepOpen: true,
@@ -184,35 +198,35 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
     });
   }
 
-  for (const t of THEMES) {
-    const current = settings.theme === t.id;
+  for (const theme of THEMES) {
+    const current = settings.theme === theme.id;
     out.push({
-      id: `theme:${t.id}`,
-      group: 'Settings',
+      id: `theme:${theme.id}`,
+      group: 'settings',
       icon: 'layout',
-      title: `Theme: ${t.label}`,
+      title: t('cmd_theme', { theme: t(theme.key) }),
       keywords: ['appearance', 'dark mode', 'light mode', 'colours'],
       state: current ? 'current' : undefined,
       keepOpen: true,
-      run: () => (current ? undefined : act.saveSettings({ theme: t.id })),
+      run: () => (current ? undefined : act.saveSettings({ theme: theme.id })),
     });
   }
 
   // List tweaks are the filter-list commands below, found by the tweak's name too.
-  for (const t of TWEAKS) {
-    if (t.list) continue;
-    const on = settings.tweaks.includes(t.id);
-    const group = TWEAK_GROUPS.find((g) => g.id === t.group)!;
+  for (const tw of TWEAKS) {
+    if (tw.list) continue;
+    const on = settings.tweaks.includes(tw.id);
+    const group = TWEAK_GROUPS.find((g) => g.id === tw.group)!;
     out.push({
-      id: `tweak:${t.id}`,
-      group: 'Site tweaks',
+      id: `tweak:${tw.id}`,
+      group: 'tweaks',
       icon: 'wand',
-      title: group.hosts.length ? `${group.name}: ${t.title}` : t.title,
-      hint: t.description,
-      keywords: ['site tweak', group.name, ...(t.keywords ?? [])],
+      title: group.hosts.length ? `${group.name}: ${tw.title}` : tw.title,
+      hint: tw.description,
+      keywords: ['site tweak', group.name, ...(tw.keywords ?? [])],
       state: on ? 'on' : 'off',
       keepOpen: true,
-      run: () => act.saveSettings({ tweaks: withTweak(settings.tweaks, t.id, !on) }),
+      run: () => act.saveSettings({ tweaks: withTweak(settings.tweaks, tw.id, !on) }),
     });
   }
 
@@ -220,7 +234,7 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
     const on = isEnabled(list.id, data.lists);
     out.push({
       id: `list:${list.id}`,
-      group: 'Filter lists',
+      group: 'lists',
       icon: 'list',
       title: list.name,
       hint: `${CATEGORY_LABELS[list.category]} · ${list.description}`,
@@ -234,7 +248,7 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
   for (const [host, s] of Object.entries(data.sites).sort(([a], [b]) => a.localeCompare(b))) {
     out.push({
       id: `site:${host}`,
-      group: 'Sites',
+      group: 'sites',
       icon: 'globe',
       title: host,
       hint: siteSummary(s),
@@ -247,7 +261,7 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
     const host = hostOf(tab.url);
     out.push({
       id: `tab:${tab.tabId}`,
-      group: 'Request log',
+      group: 'log',
       icon: 'activity',
       title: tab.title,
       hint: host || tab.url,

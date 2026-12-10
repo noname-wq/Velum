@@ -26,6 +26,30 @@ test('the language switch in Settings reloads the dashboard in Ukrainian and bac
   await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible();
 });
 
+test('the dashboard, its command palette and the request log speak Ukrainian', async ({ context, sw }) => {
+  await setLanguage(sw, 'uk');
+  const id = new URL(sw.url()).host;
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${id}/dashboard.html#/lists`);
+  await expect(page.getByRole('heading', { name: 'Списки фільтрів' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Розділи' }).getByRole('link', { name: 'Журнал запитів' })).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Увімкнути EasyList' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Пошук' }).click();
+  const palette = page.getByRole('dialog', { name: 'Командна палітра' });
+  await palette.getByRole('combobox').fill('очищати');
+  await expect(palette.getByRole('option').first()).toContainText('Очищати посилання');
+  await page.keyboard.press('Escape');
+
+  await page.goto(`chrome-extension://${id}/dashboard.html#/settings`);
+  await expect(page.getByRole('heading', { name: 'Типовий рівень захисту' })).toBeVisible();
+  await expect(page.getByText('Прибирає з адрес мітки стеження, як-от utm_source, fbclid і gclid')).toBeVisible();
+
+  const panel = await context.newPage();
+  await panel.goto(`chrome-extension://${id}/devtools-panel.html?tab=999999`);
+  await expect(panel.getByText('Поки нічого не записано')).toBeVisible();
+});
+
 test('the popup and the warning page speak the chosen language', async ({ context, sw }) => {
   await setLanguage(sw, 'uk');
   const id = new URL(sw.url()).host;

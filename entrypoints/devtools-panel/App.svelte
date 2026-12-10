@@ -11,6 +11,7 @@
   import RequestLogView from '@/src/ui/request-log/RequestLogView.svelte';
   import { loggedTabs } from '@/src/engine/request-log-client';
   import { isExtension } from '@/src/platform/ext';
+  import { t } from '@/src/i18n';
 
   const devtools = isExtension ? browser.devtools : undefined;
   // Opened outside DevTools (end-to-end tests): the tab comes from `?tab=<id>`.
@@ -31,8 +32,8 @@
     // Design preview and tests: the system theme; the preview shows the demo tab.
     setTheme(matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'default');
     if (ready) return;
-    void loggedTabs().then((t) => {
-      tabId = t[0]?.tabId ?? null;
+    void loggedTabs().then((tabs) => {
+      tabId = tabs[0]?.tabId ?? null;
       ready = true;
     });
   });
@@ -44,14 +45,14 @@
 
 <div class="mx-auto max-w-6xl p-3">
   <header class="mb-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2 text-[13px] font-semibold"><Logo size={18} />Request log</div>
+    <div class="flex items-center gap-2 text-[13px] font-semibold"><Logo size={18} />{t('nav_logger')}</div>
     {#if isExtension && tabId !== null}
       <button
         type="button"
         onclick={openDashboard}
         class="flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"
       >
-        <Icon name="external" size={13} />Open in dashboard
+        <Icon name="external" size={13} />{t('log_open_dashboard')}
       </button>
     {/if}
   </header>

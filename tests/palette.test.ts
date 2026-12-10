@@ -147,7 +147,7 @@ describe('dashboard commands', async () => {
   });
 
   it('opens sites and tabs at their entries', () => {
-    expect(commands.filter((c) => c.group === 'Sites').map((c) => c.title)).toEqual(['a.example', 'b.example']);
+    expect(commands.filter((c) => c.group === 'sites').map((c) => c.title)).toEqual(['a.example', 'b.example']);
     byId('site:a.example').run();
     byId('tab:7').run();
     expect(calls.splice(0)).toEqual([['go', 'sites?host=a.example'], ['go', 'logger?tab=7']]);

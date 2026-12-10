@@ -120,10 +120,10 @@
     "message": "цей сайт"
   },
   "popup_site_tweaks": {
-    "message": "Налаштування {site}"
+    "message": "Покращення для {site}"
   },
   "popup_all_tweaks": {
-    "message": "Усі налаштування"
+    "message": "Усі покращення"
   },
   "popup_hide_element": {
     "message": "Сховати елемент"
@@ -451,5 +451,1526 @@
   },
   "settings_language_auto": {
     "message": "Як у браузері"
+  },
+  "nav_overview": {
+    "message": "Огляд"
+  },
+  "nav_insights": {
+    "message": "Звіт про приватність"
+  },
+  "nav_lists": {
+    "message": "Списки фільтрів"
+  },
+  "nav_tweaks": {
+    "message": "Покращення сайтів"
+  },
+  "nav_sites": {
+    "message": "Сайти"
+  },
+  "nav_logger": {
+    "message": "Журнал запитів"
+  },
+  "nav_settings": {
+    "message": "Налаштування"
+  },
+  "dash_search": {
+    "message": "Пошук"
+  },
+  "dash_sections": {
+    "message": "Розділи"
+  },
+  "dash_private_title": {
+    "message": "Приватність за задумом"
+  },
+  "dash_private_body": {
+    "message": "Жодної телеметрії, облікових записів чи «прийнятної реклами». Усе залишається у вашому браузері."
+  },
+  "log_page_subtitle": {
+    "message": "Кожен запит вкладки й фільтр, що заблокував його, а також те, що Velum приховує й запускає на сторінці. Зберігається лише в пам’яті й очищається, коли вкладку закрито."
+  },
+  "cmd_group_go": {
+    "message": "Перейти"
+  },
+  "cmd_group_actions": {
+    "message": "Дії"
+  },
+  "cmd_theme": {
+    "message": "Тема: {theme}"
+  },
+  "theme_system": {
+    "message": "Системна"
+  },
+  "theme_light": {
+    "message": "Світла"
+  },
+  "theme_dark": {
+    "message": "Темна"
+  },
+  "site_default_level": {
+    "message": "Типовий рівень"
+  },
+  "site_paused": {
+    "message": "Призупинено"
+  },
+  "site_exceptions": {
+    "message": "винятки"
+  },
+  "site_hidden_count": {
+    "message": "приховано: {count}"
+  },
+  "cmd_check_updates": {
+    "message": "Перевірити оновлення фільтрів"
+  },
+  "cmd_check_updates_off": {
+    "message": "Оновлення фільтрів вимкнено"
+  },
+  "cmd_setup": {
+    "message": "Знову пройти початкове налаштування"
+  },
+  "cmd_backup": {
+    "message": "Резервна копія чи відновлення налаштувань"
+  },
+  "cmd_backup_hint": {
+    "message": "Збережіть налаштування у файл або завантажте їх із файлу"
+  },
+  "cmd_sync": {
+    "message": "Синхронізувати налаштування між браузерами"
+  },
+  "cmd_sync_hint": {
+    "message": "Через обліковий запис браузера"
+  },
+  "cmd_default_level": {
+    "message": "Типовий рівень захисту: {level}"
+  },
+  "state_on": {
+    "message": "Увімк."
+  },
+  "state_off": {
+    "message": "Вимк."
+  },
+  "state_current": {
+    "message": "Поточна"
+  },
+  "palette_label": {
+    "message": "Командна палітра"
+  },
+  "palette_search_label": {
+    "message": "Пошук команд, налаштувань, списків і сайтів"
+  },
+  "palette_placeholder": {
+    "message": "Пошук налаштувань, списків, сайтів і вкладок…"
+  },
+  "palette_results": {
+    "message": "Результати"
+  },
+  "palette_nothing": {
+    "message": "Нічого не знайдено за запитом «{query}»."
+  },
+  "palette_matches": {
+    "message": "Збіги"
+  },
+  "palette_move": {
+    "message": "переміщення"
+  },
+  "palette_enter": {
+    "message": "відкрити чи перемкнути"
+  },
+  "cmd_switch_autoReject": {
+    "message": "Автоматично відхиляти cookie"
+  },
+  "cmd_switch_autoReject_hint": {
+    "message": "Відповідати на cookie-банери «відхилити все»"
+  },
+  "cmd_switch_cleanLinks": {
+    "message": "Очищати посилання"
+  },
+  "cmd_switch_cleanLinks_hint": {
+    "message": "Прибирати мітки стеження з адрес"
+  },
+  "cmd_switch_unwrapLinks": {
+    "message": "Оминати переадресації стеження"
+  },
+  "cmd_switch_unwrapLinks_hint": {
+    "message": "Відкривати адресу призначення переадресаційних посилань напряму"
+  },
+  "cmd_switch_gpc": {
+    "message": "Надсилати Global Privacy Control"
+  },
+  "cmd_switch_gpc_hint": {
+    "message": "Повідомляти сайтам, щоб не продавали й не передавали ваші дані"
+  },
+  "cmd_switch_blockPings": {
+    "message": "Блокувати пінги кліків за посиланнями"
+  },
+  "cmd_switch_blockPings_hint": {
+    "message": "Вимкнути аудит гіперпосилань"
+  },
+  "cmd_switch_webrtcProxyOnly": {
+    "message": "Тримати WebRTC за вашим проксі"
+  },
+  "cmd_switch_webrtcProxyOnly_hint": {
+    "message": "Не давати функціям реального часу розкривати вашу IP-адресу"
+  },
+  "cmd_switch_filterUpdates": {
+    "message": "Оновлювати фільтри між випусками"
+  },
+  "cmd_switch_filterUpdates_hint": {
+    "message": "Щодня перевіряти підписані оновлення списків"
+  },
+  "cmd_switch_breakageHint": {
+    "message": "Пропонувати виправлення, коли сторінка виглядає зламаною"
+  },
+  "cmd_switch_breakageHint_hint": {
+    "message": "Помічати перезавантаження й помилки скриптів на цьому пристрої"
+  },
+  "cmd_switch_privacyReport": {
+    "message": "Вести звіт про приватність"
+  },
+  "cmd_switch_privacyReport_hint": {
+    "message": "Рахувати заблоковані трекери за компаніями на цьому пристрої"
+  },
+  "cmd_switch_showBadgeCount": {
+    "message": "Показувати лічильник на значку"
+  },
+  "cmd_switch_showBadgeCount_hint": {
+    "message": "Заблоковані запити на поточній сторінці"
+  },
+  "overview_requests_blocked": {
+    "message": "Заблоковано запитів"
+  },
+  "overview_data_saved": {
+    "message": "Заощаджено даних"
+  },
+  "unit_gb": {
+    "message": "{n} ГБ"
+  },
+  "unit_mb": {
+    "message": "{n} МБ"
+  },
+  "overview_subtitle": {
+    "message": "Усе, що Velum зробив для вас від {date}"
+  },
+  "overview_what_blocked": {
+    "message": "Що блокується"
+  },
+  "overview_share": {
+    "message": "Частка заблокованих запитів за категоріями."
+  },
+  "overview_others": {
+    "message": "Інше"
+  },
+  "overview_time_saved": {
+    "message": "≈ {minutes} хв часу завантаження заощаджено. Оцінки обчислюються локально й ніколи не залишають ваш браузер."
+  },
+  "overview_see_report": {
+    "message": "Дізнайтеся, хто намагався стежити за вами цього тижня"
+  },
+  "overview_lists_active": {
+    "message": "активних списків фільтрів"
+  },
+  "overview_sites_paused": {
+    "message": "сайтів із призупиненим захистом"
+  },
+  "tweaks_subtitle": {
+    "message": "Прості перемикачі для того, що відволікає й дратує. Діють із наступного завантаження сторінки."
+  },
+  "tweaks_on_hosts": {
+    "message": "На {hosts}."
+  },
+  "tweaks_footer": {
+    "message": "Покращення змінюють сторінки, тож діють за тими самими правилами, що й приховування елементів: не на сайтах із рівнем «Легкий» чи призупиненим захистом і не там, де ви вимкнули приховування елементів чи скриптлети в розділі «Сайти». «Полагодити сайт» перевіряє їх разом з рештою приховування й скриптлетів, а журнал запитів називає покращення, що приховало кожен елемент."
+  },
+  "sites_default": {
+    "message": "Типовий"
+  },
+  "sites_off_cosmetics": {
+    "message": "Приховування елементів вимкнено"
+  },
+  "sites_off_scriptlets": {
+    "message": "Скриптлети вимкнено"
+  },
+  "sites_off_autoReject": {
+    "message": "Автовідхилення cookie вимкнено"
+  },
+  "sites_on_cosmetics": {
+    "message": "Знову ввімкнути приховування елементів на {host}"
+  },
+  "sites_on_scriptlets": {
+    "message": "Знову ввімкнути скриптлети на {host}"
+  },
+  "sites_on_autoReject": {
+    "message": "Знову ввімкнути автовідхилення cookie на {host}"
+  },
+  "sites_subtitle": {
+    "message": "Сайти, де ви призупинили Velum, обрали рівень захисту, зробили виняток чи приховали елементи."
+  },
+  "sites_col_site": {
+    "message": "Сайт"
+  },
+  "sites_col_protection": {
+    "message": "Захист"
+  },
+  "sites_col_level": {
+    "message": "Рівень"
+  },
+  "sites_on": {
+    "message": "Увімкнено"
+  },
+  "sites_reset": {
+    "message": "Скинути до типових"
+  },
+  "sites_reset_host": {
+    "message": "Скинути {host}"
+  },
+  "sites_exceptions_on": {
+    "message": "Винятки на {host}"
+  },
+  "sites_exceptions": {
+    "message": "Винятки:"
+  },
+  "sites_allows": {
+    "message": "Дозволяє"
+  },
+  "sites_block_again": {
+    "message": "Знову блокувати {allowed} на {host}"
+  },
+  "sites_remove_exception": {
+    "message": "Прибрати виняток"
+  },
+  "sites_hidden_on": {
+    "message": "Приховані елементи на {host}"
+  },
+  "sites_hidden": {
+    "message": "Приховано:"
+  },
+  "sites_show_again_on": {
+    "message": "Знову показувати {selector} на {host}"
+  },
+  "sites_show_again": {
+    "message": "Показати знову"
+  },
+  "sites_empty_title": {
+    "message": "Усі сайти використовують ваші типові налаштування"
+  },
+  "sites_empty_body": {
+    "message": "Призупиніть Velum, оберіть інший рівень захисту, скористайтеся «Полагодити сайт» або приховайте елемент через спливне вікно на панелі інструментів — і сайт з’явиться тут."
+  },
+  "unit_seconds": {
+    "message": "{n} с"
+  },
+  "unit_minutes": {
+    "message": "{n} хв"
+  },
+  "insights_blocked": {
+    "message": "Заблоковано запитів стеження"
+  },
+  "insights_companies": {
+    "message": "Зупинено компаній"
+  },
+  "insights_sites": {
+    "message": "Сайтів, де вони намагалися"
+  },
+  "insights_subtitle": {
+    "message": "Хто намагався стежити за вами за останні сім днів. Рахується лише на цьому пристрої."
+  },
+  "insights_delete_q": {
+    "message": "Видалити звіт?"
+  },
+  "delete": {
+    "message": "Видалити"
+  },
+  "cancel": {
+    "message": "Скасувати"
+  },
+  "insights_clear": {
+    "message": "Очистити звіт"
+  },
+  "insights_off_title": {
+    "message": "Звіт про приватність вимкнено"
+  },
+  "insights_off_body": {
+    "message": "Velum і далі блокує трекери, лише не рахує їх. Коли звіт увімкнено, Velum відзначає, трекери яких компаній заблоковано й на скількох сайтах — на цьому пристрої й без назв сайтів, які ви відвідуєте."
+  },
+  "turn_on": {
+    "message": "Увімкнути"
+  },
+  "insights_empty_title": {
+    "message": "Поки що нема про що звітувати"
+  },
+  "insights_empty_body": {
+    "message": "Коли ви переглядаєте сайти, тут з’являться компанії, чиї трекери блокує Velum, і кількість сайтів, на яких вони намагалися за вами стежити."
+  },
+  "insights_this_week": {
+    "message": "Цього тижня"
+  },
+  "insights_per_day": {
+    "message": "Заблоковані запити стеження за днями."
+  },
+  "insights_same": {
+    "message": "Приблизно як попереднього тижня."
+  },
+  "insights_more": {
+    "message": "На {percent}% більше, ніж попереднього тижня."
+  },
+  "insights_fewer": {
+    "message": "На {percent}% менше, ніж попереднього тижня."
+  },
+  "insights_time_saved": {
+    "message": "≈ {time} часу завантаження заощаджено"
+  },
+  "insights_per_day_label": {
+    "message": "Заблоковані запити стеження за днями"
+  },
+  "insights_who": {
+    "message": "Хто намагався стежити за вами"
+  },
+  "insights_who_body": {
+    "message": "За власником, спершу ті, що на більшій кількості сайтів. Домени без відомого власника показано окремо."
+  },
+  "and_more_one": {
+    "message": "і ще {count}"
+  },
+  "and_more_few": {
+    "message": "і ще {count}"
+  },
+  "and_more_many": {
+    "message": "і ще {count}"
+  },
+  "and_more_other": {
+    "message": "і ще {count}"
+  },
+  "n_sites_one": {
+    "message": "{count} сайт"
+  },
+  "n_sites_few": {
+    "message": "{count} сайти"
+  },
+  "n_sites_many": {
+    "message": "{count} сайтів"
+  },
+  "n_sites_other": {
+    "message": "{count} сайту"
+  },
+  "n_blocked_one": {
+    "message": "заблоковано {count}"
+  },
+  "n_blocked_few": {
+    "message": "заблоковано {count}"
+  },
+  "n_blocked_many": {
+    "message": "заблоковано {count}"
+  },
+  "n_blocked_other": {
+    "message": "заблоковано {count}"
+  },
+  "show_fewer": {
+    "message": "Показати менше"
+  },
+  "show_all": {
+    "message": "Показати всі ({count})"
+  },
+  "insights_footer": {
+    "message": "Підрахунок від {date}: дані, старші за {days} дн., видаляються. Враховуються лише сторонні запити, заблоковані списками реклами й трекерів. Сайти зберігаються як короткі локальні хеші, тож звіт знає, скільки їх було, але не які саме. Заощаджені дані й час — приблизні оцінки. Ніщо звідси не залишає ваш браузер."
+  },
+  "lists_subtitle": {
+    "message": "Ретельно дібрані списки, які підтримує спільнота, скомпільовані в нативні правила браузера."
+  },
+  "lists_search": {
+    "message": "Пошук списків"
+  },
+  "lists_active_rules": {
+    "message": "Активні мережеві правила"
+  },
+  "lists_budget_left": {
+    "message": "Залишок ліміту правил"
+  },
+  "lists_scriptlet_sites_hint": {
+    "message": "Сайти, де скриптлети знешкоджують рекламний, антиблокувальний чи стежувальний код на сторінці"
+  },
+  "lists_scriptlet_sites": {
+    "message": "Сайти зі скриптлетами"
+  },
+  "lists_compiled": {
+    "message": "Списки скомпільовано"
+  },
+  "lists_not_yet": {
+    "message": "Ще ні"
+  },
+  "lists_updates": {
+    "message": "Оновлення фільтрів"
+  },
+  "lists_updates_off": {
+    "message": "Вимкнено. Списки змінюються лише з новими версіями Velum. Увімкніть оновлення в налаштуваннях."
+  },
+  "lists_updated": {
+    "message": "Списки оновлено {when}: додано правил — {added}, замінено чи вилучено — {removed}, у {lists}."
+  },
+  "lists_updates_none": {
+    "message": "Для цієї збірки ще не опубліковано оновлень. Списки такі, як скомпільовано {date}."
+  },
+  "lists_updates_daily": {
+    "message": "Підписані оновлення списків перевіряються раз на день; списки такі, як скомпільовано {date}."
+  },
+  "lists_release": {
+    "message": "під час випуску"
+  },
+  "lists_last_checked": {
+    "message": "Остання перевірка: {when}."
+  },
+  "lists_skipped": {
+    "message": "Мережеві зміни для {lists} не вмістилися в ліміт оновлень; вбудовані правила цих списків і далі діють."
+  },
+  "lists_checking": {
+    "message": "Перевірка…"
+  },
+  "lists_check_now": {
+    "message": "Перевірити зараз"
+  },
+  "lists_rejected": {
+    "message": "Браузер відхилив оновлення правил."
+  },
+  "lists_over_budget": {
+    "message": "Не вистачає ліміту правил для {lists}."
+  },
+  "lists_over_budget_body": {
+    "message": "Браузер обмежує кількість правил, які можуть використовувати розширення. Вимкніть менш потрібний список, щоб звільнити місце."
+  },
+  "lists_active": {
+    "message": "Активний"
+  },
+  "lists_not_in_build": {
+    "message": "Нема в цій збірці"
+  },
+  "lists_filters_hint": {
+    "message": "Вихідні фільтри, скомпільовані в нативні правила"
+  },
+  "lists_scriptlets_hint": {
+    "message": "Невеликі скрипти, що працюють на сторінці й знешкоджують рекламу, антиблокувальні стіни й трекери"
+  },
+  "lists_scriptlets_on": {
+    "message": "{scriptlets} на {sites}"
+  },
+  "lists_redirects_hint": {
+    "message": "Запити, на які замість блокування повертається нешкідливий замінник, щоб залежні від них сторінки працювали"
+  },
+  "lists_homepage": {
+    "message": "Домашня сторінка"
+  },
+  "lists_enable": {
+    "message": "Увімкнути {name}"
+  },
+  "lists_no_match": {
+    "message": "Жоден список не відповідає «{query}»."
+  },
+  "n_in_lists_one": {
+    "message": "{count} списку"
+  },
+  "n_in_lists_few": {
+    "message": "{count} списках"
+  },
+  "n_in_lists_many": {
+    "message": "{count} списках"
+  },
+  "n_in_lists_other": {
+    "message": "{count} списку"
+  },
+  "n_filters_one": {
+    "message": "{count} фільтр"
+  },
+  "n_filters_few": {
+    "message": "{count} фільтри"
+  },
+  "n_filters_many": {
+    "message": "{count} фільтрів"
+  },
+  "n_filters_other": {
+    "message": "{count} фільтра"
+  },
+  "n_rules_one": {
+    "message": "{count} правило"
+  },
+  "n_rules_few": {
+    "message": "{count} правила"
+  },
+  "n_rules_many": {
+    "message": "{count} правил"
+  },
+  "n_rules_other": {
+    "message": "{count} правила"
+  },
+  "n_hiding_rules_one": {
+    "message": "{count} правило приховування"
+  },
+  "n_hiding_rules_few": {
+    "message": "{count} правила приховування"
+  },
+  "n_hiding_rules_many": {
+    "message": "{count} правил приховування"
+  },
+  "n_hiding_rules_other": {
+    "message": "{count} правила приховування"
+  },
+  "n_scriptlets_one": {
+    "message": "{count} скриптлет"
+  },
+  "n_scriptlets_few": {
+    "message": "{count} скриптлети"
+  },
+  "n_scriptlets_many": {
+    "message": "{count} скриптлетів"
+  },
+  "n_scriptlets_other": {
+    "message": "{count} скриптлета"
+  },
+  "n_redirects_one": {
+    "message": "{count} переадресація"
+  },
+  "n_redirects_few": {
+    "message": "{count} переадресації"
+  },
+  "n_redirects_many": {
+    "message": "{count} переадресацій"
+  },
+  "n_redirects_other": {
+    "message": "{count} переадресації"
+  },
+  "settings_blockPings_text": {
+    "message": "Зупиняє прихований запит, який деякі посилання надсилають на адресу стеження, коли ви по них клацаєте (аудит гіперпосилань)."
+  },
+  "settings_webrtcProxyOnly_text": {
+    "message": "Не дає дзвінкам та іншим функціям реального часу розкривати вашу IP-адресу, коли ви користуєтеся проксі. Без проксі деякі відеодзвінки можуть не з’єднуватися."
+  },
+  "settings_leak_by_extension": {
+    "message": "Цим налаштуванням браузера керує інше розширення, тож Velum не може його змінити."
+  },
+  "settings_leak_by_policy": {
+    "message": "Цим налаштуванням керує ваш браузер чи організація, тож Velum не може його змінити."
+  },
+  "settings_hide_cookies": {
+    "message": "Ховати банери cookie"
+  },
+  "settings_hide_cookies_text": {
+    "message": "Ховає спливні вікна згоди на cookie, що лишилися на сторінці."
+  },
+  "settings_subtitle": {
+    "message": "Розумні типові налаштування. Змінюйте лише те, що потрібно."
+  },
+  "settings_run_setup": {
+    "message": "Пройти налаштування знову"
+  },
+  "settings_default_level": {
+    "message": "Типовий рівень захисту"
+  },
+  "settings_default_level_text": {
+    "message": "Діє на всіх сайтах, якщо ви не оберете інше у спливному вікні."
+  },
+  "settings_privacy": {
+    "message": "Приватність"
+  },
+  "settings_privacy_text": {
+    "message": "Діє на всіх сайтах, де Velum не призупинено."
+  },
+  "settings_leaks": {
+    "message": "Захист від витоків"
+  },
+  "settings_leaks_text": {
+    "message": "Налаштування браузера, що діють усюди, зокрема й на призупинених сайтах."
+  },
+  "settings_appearance": {
+    "message": "Вигляд"
+  },
+  "settings_appearance_text": {
+    "message": "Типово відповідає системі."
+  },
+  "settings_theme": {
+    "message": "Тема"
+  },
+  "settings_autoReject_text": {
+    "message": "Відповідає на банери cookie «відхилити все» замість вас, за правилами для поширених платформ згоди. Не діє на сайтах із рівнем «Легкий» чи призупиненим захистом; вимкнути для окремого сайту можна в розділі «Сайти» або через «Полагодити сайт»."
+  },
+  "settings_cleanLinks_text": {
+    "message": "Прибирає з адрес мітки стеження, як-от {a}, {b} і {c}, ще до завантаження сторінки."
+  },
+  "settings_unwrapLinks_text": {
+    "message": "Посилання з результатів пошуку й соцмереж, що проходять через переадресацію з журналюванням кліків, а також AMP-сторінки відкривають адресу призначення напряму."
+  },
+  "settings_gpc_text": {
+    "message": "Повідомляє сайтам, що ви не хочете, щоб ваші дані продавали чи передавали. Подекуди, наприклад у Каліфорнії, сайти зобов’язані це враховувати."
+  },
+  "settings_filterUpdates_text": {
+    "message": "Раз на день перевіряє підписані оновлення списків і застосовує їх лише після перевірки підпису. Завантаження не містить жодних ідентифікаторів. Вимкнено: списки змінюються лише з новими версіями Velum."
+  },
+  "settings_breakageHint_text": {
+    "message": "Коли ви кілька разів перезавантажуєте сторінку або її скрипти падають після того, як Velum заблокував частину її запитів, спливне вікно пропонує «Полагодити сайт». Визначається на цьому пристрої й забувається, коли вкладку закрито."
+  },
+  "settings_privacyReport_text": {
+    "message": "Рахує, трекери яких компаній заблокував Velum і на скількох сайтах, для розділу «{report}». Зберігається на цьому пристрої п’ять тижнів, без назв сайтів, які ви відвідуєте. Вимкнено: нічого не рахується, а звіт видаляється."
+  },
+  "settings_showBadgeCount_text": {
+    "message": "Кількість заблокованих запитів на поточній сторінці."
+  },
+  "welcome_step_protection": {
+    "message": "Захист"
+  },
+  "welcome_step_languages": {
+    "message": "Мови"
+  },
+  "welcome_step_cookies": {
+    "message": "Банери cookie"
+  },
+  "welcome_kicker": {
+    "message": "Вітаємо у Velum"
+  },
+  "welcome_title": {
+    "message": "Ви вже захищені. Налаштуйте під себе."
+  },
+  "welcome_intro": {
+    "message": "Три швидкі рішення. Усе можна змінити пізніше в налаштуваннях і списках фільтрів."
+  },
+  "welcome_steps": {
+    "message": "Кроки налаштування"
+  },
+  "welcome_strict_title": {
+    "message": "Наскільки суворим має бути Velum?"
+  },
+  "welcome_strict_body": {
+    "message": "Типовий рівень для всіх сайтів. Для окремого сайту інший рівень можна обрати через значок на панелі інструментів."
+  },
+  "welcome_recommended": {
+    "message": "Рекомендовано"
+  },
+  "welcome_languages_title": {
+    "message": "Якими мовами ви читаєте?"
+  },
+  "welcome_languages_body": {
+    "message": "Регіональні списки блокують рекламу, яку міжнародні списки пропускають на сайтах вашими мовами."
+  },
+  "welcome_suggested": {
+    "message": "Пропонуємо"
+  },
+  "welcome_network_rules": {
+    "message": "Мережевих правил: {count}."
+  },
+  "welcome_no_suggestion": {
+    "message": "Міжнародні списки вже охоплюють мови вашого браузера. Додайте регіональний список нижче, якщо читаєте сайти й іншою мовою."
+  },
+  "welcome_other_languages": {
+    "message": "Інші мови"
+  },
+  "welcome_show_others": {
+    "message": "Показати інші мови ({count})"
+  },
+  "welcome_over_budget": {
+    "message": "Ці списки додають {added} правил — більше, ніж браузер залишив для Velum ({available}). Списки, що не вміщаються, лишаться вимкненими; які саме — видно в списках фільтрів."
+  },
+  "welcome_cookies_body": {
+    "message": "Velum може відповідати на вікна згоди замість вас, тож ви рідко їх бачитимете."
+  },
+  "welcome_autoReject_text": {
+    "message": "Натискає «відхилити все» на поширених платформах згоди. Ніколи не погоджується. Не діє на сайтах із рівнем «Легкий» чи призупиненим захистом."
+  },
+  "welcome_hide_text": {
+    "message": "Ховає вікна згоди, що лишилися на сторінці, — після відхилення, де це можливо."
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "welcome_skip": {
+    "message": "Пропустити й лишити типові"
+  },
+  "continue": {
+    "message": "Продовжити"
+  },
+  "welcome_finish": {
+    "message": "Завершити налаштування"
+  },
+  "backup_password_short": {
+    "message": "Щонайменше {n} символів"
+  },
+  "backup_password_mismatch": {
+    "message": "Паролі не збігаються"
+  },
+  "backup_title": {
+    "message": "Резервна копія"
+  },
+  "backup_body": {
+    "message": "Ваші налаштування, сайти, вибір списків і фільтри в одному файлі — щоб перенести в інший браузер чи зберегти. Лічильники й журнал запитів лишаються на цьому пристрої."
+  },
+  "backup_protect": {
+    "message": "Захистити паролем"
+  },
+  "backup_protect_text": {
+    "message": "Шифрує файл (AES-256). У файлі є сайти, для яких ви змінювали налаштування, тож не вимикайте цього, якщо не потрібно читати файл. Утрачений пароль відновити неможливо."
+  },
+  "backup_password": {
+    "message": "Пароль"
+  },
+  "backup_password_label": {
+    "message": "Пароль резервної копії"
+  },
+  "backup_repeat": {
+    "message": "Повторіть пароль"
+  },
+  "backup_repeat_label": {
+    "message": "Повторіть пароль резервної копії"
+  },
+  "backup_preparing": {
+    "message": "Підготовка…"
+  },
+  "backup_export": {
+    "message": "Експортувати копію"
+  },
+  "backup_saved_as": {
+    "message": "Збережено як {name}"
+  },
+  "backup_restore": {
+    "message": "Відновити з резервної копії"
+  },
+  "backup_restore_text": {
+    "message": "Замінює ваші поточні налаштування, сайти, вибір списків і фільтри тими, що в копії. Списки за підпискою завантажуються знову."
+  },
+  "backup_file": {
+    "message": "Файл резервної копії"
+  },
+  "backup_choose": {
+    "message": "Обрати файл…"
+  },
+  "backup_restored": {
+    "message": "Відновлено"
+  },
+  "backup_password_of": {
+    "message": "Пароль від резервної копії"
+  },
+  "backup_opening": {
+    "message": "Відкриття…"
+  },
+  "backup_open": {
+    "message": "Відкрити"
+  },
+  "backup_contents": {
+    "message": "Вміст резервної копії"
+  },
+  "backup_holds": {
+    "message": "У цій копії"
+  },
+  "backup_holds_settings": {
+    "message": "Налаштування з типовим рівнем захисту «{level}»"
+  },
+  "backup_holds_sites_one": {
+    "message": "{count} сайт із власними налаштуваннями"
+  },
+  "backup_holds_sites_few": {
+    "message": "{count} сайти з власними налаштуваннями"
+  },
+  "backup_holds_sites_many": {
+    "message": "{count} сайтів із власними налаштуваннями"
+  },
+  "backup_holds_sites_other": {
+    "message": "{count} сайту з власними налаштуваннями"
+  },
+  "backup_holds_paused_one": {
+    "message": "{count} призупинений"
+  },
+  "backup_holds_paused_few": {
+    "message": "{count} призупинені"
+  },
+  "backup_holds_paused_many": {
+    "message": "{count} призупинених"
+  },
+  "backup_holds_paused_other": {
+    "message": "{count} призупиненого"
+  },
+  "backup_holds_hidden_one": {
+    "message": "{count} прихований елемент"
+  },
+  "backup_holds_hidden_few": {
+    "message": "{count} приховані елементи"
+  },
+  "backup_holds_hidden_many": {
+    "message": "{count} прихованих елементів"
+  },
+  "backup_holds_hidden_other": {
+    "message": "{count} прихованого елемента"
+  },
+  "backup_holds_lists_one": {
+    "message": "{count} список фільтрів змінено від типового"
+  },
+  "backup_holds_lists_few": {
+    "message": "{count} списки фільтрів змінено від типового"
+  },
+  "backup_holds_lists_many": {
+    "message": "{count} списків фільтрів змінено від типового"
+  },
+  "backup_holds_lists_other": {
+    "message": "{count} списку фільтрів змінено від типового"
+  },
+  "backup_holds_filters_one": {
+    "message": "{count} фільтр у «Моїх фільтрах»"
+  },
+  "backup_holds_filters_few": {
+    "message": "{count} фільтри в «Моїх фільтрах»"
+  },
+  "backup_holds_filters_many": {
+    "message": "{count} фільтрів у «Моїх фільтрах»"
+  },
+  "backup_holds_filters_other": {
+    "message": "{count} фільтра в «Моїх фільтрах»"
+  },
+  "backup_holds_subscriptions_one": {
+    "message": "{count} підписка"
+  },
+  "backup_holds_subscriptions_few": {
+    "message": "{count} підписки"
+  },
+  "backup_holds_subscriptions_many": {
+    "message": "{count} підписок"
+  },
+  "backup_holds_subscriptions_other": {
+    "message": "{count} підписки"
+  },
+  "backup_restoring": {
+    "message": "Відновлення…"
+  },
+  "backup_replace": {
+    "message": "Замінити мої налаштування"
+  },
+  "sync_title": {
+    "message": "Синхронізація між браузерами"
+  },
+  "sync_text": {
+    "message": "Тримає однакові налаштування, сайти, вибір списків і фільтри в кожному браузері, де ви ввійшли у свій обліковий запис браузера. Вони зберігаються службою синхронізації браузера; у Velum немає сервера, і він не додає ідентифікаторів. Вимкнення синхронізації видаляє дані Velum з облікового запису."
+  },
+  "sync_unavailable": {
+    "message": "Цей браузер не надає синхронізацію розширенням."
+  },
+  "sync_last": {
+    "message": "Остання синхронізація: {when}"
+  },
+  "sync_waiting": {
+    "message": "Очікування синхронізації…"
+  },
+  "sync_now": {
+    "message": "Синхронізувати зараз"
+  },
+  "sync_start": {
+    "message": "Почати синхронізацію"
+  },
+  "sync_existing": {
+    "message": "У вашому обліковому записі вже є налаштування Velum, синхронізовані {when}."
+  },
+  "sync_which": {
+    "message": "Які мають використовувати всі браузери?"
+  },
+  "sync_pull": {
+    "message": "Використати синхронізовані"
+  },
+  "sync_push": {
+    "message": "Замінити їх налаштуваннями цього браузера"
+  },
+  "filters_open_page_first": {
+    "message": "Спершу відкрийте вебсторінку в іншій вкладці."
+  },
+  "filters_no_page": {
+    "message": "У цій вкладці немає вебсторінки."
+  },
+  "filters_over_budget": {
+    "message": "Не вистачає ліміту правил для мережевих фільтрів {sources}; їхнє приховування елементів і скриптлети далі діють."
+  },
+  "filters_rejected": {
+    "message": "Браузер відхилив мережеві фільтри {source} ({reason})."
+  },
+  "filters_unsupported_one": {
+    "message": "{count} регулярний вираз надто складний для браузера й пропущений, наприклад {example}."
+  },
+  "filters_unsupported_few": {
+    "message": "{count} регулярні вирази надто складні для браузера й пропущені, наприклад {example}."
+  },
+  "filters_unsupported_many": {
+    "message": "{count} регулярних виразів надто складні для браузера й пропущені, наприклад {example}."
+  },
+  "filters_unsupported_other": {
+    "message": "{count} регулярного виразу надто складні для браузера й пропущені, наприклад {example}."
+  },
+  "filters_subtitle": {
+    "message": "Ваші власні правила й списки фільтрів, на які ви підписані, у синтаксисі uBlock Origin та AdGuard."
+  },
+  "filters_use": {
+    "message": "Використовувати мої фільтри"
+  },
+  "filters_counts": {
+    "message": "{filters}: {network}, {hiding}, {scriptlets}"
+  },
+  "n_network_rules_one": {
+    "message": "{count} мережеве правило"
+  },
+  "n_network_rules_few": {
+    "message": "{count} мережеві правила"
+  },
+  "n_network_rules_many": {
+    "message": "{count} мережевих правил"
+  },
+  "n_network_rules_other": {
+    "message": "{count} мережевого правила"
+  },
+  "n_hiding_short_one": {
+    "message": "{count} правило приховування"
+  },
+  "n_hiding_short_few": {
+    "message": "{count} правила приховування"
+  },
+  "n_hiding_short_many": {
+    "message": "{count} правил приховування"
+  },
+  "n_hiding_short_other": {
+    "message": "{count} правила приховування"
+  },
+  "n_errors_one": {
+    "message": "{count} помилка"
+  },
+  "n_errors_few": {
+    "message": "{count} помилки"
+  },
+  "n_errors_many": {
+    "message": "{count} помилок"
+  },
+  "n_errors_other": {
+    "message": "{count} помилки"
+  },
+  "filters_hint": {
+    "message": "Один фільтр на рядок. Рядки, що починаються з !, — коментарі."
+  },
+  "filters_unsaved": {
+    "message": "Незбережені зміни"
+  },
+  "filters_revert": {
+    "message": "Відкотити"
+  },
+  "filters_saved": {
+    "message": "Збережено"
+  },
+  "filters_save_hint": {
+    "message": "Зберегти (Ctrl+S)"
+  },
+  "filters_saving": {
+    "message": "Збереження…"
+  },
+  "filters_save": {
+    "message": "Зберегти"
+  },
+  "filters_placeholder": {
+    "message": "! Заблокувати запит\n||ads.example.com^\n! Сховати елемент на одному сайті\nexample.com##.promo-banner\n! Дозволити сайт\n@@||example.org^$document"
+  },
+  "filters_problems": {
+    "message": "Проблеми"
+  },
+  "filters_line": {
+    "message": "Рядок {n}"
+  },
+  "filters_test_title": {
+    "message": "Перевірити на сторінці"
+  },
+  "filters_test_tab": {
+    "message": "Вкладка для перевірки"
+  },
+  "filters_open_page": {
+    "message": "Відкрийте вебсторінку в іншій вкладці"
+  },
+  "filters_testing": {
+    "message": "Перевірка…"
+  },
+  "filters_test": {
+    "message": "Перевірити"
+  },
+  "filters_test_text": {
+    "message": "Перевіряє фільтри в поточному, незбереженому вигляді на запитах і елементах вкладки. На сторінці нічого не змінюється."
+  },
+  "filters_hits_one": {
+    "message": "На цій сторінці спрацьовує {count} фільтр"
+  },
+  "filters_hits_few": {
+    "message": "На цій сторінці спрацьовують {count} фільтри"
+  },
+  "filters_hits_many": {
+    "message": "На цій сторінці спрацьовують {count} фільтрів"
+  },
+  "filters_hits_other": {
+    "message": "На цій сторінці спрацьовують {count} фільтра"
+  },
+  "filters_no_hits": {
+    "message": "Жоден ваш фільтр не спрацьовує на цій сторінці"
+  },
+  "filters_checked_one": {
+    "message": "(перевірено {count} запит і елементи сторінки)."
+  },
+  "filters_checked_few": {
+    "message": "(перевірено {count} запити й елементи сторінки)."
+  },
+  "filters_checked_many": {
+    "message": "(перевірено {count} запитів і елементи сторінки)."
+  },
+  "filters_checked_other": {
+    "message": "(перевірено {count} запиту й елементи сторінки)."
+  },
+  "n_requests_one": {
+    "message": "{count} запит"
+  },
+  "n_requests_few": {
+    "message": "{count} запити"
+  },
+  "n_requests_many": {
+    "message": "{count} запитів"
+  },
+  "n_requests_other": {
+    "message": "{count} запиту"
+  },
+  "n_elements_one": {
+    "message": "{count} елемент"
+  },
+  "n_elements_few": {
+    "message": "{count} елементи"
+  },
+  "n_elements_many": {
+    "message": "{count} елементів"
+  },
+  "n_elements_other": {
+    "message": "{count} елемента"
+  },
+  "filters_runs": {
+    "message": "запускається"
+  },
+  "filters_subscriptions": {
+    "message": "Підписки"
+  },
+  "filters_subscribed": {
+    "message": "Списки за підпискою"
+  },
+  "filters_subscribed_text": {
+    "message": "Списки фільтрів з будь-якої адреси, завантажуються раз на день без cookie й ідентифікаторів."
+  },
+  "filters_updating": {
+    "message": "Оновлення…"
+  },
+  "filters_update_all": {
+    "message": "Оновити всі"
+  },
+  "filters_not_applied_one": {
+    "message": "{count} фільтр не застосовано"
+  },
+  "filters_not_applied_few": {
+    "message": "{count} фільтри не застосовано"
+  },
+  "filters_not_applied_many": {
+    "message": "{count} фільтрів не застосовано"
+  },
+  "filters_not_applied_other": {
+    "message": "{count} фільтра не застосовано"
+  },
+  "filters_updated": {
+    "message": "Оновлено {when}"
+  },
+  "filters_update_failed": {
+    "message": "Останнє оновлення не вдалося: {error}"
+  },
+  "filters_update_now": {
+    "message": "Оновити зараз"
+  },
+  "filters_update_name": {
+    "message": "Оновити {name}"
+  },
+  "filters_remove": {
+    "message": "Вилучити"
+  },
+  "filters_remove_name": {
+    "message": "Вилучити {name}"
+  },
+  "filters_address": {
+    "message": "Адреса списку фільтрів"
+  },
+  "filters_adding": {
+    "message": "Додавання…"
+  },
+  "filters_subscribe": {
+    "message": "Підписатися"
+  },
+  "filters_syntax": {
+    "message": "Синтаксис фільтрів"
+  },
+  "filters_syntax_block": {
+    "message": "Блокувати запити до хоста та його піддоменів"
+  },
+  "filters_syntax_path": {
+    "message": "Блокувати скрипти за шляхом; параметри йдуть після $ (third-party, image, domain=…)"
+  },
+  "filters_syntax_allow": {
+    "message": "Дозволити все на сайті"
+  },
+  "filters_syntax_hide": {
+    "message": "Ховати елементи на одному сайті (##.promo ховає їх усюди)"
+  },
+  "filters_syntax_procedural": {
+    "message": "Ховати за текстом, стилем чи структурою (процедурні, потрібен сайт)"
+  },
+  "filters_syntax_unhide": {
+    "message": "Не ховати .promo на сайті, хоч який список це робить"
+  },
+  "filters_syntax_scriptlet": {
+    "message": "Запустити скриптлет; #%#//scriptlet(…) з AdGuard теж працює"
+  },
+  "filters_footer": {
+    "message": "Ваші фільтри діють за тими самими правилами, що й списки: на рівні «Легкий» і на призупинених сайтах сторінка не змінюється, а «Полагодити сайт» може вимкнути їх на сайті."
+  },
+  "report_missed_title": {
+    "message": "Повідомити про пропущену рекламу"
+  },
+  "report_missed_lead": {
+    "message": "Попросіть укладачів списку ховати те, що ви приховали на цій сторінці, для всіх користувачів списку."
+  },
+  "report_breakage_title": {
+    "message": "Повідомити про зламаний сайт"
+  },
+  "report_breakage_lead": {
+    "message": "Повідомте укладачам списку, який їхній фільтр ламає цю сторінку, щоб вони виправили це для всіх."
+  },
+  "report_dangerous_title": {
+    "message": "Повідомити про помилково внесений сайт"
+  },
+  "report_dangerous_lead": {
+    "message": "Попросіть укладачів списку перевірити цей сайт і вилучити його зі списку, якщо він безпечний."
+  },
+  "report_how_to_start": {
+    "message": "Почніть звіт з інструмента приховування елементів, коли щось приховаєте, з «Полагодити сайт», коли знайдено причину, або з попередження про небезпечний сайт."
+  },
+  "report_sends_nothing": {
+    "message": "Velum нічого не надсилає."
+  },
+  "report_sends_nothing_text": {
+    "message": "Він відкриває публічний трекер задач списку із заповненим звітом. Адреса сторінки й текст нижче потрапляють до трекера, коли той відкривається; задачу буде створено, лише якщо ви надішлете її там від свого облікового запису."
+  },
+  "report_no_tracker": {
+    "message": "Жоден із причетних списків не має публічного трекера задач. Виправлення для ваших власних фільтрів і підписок робіть у «Моїх фільтрах» або повідомляйте авторові підписки."
+  },
+  "report_list": {
+    "message": "Список фільтрів"
+  },
+  "report_suggested": {
+    "message": "(пропонуємо)"
+  },
+  "report_unknown_scriptlets": {
+    "message": "Velum не може визначити, скриптлети якого списку ламають сторінку."
+  },
+  "report_unknown_hiding": {
+    "message": "Velum не може визначити, правила приховування якого списку ламають сторінку."
+  },
+  "report_see_log": {
+    "message": "{link} показує, які списки на ній діють."
+  },
+  "report_log_link": {
+    "message": "«На цій сторінці» в журналі запитів"
+  },
+  "report_page": {
+    "message": "Адреса сторінки"
+  },
+  "report_page_ok": {
+    "message": "Velum прибрав усе після «?» чи «#». Скоротіть і шлях, якщо в ньому є щось приватне."
+  },
+  "report_page_bad": {
+    "message": "Введіть адресу http або https."
+  },
+  "report_details": {
+    "message": "Що відбувається"
+  },
+  "report_details_hint": {
+    "message": "Опишіть, що ви бачите, а для зламаної сторінки — що намагалися зробити. Укладачі читають англійською."
+  },
+  "report_suggested_filters": {
+    "message": "Запропоновані фільтри"
+  },
+  "report_filters_involved": {
+    "message": "Причетні фільтри"
+  },
+  "report_preview": {
+    "message": "Попередній перегляд"
+  },
+  "report_paste": {
+    "message": "Форма трекера не приймає текст від Velum: його скопійовано, коли ви відкриваєте форму, тож вставте його там."
+  },
+  "report_open_on": {
+    "message": "Відкрити на {site}"
+  },
+  "report_open_tracker": {
+    "message": "Відкрити трекер"
+  },
+  "report_copied": {
+    "message": "Скопійовано"
+  },
+  "report_copy": {
+    "message": "Копіювати текст"
+  },
+  "report_page_title": {
+    "message": "Звіт укладачам списків"
+  },
+  "log_view_requests": {
+    "message": "Запити"
+  },
+  "log_view_page": {
+    "message": "На цій сторінці"
+  },
+  "log_show_all": {
+    "message": "Усі"
+  },
+  "log_blocked": {
+    "message": "Заблоковано"
+  },
+  "log_allowed": {
+    "message": "Дозволено"
+  },
+  "log_replaced": {
+    "message": "Замінено"
+  },
+  "log_loading": {
+    "message": "Завантаження"
+  },
+  "log_failed": {
+    "message": "Помилка"
+  },
+  "log_kind_user": {
+    "message": "Ваше"
+  },
+  "log_kind_user_hint": {
+    "message": "Приховано вами через «Сховати елемент»"
+  },
+  "log_kind_specific": {
+    "message": "Сайт"
+  },
+  "log_kind_specific_hint": {
+    "message": "Приховування елементів для конкретного сайту"
+  },
+  "log_kind_procedural": {
+    "message": "Процедурне"
+  },
+  "log_kind_procedural_hint": {
+    "message": "Процедурний фільтр для конкретного сайту (за текстом, стилем чи структурою)"
+  },
+  "log_kind_generic": {
+    "message": "Загальне"
+  },
+  "log_kind_generic_hint": {
+    "message": "Загальне приховування елементів, для всіх сайтів"
+  },
+  "log_your_hidden": {
+    "message": "Ваші приховані елементи"
+  },
+  "log_empty_title": {
+    "message": "Поки нічого не записано"
+  },
+  "log_empty_inspected": {
+    "message": "Перезавантажте сторінку — і її запити з’являтимуться тут у міру виконання."
+  },
+  "log_empty": {
+    "message": "Відкрийте чи перезавантажте вебсторінку — і її запити з’являтимуться тут у міру виконання."
+  },
+  "log_reload": {
+    "message": "Перезавантажити сторінку"
+  },
+  "log_tab": {
+    "message": "Вкладка"
+  },
+  "log_exceptions": {
+    "message": "Винятки"
+  },
+  "log_view": {
+    "message": "Подання"
+  },
+  "log_show": {
+    "message": "Показати"
+  },
+  "log_scanning": {
+    "message": "Сканування…"
+  },
+  "log_scan_again": {
+    "message": "Сканувати знову"
+  },
+  "log_filter_requests": {
+    "message": "Фільтр за URL, типом, фільтром чи списком"
+  },
+  "log_filter_page": {
+    "message": "Фільтр за правилом, списком чи хостом"
+  },
+  "log_col_time": {
+    "message": "Час"
+  },
+  "log_col_result": {
+    "message": "Результат"
+  },
+  "log_col_type": {
+    "message": "Тип"
+  },
+  "log_col_rule": {
+    "message": "Правило"
+  },
+  "log_dropped_one": {
+    "message": "{count} ранішій запит не показано."
+  },
+  "log_dropped_few": {
+    "message": "{count} раніші запити не показано."
+  },
+  "log_dropped_many": {
+    "message": "{count} раніших запитів не показано."
+  },
+  "log_dropped_other": {
+    "message": "{count} ранішого запиту не показано."
+  },
+  "log_exception": {
+    "message": "Виняток"
+  },
+  "log_filter": {
+    "message": "Фільтр"
+  },
+  "log_copy": {
+    "message": "Копіювати"
+  },
+  "log_best_match_hint": {
+    "message": "Зіставлено зі звітом браузера про спрацювання за часом; правило не вдалося підтвердити для цієї URL-адреси."
+  },
+  "log_best_match": {
+    "message": "Найближчий збіг"
+  },
+  "log_requested_by": {
+    "message": "Ініціатор"
+  },
+  "log_in_frame": {
+    "message": "(у фреймі)"
+  },
+  "log_method_type": {
+    "message": "Метод · тип"
+  },
+  "log_no_requests": {
+    "message": "Жоден запит не відповідає."
+  },
+  "log_scanning_page": {
+    "message": "Сканування сторінки…"
+  },
+  "log_no_page": {
+    "message": "Ця вкладка не показує вебсторінку, яку Velum може переглянути."
+  },
+  "log_hiding_summary_one": {
+    "message": "{count} правило приховування збігається з {elements}, і"
+  },
+  "log_hiding_summary_few": {
+    "message": "{count} правила приховування збігаються з {elements}, і"
+  },
+  "log_hiding_summary_many": {
+    "message": "{count} правил приховування збігаються з {elements}, і"
+  },
+  "log_hiding_summary_other": {
+    "message": "{count} правила приховування збігаються з {elements}, і"
+  },
+  "log_scriptlets_run_one": {
+    "message": "запущено {count} скриптлет"
+  },
+  "log_scriptlets_run_few": {
+    "message": "запущено {count} скриптлети"
+  },
+  "log_scriptlets_run_many": {
+    "message": "запущено {count} скриптлетів"
+  },
+  "log_scriptlets_run_other": {
+    "message": "запущено {count} скриптлета"
+  },
+  "log_rules_checked_one": {
+    "message": "перевірено {count} правило в {frames}"
+  },
+  "log_rules_checked_few": {
+    "message": "перевірено {count} правила в {frames}"
+  },
+  "log_rules_checked_many": {
+    "message": "перевірено {count} правил у {frames}"
+  },
+  "log_rules_checked_other": {
+    "message": "перевірено {count} правила в {frames}"
+  },
+  "n_frames_one": {
+    "message": "{count} фреймі"
+  },
+  "n_frames_few": {
+    "message": "{count} фреймах"
+  },
+  "n_frames_many": {
+    "message": "{count} фреймах"
+  },
+  "n_frames_other": {
+    "message": "{count} фрейма"
+  },
+  "log_frames_skipped": {
+    "message": "(ще {n} не скановано)"
+  },
+  "log_at": {
+    "message": "о {time}. Нічого не зберігається, щойно ви покинете цю сторінку."
+  },
+  "log_unchanged": {
+    "message": "Velum не змінює цю сторінку: його тут призупинено, сайт має рівень «Легкий» або приховування елементів і скриптлети для нього вимкнено."
+  },
+  "log_hiding_off": {
+    "message": "Приховування елементів зі списків фільтрів на цьому сайті вимкнено."
+  },
+  "log_scriptlets_off": {
+    "message": "Скриптлети на цьому сайті вимкнено."
+  },
+  "log_hidden_elements": {
+    "message": "Приховані елементи"
+  },
+  "log_col_hiding": {
+    "message": "Приховування"
+  },
+  "log_col_list": {
+    "message": "Список"
+  },
+  "log_col_elements": {
+    "message": "Елементи"
+  },
+  "log_in_host": {
+    "message": "у {host}"
+  },
+  "log_copy_filter": {
+    "message": "Копіювати {filter}"
+  },
+  "log_no_hiding_match": {
+    "message": "Жодне правило приховування не відповідає."
+  },
+  "log_no_hiding": {
+    "message": "Зараз жодне правило приховування нічого не знаходить на цій сторінці."
+  },
+  "log_scriptlets": {
+    "message": "Скриптлети"
+  },
+  "log_col_scriptlet": {
+    "message": "Скриптлет"
+  },
+  "log_col_runs_in": {
+    "message": "Де працює"
+  },
+  "log_this_page": {
+    "message": "Ця сторінка"
+  },
+  "log_no_scriptlets_match": {
+    "message": "Жоден скриптлет не відповідає."
+  },
+  "log_no_scriptlets": {
+    "message": "На цій сторінці не працює жоден скриптлет."
+  },
+  "log_open_dashboard": {
+    "message": "Відкрити в панелі керування"
+  },
+  "n_matched_elements_one": {
+    "message": "{count} елементом"
+  },
+  "n_matched_elements_few": {
+    "message": "{count} елементами"
+  },
+  "n_matched_elements_many": {
+    "message": "{count} елементами"
+  },
+  "n_matched_elements_other": {
+    "message": "{count} елемента"
   }
 }

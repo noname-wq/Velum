@@ -3,7 +3,8 @@
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
-  import { ago, fmt, plural } from '@/src/ui/format';
+  import { ago } from '@/src/ui/format';
+  import { t, tp } from '@/src/i18n';
   import { kv } from '@/src/platform/ext';
   import { highlightLine, type TokenKind } from '@/src/engine/filter-highlight';
   import {
@@ -141,7 +142,7 @@
 
   async function loadTabs() {
     tabs = await loggedTabs();
-    if (testTab === null || !tabs.some((t) => t.tabId === testTab)) testTab = tabs[0]?.tabId ?? null;
+    if (testTab === null || !tabs.some((tab) => tab.tabId === testTab)) testTab = tabs[0]?.tabId ?? null;
   }
 
   async function runTest() {
@@ -150,12 +151,12 @@
     try {
       await loadTabs();
       if (testTab === null) {
-        testError = 'Open a web page in another tab first.';
+        testError = t('filters_open_page_first');
         return;
       }
       const data = draft && !linting ? draft : await lint(text);
       report = await testOnTab(testTab, data);
-      if (!report) testError = 'This tab shows no web page.';
+      if (!report) testError = t('filters_no_page');
     } catch (err) {
       testError = (err as Error).message;
     } finally {
@@ -234,23 +235,23 @@
   const mineCounts = $derived(sources[MINE]?.data ? compiledCounts(sources[MINE].data) : null);
   const draftCounts = $derived(draft ? compiledCounts(draft) : null);
   const errors = $derived((draft?.problems ?? []).filter((p) => p.level === 'error').length);
-  const subName = (id: string) => settings?.subscriptions.find((s) => userRulesetId(s.id) === id)?.title ?? 'A subscribed list';
-  const sourceName = (rulesetId: string) => (rulesetId === userRulesetId(MINE) ? 'My filters' : subName(rulesetId));
+  const subName = (id: string) => settings?.subscriptions.find((s) => userRulesetId(s.id) === id)?.title ?? t('fix_subscribed_list');
+  const sourceName = (rulesetId: string) => (rulesetId === userRulesetId(MINE) ? t('my_filters') : subName(rulesetId));
   const notices = $derived.by(() => {
     if (!status) return [] as string[];
     const out: string[] = [];
     if (status.skipped.length) {
-      out.push(`Not enough rule budget for the network filters of ${status.skipped.map(sourceName).join(', ')}; their element hiding and scriptlets still apply.`);
+      out.push(t('filters_over_budget', { sources: status.skipped.map(sourceName).join(', ') }));
     }
-    for (const [id, reason] of Object.entries(status.rejected)) out.push(`The browser rejected the network filters of ${sourceName(id)} (${reason}).`);
+    for (const [id, reason] of Object.entries(status.rejected)) out.push(t('filters_rejected', { source: sourceName(id), reason }));
     if (status.unsupported.length) {
-      out.push(`${plural(status.unsupported.length, 'regular expression is', 'regular expressions are')} too complex for the browser and left out, such as ${status.unsupported[0]!.filter}.`);
+      out.push(tp('filters_unsupported', status.unsupported.length, { example: status.unsupported[0]!.filter }));
     }
     return out;
   });
 </script>
 
-<PageHeader title="My filters" subtitle="Your own rules and the filter lists you subscribe to, in the syntax of uBlock Origin and AdGuard." />
+<PageHeader title={t('my_filters')} subtitle={t('filters_subtitle')} />
 
 {#if notices.length}
   <div class="mb-6 flex items-start gap-3 rounded-xl bg-warn-soft px-4 py-3 text-[13px] ring-1 ring-warn/30 ring-inset" id="filter-notices">
@@ -259,37 +260,36 @@
   </div>
 {/if}
 
-<section class="mb-7 overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="My filters">
+<section class="mb-7 overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('my_filters')}>
   <div class="flex items-center gap-4 border-b border-line px-5 py-3.5">
-    <Toggle label="Use my filters" checked={settings?.enabled ?? true} onchange={(v) => setMineEnabled(v)} />
+    <Toggle label={t('filters_use')} checked={settings?.enabled ?? true} onchange={(v) => setMineEnabled(v)} />
     <div class="min-w-0 flex-1">
-      <div class="text-[14px] font-medium">My filters</div>
+      <div class="text-[14px] font-medium">{t('my_filters')}</div>
       <p class="text-[12px] text-subtle tabular-nums" id="mine-summary">
         {#if linting}
-          Checking…
+          {t('lists_checking')}
         {:else if draftCounts && draft?.filters}
-          {plural(draft.filters, 'filter', 'filters')}: {plural(draftCounts.network, 'network rule', 'network rules')},
-          {plural(draftCounts.hiding, 'hiding rule', 'hiding rules')}, {plural(draftCounts.scriptlets, 'scriptlet', 'scriptlets')}
-          {#if errors}<span class="text-off">· {plural(errors, 'error', 'errors')}</span>{/if}
+          {t('filters_counts', { filters: tp('n_filters', draft.filters), network: tp('n_network_rules', draftCounts.network), hiding: tp('n_hiding_short', draftCounts.hiding), scriptlets: tp('n_scriptlets', draftCounts.scriptlets) })}
+          {#if errors}<span class="text-off">· {tp('n_errors', errors)}</span>{/if}
         {:else}
-          One filter per line. Lines starting with ! are comments.
+          {t('filters_hint')}
         {/if}
       </p>
     </div>
     {#if saveError}<span class="text-[12.5px] text-off">{saveError}</span>{/if}
     {#if dirty}
-      <span class="text-[12px] text-subtle">Unsaved changes</span>
-      <button type="button" onclick={revert} class="rounded-xl px-3 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg">Revert</button>
+      <span class="text-[12px] text-subtle">{t('filters_unsaved')}</span>
+      <button type="button" onclick={revert} class="rounded-xl px-3 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg">{t('filters_revert')}</button>
     {:else if mineCounts}
-      <span class="flex items-center gap-1 text-[12px] text-ok"><Icon name="check" size={14} /> Saved</span>
+      <span class="flex items-center gap-1 text-[12px] text-ok"><Icon name="check" size={14} /> {t('filters_saved')}</span>
     {/if}
     <button
       type="button"
       onclick={save}
       disabled={!dirty || saving}
       class="rounded-xl bg-brand px-3.5 py-1.5 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
-      title="Save (Ctrl+S)"
-    >{saving ? 'Saving…' : 'Save'}</button>
+      title={t('filters_save_hint')}
+    >{saving ? t('filters_saving') : t('filters_save')}</button>
   </div>
 
   <div bind:this={scroller} class="relative max-h-[460px] min-h-[220px] overflow-auto bg-surface-2/50 font-mono text-[13px]">
@@ -302,7 +302,7 @@
         {/each}
       </div>
       <div class="relative min-w-[600px] flex-1">
-        <pre class="pointer-events-none m-0 py-3 pr-6 pl-3 whitespace-pre" aria-hidden="true">{#each lines as line, i (i)}{@const p = problemsByLine.get(i + 1)}<div class={['min-h-[20px]', p?.some((x) => x.level === 'error') ? 'bg-off-soft' : p ? 'bg-warn-soft' : '']} title={p?.map((x) => x.message).join('\n')}>{#each highlightLine(line) as t, j (j)}<span class={TOKEN_CLASS[t.kind]}>{t.text}</span>{/each}{line ? '' : ' '}</div>{/each}</pre>
+        <pre class="pointer-events-none m-0 py-3 pr-6 pl-3 whitespace-pre" aria-hidden="true">{#each lines as line, i (i)}{@const p = problemsByLine.get(i + 1)}<div class={['min-h-[20px]', p?.some((x) => x.level === 'error') ? 'bg-off-soft' : p ? 'bg-warn-soft' : '']} title={p?.map((x) => x.message).join('\n')}>{#each highlightLine(line) as tok, j (j)}<span class={TOKEN_CLASS[tok.kind]}>{tok.text}</span>{/each}{line ? '' : ' '}</div>{/each}</pre>
         <textarea
           bind:this={textarea}
           bind:value={text}
@@ -312,8 +312,8 @@
           autocomplete="off"
           wrap="off"
           readonly={!loaded}
-          aria-label="My filters"
-          placeholder={'! Block a request\n||ads.example.com^\n! Hide an element on one site\nexample.com##.promo-banner\n! Allow a site\n@@||example.org^$document'}
+          aria-label={t('my_filters')}
+          placeholder={t('filters_placeholder')}
           class="absolute inset-0 m-0 resize-none overflow-hidden bg-transparent py-3 pr-6 pl-3 whitespace-pre text-transparent caret-fg outline-none placeholder:text-subtle"
         ></textarea>
       </div>
@@ -321,40 +321,40 @@
   </div>
 
   {#if draft?.problems.length}
-    <ul class="max-h-40 divide-y divide-line overflow-auto border-t border-line text-[12.5px]" aria-label="Problems" id="problems">
+    <ul class="max-h-40 divide-y divide-line overflow-auto border-t border-line text-[12.5px]" aria-label={t('filters_problems')} id="problems">
       {#each draft.problems as p, i (i)}
         <li>
           <button type="button" onclick={() => goToLine(p.line)} class="flex w-full items-baseline gap-3 px-5 py-1.5 text-left hover:bg-surface-2">
-            <span class={['w-14 shrink-0 font-medium tabular-nums', p.level === 'error' ? 'text-off' : 'text-warn']}>Line {p.line}</span>
+            <span class={['w-14 shrink-0 font-medium tabular-nums', p.level === 'error' ? 'text-off' : 'text-warn']}>{t('filters_line', { n: p.line })}</span>
             <span class="min-w-0 flex-1">{p.message}</span>
             <code class="max-w-[40%] truncate text-[11.5px] text-subtle">{p.filter}</code>
           </button>
         </li>
       {/each}
       {#if draft.problemCount > draft.problems.length}
-        <li class="px-5 py-1.5 text-subtle">…and {fmt(draft.problemCount - draft.problems.length)} more</li>
+        <li class="px-5 py-1.5 text-subtle">…{tp('and_more', draft.problemCount - draft.problems.length)}</li>
       {/if}
     </ul>
   {/if}
 
-  <div class="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3.5" aria-label="Test on a page">
+  <div class="flex flex-wrap items-center gap-3 border-t border-line px-5 py-3.5" aria-label={t('filters_test_title')}>
     <Icon name="crosshair" size={16} class="text-muted" />
-    <span class="text-[13px] font-medium">Test on a page</span>
+    <span class="text-[13px] font-medium">{t('filters_test_title')}</span>
     <select
       bind:value={testTab}
       onfocus={loadTabs}
-      aria-label="Tab to test on"
+      aria-label={t('filters_test_tab')}
       class="max-w-80 min-w-0 flex-1 truncate rounded-lg bg-surface px-2.5 py-1.5 text-[13px] ring-1 ring-line ring-inset outline-none focus:shadow-ring"
     >
-      {#each tabs as t (t.tabId)}<option value={t.tabId}>{t.title}</option>{:else}<option value={null}>Open a web page in another tab</option>{/each}
+      {#each tabs as tab (tab.tabId)}<option value={tab.tabId}>{tab.title}</option>{:else}<option value={null}>{t('filters_open_page')}</option>{/each}
     </select>
     <button
       type="button"
       onclick={runTest}
       disabled={testing}
       class="rounded-xl bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-line ring-inset transition-colors hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-50"
-    >{testing ? 'Testing…' : 'Test'}</button>
-    <span class="text-[12px] text-subtle">Checks the filters as written, unsaved, against the tab's requests and elements. Nothing on the page changes.</span>
+    >{testing ? t('filters_testing') : t('filters_test')}</button>
+    <span class="text-[12px] text-subtle">{t('filters_test_text')}</span>
   </div>
   {#if testError}
     <p class="border-t border-line px-5 py-3 text-[13px] text-off">{testError}</p>
@@ -362,17 +362,17 @@
     <div class="border-t border-line px-5 py-3" id="test-report">
       <p class="text-[12.5px] text-muted">
         {#if report.hits.length}
-          {plural(report.hits.length, 'filter matches', 'filters match')} on this page
+          {tp('filters_hits', report.hits.length)}
         {:else}
-          None of your filters match on this page
+          {t('filters_no_hits')}
         {/if}
-        <span class="text-subtle">({plural(report.requests, 'request', 'requests')} and the page's elements checked).</span>
+        <span class="text-subtle">{tp('filters_checked', report.requests)}</span>
       </p>
       {#if report.hits.length}
         <ul class="mt-2 space-y-1 text-[12.5px]">
           {#each report.hits as h (h.kind + h.filter)}
             <li class="flex items-baseline gap-3">
-              <span class="w-24 shrink-0 text-subtle">{h.kind === 'network' ? plural(h.count, 'request', 'requests') : h.kind === 'hiding' ? plural(h.count, 'element', 'elements') : 'runs'}</span>
+              <span class="w-24 shrink-0 text-subtle">{h.kind === 'network' ? tp('n_requests', h.count) : h.kind === 'hiding' ? tp('n_elements', h.count) : t('filters_runs')}</span>
               <code class="min-w-0 flex-1 truncate">{h.filter}</code>
             </li>
           {/each}
@@ -382,11 +382,11 @@
   {/if}
 </section>
 
-<section class="mb-7" aria-label="Subscriptions">
+<section class="mb-7" aria-label={t('filters_subscriptions')}>
   <div class="mb-3 flex items-end justify-between gap-4">
     <div>
-      <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">Subscribed lists</h2>
-      <p class="mt-1 text-[13px] text-muted">Filter lists from any address, downloaded once a day without cookies or identifiers.</p>
+      <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{t('filters_subscribed')}</h2>
+      <p class="mt-1 text-[13px] text-muted">{t('filters_subscribed_text')}</p>
     </div>
     {#if settings?.subscriptions.length}
       <button
@@ -394,7 +394,7 @@
         onclick={() => update()}
         disabled={updating !== null}
         class="shrink-0 rounded-xl bg-surface-2 px-3.5 py-1.5 text-[13px] font-medium ring-1 ring-line ring-inset transition-colors hover:bg-surface-3 disabled:opacity-50"
-      >{updating === '*' ? 'Updating…' : 'Update all'}</button>
+      >{updating === '*' ? t('filters_updating') : t('filters_update_all')}</button>
     {/if}
   </div>
   <div class="divide-y divide-line overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
@@ -407,25 +407,25 @@
           <p class="truncate text-[12px] text-subtle">{sub.url}</p>
           <p class="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
             {#if stored?.data && counts}
-              <span>{plural(stored.data.filters, 'filter', 'filters')}: {plural(counts.network, 'network rule', 'network rules')}, {plural(counts.hiding, 'hiding rule', 'hiding rules')}, {plural(counts.scriptlets, 'scriptlet', 'scriptlets')}</span>
-              {#if stored.data.problemCount}<span title={stored.data.problems.slice(0, 5).map((p) => `${p.filter}: ${p.message}`).join('\n')}>{plural(stored.data.problemCount, 'filter', 'filters')} not applied</span>{/if}
+              <span>{t('filters_counts', { filters: tp('n_filters', stored.data.filters), network: tp('n_network_rules', counts.network), hiding: tp('n_hiding_short', counts.hiding), scriptlets: tp('n_scriptlets', counts.scriptlets) })}</span>
+              {#if stored.data.problemCount}<span title={stored.data.problems.slice(0, 5).map((p) => `${p.filter}: ${p.message}`).join('\n')}>{tp('filters_not_applied', stored.data.problemCount)}</span>{/if}
             {/if}
-            {#if stored?.fetchedAt}<span>Updated {ago(stored.fetchedAt)}</span>{/if}
+            {#if stored?.fetchedAt}<span>{t('filters_updated', { when: ago(stored.fetchedAt) })}</span>{/if}
           </p>
-          {#if stored?.error}<p class="mt-1 text-[12.5px] text-off">Last update failed: {stored.error}</p>{/if}
+          {#if stored?.error}<p class="mt-1 text-[12.5px] text-off">{t('filters_update_failed', { error: stored.error })}</p>{/if}
         </div>
         <button
           type="button"
           onclick={() => update(sub.id)}
           disabled={updating !== null}
           class="text-subtle transition-colors hover:text-fg disabled:opacity-50"
-          title="Update now"
-          aria-label={`Update ${sub.title}`}
+          title={t('filters_update_now')}
+          aria-label={t('filters_update_name', { name: sub.title })}
         ><Icon name="refresh" size={16} class={updating === sub.id ? 'animate-spin' : ''} /></button>
-        <button type="button" onclick={() => removeSubscription(sub.id)} class="text-subtle transition-colors hover:text-off" title="Remove" aria-label={`Remove ${sub.title}`}>
+        <button type="button" onclick={() => removeSubscription(sub.id)} class="text-subtle transition-colors hover:text-off" title={t('filters_remove')} aria-label={t('filters_remove_name', { name: sub.title })}>
           <Icon name="x" size={16} />
         </button>
-        <Toggle label={`Enable ${sub.title}`} checked={sub.enabled} onchange={(v) => setSubscriptionEnabled(sub.id, v)} />
+        <Toggle label={t('lists_enable', { name: sub.title })} checked={sub.enabled} onchange={(v) => setSubscriptionEnabled(sub.id, v)} />
       </div>
     {/each}
     <form class="flex items-center gap-3 px-5 py-4" onsubmit={add}>
@@ -433,32 +433,31 @@
         bind:value={address}
         type="url"
         placeholder="https://example.com/filters.txt"
-        aria-label="Address of a filter list"
+        aria-label={t('filters_address')}
         class="min-w-0 flex-1 rounded-xl bg-surface-2 px-3 py-2 text-[13.5px] ring-1 ring-line ring-inset outline-none placeholder:text-subtle focus:shadow-ring"
       />
       <button
         type="submit"
         disabled={!address.trim() || adding}
         class="rounded-xl bg-brand px-3.5 py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:cursor-not-allowed disabled:opacity-50"
-      >{adding ? 'Adding…' : 'Subscribe'}</button>
+      >{adding ? t('filters_adding') : t('filters_subscribe')}</button>
     </form>
     {#if addError}<p class="px-5 pb-4 text-[12.5px] text-off" id="add-error">{addError}</p>{/if}
   </div>
 </section>
 
 <details class="mb-7 rounded-2xl bg-surface px-5 py-4 text-[13px] shadow-card ring-1 ring-line ring-inset">
-  <summary class="cursor-pointer font-medium">Filter syntax</summary>
+  <summary class="cursor-pointer font-medium">{t('filters_syntax')}</summary>
   <dl class="mt-3 grid grid-cols-[minmax(0,16rem)_1fr] gap-x-6 gap-y-2 font-mono text-[12.5px]">
-    <dt>||ads.example.com^</dt><dd class="font-sans text-muted">Block requests to a host and its subdomains</dd>
-    <dt>||example.com/ad/*$script</dt><dd class="font-sans text-muted">Block scripts under a path; options follow $ (third-party, image, domain=…)</dd>
-    <dt>@@||example.org^$document</dt><dd class="font-sans text-muted">Allow everything on a site</dd>
-    <dt>example.com##.promo</dt><dd class="font-sans text-muted">Hide elements on one site (##.promo hides them everywhere)</dd>
-    <dt>example.com##.card:has-text(Sponsored)</dt><dd class="font-sans text-muted">Hide by text, style or structure (procedural, needs a site)</dd>
-    <dt>example.com#@#.promo</dt><dd class="font-sans text-muted">Stop hiding .promo on a site, whichever list hides it</dd>
-    <dt>example.com##+js(set-constant, ads, false)</dt><dd class="font-sans text-muted">Run a scriptlet; AdGuard's #%#//scriptlet(…) works too</dd>
+    <dt>||ads.example.com^</dt><dd class="font-sans text-muted">{t('filters_syntax_block')}</dd>
+    <dt>||example.com/ad/*$script</dt><dd class="font-sans text-muted">{t('filters_syntax_path')}</dd>
+    <dt>@@||example.org^$document</dt><dd class="font-sans text-muted">{t('filters_syntax_allow')}</dd>
+    <dt>example.com##.promo</dt><dd class="font-sans text-muted">{t('filters_syntax_hide')}</dd>
+    <dt>example.com##.card:has-text(Sponsored)</dt><dd class="font-sans text-muted">{t('filters_syntax_procedural')}</dd>
+    <dt>example.com#@#.promo</dt><dd class="font-sans text-muted">{t('filters_syntax_unhide')}</dd>
+    <dt>example.com##+js(set-constant, ads, false)</dt><dd class="font-sans text-muted">{t('filters_syntax_scriptlet')}</dd>
   </dl>
   <p class="mt-3 text-[12.5px] text-muted">
-    Your filters follow the same rules as the lists: nothing on the page changes at the Relaxed level or on paused
-    sites, and “Fix this site” can turn them off on a site.
+    {t('filters_footer')}
   </p>
 </details>

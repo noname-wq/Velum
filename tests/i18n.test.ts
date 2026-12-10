@@ -62,6 +62,7 @@ describe('message files', () => {
       for (const m of text.matchAll(/\bt\(\s*'(\w+)'/g)) if (!keys.has(m[1]!)) missing.push(`${file}: ${m[1]}`);
       for (const m of text.matchAll(/\btp\(\s*'(\w+)'/g)) if (!keys.has(`${m[1]}_other`)) missing.push(`${file}: ${m[1]}`);
       for (const m of text.matchAll(/data-i18n="(\w+)"/g)) if (!keys.has(m[1]!)) missing.push(`${file}: ${m[1]}`);
+      for (const m of text.matchAll(/<Message key="(\w+)"/g)) if (!keys.has(m[1]!)) missing.push(`${file}: ${m[1]}`);
     }
     const zapper = readFileSync('entrypoints/zapper.ts', 'utf8');
     for (const m of zapper.matchAll(/\b(?:say|h)\('(\w+)'/g)) if (!keys.has(`zapper_${m[1]}`)) missing.push(`zapper: ${m[1]}`);

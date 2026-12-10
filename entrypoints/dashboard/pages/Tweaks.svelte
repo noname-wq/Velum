@@ -6,6 +6,7 @@
   import { getListOverrides, isEnabled, setTweak } from '@/src/lists/state';
   import { TWEAK_GROUPS, TWEAKS, tweakOn, type Tweak } from '@/src/lists/tweaks';
   import { kv } from '@/src/platform/ext';
+  import { locale, t } from '@/src/i18n';
 
   /** Group to scroll to, from `#/tweaks?section=<groupId>` (the command palette links here). */
   let { section = null }: { section?: string | null } = $props();
@@ -28,11 +29,11 @@
     });
   });
 
-  const on = (t: Tweak) => tweakOn(t, settings.tweaks, (id) => isEnabled(id, lists));
-  const groups = TWEAK_GROUPS.map((g) => ({ ...g, tweaks: TWEAKS.filter((t) => t.group === g.id) }));
+  const on = (tw: Tweak) => tweakOn(tw, settings.tweaks, (id) => isEnabled(id, lists));
+  const groups = TWEAK_GROUPS.map((g) => ({ ...g, tweaks: TWEAKS.filter((tw) => tw.group === g.id) }));
 </script>
 
-<PageHeader title="Site tweaks" subtitle="Plain switches for distractions and annoyances. They apply the next time a page loads." />
+<PageHeader title={t('nav_tweaks')} subtitle={t('tweaks_subtitle')} />
 
 <div class="flex flex-col gap-4">
   {#each groups as group (group.id)}
@@ -40,24 +41,22 @@
       <div class="px-6 pt-5 pb-3">
         <h2 class="text-[15px] font-semibold">{group.name}</h2>
         {#if group.hosts.length}
-          <p class="mt-0.5 text-[13px] text-muted">On {group.hosts.join(' and ')}.</p>
+          <p class="mt-0.5 text-[13px] text-muted">{t('tweaks_on_hosts', { hosts: new Intl.ListFormat(locale(), { type: 'conjunction' }).format(group.hosts) })}</p>
         {/if}
       </div>
-      {#each group.tweaks as t (t.id)}
+      {#each group.tweaks as tw (tw.id)}
         <div class="flex items-center gap-4 px-6 py-4">
           <div class="flex-1">
-            <div class="text-[14px] font-medium">{t.title}</div>
-            <div class="text-[13px] text-muted">{t.description}</div>
+            <div class="text-[14px] font-medium">{tw.title}</div>
+            <div class="text-[13px] text-muted">{tw.description}</div>
           </div>
-          <Toggle label={t.title} checked={on(t)} onchange={(v) => setTweak(t, v)} />
+          <Toggle label={tw.title} checked={on(tw)} onchange={(v) => setTweak(tw, v)} />
         </div>
       {/each}
     </section>
   {/each}
 
   <p class="px-1 text-[12.5px] text-subtle">
-    Tweaks change pages, so they follow the same rules as element hiding: not on Relaxed or paused sites, and not where
-    you turned element hiding or scriptlets off under Sites. “Fix this site” covers them along with the rest of element
-    hiding and scriptlets, and the request log names the tweak behind each hidden element.
+    {t('tweaks_footer')}
   </p>
 </div>

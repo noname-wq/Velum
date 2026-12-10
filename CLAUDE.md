@@ -104,8 +104,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (Ukrainian needs all four). Pages call `initI18n` before mounting; a language change reloads Velum's pages.
   Content scripts get their messages from the page that injects them (the zapper: `__velumZapperText`, set by
   `startZapper`). Every new user-facing string goes into both files (`tests/i18n.test.ts` checks keys, slots and
-  plural forms). Localisation is landing in stages: popup, zapper, warning and unwrap pages first; the dashboard
-  and engine texts (list catalogue, lint, validation errors) still have English strings.
+  plural forms). Localisation is landing in stages: popup, zapper, warning and unwrap pages, then the dashboard and
+  DevTools panel; engine texts (list catalogue, tweaks, lint, backup and validation errors) still have
+  English strings. Markup inside a sentence goes through `Message.svelte` slots, never HTML in messages.
 - Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components.
 - Popup must open fast: keep its bundle small, no heavy deps in `entrypoints/popup`.
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never

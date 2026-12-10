@@ -8,11 +8,11 @@
   import { getListOverrides, isEnabled, setListsEnabled } from '@/src/lists/state';
   import { ENGINE_KEY, type EngineStatus } from '@/src/engine/rulesets';
   import { kv } from '@/src/platform/ext';
-  import { fmt } from '@/src/ui/format';
+  import { fmt, t, type MessageKey } from '@/src/i18n';
 
   /** The list that hides cookie banners left on the page. */
   const COOKIE_LIST = 'adguard-cookies';
-  const STEPS = ['Protection', 'Languages', 'Cookie banners'] as const;
+  const STEPS: readonly MessageKey[] = ['welcome_step_protection', 'welcome_step_languages', 'welcome_step_cookies'];
 
   // Only lists this build contains can be offered.
   const REGIONAL = CATALOG.filter((l) => l.category === 'regional' && compiledList(l.id));
@@ -70,26 +70,26 @@
 </script>
 
 <div class="mx-auto max-w-2xl">
-  <div class="flex items-center gap-2 text-[13px] font-medium text-brand"><Icon name="sparkle" size={15} /> Welcome to Velum</div>
-  <h1 class="mt-2 text-[26px] leading-tight font-semibold tracking-tight">You’re already protected. Make it yours.</h1>
+  <div class="flex items-center gap-2 text-[13px] font-medium text-brand"><Icon name="sparkle" size={15} /> {t('welcome_kicker')}</div>
+  <h1 class="mt-2 text-[26px] leading-tight font-semibold tracking-tight">{t('welcome_title')}</h1>
   <p class="mt-1.5 text-[14px] text-muted">
-    Three quick choices. Everything can be changed later in Settings and Filter lists.
+    {t('welcome_intro')}
   </p>
 
-  <ol class="mt-6 flex gap-2" aria-label="Setup steps">
+  <ol class="mt-6 flex gap-2" aria-label={t('welcome_steps')}>
     {#each STEPS as label, i (label)}
       <li class="flex-1" aria-current={i === step ? 'step' : undefined}>
         <div class={['h-1 rounded-full transition-colors', i <= step ? 'bg-brand' : 'bg-surface-3']}></div>
-        <div class={['mt-2 text-[12px] font-medium', i === step ? 'text-fg' : 'text-subtle']}>{i + 1}. {label}</div>
+        <div class={['mt-2 text-[12px] font-medium', i === step ? 'text-fg' : 'text-subtle']}>{i + 1}. {t(label)}</div>
       </li>
     {/each}
   </ol>
 
   <section class="mt-5 rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
     {#if step === 0}
-      <h2 class="text-[16px] font-semibold">How strict should Velum be?</h2>
-      <p class="mt-0.5 text-[13px] text-muted">The default for every site. You can pick another level for one site from the toolbar icon.</p>
-      <div class="mt-4 flex flex-col gap-2" role="radiogroup" aria-label="Protection level">
+      <h2 class="text-[16px] font-semibold">{t('welcome_strict_title')}</h2>
+      <p class="mt-0.5 text-[13px] text-muted">{t('welcome_strict_body')}</p>
+      <div class="mt-4 flex flex-col gap-2" role="radiogroup" aria-label={t('protection_level')}>
         {#each PROFILES as p (p.id)}
           <button
             type="button"
@@ -113,7 +113,7 @@
               <span class="flex items-center gap-2 text-[14px] font-medium">
                 {p.label}
                 {#if p.id === DEFAULT_SETTINGS.defaultProfile}
-                  <span class="rounded bg-surface-3 px-1.5 py-px text-[10.5px] font-medium text-muted">Recommended</span>
+                  <span class="rounded bg-surface-3 px-1.5 py-px text-[10.5px] font-medium text-muted">{t('welcome_recommended')}</span>
                 {/if}
               </span>
               <span class="mt-0.5 block text-[13px] text-muted">{p.hint}</span>
@@ -122,20 +122,20 @@
         {/each}
       </div>
     {:else if step === 1}
-      <h2 class="text-[16px] font-semibold">Which languages do you read?</h2>
+      <h2 class="text-[16px] font-semibold">{t('welcome_languages_title')}</h2>
       <p class="mt-0.5 text-[13px] text-muted">
-        Regional lists block ads that the international lists miss on sites in your languages.
+        {t('welcome_languages_body')}
       </p>
       {#snippet row(l: FilterList, suggestion: boolean)}
         <div class="flex items-center gap-4 py-3">
           <div class="flex-1">
             <div class="flex items-center gap-2 text-[14px] font-medium">
               {l.name}
-              {#if suggestion}<span class="rounded bg-brand-soft px-1.5 py-px text-[10.5px] font-medium text-brand">Suggested</span>{/if}
+              {#if suggestion}<span class="rounded bg-brand-soft px-1.5 py-px text-[10.5px] font-medium text-brand">{t('welcome_suggested')}</span>{/if}
             </div>
-            <div class="text-[13px] text-muted">{l.description} {fmt(rules(l.id))} network rules.</div>
+            <div class="text-[13px] text-muted">{l.description} {t('welcome_network_rules', { count: fmt(rules(l.id)) })}</div>
           </div>
-          <Toggle label="Enable {l.name}" bind:checked={regional[l.id]} />
+          <Toggle label={t('lists_enable', { name: l.name })} bind:checked={regional[l.id]} />
         </div>
       {/snippet}
       <div class="mt-3 divide-y divide-line">
@@ -145,49 +145,47 @@
       </div>
       {#if !suggested.length}
         <p class="mt-3 rounded-xl bg-surface-2 px-4 py-3 text-[13px] text-muted">
-          The international lists already cover your browser’s languages. Add a regional list below if you also read
-          sites in another language.
+          {t('welcome_no_suggestion')}
         </p>
       {/if}
       {#if others.length}
         {#if showOthers}
           <div class="mt-2 border-t border-line pt-2">
-            <div class="pt-2 text-[12px] font-medium text-subtle uppercase">Other languages</div>
+            <div class="pt-2 text-[12px] font-medium text-subtle uppercase">{t('welcome_other_languages')}</div>
             <div class="divide-y divide-line">
               {#each others as l (l.id)}{@render row(l, false)}{/each}
             </div>
           </div>
         {:else}
           <button type="button" class="mt-3 text-[13px] font-medium text-brand hover:underline" onclick={() => (showOthers = true)}>
-            Show other languages ({others.length})
+            {t('welcome_show_others', { count: others.length })}
           </button>
         {/if}
       {/if}
       {#if overBudget}
         <p class="mt-4 rounded-xl bg-warn-soft px-4 py-3 text-[13px]">
-          These lists add {fmt(addedRules)} rules, more than the browser has left for Velum ({fmt(available ?? 0)}).
-          Lists that do not fit stay off; Filter lists shows which.
+          {t('welcome_over_budget', { added: fmt(addedRules), available: fmt(available ?? 0) })}
         </p>
       {/if}
     {:else}
-      <h2 class="text-[16px] font-semibold">Cookie banners</h2>
-      <p class="mt-0.5 text-[13px] text-muted">Velum can answer consent pop-ups for you, so you rarely see them.</p>
+      <h2 class="text-[16px] font-semibold">{t('welcome_step_cookies')}</h2>
+      <p class="mt-0.5 text-[13px] text-muted">{t('welcome_cookies_body')}</p>
       <div class="mt-3 divide-y divide-line">
         <div class="flex items-center gap-4 py-3">
           <div class="flex-1">
-            <div class="text-[14px] font-medium">Reject cookies automatically</div>
+            <div class="text-[14px] font-medium">{t('cmd_switch_autoReject')}</div>
             <div class="text-[13px] text-muted">
-              Clicks “reject all” on common consent platforms. It never accepts. Not on Relaxed or paused sites.
+              {t('welcome_autoReject_text')}
             </div>
           </div>
-          <Toggle label="Reject cookies automatically" bind:checked={autoReject} />
+          <Toggle label={t('cmd_switch_autoReject')} bind:checked={autoReject} />
         </div>
         <div class="flex items-center gap-4 py-3">
           <div class="flex-1">
-            <div class="text-[14px] font-medium">Hide cookie banners</div>
-            <div class="text-[13px] text-muted">Hides consent pop-ups that are left on the page, after rejecting where possible.</div>
+            <div class="text-[14px] font-medium">{t('settings_hide_cookies')}</div>
+            <div class="text-[13px] text-muted">{t('welcome_hide_text')}</div>
           </div>
-          <Toggle label="Hide cookie banners" bind:checked={hideBanners} />
+          <Toggle label={t('settings_hide_cookies')} bind:checked={hideBanners} />
         </div>
       </div>
     {/if}
@@ -200,10 +198,10 @@
         onclick={() => step--}
         class="rounded-xl px-4 py-2 text-[13.5px] font-medium text-muted ring-1 ring-line transition-colors ring-inset hover:bg-surface-2 hover:text-fg"
       >
-        Back
+        {t('back')}
       </button>
     {:else}
-      <a href="#/overview" class="text-[13px] text-subtle hover:text-fg">Skip and keep the defaults</a>
+      <a href="#/overview" class="text-[13px] text-subtle hover:text-fg">{t('welcome_skip')}</a>
     {/if}
     <span class="flex-1"></span>
     {#if step < STEPS.length - 1}
@@ -213,7 +211,7 @@
         onclick={() => step++}
         class="rounded-xl bg-brand px-5 py-2 text-[13.5px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-50"
       >
-        Continue
+        {t('continue')}
       </button>
     {:else}
       <button
@@ -222,7 +220,7 @@
         onclick={finish}
         class="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2 text-[13.5px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-50"
       >
-        <Icon name="check" size={15} /> Finish setup
+        <Icon name="check" size={15} /> {t('welcome_finish')}
       </button>
     {/if}
   </div>

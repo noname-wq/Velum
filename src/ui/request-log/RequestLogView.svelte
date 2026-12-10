@@ -20,6 +20,7 @@
   import { summarize, type LogEntry, type RuleRef, type TabLog } from '@/src/engine/request-log-core';
   import { readPageActivity } from '@/src/engine/page-activity';
   import type { HidingHit, HidingKind, PageActivity } from '@/src/engine/page-activity-core';
+  import { fmt, locale, t, tp } from '@/src/i18n';
 
   let {
     tabId: initialTab = null,
@@ -36,15 +37,15 @@
 
   type View = 'requests' | 'page';
   const VIEWS: { id: View; label: string }[] = [
-    { id: 'requests', label: 'Requests' },
-    { id: 'page', label: 'On this page' },
+    { id: 'requests', label: t('log_view_requests') },
+    { id: 'page', label: t('log_view_page') },
   ];
 
   type Show = 'all' | 'blocked' | 'allowed';
   const SHOW: { id: Show; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'blocked', label: 'Blocked' },
-    { id: 'allowed', label: 'Allowed' },
+    { id: 'all', label: t('log_show_all') },
+    { id: 'blocked', label: t('log_blocked') },
+    { id: 'allowed', label: t('log_allowed') },
   ];
 
   let tabs = $state<LoggedTab[]>([]);
@@ -78,10 +79,10 @@
 
   async function loadTabs() {
     const all = await loggedTabs();
-    tabs = inspected ? all.filter((t) => t.tabId === initialTab) : all;
-    if (selected === null || !tabs.some((t) => t.tabId === selected)) {
-      const wanted = initialTab !== null && tabs.some((t) => t.tabId === initialTab) ? initialTab : null;
-      selected = wanted ?? tabs.find((t) => t.active)?.tabId ?? tabs[0]?.tabId ?? null;
+    tabs = inspected ? all.filter((tab) => tab.tabId === initialTab) : all;
+    if (selected === null || !tabs.some((tab) => tab.tabId === selected)) {
+      const wanted = initialTab !== null && tabs.some((tab) => tab.tabId === initialTab) ? initialTab : null;
+      selected = wanted ?? tabs.find((tab) => tab.active)?.tabId ?? tabs[0]?.tabId ?? null;
     }
   }
 
@@ -129,13 +130,13 @@
   }
 
   const KIND: Record<HidingKind, { label: string; hint: string }> = {
-    user: { label: 'Yours', hint: 'Hidden by you with “Hide element”' },
-    specific: { label: 'Site', hint: 'Site-specific element hiding' },
-    procedural: { label: 'Procedural', hint: 'Site-specific procedural filter (matched by text, style or structure)' },
-    generic: { label: 'Generic', hint: 'Generic element hiding, for every site' },
+    user: { label: t('log_kind_user'), hint: t('log_kind_user_hint') },
+    specific: { label: t('log_kind_specific'), hint: t('log_kind_specific_hint') },
+    procedural: { label: t('log_kind_procedural'), hint: t('log_kind_procedural_hint') },
+    generic: { label: t('log_kind_generic'), hint: t('log_kind_generic_hint') },
   };
   const hitList = (h: { rulesetId?: string }) =>
-    h.rulesetId ? describeList(h.rulesetId) : { list: 'Your hidden elements', category: 'velum' as const };
+    h.rulesetId ? describeList(h.rulesetId) : { list: t('log_your_hidden'), category: 'velum' as const };
   const matchesQuery = (text: string) => {
     const q = query.trim().toLowerCase();
     return !q || text.toLowerCase().includes(q);
@@ -171,7 +172,8 @@
       return { host: '', rest: url };
     }
   };
-  const elapsed = (e: LogEntry) => `+${((e.t - (log?.startedAt ?? e.t)) / 1000).toFixed(2)} s`;
+  const elapsed = (e: LogEntry) =>
+    `+${t('unit_seconds', { n: ((e.t - (log?.startedAt ?? e.t)) / 1000).toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }) })}`;
 
   const TYPE_LABELS: Record<string, string> = {
     main_frame: 'document',
@@ -180,14 +182,14 @@
     stylesheet: 'css',
     csp_report: 'csp',
   };
-  const typeLabel = (t: string) => TYPE_LABELS[t] ?? t;
+  const typeLabel = (type: string) => TYPE_LABELS[type] ?? type;
 
   const OUTCOME = {
-    blocked: { label: 'Blocked', dot: 'bg-off', text: 'text-off' },
-    redirected: { label: 'Replaced', dot: 'bg-warn', text: 'text-warn' },
-    allowed: { label: 'Allowed', dot: 'bg-ok', text: 'text-muted' },
-    pending: { label: 'Loading', dot: 'bg-surface-3', text: 'text-subtle' },
-    failed: { label: 'Failed', dot: 'bg-line-strong', text: 'text-subtle' },
+    blocked: { label: t('log_blocked'), dot: 'bg-off', text: 'text-off' },
+    redirected: { label: t('log_replaced'), dot: 'bg-warn', text: 'text-warn' },
+    allowed: { label: t('log_allowed'), dot: 'bg-ok', text: 'text-muted' },
+    pending: { label: t('log_loading'), dot: 'bg-surface-3', text: 'text-subtle' },
+    failed: { label: t('log_failed'), dot: 'bg-line-strong', text: 'text-subtle' },
   } as const;
 
   const CATEGORY_DOT: Record<RuleInfo['category'], string> = {
@@ -210,11 +212,9 @@
 {#if loaded && !tabs.length}
   <div class="rounded-2xl bg-surface px-6 py-16 text-center shadow-card ring-1 ring-line ring-inset">
     <div class="mx-auto grid size-12 place-items-center rounded-2xl bg-surface-2 text-muted"><Icon name="activity" size={22} /></div>
-    <h2 class="mt-4 text-[15px] font-semibold">Nothing logged yet</h2>
+    <h2 class="mt-4 text-[15px] font-semibold">{t('log_empty_title')}</h2>
     <p class="mx-auto mt-1 max-w-sm text-[13.5px] text-muted">
-      {inspected
-        ? 'Reload the page and its requests will appear here as they happen.'
-        : 'Open or reload a web page and its requests will appear here as they happen.'}
+      {inspected ? t('log_empty_inspected') : t('log_empty')}
     </p>
     {#if onreload}
       <button
@@ -222,7 +222,7 @@
         onclick={onreload}
         class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-brand px-3.5 py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
       >
-        <Icon name="refresh" size={14} />Reload page
+        <Icon name="refresh" size={14} />{t('log_reload')}
       </button>
     {/if}
   </div>
@@ -245,15 +245,15 @@
           </div>
         {:else}
         <label class="min-w-0 flex-1">
-          <span class="sr-only">Tab</span>
+          <span class="sr-only">{t('log_tab')}</span>
           <select
             class="w-full truncate rounded-lg bg-transparent py-1 text-[14px] font-semibold outline-none"
             value={selected}
             onchange={(e) => pick(Number((e.currentTarget as HTMLSelectElement).value))}
-            aria-label="Tab"
+            aria-label={t('log_tab')}
           >
-            {#each tabs as t (t.tabId)}
-              <option value={t.tabId}>{t.title}</option>
+            {#each tabs as tab (tab.tabId)}
+              <option value={tab.tabId}>{tab.title}</option>
             {/each}
           </select>
           {#if log}<span class="block truncate text-[12px] text-muted" title={log.pageUrl}>{log.pageUrl}</span>{/if}
@@ -261,14 +261,14 @@
         {/if}
         <dl class="flex gap-5 text-[12px]">
           {#each [
-            { label: 'Requests', value: summary.total + (log?.dropped ?? 0), cls: '' },
-            { label: 'Blocked', value: summary.blocked, cls: 'text-off' },
-            { label: 'Replaced', value: summary.redirected, cls: 'text-warn' },
-            { label: 'Exceptions', value: summary.excepted, cls: 'text-ok' },
+            { label: t('log_view_requests'), value: summary.total + (log?.dropped ?? 0), cls: '' },
+            { label: t('log_blocked'), value: summary.blocked, cls: 'text-off' },
+            { label: t('log_replaced'), value: summary.redirected, cls: 'text-warn' },
+            { label: t('log_exceptions'), value: summary.excepted, cls: 'text-ok' },
           ] as s (s.label)}
             <div>
               <dt class="text-muted">{s.label}</dt>
-              <dd class={['text-[18px] leading-tight font-semibold tabular-nums', s.cls]}>{s.value.toLocaleString()}</dd>
+              <dd class={['text-[18px] leading-tight font-semibold tabular-nums', s.cls]}>{fmt(s.value)}</dd>
             </div>
           {/each}
         </dl>
@@ -278,10 +278,10 @@
     <!-- Filters -->
     <div class="flex flex-wrap items-center gap-3">
       <div class="w-64">
-        <Segmented label="View" options={VIEWS} bind:value={view} onchange={(v) => v === 'page' && !activity && void loadActivity()} />
+        <Segmented label={t('log_view')} options={VIEWS} bind:value={view} onchange={(v) => v === 'page' && !activity && void loadActivity()} />
       </div>
       {#if view === 'requests'}
-        <div class="w-64"><Segmented label="Show" options={SHOW} bind:value={show} /></div>
+        <div class="w-80"><Segmented label={t('log_show')} options={SHOW} bind:value={show} /></div>
       {:else}
         <button
           type="button"
@@ -289,7 +289,7 @@
           disabled={scanning}
           class="flex items-center gap-1.5 rounded-xl bg-surface px-3 py-2 text-[13px] font-medium ring-1 ring-line ring-inset transition-colors hover:ring-line-strong disabled:opacity-60"
         >
-          <Icon name="refresh" size={14} class={scanning ? 'animate-spin' : ''} />{scanning ? 'Scanning…' : 'Scan again'}
+          <Icon name="refresh" size={14} class={scanning ? 'animate-spin' : ''} />{scanning ? t('log_scanning') : t('log_scan_again')}
         </button>
       {/if}
       <label class="relative min-w-56 flex-1">
@@ -297,7 +297,7 @@
         <input
           type="search"
           bind:value={query}
-          placeholder={view === 'requests' ? 'Filter by URL, type, filter or list' : 'Filter by rule, list or host'}
+          placeholder={view === 'requests' ? t('log_filter_requests') : t('log_filter_page')}
           class="w-full rounded-xl bg-surface py-2 pr-3 pl-9 text-[13px] ring-1 ring-line ring-inset placeholder:text-subtle focus:ring-brand/50"
         />
       </label>
@@ -305,13 +305,13 @@
 
     {#if view === 'requests'}
     <!-- Timeline -->
-    <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="Requests">
+    <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_view_requests')}>
       <div class="grid grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
-        <span>Time</span><span>Result</span><span>Type</span><span>URL</span><span>Rule</span>
+        <span>{t('log_col_time')}</span><span>{t('log_col_result')}</span><span>{t('log_col_type')}</span><span>URL</span><span>{t('log_col_rule')}</span>
       </div>
       {#if log && log.dropped > 0}
         <div class="border-b border-line px-4 py-2 text-[12px] text-subtle">
-          {log.dropped.toLocaleString()} earlier requests are not shown.
+          {tp('log_dropped', log.dropped)}
         </div>
       {/if}
       {#each entries as e (e.id)}
@@ -352,7 +352,7 @@
                 <div class="rounded-xl bg-surface p-3 ring-1 ring-line ring-inset">
                   <div class="mb-1.5 flex items-center justify-between gap-3">
                     <span class="text-[11px] font-semibold tracking-wide text-muted uppercase">
-                      {e.outcome === 'allowed' ? 'Exception' : 'Filter'}
+                      {e.outcome === 'allowed' ? t('log_exception') : t('log_filter')}
                     </span>
                     {#if info?.filter}
                       <button
@@ -360,7 +360,7 @@
                         onclick={() => copy(info.filter!, e.id)}
                         class="flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11.5px] text-muted transition-colors hover:bg-surface-2 hover:text-fg"
                       >
-                        <Icon name={copied === e.id ? 'check' : 'code'} size={13} />{copied === e.id ? 'Copied' : 'Copy'}
+                        <Icon name={copied === e.id ? 'check' : 'code'} size={13} />{copied === e.id ? t('report_copied') : t('log_copy')}
                       </button>
                     {/if}
                   </div>
@@ -377,8 +377,8 @@
                     {/if}
                     <span class="font-mono">{e.rule.rulesetId} #{e.rule.ruleId}</span>
                     {#if e.rule.approximate}
-                      <span class="flex items-center gap-1 text-warn" title="Paired with the browser's match report by time; the rule could not be confirmed against this URL.">
-                        <Icon name="info" size={13} />Best match
+                      <span class="flex items-center gap-1 text-warn" title={t('log_best_match_hint')}>
+                        <Icon name="info" size={13} />{t('log_best_match')}
                       </span>
                     {/if}
                   </div>
@@ -387,52 +387,51 @@
               <dl class="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1">
                 <dt class="text-muted">URL</dt>
                 <dd class="font-mono text-[12px] break-all">{e.url}</dd>
-                <dt class="text-muted">Requested by</dt>
-                <dd>{e.initiator ?? '—'}{e.frameId > 0 ? ' (in a frame)' : ''}</dd>
-                <dt class="text-muted">Method · type</dt>
+                <dt class="text-muted">{t('log_requested_by')}</dt>
+                <dd>{e.initiator ?? '—'}{e.frameId > 0 ? ` ${t('log_in_frame')}` : ''}</dd>
+                <dt class="text-muted">{t('log_method_type')}</dt>
                 <dd>{e.method} · {typeLabel(e.type)}</dd>
               </dl>
             </div>
           {/if}
         </div>
       {:else}
-        <div class="px-4 py-10 text-center text-[13px] text-muted">No requests match.</div>
+        <div class="px-4 py-10 text-center text-[13px] text-muted">{t('log_no_requests')}</div>
       {/each}
     </section>
     {:else}
     <!-- On this page: element hiding and scriptlets -->
     {#if !activity}
       <div class="rounded-2xl bg-surface px-6 py-12 text-center text-[13px] text-muted shadow-card ring-1 ring-line ring-inset">
-        {scanning || !scanned ? 'Scanning the page…' : 'This tab does not show a web page Velum can look into.'}
+        {scanning || !scanned ? t('log_scanning_page') : t('log_no_page')}
       </div>
     {:else}
       <p class="px-1 text-[12.5px] text-muted" aria-live="polite">
-        {activity.hiding.length.toLocaleString()} hiding {activity.hiding.length === 1 ? 'rule matches' : 'rules match'}
-        {hiddenElements.toLocaleString()} {hiddenElements === 1 ? 'element' : 'elements'}, and
-        {activity.scriptlets.length.toLocaleString()} {activity.scriptlets.length === 1 ? 'scriptlet runs' : 'scriptlets run'}
-        · {activity.checked.toLocaleString()} rules checked in {activity.frames.length}
-        {activity.frames.length === 1 ? 'frame' : 'frames'}{activity.framesSkipped ? ` (${activity.framesSkipped} more not scanned)` : ''}
-        at {new Date(activity.at).toLocaleTimeString()}. Nothing is kept once you leave this page.
+        {tp('log_hiding_summary', activity.hiding.length, { elements: tp('n_matched_elements', hiddenElements) })}
+        {tp('log_scriptlets_run', activity.scriptlets.length)}
+        · {tp('log_rules_checked', activity.checked, { frames: tp('n_frames', activity.frames.length) })}{activity.framesSkipped
+          ? ` ${t('log_frames_skipped', { n: activity.framesSkipped })}`
+          : ''}
+        {t('log_at', { time: new Date(activity.at).toLocaleTimeString(locale()) })}
       </p>
       {#if topFrame && (!topFrame.cosmetics || !topFrame.scriptlets)}
         <div class="flex items-start gap-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-muted ring-1 ring-line ring-inset">
           <Icon name="info" size={15} class="mt-px shrink-0" />
           <span>
             {#if !topFrame.cosmetics && !topFrame.scriptlets}
-              Velum does not change this page: it is paused here, the site uses the Relaxed level, or element hiding and
-              scriptlets are switched off for it.
+              {t('log_unchanged')}
             {:else if !topFrame.cosmetics}
-              Element hiding from filter lists is off on this site.
+              {t('log_hiding_off')}
             {:else}
-              Scriptlets are off on this site.
+              {t('log_scriptlets_off')}
             {/if}
           </span>
         </div>
       {/if}
 
-      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="Hidden elements">
+      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_hidden_elements')}>
         <div class="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
-          <span>Hiding</span><span>Rule</span><span>List</span><span class="text-right">Elements</span>
+          <span>{t('log_col_hiding')}</span><span>{t('log_col_rule')}</span><span>{t('log_col_list')}</span><span class="text-right">{t('log_col_elements')}</span>
         </div>
         {#each hiding as h (`${h.kind}:${h.rulesetId ?? ''}:${h.filter}`)}
           {@const info = hitList(h)}
@@ -442,32 +441,32 @@
             <span class="flex min-w-0 items-center gap-1.5">
               <code class="truncate font-mono text-[12px]" title={h.filter}>{h.filter}</code>
               {#if elsewhere.length}
-                <span class="shrink-0 truncate text-[11.5px] text-subtle" title={elsewhere.join(', ')}>in {elsewhere[0]}{elsewhere.length > 1 ? ` +${elsewhere.length - 1}` : ''}</span>
+                <span class="shrink-0 truncate text-[11.5px] text-subtle" title={elsewhere.join(', ')}>{t('log_in_host', { host: elsewhere[0]! })}{elsewhere.length > 1 ? ` +${elsewhere.length - 1}` : ''}</span>
               {/if}
               <button
                 type="button"
                 onclick={() => copy(h.filter, h.filter)}
                 class="ml-auto shrink-0 rounded-md p-0.5 text-subtle opacity-0 transition-opacity group-hover:opacity-100 hover:text-fg focus-visible:opacity-100"
-                aria-label={`Copy ${h.filter}`}
-                title="Copy"
+                aria-label={t('log_copy_filter', { filter: h.filter })}
+                title={t('log_copy')}
               ><Icon name={copied === h.filter ? 'check' : 'code'} size={13} /></button>
             </span>
             <span class="flex min-w-0 items-center gap-1.5 pl-3 text-muted">
               <span class={['size-2 shrink-0 rounded-sm', CATEGORY_DOT[info.category]]}></span>
               <span class="truncate">{info.list}</span>
             </span>
-            <span class="text-right font-medium tabular-nums">{h.count.toLocaleString()}</span>
+            <span class="text-right font-medium tabular-nums">{fmt(h.count)}</span>
           </div>
         {:else}
           <div class="px-4 py-8 text-center text-[13px] text-muted">
-            {activity.hiding.length ? 'No hiding rules match.' : 'No hiding rule matches anything on this page right now.'}
+            {activity.hiding.length ? t('log_no_hiding_match') : t('log_no_hiding')}
           </div>
         {/each}
       </section>
 
-      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label="Scriptlets">
+      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_scriptlets')}>
         <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
-          <span>Scriptlet</span><span>List</span><span>Runs in</span>
+          <span>{t('log_col_scriptlet')}</span><span>{t('log_col_list')}</span><span>{t('log_col_runs_in')}</span>
         </div>
         {#each scriptletHits as c (`${c.rulesetId}:${c.filter}`)}
           {@const info = hitList(c)}
@@ -480,12 +479,12 @@
               <span class="truncate">{info.list}</span>
             </span>
             <span class="truncate pl-3 text-muted" title={c.hosts.join(', ')}>
-              {c.hosts.length === 1 && c.hosts[0] === topFrame?.host ? 'This page' : c.hosts.join(', ')}
+              {c.hosts.length === 1 && c.hosts[0] === topFrame?.host ? t('log_this_page') : c.hosts.join(', ')}
             </span>
           </div>
         {:else}
           <div class="px-4 py-8 text-center text-[13px] text-muted">
-            {activity.scriptlets.length ? 'No scriptlets match.' : 'No scriptlets run on this page.'}
+            {activity.scriptlets.length ? t('log_no_scriptlets_match') : t('log_no_scriptlets')}
           </div>
         {/each}
       </section>

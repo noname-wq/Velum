@@ -193,8 +193,9 @@ no explanation of *why* something was blocked, and dated UX.
 ## v0.9: Reach
 - **Localisation:** English and Ukrainian, following the browser's language or chosen in Settings,
   with Ukrainian plural forms. Done: the popup, “Fix this site”, the element zapper, the warning
-  and link-unwrapping pages, store texts and the language switch. Next: the dashboard, then
-  engine texts (list catalogue, site tweaks, filter lint and validation messages)
+  and link-unwrapping pages, store texts, the language switch, the dashboard (with the command
+  palette) and the DevTools panel. Next: engine texts (list catalogue, site tweaks, filter lint,
+  backup and validation messages)
 - Firefox backend using blocking `webRequest`, then Firefox for Android
 - Managed configuration for organisations (`storage.managed` policies)
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline

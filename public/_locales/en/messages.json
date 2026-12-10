@@ -397,5 +397,1346 @@
   },
   "settings_language_auto": {
     "message": "Same as browser"
+  },
+  "nav_overview": {
+    "message": "Overview"
+  },
+  "nav_insights": {
+    "message": "Privacy report"
+  },
+  "nav_lists": {
+    "message": "Filter lists"
+  },
+  "nav_tweaks": {
+    "message": "Site tweaks"
+  },
+  "nav_sites": {
+    "message": "Sites"
+  },
+  "nav_logger": {
+    "message": "Request log"
+  },
+  "nav_settings": {
+    "message": "Settings"
+  },
+  "dash_search": {
+    "message": "Search"
+  },
+  "dash_sections": {
+    "message": "Sections"
+  },
+  "dash_private_title": {
+    "message": "Private by design"
+  },
+  "dash_private_body": {
+    "message": "No telemetry, no accounts, no “acceptable ads”. Everything stays in your browser."
+  },
+  "log_page_subtitle": {
+    "message": "Every request on a tab and the filter behind each block, plus what Velum hides and runs on the page. Kept in memory only and cleared when the tab closes."
+  },
+  "cmd_group_go": {
+    "message": "Go to"
+  },
+  "cmd_group_actions": {
+    "message": "Actions"
+  },
+  "cmd_theme": {
+    "message": "Theme: {theme}"
+  },
+  "theme_system": {
+    "message": "System"
+  },
+  "theme_light": {
+    "message": "Light"
+  },
+  "theme_dark": {
+    "message": "Dark"
+  },
+  "site_default_level": {
+    "message": "Default level"
+  },
+  "site_paused": {
+    "message": "Paused"
+  },
+  "site_exceptions": {
+    "message": "exceptions"
+  },
+  "site_hidden_count": {
+    "message": "{count} hidden"
+  },
+  "cmd_check_updates": {
+    "message": "Check for filter updates"
+  },
+  "cmd_check_updates_off": {
+    "message": "Filter updates are off"
+  },
+  "cmd_setup": {
+    "message": "Run first-run setup again"
+  },
+  "cmd_backup": {
+    "message": "Back up or restore settings"
+  },
+  "cmd_backup_hint": {
+    "message": "Save your settings to a file, or load them from one"
+  },
+  "cmd_sync": {
+    "message": "Sync settings across browsers"
+  },
+  "cmd_sync_hint": {
+    "message": "Through your browser account"
+  },
+  "cmd_default_level": {
+    "message": "Default protection level: {level}"
+  },
+  "state_on": {
+    "message": "On"
+  },
+  "state_off": {
+    "message": "Off"
+  },
+  "state_current": {
+    "message": "Current"
+  },
+  "palette_label": {
+    "message": "Command palette"
+  },
+  "palette_search_label": {
+    "message": "Search commands, settings, lists and sites"
+  },
+  "palette_placeholder": {
+    "message": "Search settings, lists, sites and tabs…"
+  },
+  "palette_results": {
+    "message": "Results"
+  },
+  "palette_nothing": {
+    "message": "Nothing matches “{query}”."
+  },
+  "palette_matches": {
+    "message": "Matches"
+  },
+  "palette_move": {
+    "message": "to move"
+  },
+  "palette_enter": {
+    "message": "to open or switch"
+  },
+  "cmd_switch_autoReject": {
+    "message": "Reject cookies automatically"
+  },
+  "cmd_switch_autoReject_hint": {
+    "message": "Answer cookie banners with “reject all”"
+  },
+  "cmd_switch_cleanLinks": {
+    "message": "Clean links"
+  },
+  "cmd_switch_cleanLinks_hint": {
+    "message": "Remove tracking tags from addresses"
+  },
+  "cmd_switch_unwrapLinks": {
+    "message": "Skip tracking redirects"
+  },
+  "cmd_switch_unwrapLinks_hint": {
+    "message": "Open the destination of redirect links directly"
+  },
+  "cmd_switch_gpc": {
+    "message": "Send Global Privacy Control"
+  },
+  "cmd_switch_gpc_hint": {
+    "message": "Tell sites not to sell or share your data"
+  },
+  "cmd_switch_blockPings": {
+    "message": "Block link-click pings"
+  },
+  "cmd_switch_blockPings_hint": {
+    "message": "Turn hyperlink auditing off"
+  },
+  "cmd_switch_webrtcProxyOnly": {
+    "message": "Keep WebRTC behind your proxy"
+  },
+  "cmd_switch_webrtcProxyOnly_hint": {
+    "message": "Stop real-time features from revealing your IP address"
+  },
+  "cmd_switch_filterUpdates": {
+    "message": "Update filters between releases"
+  },
+  "cmd_switch_filterUpdates_hint": {
+    "message": "Check daily for signed list updates"
+  },
+  "cmd_switch_breakageHint": {
+    "message": "Suggest a fix when a page looks broken"
+  },
+  "cmd_switch_breakageHint_hint": {
+    "message": "Notice reloads and script errors on this device"
+  },
+  "cmd_switch_privacyReport": {
+    "message": "Keep a privacy report"
+  },
+  "cmd_switch_privacyReport_hint": {
+    "message": "Count blocked trackers by company on this device"
+  },
+  "cmd_switch_showBadgeCount": {
+    "message": "Show count on toolbar icon"
+  },
+  "cmd_switch_showBadgeCount_hint": {
+    "message": "Requests blocked on the current page"
+  },
+  "overview_requests_blocked": {
+    "message": "Requests blocked"
+  },
+  "overview_data_saved": {
+    "message": "Data saved"
+  },
+  "unit_gb": {
+    "message": "{n} GB"
+  },
+  "unit_mb": {
+    "message": "{n} MB"
+  },
+  "overview_subtitle": {
+    "message": "Everything Velum has done for you since {date}."
+  },
+  "overview_what_blocked": {
+    "message": "What gets blocked"
+  },
+  "overview_share": {
+    "message": "Share of blocked requests by category."
+  },
+  "overview_others": {
+    "message": "Other"
+  },
+  "overview_time_saved": {
+    "message": "≈ {minutes} min of loading time saved. Estimates are computed locally and never leave your browser."
+  },
+  "overview_see_report": {
+    "message": "See who tried to follow you this week"
+  },
+  "overview_lists_active": {
+    "message": "filter lists active"
+  },
+  "overview_sites_paused": {
+    "message": "sites with protection paused"
+  },
+  "tweaks_subtitle": {
+    "message": "Plain switches for distractions and annoyances. They apply the next time a page loads."
+  },
+  "tweaks_on_hosts": {
+    "message": "On {hosts}."
+  },
+  "tweaks_footer": {
+    "message": "Tweaks change pages, so they follow the same rules as element hiding: not on Relaxed or paused sites, and not where you turned element hiding or scriptlets off under Sites. “Fix this site” covers them along with the rest of element hiding and scriptlets, and the request log names the tweak behind each hidden element."
+  },
+  "sites_default": {
+    "message": "Default"
+  },
+  "sites_off_cosmetics": {
+    "message": "Element hiding off"
+  },
+  "sites_off_scriptlets": {
+    "message": "Scriptlets off"
+  },
+  "sites_off_autoReject": {
+    "message": "Cookie auto-reject off"
+  },
+  "sites_on_cosmetics": {
+    "message": "Turn element hiding back on for {host}"
+  },
+  "sites_on_scriptlets": {
+    "message": "Turn scriptlets back on for {host}"
+  },
+  "sites_on_autoReject": {
+    "message": "Turn cookie auto-reject back on for {host}"
+  },
+  "sites_subtitle": {
+    "message": "Sites where you paused Velum, picked a protection level, made an exception or hid elements."
+  },
+  "sites_col_site": {
+    "message": "Site"
+  },
+  "sites_col_protection": {
+    "message": "Protection"
+  },
+  "sites_col_level": {
+    "message": "Level"
+  },
+  "sites_on": {
+    "message": "On"
+  },
+  "sites_reset": {
+    "message": "Reset to defaults"
+  },
+  "sites_reset_host": {
+    "message": "Reset {host}"
+  },
+  "sites_exceptions_on": {
+    "message": "Exceptions on {host}"
+  },
+  "sites_exceptions": {
+    "message": "Exceptions:"
+  },
+  "sites_allows": {
+    "message": "Allows"
+  },
+  "sites_block_again": {
+    "message": "Block {allowed} on {host} again"
+  },
+  "sites_remove_exception": {
+    "message": "Remove exception"
+  },
+  "sites_hidden_on": {
+    "message": "Hidden elements on {host}"
+  },
+  "sites_hidden": {
+    "message": "Hidden:"
+  },
+  "sites_show_again_on": {
+    "message": "Show {selector} on {host} again"
+  },
+  "sites_show_again": {
+    "message": "Show again"
+  },
+  "sites_empty_title": {
+    "message": "Every site uses your defaults"
+  },
+  "sites_empty_body": {
+    "message": "Pause Velum, choose a different protection level, use “Fix this site” or hide an element from the toolbar popup, and the site will show up here."
+  },
+  "unit_seconds": {
+    "message": "{n} s"
+  },
+  "unit_minutes": {
+    "message": "{n} min"
+  },
+  "insights_blocked": {
+    "message": "Tracking requests blocked"
+  },
+  "insights_companies": {
+    "message": "Companies stopped"
+  },
+  "insights_sites": {
+    "message": "Sites where they tried"
+  },
+  "insights_subtitle": {
+    "message": "Who tried to follow you in the last seven days. Counted on this device only."
+  },
+  "insights_delete_q": {
+    "message": "Delete the report?"
+  },
+  "delete": {
+    "message": "Delete"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "insights_clear": {
+    "message": "Clear report"
+  },
+  "insights_off_title": {
+    "message": "The privacy report is off"
+  },
+  "insights_off_body": {
+    "message": "Velum is still blocking trackers; it just isn’t counting them. When on, it notes which companies’ trackers were blocked and on how many sites, on this device and without the names of the sites you visit."
+  },
+  "turn_on": {
+    "message": "Turn on"
+  },
+  "insights_empty_title": {
+    "message": "Nothing to report yet"
+  },
+  "insights_empty_body": {
+    "message": "As you browse, the companies whose trackers Velum blocks will appear here, with the number of sites they tried to follow you on."
+  },
+  "insights_this_week": {
+    "message": "This week"
+  },
+  "insights_per_day": {
+    "message": "Tracking requests blocked each day."
+  },
+  "insights_same": {
+    "message": "About the same as the week before."
+  },
+  "insights_more": {
+    "message": "{percent}% more than the week before."
+  },
+  "insights_fewer": {
+    "message": "{percent}% fewer than the week before."
+  },
+  "insights_time_saved": {
+    "message": "≈ {time} of loading time saved"
+  },
+  "insights_per_day_label": {
+    "message": "Tracking requests blocked per day"
+  },
+  "insights_who": {
+    "message": "Who tried to follow you"
+  },
+  "insights_who_body": {
+    "message": "By owner, most sites first. Domains no known company owns are listed on their own."
+  },
+  "and_more_one": {
+    "message": "and {count} more"
+  },
+  "and_more_other": {
+    "message": "and {count} more"
+  },
+  "n_sites_one": {
+    "message": "{count} site"
+  },
+  "n_sites_other": {
+    "message": "{count} sites"
+  },
+  "n_blocked_one": {
+    "message": "{count} blocked"
+  },
+  "n_blocked_other": {
+    "message": "{count} blocked"
+  },
+  "show_fewer": {
+    "message": "Show fewer"
+  },
+  "show_all": {
+    "message": "Show all {count}"
+  },
+  "insights_footer": {
+    "message": "Counting since {date}; days older than {days} are deleted. Only third-party requests blocked by ad and tracker lists count. Sites are kept as short local hashes, so the report knows how many there were but not which. Data and time saved are rough estimates. Nothing here leaves your browser."
+  },
+  "lists_subtitle": {
+    "message": "Curated, community-maintained lists, compiled into native browser rules."
+  },
+  "lists_search": {
+    "message": "Search lists"
+  },
+  "lists_active_rules": {
+    "message": "Active network rules"
+  },
+  "lists_budget_left": {
+    "message": "Rule budget left"
+  },
+  "lists_scriptlet_sites_hint": {
+    "message": "Sites where scriptlets neutralise ad, anti-adblock or tracking code inside the page"
+  },
+  "lists_scriptlet_sites": {
+    "message": "Sites with scriptlets"
+  },
+  "lists_compiled": {
+    "message": "Lists compiled"
+  },
+  "lists_not_yet": {
+    "message": "Not yet"
+  },
+  "lists_updates": {
+    "message": "Filter updates"
+  },
+  "lists_updates_off": {
+    "message": "Off. Lists change only with new versions of Velum. Turn updates on in Settings."
+  },
+  "lists_updated": {
+    "message": "Lists updated {when}: {added} rules added, {removed} replaced or removed, in {lists}."
+  },
+  "lists_updates_none": {
+    "message": "No updates are published for this build yet. The lists are as compiled on {date}."
+  },
+  "lists_updates_daily": {
+    "message": "Signed list updates are checked once a day; the lists are as compiled on {date}."
+  },
+  "lists_release": {
+    "message": "release"
+  },
+  "lists_last_checked": {
+    "message": "Last checked {when}."
+  },
+  "lists_skipped": {
+    "message": "Network changes for {lists} did not fit the update budget; their bundled rules stay in use."
+  },
+  "lists_checking": {
+    "message": "Checking…"
+  },
+  "lists_check_now": {
+    "message": "Check now"
+  },
+  "lists_rejected": {
+    "message": "The browser rejected a rule update."
+  },
+  "lists_over_budget": {
+    "message": "Not enough rule budget for {lists}."
+  },
+  "lists_over_budget_body": {
+    "message": "The browser limits how many rules extensions may use. Turn off a list you need less to make room."
+  },
+  "lists_active": {
+    "message": "Active"
+  },
+  "lists_not_in_build": {
+    "message": "Not in this build"
+  },
+  "lists_filters_hint": {
+    "message": "Source filters compiled into native rules"
+  },
+  "lists_scriptlets_hint": {
+    "message": "Small scripts that run inside the page to neutralise ads, anti-adblock walls and trackers"
+  },
+  "lists_scriptlets_on": {
+    "message": "{scriptlets} on {sites}"
+  },
+  "lists_redirects_hint": {
+    "message": "Requests answered with a harmless stand-in resource instead of being blocked, so pages that depend on them keep working"
+  },
+  "lists_homepage": {
+    "message": "Homepage"
+  },
+  "lists_enable": {
+    "message": "Enable {name}"
+  },
+  "lists_no_match": {
+    "message": "No lists match “{query}”."
+  },
+  "n_in_lists_one": {
+    "message": "{count} list"
+  },
+  "n_in_lists_other": {
+    "message": "{count} lists"
+  },
+  "n_filters_one": {
+    "message": "{count} filter"
+  },
+  "n_filters_other": {
+    "message": "{count} filters"
+  },
+  "n_rules_one": {
+    "message": "{count} rule"
+  },
+  "n_rules_other": {
+    "message": "{count} rules"
+  },
+  "n_hiding_rules_one": {
+    "message": "{count} element-hiding rule"
+  },
+  "n_hiding_rules_other": {
+    "message": "{count} element-hiding rules"
+  },
+  "n_scriptlets_one": {
+    "message": "{count} scriptlet"
+  },
+  "n_scriptlets_other": {
+    "message": "{count} scriptlets"
+  },
+  "n_redirects_one": {
+    "message": "{count} redirect"
+  },
+  "n_redirects_other": {
+    "message": "{count} redirects"
+  },
+  "settings_autoReject_text": {
+    "message": "Answers cookie banners with “reject all” for you, using rules for common consent platforms. Not on Relaxed or paused sites; turn it off for one site under Sites or with “Fix this site”."
+  },
+  "settings_cleanLinks_text": {
+    "message": "Removes tracking tags such as {a}, {b} and {c} from addresses before the page loads."
+  },
+  "settings_unwrapLinks_text": {
+    "message": "Links from search results and social networks that pass through a click-logging redirect, and AMP pages, open the destination directly."
+  },
+  "settings_gpc_text": {
+    "message": "Tells sites you do not want your data sold or shared. In some places, such as California, sites must honour it."
+  },
+  "settings_filterUpdates_text": {
+    "message": "Checks once a day for signed list updates and applies them only after the signature checks out. The download carries no identifiers. Off: lists change only with new versions of Velum."
+  },
+  "settings_breakageHint_text": {
+    "message": "When you reload a page several times, or its scripts fail after Velum blocked some of its requests, the popup suggests “Fix this site”. Worked out on this device and forgotten when the tab closes."
+  },
+  "settings_privacyReport_text": {
+    "message": "Counts which companies’ trackers Velum blocked, and on how many sites, for the {report}. Kept on this device for five weeks, without the names of the sites you visit. Off: nothing is counted and the report is deleted."
+  },
+  "settings_showBadgeCount_text": {
+    "message": "Number of requests blocked on the current page."
+  },
+  "settings_blockPings_text": {
+    "message": "Stops the hidden request some links send to a tracking address when you click them (hyperlink auditing)."
+  },
+  "settings_webrtcProxyOnly_text": {
+    "message": "Stops calls and other real-time features from revealing your IP address when you use a proxy. Without a proxy, some video calls may fail to connect."
+  },
+  "settings_leak_by_extension": {
+    "message": "Another extension controls this browser setting, so Velum cannot change it."
+  },
+  "settings_leak_by_policy": {
+    "message": "Your browser or organisation controls this setting, so Velum cannot change it."
+  },
+  "settings_hide_cookies": {
+    "message": "Hide cookie banners"
+  },
+  "settings_hide_cookies_text": {
+    "message": "Hides cookie consent pop-ups that are left on the page."
+  },
+  "settings_subtitle": {
+    "message": "Sensible defaults. Change only what you need."
+  },
+  "settings_run_setup": {
+    "message": "Run setup again"
+  },
+  "settings_default_level": {
+    "message": "Default protection level"
+  },
+  "settings_default_level_text": {
+    "message": "Used on every site unless you choose otherwise in the popup."
+  },
+  "settings_privacy": {
+    "message": "Privacy"
+  },
+  "settings_privacy_text": {
+    "message": "Works on every site where Velum is not paused."
+  },
+  "settings_leaks": {
+    "message": "Leak protection"
+  },
+  "settings_leaks_text": {
+    "message": "Browser settings that apply everywhere, including paused sites."
+  },
+  "settings_appearance": {
+    "message": "Appearance"
+  },
+  "settings_appearance_text": {
+    "message": "Follows your system by default."
+  },
+  "settings_theme": {
+    "message": "Theme"
+  },
+  "welcome_step_protection": {
+    "message": "Protection"
+  },
+  "welcome_step_languages": {
+    "message": "Languages"
+  },
+  "welcome_step_cookies": {
+    "message": "Cookie banners"
+  },
+  "welcome_kicker": {
+    "message": "Welcome to Velum"
+  },
+  "welcome_title": {
+    "message": "You’re already protected. Make it yours."
+  },
+  "welcome_intro": {
+    "message": "Three quick choices. Everything can be changed later in Settings and Filter lists."
+  },
+  "welcome_steps": {
+    "message": "Setup steps"
+  },
+  "welcome_strict_title": {
+    "message": "How strict should Velum be?"
+  },
+  "welcome_strict_body": {
+    "message": "The default for every site. You can pick another level for one site from the toolbar icon."
+  },
+  "welcome_recommended": {
+    "message": "Recommended"
+  },
+  "welcome_languages_title": {
+    "message": "Which languages do you read?"
+  },
+  "welcome_languages_body": {
+    "message": "Regional lists block ads that the international lists miss on sites in your languages."
+  },
+  "welcome_suggested": {
+    "message": "Suggested"
+  },
+  "welcome_network_rules": {
+    "message": "{count} network rules."
+  },
+  "welcome_no_suggestion": {
+    "message": "The international lists already cover your browser’s languages. Add a regional list below if you also read sites in another language."
+  },
+  "welcome_other_languages": {
+    "message": "Other languages"
+  },
+  "welcome_show_others": {
+    "message": "Show other languages ({count})"
+  },
+  "welcome_over_budget": {
+    "message": "These lists add {added} rules, more than the browser has left for Velum ({available}). Lists that do not fit stay off; Filter lists shows which."
+  },
+  "welcome_cookies_body": {
+    "message": "Velum can answer consent pop-ups for you, so you rarely see them."
+  },
+  "welcome_autoReject_text": {
+    "message": "Clicks “reject all” on common consent platforms. It never accepts. Not on Relaxed or paused sites."
+  },
+  "welcome_hide_text": {
+    "message": "Hides consent pop-ups that are left on the page, after rejecting where possible."
+  },
+  "back": {
+    "message": "Back"
+  },
+  "welcome_skip": {
+    "message": "Skip and keep the defaults"
+  },
+  "continue": {
+    "message": "Continue"
+  },
+  "welcome_finish": {
+    "message": "Finish setup"
+  },
+  "backup_password_short": {
+    "message": "Use at least {n} characters"
+  },
+  "backup_password_mismatch": {
+    "message": "The passwords do not match"
+  },
+  "backup_title": {
+    "message": "Backup"
+  },
+  "backup_body": {
+    "message": "Your settings, sites, list choices and filters in one file, to move to another browser or keep safe. Counters and the request log stay on this device."
+  },
+  "backup_protect": {
+    "message": "Protect with a password"
+  },
+  "backup_protect_text": {
+    "message": "Encrypts the file (AES-256). The file lists the sites you changed settings for, so keep this on unless you need to read the file. A lost password cannot be recovered."
+  },
+  "backup_password": {
+    "message": "Password"
+  },
+  "backup_password_label": {
+    "message": "Backup password"
+  },
+  "backup_repeat": {
+    "message": "Repeat password"
+  },
+  "backup_repeat_label": {
+    "message": "Repeat backup password"
+  },
+  "backup_preparing": {
+    "message": "Preparing…"
+  },
+  "backup_export": {
+    "message": "Export backup"
+  },
+  "backup_saved_as": {
+    "message": "Saved as {name}"
+  },
+  "backup_restore": {
+    "message": "Restore from a backup"
+  },
+  "backup_restore_text": {
+    "message": "Replaces your current settings, sites, list choices and filters with the backup's. Subscribed lists download again."
+  },
+  "backup_file": {
+    "message": "Backup file"
+  },
+  "backup_choose": {
+    "message": "Choose file…"
+  },
+  "backup_restored": {
+    "message": "Restored"
+  },
+  "backup_password_of": {
+    "message": "Password of the backup"
+  },
+  "backup_opening": {
+    "message": "Opening…"
+  },
+  "backup_open": {
+    "message": "Open"
+  },
+  "backup_contents": {
+    "message": "Backup contents"
+  },
+  "backup_holds": {
+    "message": "This backup holds"
+  },
+  "backup_holds_settings": {
+    "message": "Settings, with default protection level “{level}”"
+  },
+  "backup_holds_sites_one": {
+    "message": "{count} site with its own settings"
+  },
+  "backup_holds_sites_other": {
+    "message": "{count} sites with their own settings"
+  },
+  "backup_holds_paused_one": {
+    "message": "{count} paused"
+  },
+  "backup_holds_paused_other": {
+    "message": "{count} paused"
+  },
+  "backup_holds_hidden_one": {
+    "message": "{count} hidden element"
+  },
+  "backup_holds_hidden_other": {
+    "message": "{count} hidden elements"
+  },
+  "backup_holds_lists_one": {
+    "message": "{count} filter list switched from the default"
+  },
+  "backup_holds_lists_other": {
+    "message": "{count} filter lists switched from the default"
+  },
+  "backup_holds_filters_one": {
+    "message": "{count} filter in My filters"
+  },
+  "backup_holds_filters_other": {
+    "message": "{count} filters in My filters"
+  },
+  "backup_holds_subscriptions_one": {
+    "message": "{count} subscription"
+  },
+  "backup_holds_subscriptions_other": {
+    "message": "{count} subscriptions"
+  },
+  "backup_restoring": {
+    "message": "Restoring…"
+  },
+  "backup_replace": {
+    "message": "Replace my settings"
+  },
+  "sync_title": {
+    "message": "Sync across browsers"
+  },
+  "sync_text": {
+    "message": "Keeps the same settings, sites, list choices and filters in every browser signed in to your browser account. They are stored with your browser's sync service; Velum has no server and adds no identifiers. Turning sync off removes Velum's data from the account."
+  },
+  "sync_unavailable": {
+    "message": "This browser does not offer sync to extensions."
+  },
+  "sync_last": {
+    "message": "Last synced {when}"
+  },
+  "sync_waiting": {
+    "message": "Waiting to sync…"
+  },
+  "sync_now": {
+    "message": "Sync now"
+  },
+  "sync_start": {
+    "message": "Start sync"
+  },
+  "sync_existing": {
+    "message": "Your account already has Velum settings, synced {when}."
+  },
+  "sync_which": {
+    "message": "Which should every browser use?"
+  },
+  "sync_pull": {
+    "message": "Use the synced settings"
+  },
+  "sync_push": {
+    "message": "Replace them with this browser's"
+  },
+  "filters_open_page_first": {
+    "message": "Open a web page in another tab first."
+  },
+  "filters_no_page": {
+    "message": "This tab shows no web page."
+  },
+  "filters_over_budget": {
+    "message": "Not enough rule budget for the network filters of {sources}; their element hiding and scriptlets still apply."
+  },
+  "filters_rejected": {
+    "message": "The browser rejected the network filters of {source} ({reason})."
+  },
+  "filters_unsupported_one": {
+    "message": "{count} regular expression is too complex for the browser and left out, such as {example}."
+  },
+  "filters_unsupported_other": {
+    "message": "{count} regular expressions are too complex for the browser and left out, such as {example}."
+  },
+  "filters_subtitle": {
+    "message": "Your own rules and the filter lists you subscribe to, in the syntax of uBlock Origin and AdGuard."
+  },
+  "filters_use": {
+    "message": "Use my filters"
+  },
+  "filters_counts": {
+    "message": "{filters}: {network}, {hiding}, {scriptlets}"
+  },
+  "n_network_rules_one": {
+    "message": "{count} network rule"
+  },
+  "n_network_rules_other": {
+    "message": "{count} network rules"
+  },
+  "n_hiding_short_one": {
+    "message": "{count} hiding rule"
+  },
+  "n_hiding_short_other": {
+    "message": "{count} hiding rules"
+  },
+  "n_errors_one": {
+    "message": "{count} error"
+  },
+  "n_errors_other": {
+    "message": "{count} errors"
+  },
+  "filters_hint": {
+    "message": "One filter per line. Lines starting with ! are comments."
+  },
+  "filters_unsaved": {
+    "message": "Unsaved changes"
+  },
+  "filters_revert": {
+    "message": "Revert"
+  },
+  "filters_saved": {
+    "message": "Saved"
+  },
+  "filters_save_hint": {
+    "message": "Save (Ctrl+S)"
+  },
+  "filters_saving": {
+    "message": "Saving…"
+  },
+  "filters_save": {
+    "message": "Save"
+  },
+  "filters_placeholder": {
+    "message": "! Block a request\n||ads.example.com^\n! Hide an element on one site\nexample.com##.promo-banner\n! Allow a site\n@@||example.org^$document"
+  },
+  "filters_problems": {
+    "message": "Problems"
+  },
+  "filters_line": {
+    "message": "Line {n}"
+  },
+  "filters_test_title": {
+    "message": "Test on a page"
+  },
+  "filters_test_tab": {
+    "message": "Tab to test on"
+  },
+  "filters_open_page": {
+    "message": "Open a web page in another tab"
+  },
+  "filters_testing": {
+    "message": "Testing…"
+  },
+  "filters_test": {
+    "message": "Test"
+  },
+  "filters_test_text": {
+    "message": "Checks the filters as written, unsaved, against the tab's requests and elements. Nothing on the page changes."
+  },
+  "filters_hits_one": {
+    "message": "{count} filter matches on this page"
+  },
+  "filters_hits_other": {
+    "message": "{count} filters match on this page"
+  },
+  "filters_no_hits": {
+    "message": "None of your filters match on this page"
+  },
+  "filters_checked_one": {
+    "message": "({count} request and the page's elements checked)."
+  },
+  "filters_checked_other": {
+    "message": "({count} requests and the page's elements checked)."
+  },
+  "n_requests_one": {
+    "message": "{count} request"
+  },
+  "n_requests_other": {
+    "message": "{count} requests"
+  },
+  "n_elements_one": {
+    "message": "{count} element"
+  },
+  "n_elements_other": {
+    "message": "{count} elements"
+  },
+  "filters_runs": {
+    "message": "runs"
+  },
+  "filters_subscriptions": {
+    "message": "Subscriptions"
+  },
+  "filters_subscribed": {
+    "message": "Subscribed lists"
+  },
+  "filters_subscribed_text": {
+    "message": "Filter lists from any address, downloaded once a day without cookies or identifiers."
+  },
+  "filters_updating": {
+    "message": "Updating…"
+  },
+  "filters_update_all": {
+    "message": "Update all"
+  },
+  "filters_not_applied_one": {
+    "message": "{count} filter not applied"
+  },
+  "filters_not_applied_other": {
+    "message": "{count} filters not applied"
+  },
+  "filters_updated": {
+    "message": "Updated {when}"
+  },
+  "filters_update_failed": {
+    "message": "Last update failed: {error}"
+  },
+  "filters_update_now": {
+    "message": "Update now"
+  },
+  "filters_update_name": {
+    "message": "Update {name}"
+  },
+  "filters_remove": {
+    "message": "Remove"
+  },
+  "filters_remove_name": {
+    "message": "Remove {name}"
+  },
+  "filters_address": {
+    "message": "Address of a filter list"
+  },
+  "filters_adding": {
+    "message": "Adding…"
+  },
+  "filters_subscribe": {
+    "message": "Subscribe"
+  },
+  "filters_syntax": {
+    "message": "Filter syntax"
+  },
+  "filters_syntax_block": {
+    "message": "Block requests to a host and its subdomains"
+  },
+  "filters_syntax_path": {
+    "message": "Block scripts under a path; options follow $ (third-party, image, domain=…)"
+  },
+  "filters_syntax_allow": {
+    "message": "Allow everything on a site"
+  },
+  "filters_syntax_hide": {
+    "message": "Hide elements on one site (##.promo hides them everywhere)"
+  },
+  "filters_syntax_procedural": {
+    "message": "Hide by text, style or structure (procedural, needs a site)"
+  },
+  "filters_syntax_unhide": {
+    "message": "Stop hiding .promo on a site, whichever list hides it"
+  },
+  "filters_syntax_scriptlet": {
+    "message": "Run a scriptlet; AdGuard's #%#//scriptlet(…) works too"
+  },
+  "filters_footer": {
+    "message": "Your filters follow the same rules as the lists: nothing on the page changes at the Relaxed level or on paused sites, and “Fix this site” can turn them off on a site."
+  },
+  "report_missed_title": {
+    "message": "Report a missed ad"
+  },
+  "report_missed_lead": {
+    "message": "Ask the list’s maintainers to hide what you hid on this page, for everyone who uses the list."
+  },
+  "report_breakage_title": {
+    "message": "Report a broken site"
+  },
+  "report_breakage_lead": {
+    "message": "Tell the list’s maintainers which of their filters breaks this page, so they can fix it for everyone."
+  },
+  "report_dangerous_title": {
+    "message": "Report a site listed by mistake"
+  },
+  "report_dangerous_lead": {
+    "message": "Ask the list’s maintainers to check this site and take it off their list if it is safe."
+  },
+  "report_how_to_start": {
+    "message": "Start a report from the element zapper after hiding something, from “Fix this site” once it has found the cause, or from a dangerous-site warning."
+  },
+  "report_sends_nothing": {
+    "message": "Velum sends nothing."
+  },
+  "report_sends_nothing_text": {
+    "message": "It opens the list’s public issue tracker with this report filled in. The page address and the text below reach the tracker when it opens; the issue is filed only if you submit it there, under your own account."
+  },
+  "report_no_tracker": {
+    "message": "None of the lists involved has a public issue tracker. Fixes for your own filters and subscriptions belong in My filters or with the subscription’s author."
+  },
+  "report_list": {
+    "message": "Filter list"
+  },
+  "report_suggested": {
+    "message": "(suggested)"
+  },
+  "report_unknown_scriptlets": {
+    "message": "Velum can’t tell which list’s scriptlets break the page."
+  },
+  "report_unknown_hiding": {
+    "message": "Velum can’t tell which list’s hiding rules break the page."
+  },
+  "report_see_log": {
+    "message": "{link} shows which lists act on it."
+  },
+  "report_log_link": {
+    "message": "“On this page” in the request log"
+  },
+  "report_page": {
+    "message": "Page address"
+  },
+  "report_page_ok": {
+    "message": "Velum left out anything after “?” or “#”. Shorten the path too if it holds anything private."
+  },
+  "report_page_bad": {
+    "message": "Enter an http or https address."
+  },
+  "report_details": {
+    "message": "What happens"
+  },
+  "report_details_hint": {
+    "message": "Say what you see and, for a broken page, what you tried to do. The maintainers read English."
+  },
+  "report_suggested_filters": {
+    "message": "Suggested filters"
+  },
+  "report_filters_involved": {
+    "message": "Filters involved"
+  },
+  "report_preview": {
+    "message": "Preview"
+  },
+  "report_paste": {
+    "message": "The tracker’s form doesn’t take the text from Velum: it is copied when you open the form, so paste it there."
+  },
+  "report_open_on": {
+    "message": "Open on {site}"
+  },
+  "report_open_tracker": {
+    "message": "Open the tracker"
+  },
+  "report_copied": {
+    "message": "Copied"
+  },
+  "report_copy": {
+    "message": "Copy text"
+  },
+  "report_page_title": {
+    "message": "Report to list maintainers"
+  },
+  "log_view_requests": {
+    "message": "Requests"
+  },
+  "log_view_page": {
+    "message": "On this page"
+  },
+  "log_show_all": {
+    "message": "All"
+  },
+  "log_blocked": {
+    "message": "Blocked"
+  },
+  "log_allowed": {
+    "message": "Allowed"
+  },
+  "log_replaced": {
+    "message": "Replaced"
+  },
+  "log_loading": {
+    "message": "Loading"
+  },
+  "log_failed": {
+    "message": "Failed"
+  },
+  "log_kind_user": {
+    "message": "Yours"
+  },
+  "log_kind_user_hint": {
+    "message": "Hidden by you with “Hide element”"
+  },
+  "log_kind_specific": {
+    "message": "Site"
+  },
+  "log_kind_specific_hint": {
+    "message": "Site-specific element hiding"
+  },
+  "log_kind_procedural": {
+    "message": "Procedural"
+  },
+  "log_kind_procedural_hint": {
+    "message": "Site-specific procedural filter (matched by text, style or structure)"
+  },
+  "log_kind_generic": {
+    "message": "Generic"
+  },
+  "log_kind_generic_hint": {
+    "message": "Generic element hiding, for every site"
+  },
+  "log_your_hidden": {
+    "message": "Your hidden elements"
+  },
+  "log_empty_title": {
+    "message": "Nothing logged yet"
+  },
+  "log_empty_inspected": {
+    "message": "Reload the page and its requests will appear here as they happen."
+  },
+  "log_empty": {
+    "message": "Open or reload a web page and its requests will appear here as they happen."
+  },
+  "log_reload": {
+    "message": "Reload page"
+  },
+  "log_tab": {
+    "message": "Tab"
+  },
+  "log_exceptions": {
+    "message": "Exceptions"
+  },
+  "log_view": {
+    "message": "View"
+  },
+  "log_show": {
+    "message": "Show"
+  },
+  "log_scanning": {
+    "message": "Scanning…"
+  },
+  "log_scan_again": {
+    "message": "Scan again"
+  },
+  "log_filter_requests": {
+    "message": "Filter by URL, type, filter or list"
+  },
+  "log_filter_page": {
+    "message": "Filter by rule, list or host"
+  },
+  "log_col_time": {
+    "message": "Time"
+  },
+  "log_col_result": {
+    "message": "Result"
+  },
+  "log_col_type": {
+    "message": "Type"
+  },
+  "log_col_rule": {
+    "message": "Rule"
+  },
+  "log_dropped_one": {
+    "message": "{count} earlier request is not shown."
+  },
+  "log_dropped_other": {
+    "message": "{count} earlier requests are not shown."
+  },
+  "log_exception": {
+    "message": "Exception"
+  },
+  "log_filter": {
+    "message": "Filter"
+  },
+  "log_copy": {
+    "message": "Copy"
+  },
+  "log_best_match_hint": {
+    "message": "Paired with the browser's match report by time; the rule could not be confirmed against this URL."
+  },
+  "log_best_match": {
+    "message": "Best match"
+  },
+  "log_requested_by": {
+    "message": "Requested by"
+  },
+  "log_in_frame": {
+    "message": "(in a frame)"
+  },
+  "log_method_type": {
+    "message": "Method · type"
+  },
+  "log_no_requests": {
+    "message": "No requests match."
+  },
+  "log_scanning_page": {
+    "message": "Scanning the page…"
+  },
+  "log_no_page": {
+    "message": "This tab does not show a web page Velum can look into."
+  },
+  "log_hiding_summary_one": {
+    "message": "{count} hiding rule matches {elements}, and"
+  },
+  "log_hiding_summary_other": {
+    "message": "{count} hiding rules match {elements}, and"
+  },
+  "log_scriptlets_run_one": {
+    "message": "{count} scriptlet runs"
+  },
+  "log_scriptlets_run_other": {
+    "message": "{count} scriptlets run"
+  },
+  "log_rules_checked_one": {
+    "message": "{count} rule checked in {frames}"
+  },
+  "log_rules_checked_other": {
+    "message": "{count} rules checked in {frames}"
+  },
+  "n_frames_one": {
+    "message": "{count} frame"
+  },
+  "n_frames_other": {
+    "message": "{count} frames"
+  },
+  "log_frames_skipped": {
+    "message": "({n} more not scanned)"
+  },
+  "log_at": {
+    "message": "at {time}. Nothing is kept once you leave this page."
+  },
+  "log_unchanged": {
+    "message": "Velum does not change this page: it is paused here, the site uses the Relaxed level, or element hiding and scriptlets are switched off for it."
+  },
+  "log_hiding_off": {
+    "message": "Element hiding from filter lists is off on this site."
+  },
+  "log_scriptlets_off": {
+    "message": "Scriptlets are off on this site."
+  },
+  "log_hidden_elements": {
+    "message": "Hidden elements"
+  },
+  "log_col_hiding": {
+    "message": "Hiding"
+  },
+  "log_col_list": {
+    "message": "List"
+  },
+  "log_col_elements": {
+    "message": "Elements"
+  },
+  "log_in_host": {
+    "message": "in {host}"
+  },
+  "log_copy_filter": {
+    "message": "Copy {filter}"
+  },
+  "log_no_hiding_match": {
+    "message": "No hiding rules match."
+  },
+  "log_no_hiding": {
+    "message": "No hiding rule matches anything on this page right now."
+  },
+  "log_scriptlets": {
+    "message": "Scriptlets"
+  },
+  "log_col_scriptlet": {
+    "message": "Scriptlet"
+  },
+  "log_col_runs_in": {
+    "message": "Runs in"
+  },
+  "log_this_page": {
+    "message": "This page"
+  },
+  "log_no_scriptlets_match": {
+    "message": "No scriptlets match."
+  },
+  "log_no_scriptlets": {
+    "message": "No scriptlets run on this page."
+  },
+  "log_open_dashboard": {
+    "message": "Open in dashboard"
+  },
+  "n_matched_elements_one": {
+    "message": "{count} element"
+  },
+  "n_matched_elements_other": {
+    "message": "{count} elements"
   }
 }

@@ -7,7 +7,8 @@
   import { loggedTabs } from '@/src/engine/request-log-client';
   import { checkUpdatesNow } from '@/src/engine/updates-client';
   import { kv } from '@/src/platform/ext';
-  import { buildCommands, SUGGESTED, type Command, type Group, type PaletteData } from './commands';
+  import { buildCommands, groupLabel, SUGGESTED, type Command, type Group, type PaletteData } from './commands';
+  import { t } from '@/src/i18n';
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
 
@@ -119,7 +120,7 @@
     const was = command.state;
     await command.run();
     await load();
-    if (was === 'on' || was === 'off') status = `${command.title}: ${was === 'on' ? 'off' : 'on'}`;
+    if (was === 'on' || was === 'off') status = `${command.title}: ${STATE_LABEL[was === 'on' ? 'off' : 'on']}`;
     else if (was !== 'current') status = `${command.title}`;
     input?.focus();
   }
@@ -144,7 +145,7 @@
     }
   }
 
-  const STATE_LABEL = { on: 'On', off: 'Off', current: 'Current' } as const;
+  const STATE_LABEL = { on: t('state_on'), off: t('state_off'), current: t('state_current') };
 </script>
 
 <dialog
@@ -154,7 +155,7 @@
     // A click on the backdrop lands on the dialog element itself.
     if (e.target === dialog) open = false;
   }}
-  aria-label="Command palette"
+  aria-label={t('palette_label')}
   class="mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-surface p-0 text-fg shadow-card ring-1 ring-line backdrop:bg-fg/25 backdrop:backdrop-blur-[2px]"
 >
   <div class="flex items-center gap-2.5 border-b border-line px-4">
@@ -165,27 +166,27 @@
       {onkeydown}
       type="text"
       role="combobox"
-      aria-label="Search commands, settings, lists and sites"
+      aria-label={t('palette_search_label')}
       aria-expanded="true"
       aria-controls="palette-list"
       aria-autocomplete="list"
       aria-activedescendant={rows.length ? optionId(active) : undefined}
       autocomplete="off"
       spellcheck="false"
-      placeholder="Search settings, lists, sites and tabs…"
+      placeholder={t('palette_placeholder')}
       class="h-13 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-subtle focus-visible:shadow-none"
     />
     <kbd class="rounded-md bg-surface-2 px-1.5 py-0.5 font-sans text-[11px] text-subtle ring-1 ring-line ring-inset">Esc</kbd>
   </div>
 
-  <div id="palette-list" role="listbox" tabindex="-1" aria-label="Results" class="max-h-[min(420px,60vh)] overflow-y-auto p-2" onmousemove={() => (pointerMoved = true)}>
+  <div id="palette-list" role="listbox" tabindex="-1" aria-label={t('palette_results')} class="max-h-[min(420px,60vh)] overflow-y-auto p-2" onmousemove={() => (pointerMoved = true)}>
     {#if data && !rows.length}
-      <div class="px-3 py-10 text-center text-[13.5px] text-muted">Nothing matches “{query.trim()}”.</div>
+      <div class="px-3 py-10 text-center text-[13.5px] text-muted">{t('palette_nothing', { query: query.trim() })}</div>
     {/if}
     {#each sections as section, s (section.group ?? s)}
-      <div role="group" aria-label={section.group ?? 'Matches'}>
+      <div role="group" aria-label={section.group ? groupLabel(section.group) : t('palette_matches')}>
         {#if section.group}
-          <div class="px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-subtle" aria-hidden="true">{section.group}</div>
+          <div class="px-2.5 pt-2 pb-1 text-[11.5px] font-medium text-subtle" aria-hidden="true">{groupLabel(section.group)}</div>
         {/if}
         {#each section.rows as row (row.command.id)}
           {@const i = rows.indexOf(row)}
@@ -215,14 +216,14 @@
               {#if c.hint}<span class="block truncate text-[12px] text-muted">{c.hint}</span>{/if}
             </span>
             {#if !section.group}
-              <span class="shrink-0 text-[11.5px] text-subtle">{c.group}</span>
+              <span class="shrink-0 text-[11.5px] text-subtle">{groupLabel(c.group)}</span>
             {/if}
             {#if c.state === 'current'}
               <span class="flex shrink-0 items-center gap-1 text-[11.5px] font-medium text-brand"><Icon name="check" size={13} />{STATE_LABEL.current}</span>
             {:else if c.state}
               <span
                 class={[
-                  'w-9 shrink-0 rounded-md py-0.5 text-center text-[11px] font-semibold',
+                  'min-w-9 shrink-0 rounded-md px-1.5 py-0.5 text-center text-[11px] font-semibold',
                   c.state === 'on' ? 'bg-ok-soft text-ok' : 'bg-surface-3 text-muted',
                 ]}
               >{STATE_LABEL[c.state]}</span>
@@ -234,8 +235,8 @@
   </div>
 
   <div class="flex items-center gap-4 border-t border-line bg-surface-2 px-4 py-2 text-[11.5px] text-subtle">
-    <span><kbd class="font-sans">↑</kbd> <kbd class="font-sans">↓</kbd> to move</span>
-    <span><kbd class="font-sans">Enter</kbd> to open or switch</span>
+    <span><kbd class="font-sans">↑</kbd> <kbd class="font-sans">↓</kbd> {t('palette_move')}</span>
+    <span><kbd class="font-sans">Enter</kbd> {t('palette_enter')}</span>
     <span class="ml-auto truncate text-muted" role="status" aria-live="polite">{status}</span>
   </div>
 </dialog>

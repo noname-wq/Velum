@@ -2,7 +2,9 @@
   import { onMount } from 'svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
-  import { ago, plural } from '@/src/ui/format';
+  import { ago } from '@/src/ui/format';
+  import { t, tp } from '@/src/i18n';
+  import { PROFILES } from '@/src/storage/settings';
   import { isExtension, kv } from '@/src/platform/ext';
   import {
     canSync,
@@ -43,7 +45,7 @@
   let exportError = $state<string | null>(null);
 
   const exportProblem = $derived(
-    !encrypt ? null : password.length < 8 ? 'Use at least 8 characters' : password !== confirm ? 'The passwords do not match' : null,
+    !encrypt ? null : password.length < 8 ? t('backup_password_short', { n: 8 }) : password !== confirm ? t('backup_password_mismatch') : null,
   );
 
   async function doExport(e: SubmitEvent) {
@@ -171,71 +173,69 @@
 
 <section id="backup" class="scroll-mt-6 rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
   <div class="px-6 pt-5 pb-3">
-    <h2 class="flex items-center gap-2 text-[15px] font-semibold"><Icon name="archive" size={16} /> Backup</h2>
+    <h2 class="flex items-center gap-2 text-[15px] font-semibold"><Icon name="archive" size={16} /> {t('backup_title')}</h2>
     <p class="mt-0.5 text-[13px] text-muted">
-      Your settings, sites, list choices and filters in one file, to move to another browser or keep safe. Counters
-      and the request log stay on this device.
+      {t('backup_body')}
     </p>
   </div>
 
   <form class="flex flex-col gap-3 border-t border-line px-6 py-4" onsubmit={doExport}>
     <div class="flex items-center gap-4">
       <div class="flex-1">
-        <div class="text-[14px] font-medium">Protect with a password</div>
+        <div class="text-[14px] font-medium">{t('backup_protect')}</div>
         <div class="text-[13px] text-muted">
-          Encrypts the file (AES-256). The file lists the sites you changed settings for, so keep this on unless you
-          need to read the file. A lost password cannot be recovered.
+          {t('backup_protect_text')}
         </div>
       </div>
-      <Toggle label="Protect with a password" checked={encrypt} onchange={(v) => (encrypt = v)} />
+      <Toggle label={t('backup_protect')} checked={encrypt} onchange={(v) => (encrypt = v)} />
     </div>
     {#if encrypt}
       <div class="flex flex-wrap gap-3">
-        <input bind:value={password} type="password" autocomplete="new-password" placeholder="Password" aria-label="Backup password" class={[field, 'w-56']} />
-        <input bind:value={confirm} type="password" autocomplete="new-password" placeholder="Repeat password" aria-label="Repeat backup password" class={[field, 'w-56']} />
+        <input bind:value={password} type="password" autocomplete="new-password" placeholder={t('backup_password')} aria-label={t('backup_password_label')} class={[field, 'w-56']} />
+        <input bind:value={confirm} type="password" autocomplete="new-password" placeholder={t('backup_repeat')} aria-label={t('backup_repeat_label')} class={[field, 'w-56']} />
       </div>
     {/if}
     <div class="flex items-center gap-3">
-      <button type="submit" class={primary} disabled={exporting || !!exportProblem}>{exporting ? 'Preparing…' : 'Export backup'}</button>
+      <button type="submit" class={primary} disabled={exporting || !!exportProblem}>{exporting ? t('backup_preparing') : t('backup_export')}</button>
       {#if encrypt && password && exportProblem}<span class="text-[12.5px] text-subtle">{exportProblem}</span>{/if}
-      {#if exported}<span class="flex items-center gap-1 text-[12.5px] text-ok"><Icon name="check" size={14} /> Saved as {exported}</span>{/if}
+      {#if exported}<span class="flex items-center gap-1 text-[12.5px] text-ok"><Icon name="check" size={14} /> {t('backup_saved_as', { name: exported })}</span>{/if}
       {#if exportError}<span class="text-[12.5px] text-off">{exportError}</span>{/if}
     </div>
   </form>
 
   <div class="flex flex-col gap-3 border-t border-line px-6 py-4">
     <div>
-      <div class="text-[14px] font-medium">Restore from a backup</div>
-      <div class="text-[13px] text-muted">Replaces your current settings, sites, list choices and filters with the backup's. Subscribed lists download again.</div>
+      <div class="text-[14px] font-medium">{t('backup_restore')}</div>
+      <div class="text-[13px] text-muted">{t('backup_restore_text')}</div>
     </div>
     <div class="flex items-center gap-3">
-      <input bind:this={input} type="file" accept=".json,application/json" class="hidden" onchange={pick} aria-label="Backup file" />
-      <button type="button" class={secondary} onclick={() => input?.click()} disabled={importing}>Choose file…</button>
+      <input bind:this={input} type="file" accept=".json,application/json" class="hidden" onchange={pick} aria-label={t('backup_file')} />
+      <button type="button" class={secondary} onclick={() => input?.click()} disabled={importing}>{t('backup_choose')}</button>
       {#if picked}<span class="truncate text-[12.5px] text-subtle">{picked.name}</span>{/if}
-      {#if imported}<span class="flex items-center gap-1 text-[12.5px] text-ok"><Icon name="check" size={14} /> Restored</span>{/if}
+      {#if imported}<span class="flex items-center gap-1 text-[12.5px] text-ok"><Icon name="check" size={14} /> {t('backup_restored')}</span>{/if}
     </div>
 
     {#if picked?.file.encrypted && !pending}
       <form class="flex items-center gap-3" onsubmit={unlock}>
-        <input bind:value={importPassword} type="password" autocomplete="current-password" placeholder="Backup password" aria-label="Password of the backup" class={[field, 'w-56']} />
-        <button type="submit" class={primary} disabled={!importPassword || importing}>{importing ? 'Opening…' : 'Open'}</button>
+        <input bind:value={importPassword} type="password" autocomplete="current-password" placeholder={t('backup_password_label')} aria-label={t('backup_password_of')} class={[field, 'w-56']} />
+        <button type="submit" class={primary} disabled={!importPassword || importing}>{importing ? t('backup_opening') : t('backup_open')}</button>
       </form>
     {/if}
 
     {#if pending && preview}
-      <div class="rounded-xl bg-surface-2 px-4 py-3 text-[13px] ring-1 ring-line ring-inset" role="region" aria-label="Backup contents">
-        <div class="font-medium">This backup holds</div>
+      <div class="rounded-xl bg-surface-2 px-4 py-3 text-[13px] ring-1 ring-line ring-inset" role="region" aria-label={t('backup_contents')}>
+        <div class="font-medium">{t('backup_holds')}</div>
         <ul class="mt-1 list-disc pl-5 text-muted">
-          <li>Settings, with default protection level “{pending.settings.defaultProfile}”</li>
+          <li>{t('backup_holds_settings', { level: PROFILES.find((p) => p.id === pending!.settings.defaultProfile)?.label ?? pending.settings.defaultProfile })}</li>
           <li>
-            {plural(preview.sites, 'site', 'sites')} with their own settings{#if preview.pausedSites}, {plural(preview.pausedSites, 'paused', 'paused')}{/if}{#if preview.hiddenElements}, {plural(preview.hiddenElements, 'hidden element', 'hidden elements')}{/if}
+            {tp('backup_holds_sites', preview.sites)}{#if preview.pausedSites}, {tp('backup_holds_paused', preview.pausedSites)}{/if}{#if preview.hiddenElements}, {tp('backup_holds_hidden', preview.hiddenElements)}{/if}
           </li>
-          <li>{plural(preview.lists, 'filter list', 'filter lists')} switched from the default</li>
-          <li>{plural(preview.myFilters, 'filter', 'filters')} in My filters, {plural(preview.subscriptions, 'subscription', 'subscriptions')}</li>
+          <li>{tp('backup_holds_lists', preview.lists)}</li>
+          <li>{tp('backup_holds_filters', preview.myFilters)}, {tp('backup_holds_subscriptions', preview.subscriptions)}</li>
         </ul>
         <div class="mt-3 flex gap-2">
-          <button type="button" class={primary} onclick={restore} disabled={importing}>{importing ? 'Restoring…' : 'Replace my settings'}</button>
-          <button type="button" class={secondary} onclick={resetImport} disabled={importing}>Cancel</button>
+          <button type="button" class={primary} onclick={restore} disabled={importing}>{importing ? t('backup_restoring') : t('backup_replace')}</button>
+          <button type="button" class={secondary} onclick={resetImport} disabled={importing}>{t('cancel')}</button>
         </div>
       </div>
     {/if}
@@ -246,38 +246,36 @@
 <section id="sync" class="scroll-mt-6 rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
   <div class="flex items-center gap-4 px-6 py-4">
     <div class="flex-1">
-      <div class="flex items-center gap-2 text-[14px] font-medium"><Icon name="cloud" size={16} /> Sync across browsers</div>
+      <div class="flex items-center gap-2 text-[14px] font-medium"><Icon name="cloud" size={16} /> {t('sync_title')}</div>
       <div class="text-[13px] text-muted">
-        Keeps the same settings, sites, list choices and filters in every browser signed in to your browser account.
-        They are stored with your browser's sync service; Velum has no server and adds no identifiers. Turning sync
-        off removes Velum's data from the account.
+        {t('sync_text')}
       </div>
       {#if !available}
-        <div class="mt-1 text-[12.5px] text-warn">This browser does not offer sync to extensions.</div>
+        <div class="mt-1 text-[12.5px] text-warn">{t('sync_unavailable')}</div>
       {:else if sync.enabled}
         <div class="mt-1 flex items-center gap-3 text-[12.5px]">
           {#if sync.error}
             <span class="text-off">{sync.error}</span>
           {:else if sync.syncedAt}
-            <span class="text-subtle">Last synced {ago(sync.syncedAt)}</span>
+            <span class="text-subtle">{t('sync_last', { when: ago(sync.syncedAt) })}</span>
           {:else}
-            <span class="text-subtle">Waiting to sync…</span>
+            <span class="text-subtle">{t('sync_waiting')}</span>
           {/if}
-          <button type="button" class="font-medium text-brand hover:underline disabled:opacity-50" onclick={() => run(syncNow)} disabled={syncBusy}>Sync now</button>
+          <button type="button" class="font-medium text-brand hover:underline disabled:opacity-50" onclick={() => run(syncNow)} disabled={syncBusy}>{t('sync_now')}</button>
         </div>
       {/if}
       {#if syncError && !sync.error}<div class="mt-1 text-[12.5px] text-off">{syncError}</div>{/if}
     </div>
-    <Toggle label="Sync across browsers" checked={sync.enabled || !!choosing} disabled={!available || syncBusy} onchange={toggleSync} />
+    <Toggle label={t('sync_title')} checked={sync.enabled || !!choosing} disabled={!available || syncBusy} onchange={toggleSync} />
   </div>
   {#if choosing}
-    <div class="border-t border-line px-6 py-4 text-[13px]" role="region" aria-label="Start sync">
-      <div class="font-medium">Your account already has Velum settings, synced {ago(choosing.updatedAt)}.</div>
-      <div class="text-muted">Which should every browser use?</div>
+    <div class="border-t border-line px-6 py-4 text-[13px]" role="region" aria-label={t('sync_start')}>
+      <div class="font-medium">{t('sync_existing', { when: ago(choosing.updatedAt) })}</div>
+      <div class="text-muted">{t('sync_which')}</div>
       <div class="mt-3 flex flex-wrap gap-2">
-        <button type="button" class={primary} onclick={() => start('pull')} disabled={syncBusy}>Use the synced settings</button>
-        <button type="button" class={secondary} onclick={() => start('push')} disabled={syncBusy}>Replace them with this browser's</button>
-        <button type="button" class={secondary} onclick={() => (choosing = null)} disabled={syncBusy}>Cancel</button>
+        <button type="button" class={primary} onclick={() => start('pull')} disabled={syncBusy}>{t('sync_pull')}</button>
+        <button type="button" class={secondary} onclick={() => start('push')} disabled={syncBusy}>{t('sync_push')}</button>
+        <button type="button" class={secondary} onclick={() => (choosing = null)} disabled={syncBusy}>{t('cancel')}</button>
       </div>
     </div>
   {/if}

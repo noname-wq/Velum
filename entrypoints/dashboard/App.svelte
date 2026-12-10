@@ -17,6 +17,7 @@
   import { NAV, type Route } from './routes';
   import { applyTheme, getSettings } from '@/src/storage/settings';
   import { kv, versionLabel } from '@/src/platform/ext';
+  import { t } from '@/src/i18n';
 
   // `#/<route>?<params>`, e.g. `#/logger?tab=12`.
   const readHash = () => {
@@ -88,11 +89,11 @@
       class="mt-6 flex items-center gap-2 rounded-lg bg-surface-2 px-2.5 py-2 text-left text-[13px] text-subtle ring-1 ring-line transition-colors ring-inset hover:text-muted"
     >
       <Icon name="search" size={15} />
-      <span class="flex-1">Search</span>
+      <span class="flex-1">{t('dash_search')}</span>
       <kbd class="rounded bg-surface px-1.5 py-px font-sans text-[11px] ring-1 ring-line ring-inset">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
     </button>
 
-    <nav class="mt-4 flex flex-col gap-0.5" aria-label="Sections">
+    <nav class="mt-4 flex flex-col gap-0.5" aria-label={t('dash_sections')}>
       {#each NAV as item (item.id)}
         <a
           href="#/{item.id}"
@@ -110,9 +111,9 @@
 
     <div class="mt-auto rounded-xl bg-surface-2 p-3 text-[12px] leading-relaxed text-muted ring-1 ring-line ring-inset">
       <div class="mb-1 flex items-center gap-1.5 font-semibold text-fg">
-        <Icon name="shield" size={14} /> Private by design
+        <Icon name="shield" size={14} /> {t('dash_private_title')}
       </div>
-      No telemetry, no accounts, no “acceptable ads”. Everything stays in your browser.
+      {t('dash_private_body')}
     </div>
   </aside>
 

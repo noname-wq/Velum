@@ -42,7 +42,11 @@ browser's languages, else English), fetches its file and English as a fallback, 
 synchronously; the popup, dashboard, DevTools panel, warning and unwrap pages await `initI18n` before
 rendering (static pages fill `data-i18n` elements). The dashboard reloads when the setting changes. The
 zapper cannot read extension files from the page, so `startZapper` sets its `zapper_*` messages in its
-isolated world before injecting it.
+isolated world before injecting it. Text with markup around a value (a link, `<code>`) uses the
+`Message` component (`src/ui/components/Message.svelte`), which fills `{name}` slots with snippets; messages
+never carry HTML. Module-level tables that hold labels (`NAV`, the profiles) read them through getters,
+because modules load before `initI18n` has run. Reports to list maintainers stay in English, the
+trackers' language, whatever the interface language.
 
 UI code reads state through `src/platform/ext.ts` (`kv`), which falls back to `localStorage` and demo data
 outside the extension, so `npm run screenshots` and the design preview work without a browser profile.

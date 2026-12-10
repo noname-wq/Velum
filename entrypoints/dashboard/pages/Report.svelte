@@ -5,6 +5,8 @@
   import { CATALOG, rulesetIdFor } from '@/src/lists/catalog';
   import { getEnabledLists } from '@/src/lists/state';
   import { browser } from 'wxt/browser';
+  import { t, type MessageKey } from '@/src/i18n';
+  import Message from '@/src/ui/components/Message.svelte';
   import { extensionVersion, isExtension } from '@/src/platform/ext';
   import { fixKey, type FixState } from '@/src/engine/fix-core';
   import type { RuleRef } from '@/src/engine/request-log-core';
@@ -23,11 +25,12 @@
 
   let { request }: { request: ReportRequest | null } = $props();
 
-  const KIND_TEXT = {
-    missed: { title: 'Report a missed ad', lead: 'Ask the list’s maintainers to hide what you hid on this page, for everyone who uses the list.' },
-    breakage: { title: 'Report a broken site', lead: 'Tell the list’s maintainers which of their filters breaks this page, so they can fix it for everyone.' },
-    dangerous: { title: 'Report a site listed by mistake', lead: 'Ask the list’s maintainers to check this site and take it off their list if it is safe.' },
-  } as const;
+  // The page is in the interface language; the report itself stays in English for the maintainers.
+  const KIND_TEXT: Record<ReportRequest['kind'], { title: MessageKey; lead: MessageKey }> = {
+    missed: { title: 'report_missed_title', lead: 'report_missed_lead' },
+    breakage: { title: 'report_breakage_title', lead: 'report_breakage_lead' },
+    dangerous: { title: 'report_dangerous_title', lead: 'report_dangerous_lead' },
+  };
 
   /** Suggested lists first, then the other enabled ones that take reports (not for dangerous sites). */
   let lists = $state<string[]>([]);
@@ -130,68 +133,60 @@
 </script>
 
 {#if !request}
-  <PageHeader title="Report to list maintainers" />
-  <p class="text-[14px] text-muted">
-    Start a report from the element zapper after hiding something, from “Fix this site” once it has found the cause, or
-    from a dangerous-site warning.
-  </p>
+  <PageHeader title={t('report_page_title')} />
+  <p class="text-[14px] text-muted">{t('report_how_to_start')}</p>
 {:else}
-  <PageHeader title={KIND_TEXT[request.kind].title} subtitle={KIND_TEXT[request.kind].lead} />
+  <PageHeader title={t(KIND_TEXT[request.kind].title)} subtitle={t(KIND_TEXT[request.kind].lead)} />
 
   <div class="grid gap-5">
     <div class="flex gap-3 rounded-2xl bg-brand-soft/60 p-4 text-[13px] ring-1 ring-brand/20 ring-inset">
       <Icon name="shield" size={17} class="mt-px shrink-0 text-brand" />
       <p>
-        <span class="font-medium">Velum sends nothing.</span>
-        <span class="text-muted">
-          It opens the list’s public issue tracker with this report filled in. The page address and the text below reach the
-          tracker when it opens; the issue is filed only if you submit it there, under your own account.
-        </span>
+        <span class="font-medium">{t('report_sends_nothing')}</span>
+        <span class="text-muted">{t('report_sends_nothing_text')}</span>
       </p>
     </div>
 
     {#if !lists.length}
       <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
-        <p class="text-[14px] text-muted">
-          None of the lists involved has a public issue tracker. Fixes for your own filters and subscriptions belong in My
-          filters or with the subscription’s author.
-        </p>
+        <p class="text-[14px] text-muted">{t('report_no_tracker')}</p>
       </section>
     {:else}
       <section class="grid gap-4 rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
         <label class="grid gap-1.5">
-          <span class="text-[13px] font-medium">Filter list</span>
+          <span class="text-[13px] font-medium">{t('report_list')}</span>
           <select bind:value={listId} class={[field, 'max-w-md']}>
             {#each lists as id (id)}
-              <option value={id}>{reportableList(id)?.name}{request.lists.includes(id) ? ' (suggested)' : ''}</option>
+              <option value={id}>{reportableList(id)?.name}{request.lists.includes(id) ? ` ${t('report_suggested')}` : ''}</option>
             {/each}
           </select>
           {#if list}<span class="text-[12.5px] text-subtle">{list.description}</span>{/if}
           {#if request.kind === 'breakage' && request.part !== 'requests'}
             <span class="text-[12.5px] text-subtle">
-              Velum can’t tell which list’s {request.part === 'scriptlets' ? 'scriptlets' : 'hiding rules'} break the page.
-              {#if request.tab !== undefined}<a class="text-brand hover:underline" href="#/logger?tab={request.tab}">“On this page” in the request log</a> shows which lists act on it.{/if}
+              {t(request.part === 'scriptlets' ? 'report_unknown_scriptlets' : 'report_unknown_hiding')}
+              {#if request.tab !== undefined}<Message key="report_see_log" slots={{ link: logLink }} />{/if}
+              {#snippet logLink()}<a class="text-brand hover:underline" href="#/logger?tab={request.tab}">{t('report_log_link')}</a>{/snippet}
             </span>
           {/if}
         </label>
 
         <label class="grid gap-1.5">
-          <span class="text-[13px] font-medium">Page address</span>
+          <span class="text-[13px] font-medium">{t('report_page')}</span>
           <input bind:value={page} class={[field, 'font-mono text-[13px]']} spellcheck="false" aria-invalid={!pageOk} />
           <span class="text-[12.5px] {pageOk ? 'text-subtle' : 'text-off'}">
-            {pageOk ? 'Velum left out anything after “?” or “#”. Shorten the path too if it holds anything private.' : 'Enter an http or https address.'}
+            {pageOk ? t('report_page_ok') : t('report_page_bad')}
           </span>
         </label>
 
         <label class="grid gap-1.5">
-          <span class="text-[13px] font-medium">What happens</span>
+          <span class="text-[13px] font-medium">{t('report_details')}</span>
           <textarea bind:value={details} rows="3" class={[field, 'resize-y leading-relaxed']}></textarea>
-          <span class="text-[12.5px] text-subtle">Say what you see and, for a broken page, what you tried to do.</span>
+          <span class="text-[12.5px] text-subtle">{t('report_details_hint')}</span>
         </label>
 
         {#if filters.length}
           <div class="grid gap-1.5">
-            <span class="text-[13px] font-medium">{request.kind === 'missed' ? 'Suggested filters' : 'Filters involved'}</span>
+            <span class="text-[13px] font-medium">{request.kind === 'missed' ? t('report_suggested_filters') : t('report_filters_involved')}</span>
             <pre class="overflow-x-auto rounded-xl bg-surface-2 px-3 py-2 font-mono text-[12.5px] ring-1 ring-line ring-inset">{filters.join('\n')}</pre>
           </div>
         {/if}
@@ -199,7 +194,7 @@
 
       <section class="rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
         <div class="border-b border-line px-6 py-3.5">
-          <h2 class="text-[14px] font-semibold">Preview</h2>
+          <h2 class="text-[14px] font-semibold">{t('report_preview')}</h2>
           <p class="mt-0.5 text-[13px] text-muted">{title}</p>
         </div>
         <pre class="max-h-80 overflow-auto px-6 py-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-muted">{body}</pre>
@@ -207,18 +202,17 @@
           <div class="flex gap-2.5 border-t border-line px-6 py-3.5 text-[12.5px] text-muted">
             <Icon name="info" size={15} class="mt-px shrink-0 text-warn" />
             <p>
-              {#if link?.pasteBody}The tracker’s form doesn’t take the text from Velum: it is copied when you open the form, so
-                paste it there.{/if}
+              {#if link?.pasteBody}{t('report_paste')}{/if}
               {list?.report.note ?? ''}
             </p>
           </div>
         {/if}
         <div class="flex flex-wrap items-center gap-2 border-t border-line px-6 py-4">
           <button type="button" class={primary} onclick={open} disabled={!link}>
-            <Icon name="external" size={15} />Open on {link?.site ?? 'the tracker'}
+            <Icon name="external" size={15} />{link?.site ? t('report_open_on', { site: link.site }) : t('report_open_tracker')}
           </button>
           <button type="button" class={secondary} onclick={copy} disabled={!body}>
-            <Icon name={copied ? 'check' : 'copy'} size={15} />{copied ? 'Copied' : 'Copy text'}
+            <Icon name={copied ? 'check' : 'copy'} size={15} />{copied ? t('report_copied') : t('report_copy')}
           </button>
         </div>
       </section>

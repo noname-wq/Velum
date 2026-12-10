@@ -45,7 +45,9 @@ All three must pass.
 - **Language.** Code, comments and documentation are written in English.
 - **Interface text** goes into `public/_locales/en/messages.json` and `uk/messages.json`, never straight
   into components: `t('key')`, or `tp('key', n)` for counts (Ukrainian has four plural forms). Check that
-  the Ukrainian text fits wherever the English one does.
+  the Ukrainian text fits wherever the English one does. For a link or `<code>` inside a sentence, use
+  `<Message key="…" slots={{ … }} />` rather than HTML in the message. Do not end a key that is not a plural
+  form in `_one`, `_few`, `_many` or `_other`.
 
 ## License
 
