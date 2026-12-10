@@ -191,7 +191,10 @@ no explanation of *why* something was blocked, and dated UX.
   panels only content-script APIs, so its panel comes with the Firefox backend
 
 ## v0.9: Reach
-- Localisation: English and Ukrainian first
+- **Localisation:** English and Ukrainian, following the browser's language or chosen in Settings,
+  with Ukrainian plural forms. Done: the popup, “Fix this site”, the element zapper, the warning
+  and link-unwrapping pages, store texts and the language switch. Next: the dashboard, then
+  engine texts (list catalogue, site tweaks, filter lint and validation messages)
 - Firefox backend using blocking `webRequest`, then Firefox for Android
 - Managed configuration for organisations (`storage.managed` policies)
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline

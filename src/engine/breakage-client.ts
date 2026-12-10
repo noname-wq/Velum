@@ -2,6 +2,7 @@
  * Breakage hint, popup side: decides from the tab's signals and request log
  * whether to suggest “Fix this site”, and dismisses or clears the signals.
  */
+import { t, tp } from '../i18n';
 import { browser } from 'wxt/browser';
 import { isExtension } from '../platform/ext';
 import { blockedOnPage, breakageHint, hintKey, type BreakageState, type HintReason } from './breakage-core';
@@ -31,8 +32,6 @@ export async function clearBreakageHint(tabId: number | null, dismiss = false): 
 
 /** One line per reason, for the popup. */
 export function describeReason(r: HintReason): string {
-  if (r.kind === 'reloads') return `You reloaded it ${r.count} times in the last few minutes.`;
-  const errors = r.errors === 1 ? 'a script error' : `${r.errors} script errors`;
-  const blocked = r.blocked === 1 ? 'one of its scripts or data requests' : `${r.blocked} of its scripts and data requests`;
-  return `It reported ${errors} after Velum blocked ${blocked}.`;
+  if (r.kind === 'reloads') return tp('hint_reloads', r.count);
+  return t('hint_errors', { errors: tp('hint_script_errors', r.errors), blocked: tp('hint_blocked_requests', r.blocked) });
 }

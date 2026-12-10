@@ -1,7 +1,7 @@
 /// <reference types="chrome" />
 import type { Page, Worker } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { serve } from './helpers';
+import { readJson, serve } from './helpers';
 
 const SITE = 'https://zapper.velum.test/article';
 const PAGE = `<!doctype html><html><body style="margin:0">
@@ -16,11 +16,20 @@ const PAGE = `<!doctype html><html><body style="margin:0">
 const sites = (sw: Worker) =>
   sw.evaluate(async () => ((await chrome.storage.local.get('sites')).sites ?? {}) as Record<string, { hide?: string[] }>);
 
-async function startZapper(sw: Worker) {
-  await sw.evaluate(async () => {
+/** Starts the zapper the way the popup does (`startZapper`): its English text first, then the script. */
+async function startZapper(sw: Worker, locale = 'en') {
+  const file = readJson<Record<string, { message: string }>>(`_locales/${locale}/messages.json`);
+  const messages = Object.fromEntries(Object.entries(file).filter(([k]) => k.startsWith('zapper_')).map(([k, v]) => [k, v.message]));
+  await sw.evaluate(async (text) => {
     const [tab] = await chrome.tabs.query({ url: 'https://zapper.velum.test/*' });
-    await chrome.scripting.executeScript({ target: { tabId: tab!.id!, frameIds: [0] }, files: ['/zapper.js'] });
-  });
+    const target = { tabId: tab!.id!, frameIds: [0] };
+    await chrome.scripting.executeScript({
+      target,
+      func: (t: unknown) => void ((globalThis as { __velumZapperText?: unknown }).__velumZapperText = t),
+      args: [text],
+    });
+    await chrome.scripting.executeScript({ target, files: ['/zapper.js'] });
+  }, { locale, messages });
 }
 
 const display = (page: Page, sel: string) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).display);

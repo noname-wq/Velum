@@ -36,6 +36,14 @@ src/lists/tweaks.ts ──┘
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
 
+**Interface language.** Texts are in `public/_locales/<locale>/messages.json` (also the manifest's
+`__MSG_extName__` / `__MSG_extDescription__`). `src/i18n` picks the locale (`settings.language`, else the
+browser's languages, else English), fetches its file and English as a fallback, and answers `t` / `tp`
+synchronously; the popup, dashboard, DevTools panel, warning and unwrap pages await `initI18n` before
+rendering (static pages fill `data-i18n` elements). The dashboard reloads when the setting changes. The
+zapper cannot read extension files from the page, so `startZapper` sets its `zapper_*` messages in its
+isolated world before injecting it.
+
 UI code reads state through `src/platform/ext.ts` (`kv`), which falls back to `localStorage` and demo data
 outside the extension, so `npm run screenshots` and the design preview work without a browser profile.
 
@@ -45,7 +53,7 @@ outside the extension, so `npm run screenshots` and the design preview work with
 
 | Key | Shape | Written by | Read by |
 | --- | --- | --- | --- |
-| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on) | dashboard, popup | everything |
+| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on; `language`: `auto`, `en` or `uk`) | dashboard, popup | everything |
 | `sites` | `Record<host, SiteSettings>` | popup, dashboard, zapper, Fix this site | background, scopes |
 | `lists` | list-enabled overrides | dashboard | `rulesets.ts` |
 | `stats` | lifetime counters | background | Overview |
@@ -259,6 +267,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | Add a site tweak | `TWEAKS` (and `TWEAK_GROUPS` for a new site) in `src/lists/tweaks.ts`, then `npm run lists`; `tests/tweaks.test.ts` checks it compiles cleanly. A new script tweak also needs `TweakScript`, `SCRIPTS` in `tweaks.ts` and its entrypoint. |
 | Name the owner of a tracking domain | `ENTITIES` in `src/lists/entities.ts` (registrable domains, one company each, sorted; `tests/insights.test.ts` checks it). Never copy from CC BY-NC-SA entity lists. |
 | Add a dashboard page | `entrypoints/dashboard/pages/`, the entry in `routes.ts` (sidebar and palette), its branch in `App.svelte`, demo data for the preview. |
+| Add or change user-facing text | a key in both `public/_locales/en` and `uk` `messages.json` (`{name}` slots, plural forms), `t('key')` / `tp('key', n)` in the code; `npm test` checks they match. |
 | Add a message | sender check in the handler, a type guard, a row in the table above. |
 
 ## 12. Tests

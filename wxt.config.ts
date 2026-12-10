@@ -68,8 +68,10 @@ export default defineConfig({
     },
   }),
   manifest: ({ browser }) => ({
-    name: 'Velum',
-    description: 'Calm, fast, privacy-first blocker for ads, trackers and annoyances.',
+    // Store and browser texts come from `public/_locales` (English is the default).
+    name: '__MSG_extName__',
+    description: '__MSG_extDescription__',
+    default_locale: 'en',
     permissions: [
       'storage',
       'tabs',

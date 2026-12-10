@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { LANGUAGE_PREFS, LOCALE_NAMES, t } from '@/src/i18n';
   import { onMount } from 'svelte';
   import PageHeader from './PageHeader.svelte';
   import BackupSync from './BackupSync.svelte';
@@ -74,6 +75,8 @@
     s = await updateSettings(patch);
     if (patch.theme) applyTheme(patch.theme);
   }
+
+  const LANGUAGES = LANGUAGE_PREFS.map((id) => ({ id, label: id === 'auto' ? t('settings_language_auto') : LOCALE_NAMES[id] }));
 
   const THEMES: { id: Theme; label: string }[] = [
     { id: 'system', label: 'System' },
@@ -226,6 +229,15 @@
     <p class="mt-0.5 mb-4 text-[13px] text-muted">Follows your system by default.</p>
     <div class="max-w-xs">
       <Segmented label="Theme" options={THEMES} bind:value={s.theme} onchange={(v) => save({ theme: v })} />
+    </div>
+  </section>
+
+  <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset" id="language">
+    <h2 class="text-[15px] font-semibold">{t('settings_language')}</h2>
+    <p class="mt-0.5 mb-4 text-[13px] text-muted">{t('settings_language_text')}</p>
+    <div class="max-w-sm">
+      <!-- Velum's pages reload in the new language (App.svelte watches the setting). -->
+      <Segmented label={t('settings_language')} options={LANGUAGES} bind:value={s.language} onchange={(v) => save({ language: v })} />
     </div>
   </section>
 </div>

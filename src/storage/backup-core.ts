@@ -14,6 +14,7 @@
  * worker and Node.
  */
 import { CATALOG } from '../lists/catalog';
+import { LANGUAGE_PREFS, type LanguagePref } from '../i18n';
 import { isTweakId } from '../lists/tweaks';
 import { isSafeSelector, MAX_RULES_PER_SITE } from '../engine/zapper-core';
 import {
@@ -82,6 +83,10 @@ function validateSettings(raw: unknown): GlobalSettings {
     if (key === 'theme') {
       if (!THEMES.includes(v as Theme)) fail('Unknown theme');
       out.theme = v as Theme;
+    } else if (key === 'language') {
+      // A language this version does not know (a newer Velum's) follows the browser.
+      if (typeof v !== 'string') fail('Interface language is malformed');
+      out.language = LANGUAGE_PREFS.includes(v as LanguagePref) ? (v as LanguagePref) : 'auto';
     } else if (key === 'defaultProfile') {
       if (!isProfile(v)) fail('Unknown protection level');
       out.defaultProfile = v as Profile;

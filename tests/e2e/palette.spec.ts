@@ -8,6 +8,8 @@ test('command palette finds and runs settings, lists and sites', async ({ contex
   await page.goto(`chrome-extension://${id}/dashboard.html#/settings`);
   const palette = page.getByRole('dialog', { name: 'Command palette' });
   const search = palette.getByRole('combobox');
+  // The dashboard renders once its texts have loaded; shortcuts work from then on.
+  await expect(page.getByRole('heading', { name: 'Settings', level: 1 })).toBeVisible();
 
   // Ctrl+K opens it with suggestions; Escape closes it.
   await page.keyboard.press('Control+k');

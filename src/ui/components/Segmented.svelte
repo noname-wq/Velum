@@ -6,7 +6,7 @@
     disabled = false,
     onchange,
   }: {
-    options: { id: T; label: string; hint?: string }[];
+    options: readonly { id: T; label: string; hint?: string }[];
     value: T;
     label: string;
     disabled?: boolean;

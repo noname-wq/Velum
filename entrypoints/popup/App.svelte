@@ -28,6 +28,7 @@
   import { getListOverrides, isEnabled, setListEnabled, setTweak } from '@/src/lists/state';
   import { TWEAKS, tweakGroupsFor, tweakOn, type Tweak } from '@/src/lists/tweaks';
   import { startZapper } from '@/src/engine/zapper-client';
+  import { fmt, t, tParts } from '@/src/i18n';
 
   const COOKIE_LIST = 'adguard-cookies';
 
@@ -118,12 +119,12 @@
   const cookiesActive = $derived(cookiesOn || settings.autoReject);
   const cookieCaption = $derived(
     cookiesOn && settings.autoReject
-      ? 'Rejected and hidden'
+      ? t('popup_cookies_rejected_hidden')
       : settings.autoReject
-        ? 'Rejected automatically'
+        ? t('popup_cookies_rejected')
         : cookiesOn
-          ? 'Hidden on all sites'
-          : 'Shown',
+          ? t('popup_cookies_hidden')
+          : t('popup_cookies_shown'),
   );
   async function toggleCookies() {
     const on = !cookiesActive;
@@ -133,7 +134,7 @@
   }
 
   const since = $derived(
-    new Date(stats.since).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+    new Date(stats.since).toLocaleDateString(document.documentElement.lang, { month: 'short', day: 'numeric' }),
   );
 
   interface Action {
@@ -148,18 +149,18 @@
   const actions = $derived<Action[]>([
     {
       icon: 'crosshair',
-      title: 'Hide element',
-      caption: enabled ? 'Point & remove' : 'Paused on this site',
+      title: t('popup_hide_element'),
+      caption: enabled ? t('popup_hide_element_caption') : t('popup_paused_site'),
       disabled: !enabled,
       run: async () => {
         if (await startZapper(tab.id)) window.close();
       },
     },
-    { icon: 'wrench', title: 'Fix this site', caption: 'Find what broke', run: () => (fixOpen = true) },
-    { icon: 'activity', title: 'Request log', caption: 'See what loaded', run: () => openDashboard(tab.id !== null ? `logger?tab=${tab.id}` : 'logger') },
+    { icon: 'wrench', title: t('fix_title'), caption: t('popup_fix_caption'), run: () => (fixOpen = true) },
+    { icon: 'activity', title: t('popup_request_log'), caption: t('popup_request_log_caption'), run: () => openDashboard(tab.id !== null ? `logger?tab=${tab.id}` : 'logger') },
     {
       icon: 'cookie',
-      title: 'Cookie banners',
+      title: t('popup_cookie_banners'),
       caption: cookieCaption,
       active: cookiesActive,
       run: toggleCookies,
@@ -177,8 +178,8 @@
     <button
       type="button"
       class="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-fg"
-      title="Open dashboard"
-      aria-label="Open dashboard"
+      title={t('popup_open_dashboard')}
+      aria-label={t('popup_open_dashboard')}
       onclick={() => openDashboard()}
     >
       <Icon name="sliders" />
@@ -208,7 +209,7 @@
         <div class="flex gap-2.5">
           <Icon name="info" size={17} class="mt-px shrink-0 text-warn" />
           <div class="min-w-0 flex-1">
-            <h2 class="text-[13px] font-semibold">Is this page not working?</h2>
+            <h2 class="text-[13px] font-semibold">{t('hint_title')}</h2>
             {#each hint as r (r.kind)}
               <p class="mt-0.5 text-[12px] text-muted">{describeReason(r)}</p>
             {/each}
@@ -220,14 +221,14 @@
             onclick={() => (fixOpen = true)}
             class="flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
           >
-            <Icon name="wrench" size={15} />Fix this site
+            <Icon name="wrench" size={15} />{t('fix_title')}
           </button>
           <button
             type="button"
             onclick={dismissHint}
             class="rounded-xl px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-surface hover:text-fg"
           >
-            Not now
+            {t('hint_not_now')}
           </button>
         </div>
       </section>
@@ -251,10 +252,10 @@
           <div class="truncate text-[14px] font-semibold" title={tab.hostname}>{tab.hostname}</div>
           <div class="flex items-center gap-1.5 text-[12px] text-muted">
             <span class={['size-1.5 rounded-full', enabled ? 'bg-ok' : 'bg-off']}></span>
-            {enabled ? 'Protected' : 'Paused on this site'}
+            {enabled ? t('popup_protected') : t('popup_paused_site')}
           </div>
         </div>
-        <Toggle size="lg" label="Protection on this site" bind:checked={enabled} onchange={onToggle} />
+        <Toggle size="lg" label={t('popup_protection_toggle')} bind:checked={enabled} onchange={onToggle} />
       </div>
 
       {#if enabled}
@@ -263,14 +264,14 @@
             <div class="text-[34px] leading-none font-semibold tracking-tight">
               <AnimatedNumber value={counts.total} />
             </div>
-            <div class="mt-1 text-[12px] text-muted">blocked on this page</div>
+            <div class="mt-1 text-[12px] text-muted">{t('popup_blocked_on_page')}</div>
           </div>
           <dl class="grid grid-cols-[auto_auto] gap-x-3 gap-y-0.5 text-[12px]">
-            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-ads"></span>Ads</dt>
+            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-ads"></span>{t('category_ads')}</dt>
             <dd class="text-right font-medium tabular-nums">{counts.ads}</dd>
-            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-trackers"></span>Trackers</dt>
+            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-trackers"></span>{t('category_trackers')}</dt>
             <dd class="text-right font-medium tabular-nums">{counts.trackers}</dd>
-            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-annoyances"></span>Annoyances</dt>
+            <dt class="flex items-center gap-1.5 text-muted"><span class="size-2 rounded-sm bg-cat-annoyances"></span>{t('category_annoyances')}</dt>
             <dd class="text-right font-medium tabular-nums">{counts.annoyances}</dd>
           </dl>
         </div>
@@ -281,8 +282,7 @@
         </div>
       {:else}
         <p class="mt-3 text-[12.5px] leading-relaxed text-muted">
-          Velum isn’t blocking anything on <span class="font-medium text-fg">{tab.hostname}</span>.
-          Turn it back on any time.
+          {#each tParts('popup_paused_body') as part, i (i)}{#if i % 2}<span class="font-medium text-fg">{tab.hostname}</span>{:else}{part}{/if}{/each}
         </p>
       {/if}
 
@@ -292,7 +292,7 @@
           onclick={reload}
           class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
         >
-          <Icon name="refresh" size={15} /> Reload to apply
+          <Icon name="refresh" size={15} /> {t('popup_reload_apply')}
         </button>
       {/if}
     </section>
@@ -300,10 +300,10 @@
     <!-- Protection level -->
     <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset" class:opacity-60={!enabled}>
       <div class="mb-2 flex items-center justify-between px-1">
-        <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">Protection level</h2>
-        <span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">this site</span>
+        <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{t('protection_level')}</h2>
+        <span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">{t('popup_this_site')}</span>
       </div>
-      <Segmented label="Protection level" options={PROFILES} bind:value={profile} disabled={!enabled} onchange={onProfile} />
+      <Segmented label={t('protection_level')} options={PROFILES} bind:value={profile} disabled={!enabled} onchange={onProfile} />
       <p class="mt-2 px-1 text-[12px] text-muted">{profileHint}</p>
     </section>
 
@@ -311,9 +311,9 @@
       <!-- Site tweaks for this site -->
       <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset">
         <div class="mb-1 flex items-center justify-between px-1">
-          <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{siteTweaks[0]!.site} tweaks</h2>
+          <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{t('popup_site_tweaks', { site: siteTweaks[0]!.site })}</h2>
           <button type="button" class="text-[11.5px] font-medium text-brand hover:underline" onclick={() => openDashboard('tweaks')}>
-            All tweaks
+            {t('popup_all_tweaks')}
           </button>
         </div>
         {#each siteTweaks as { tweak } (tweak.id)}
@@ -344,7 +344,7 @@
           </span>
           <span class={['min-w-0', (a.soon || a.disabled) && 'opacity-50']}>
             <span class="block text-[13px] font-medium">{a.title}</span>
-            <span class="block truncate text-[11.5px] text-muted">{a.soon ? 'Coming soon' : a.caption}</span>
+            <span class="block truncate text-[11.5px] text-muted">{a.caption}</span>
           </span>
         </button>
       {/each}
@@ -354,8 +354,8 @@
       <div class="mx-auto grid size-11 place-items-center rounded-xl bg-surface-2 text-muted">
         <Icon name="shield" size={22} />
       </div>
-      <h1 class="mt-3 text-[14px] font-semibold">Nothing to filter here</h1>
-      <p class="mt-1 text-[12.5px] text-muted">Velum works on regular web pages. Open a site to see what it blocks.</p>
+      <h1 class="mt-3 text-[14px] font-semibold">{t('popup_unsupported_title')}</h1>
+      <p class="mt-1 text-[12.5px] text-muted">{t('popup_unsupported_body')}</p>
     </section>
   {/if}
 
@@ -363,7 +363,7 @@
   <footer class="flex items-center justify-between px-1 pt-0.5 text-[11.5px] text-subtle">
     <span class="flex items-center gap-1.5">
       <Icon name="shield" size={13} />
-      <span><span class="font-medium text-muted tabular-nums">{stats.lifetimeBlocked.toLocaleString()}</span> blocked since {since}</span>
+      <span>{#each tParts('popup_blocked_since') as part, i (i)}{#if i % 2 === 0}{part}{:else if part === 'count'}<span class="font-medium text-muted tabular-nums">{fmt(stats.lifetimeBlocked)}</span>{:else}{since}{/if}{/each}</span>
     </span>
     <span>{versionLabel()}</span>
   </footer>

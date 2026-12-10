@@ -81,32 +81,53 @@ footer span { flex: 1; color: var(--v-muted); font-size: 12px; }
 kbd { font: 11px ui-monospace, monospace; padding: 0 4px; border-radius: 4px; background: var(--v-surface-2); box-shadow: inset 0 0 0 1px var(--v-line); }
 `;
 
-const TEMPLATE = `
+/**
+ * Text in the interface language, handed over by the popup before this script
+ * runs (`startZapper`): the `zapper_*` messages and the language for plurals.
+ */
+type ZapperText = { locale: string; messages: Record<string, string> };
+const text = (globalThis as { __velumZapperText?: ZapperText }).__velumZapperText ?? { locale: 'en', messages: {} };
+const plurals = new Intl.PluralRules(text.locale);
+const escapeHtml = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+/** A message with `{name}` replaced; the key itself if the popup sent none. */
+function say(key: string, vars: Record<string, string | number> = {}): string {
+  const raw = text.messages[`zapper_${key}`] ?? key;
+  return raw.replace(/\{(\w+)\}/g, (w, n: string) => {
+    const v = vars[n];
+    return v === undefined ? w : typeof v === 'number' ? v.toLocaleString(text.locale) : v;
+  });
+}
+const plural = (key: string, n: number) =>
+  text.messages[`zapper_${key}_${plurals.select(n)}`] !== undefined ? say(`${key}_${plurals.select(n)}`, { count: n }) : say(`${key}_other`, { count: n });
+/** Escaped for the shadow root's markup. */
+const h = (key: string) => escapeHtml(say(key));
+
+const TEMPLATE = () => `
 <div class="glass" part="glass"></div>
 <div class="boxes"></div>
-<section class="panel" role="dialog" aria-label="Velum: hide element">
-  <header><span class="dot"></span><h1>Hide element</h1>
-    <button type="button" class="icon" data-act="done" aria-label="Close" title="Close (Esc)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
-  <p class="hint">Point at something on the page and click it. <kbd>Esc</kbd> closes.</p>
+<section class="panel" role="dialog" aria-label="${h('dialog')}">
+  <header><span class="dot"></span><h1>${h('title')}</h1>
+    <button type="button" class="icon" data-act="done" aria-label="${h('close')}" title="${h('close_hint')}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header>
+  <p class="hint">${h('hint').replace('{esc}', '<kbd>Esc</kbd>')}</p>
   <div class="pick" hidden>
     <code class="selector"></code>
     <div style="margin-top:10px">
-      <input type="range" class="precision" min="0" max="0" value="0" aria-label="Selector precision">
-      <div class="scale"><span>Broad</span><span>Precise</span></div>
+      <input type="range" class="precision" min="0" max="0" value="0" aria-label="${h('precision')}">
+      <div class="scale"><span>${h('broad')}</span><span>${h('precise')}</span></div>
     </div>
     <p class="count" style="margin-top:6px"></p>
     <div class="row" style="margin-top:10px">
-      <button type="button" data-act="wider" title="Select the enclosing element (↑)">Wider</button>
+      <button type="button" data-act="wider" title="${h('wider_hint')}">${h('wider')}</button>
       <span class="grow"></span>
-      <button type="button" data-act="back">Cancel</button>
-      <button type="button" class="primary" data-act="hide">Hide</button>
+      <button type="button" data-act="back">${h('cancel')}</button>
+      <button type="button" class="primary" data-act="hide">${h('hide')}</button>
     </div>
   </div>
   <p class="error" hidden></p>
-  <footer><span class="hidden-count">Nothing hidden yet</span>
-    <button type="button" data-act="report" hidden title="Ask the filter list's maintainers to hide this for everyone. You see the report before anything is sent.">Report</button>
-    <button type="button" data-act="undo" disabled title="Undo (Ctrl+Z)">Undo</button>
-    <button type="button" data-act="done">Done</button></footer>
+  <footer><span class="hidden-count">${h('none_hidden')}</span>
+    <button type="button" data-act="report" hidden title="${h('report_hint')}">${h('report')}</button>
+    <button type="button" data-act="undo" disabled title="${h('undo_hint')}">${h('undo')}</button>
+    <button type="button" data-act="done">${h('done')}</button></footer>
 </section>`;
 
 function describe(el: Element): ElementInfo {
@@ -143,7 +164,7 @@ export default defineUnlistedScript(() => {
   host.style.cssText =
     'all:initial!important;position:fixed!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;display:block!important';
   const root = host.attachShadow({ mode: 'open' });
-  root.innerHTML = `<style>${STYLE}</style>${TEMPLATE}`;
+  root.innerHTML = `<style>${STYLE}</style>${TEMPLATE()}`;
   document.documentElement.append(host);
 
   const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
@@ -211,7 +232,7 @@ export default defineUnlistedScript(() => {
     errorOut.textContent = text ?? '';
   }
   function updateFooter() {
-    hiddenOut.textContent = history.length ? `${history.length} hidden on this page` : 'Nothing hidden yet';
+    hiddenOut.textContent = history.length ? plural('hidden', history.length) : say('none_hidden');
     undoBtn.disabled = !history.length || busy;
     reportBtn.hidden = !history.length;
     reportBtn.disabled = busy;
@@ -219,7 +240,7 @@ export default defineUnlistedScript(() => {
   function updateSelection() {
     const c = current();
     selectorOut.textContent = c?.selector ?? '';
-    countOut.textContent = c ? (c.count === 1 ? 'Matches only this element' : `Matches ${c.count} elements`) : '';
+    countOut.textContent = c ? (c.count === 1 ? say('matches_this') : plural('matches', c.count)) : '';
     hideBtn.disabled = !c || busy;
     redraw();
   }
@@ -228,7 +249,7 @@ export default defineUnlistedScript(() => {
     for (let n: Element | null = el; n && n !== document.documentElement; n = n.parentElement) chain.push(describe(n));
     ranked = rankCandidates(selectorCandidates(chain).map((selector) => ({ selector, count: countMatches(selector, el) })));
     if (!ranked.length) {
-      showError('No selector matches this element. Try “Wider” or another element.');
+      showError(say('no_selector'));
     } else showError(null);
     target = el;
     hovered = null;
@@ -259,10 +280,10 @@ export default defineUnlistedScript(() => {
     hideBtn.disabled = true;
     try {
       const res = (await browser.runtime.sendMessage(msg)) as { ok?: boolean; full?: boolean } | undefined;
-      if (!res?.ok) showError(res?.full ? 'This site already has the most hiding rules Velum keeps.' : 'Velum could not save this rule.');
+      if (!res?.ok) showError(res?.full ? say('site_full') : say('save_failed'));
       return !!res?.ok;
     } catch {
-      showError('Velum was updated or reloaded. Close this and try again.');
+      showError(say('reloaded'));
       return false;
     } finally {
       busy = false;
@@ -294,9 +315,9 @@ export default defineUnlistedScript(() => {
     const msg: ReportMessage = { type: 'report:open', selectors: history.slice(-MAX_REPORT_SELECTORS) };
     try {
       const res = (await browser.runtime.sendMessage(msg)) as { ok?: boolean } | undefined;
-      if (!res?.ok) showError('Velum could not open the report page.');
+      if (!res?.ok) showError(say('report_failed'));
     } catch {
-      showError('Velum was updated or reloaded. Close this and try again.');
+      showError(say('reloaded'));
     }
   }
   function wider() {

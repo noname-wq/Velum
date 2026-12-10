@@ -52,7 +52,16 @@
     };
     window.addEventListener('hashchange', onHash);
     void getSettings().then((s) => applyTheme(s.theme));
-    const unwatch = kv.watch(() => void getSettings().then((s) => applyTheme(s.theme)));
+    // Texts are read once at startup: a new interface language reloads the page.
+    let language: string | null = null;
+    void getSettings().then((s) => (language = s.language));
+    const unwatch = kv.watch(
+      () =>
+        void getSettings().then((s) => {
+          applyTheme(s.theme);
+          if (language !== null && s.language !== language) location.reload();
+        }),
+    );
     return () => {
       window.removeEventListener('hashchange', onHash);
       unwatch();

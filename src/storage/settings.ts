@@ -1,14 +1,22 @@
 import { kv } from '../platform/ext';
+import { t, type LanguagePref } from '../i18n';
 
 export type Profile = 'relaxed' | 'balanced' | 'strict' | 'lockdown';
 export type Theme = 'system' | 'light' | 'dark';
+export type { LanguagePref };
 
-export const PROFILES: { id: Profile; label: string; hint: string }[] = [
-  { id: 'relaxed', label: 'Relaxed', hint: 'Blocks requests only; never changes the page. Maximum compatibility.' },
-  { id: 'balanced', label: 'Balanced', hint: 'Blocks ads, trackers and annoyances, and hides what is left of them.' },
-  { id: 'strict', label: 'Strict', hint: 'Also blocks third-party fonts and frames.' },
-  { id: 'lockdown', label: 'Lockdown', hint: 'Also blocks third-party scripts. Expect breakage.' },
-];
+/** Protection levels; `label` and `hint` are read in the interface language. */
+export const PROFILES: readonly { readonly id: Profile; readonly label: string; readonly hint: string }[] = (
+  ['relaxed', 'balanced', 'strict', 'lockdown'] as const
+).map((id) => ({
+  id,
+  get label() {
+    return t(`profile_${id}`);
+  },
+  get hint() {
+    return t(`profile_${id}_hint`);
+  },
+}));
 
 const RANK: Record<Profile, number> = { relaxed: 0, balanced: 1, strict: 2, lockdown: 3 };
 
@@ -51,6 +59,8 @@ export function withoutHosts(scope: HostScope, hosts: Iterable<string>): HostSco
 
 export interface GlobalSettings {
   theme: Theme;
+  /** Interface language: the browser's (`auto`) or one Velum is translated into. */
+  language: LanguagePref;
   defaultProfile: Profile;
   showBadgeCount: boolean;
   /** Answer cookie banners with “reject all” through consent-platform rules. */
@@ -107,6 +117,7 @@ export const KEYS = {
 
 export const DEFAULT_SETTINGS: GlobalSettings = {
   theme: 'system',
+  language: 'auto',
   defaultProfile: 'balanced',
   showBadgeCount: true,
   autoReject: true,

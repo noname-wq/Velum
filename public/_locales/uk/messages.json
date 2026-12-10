@@ -1,0 +1,455 @@
+{
+  "extName": {
+    "message": "Velum"
+  },
+  "extDescription": {
+    "message": "Спокійний і швидкий блокувальник реклами, трекерів і подразників, що понад усе береже приватність."
+  },
+  "close": {
+    "message": "Закрити"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "my_filters": {
+    "message": "Мої фільтри"
+  },
+  "protection_level": {
+    "message": "Рівень захисту"
+  },
+  "category_ads": {
+    "message": "Реклама"
+  },
+  "category_trackers": {
+    "message": "Трекери"
+  },
+  "category_annoyances": {
+    "message": "Подразники"
+  },
+  "profile_relaxed": {
+    "message": "Легкий"
+  },
+  "profile_relaxed_hint": {
+    "message": "Лише блокує запити й ніколи не змінює сторінку. Максимальна сумісність."
+  },
+  "profile_balanced": {
+    "message": "Помірний"
+  },
+  "profile_balanced_hint": {
+    "message": "Блокує рекламу, трекери й подразники та приховує те, що від них лишилося."
+  },
+  "profile_strict": {
+    "message": "Суворий"
+  },
+  "profile_strict_hint": {
+    "message": "Також блокує сторонні шрифти й фрейми."
+  },
+  "profile_lockdown": {
+    "message": "Блокада"
+  },
+  "profile_lockdown_hint": {
+    "message": "Також блокує сторонні скрипти. Сайти можуть ламатися."
+  },
+  "hint_title": {
+    "message": "Сторінка не працює?"
+  },
+  "hint_not_now": {
+    "message": "Не зараз"
+  },
+  "hint_reloads_one": {
+    "message": "Ви перезавантажили її {count} раз за останні кілька хвилин."
+  },
+  "hint_reloads_few": {
+    "message": "Ви перезавантажили її {count} рази за останні кілька хвилин."
+  },
+  "hint_reloads_many": {
+    "message": "Ви перезавантажили її {count} разів за останні кілька хвилин."
+  },
+  "hint_reloads_other": {
+    "message": "Ви перезавантажили її {count} разу за останні кілька хвилин."
+  },
+  "hint_errors": {
+    "message": "Після того як Velum заблокував {blocked}, сторінка повідомила про {errors}."
+  },
+  "hint_script_errors_one": {
+    "message": "{count} помилку скрипту"
+  },
+  "hint_script_errors_few": {
+    "message": "{count} помилки скриптів"
+  },
+  "hint_script_errors_many": {
+    "message": "{count} помилок скриптів"
+  },
+  "hint_script_errors_other": {
+    "message": "{count} помилки скриптів"
+  },
+  "hint_blocked_requests_one": {
+    "message": "{count} її скрипт чи запит даних"
+  },
+  "hint_blocked_requests_few": {
+    "message": "{count} її скрипти й запити даних"
+  },
+  "hint_blocked_requests_many": {
+    "message": "{count} її скриптів і запитів даних"
+  },
+  "hint_blocked_requests_other": {
+    "message": "{count} її скрипту й запиту даних"
+  },
+  "popup_open_dashboard": {
+    "message": "Відкрити панель керування"
+  },
+  "popup_protected": {
+    "message": "Захищено"
+  },
+  "popup_paused_site": {
+    "message": "Призупинено на цьому сайті"
+  },
+  "popup_protection_toggle": {
+    "message": "Захист на цьому сайті"
+  },
+  "popup_blocked_on_page": {
+    "message": "заблоковано на цій сторінці"
+  },
+  "popup_paused_body": {
+    "message": "Velum нічого не блокує на {host}. Увімкніть захист знову будь-коли."
+  },
+  "popup_reload_apply": {
+    "message": "Перезавантажити, щоб застосувати"
+  },
+  "popup_this_site": {
+    "message": "цей сайт"
+  },
+  "popup_site_tweaks": {
+    "message": "Налаштування {site}"
+  },
+  "popup_all_tweaks": {
+    "message": "Усі налаштування"
+  },
+  "popup_hide_element": {
+    "message": "Сховати елемент"
+  },
+  "popup_hide_element_caption": {
+    "message": "Вказати й сховати"
+  },
+  "popup_fix_caption": {
+    "message": "Знайти причину"
+  },
+  "popup_request_log": {
+    "message": "Журнал запитів"
+  },
+  "popup_request_log_caption": {
+    "message": "Що завантажилося"
+  },
+  "popup_cookie_banners": {
+    "message": "Банери cookie"
+  },
+  "popup_cookies_rejected_hidden": {
+    "message": "Відхиляє й ховає"
+  },
+  "popup_cookies_rejected": {
+    "message": "Автовідхилення"
+  },
+  "popup_cookies_hidden": {
+    "message": "Ховає всюди"
+  },
+  "popup_cookies_shown": {
+    "message": "Показуються"
+  },
+  "popup_unsupported_title": {
+    "message": "Тут нічого фільтрувати"
+  },
+  "popup_unsupported_body": {
+    "message": "Velum працює на звичайних вебсторінках. Відкрийте сайт, щоб побачити, що він блокує."
+  },
+  "popup_blocked_since": {
+    "message": "{count} заблоковано з {date}"
+  },
+  "fix_title": {
+    "message": "Полагодити сайт"
+  },
+  "fix_subscribed_list": {
+    "message": "список, на який ви підписані"
+  },
+  "fix_part_cosmetics": {
+    "message": "Приховування елементів"
+  },
+  "fix_part_cosmetics_detail": {
+    "message": "Приховані реклама й подразники на сторінці"
+  },
+  "fix_part_scriptlets": {
+    "message": "Скриптлети"
+  },
+  "fix_part_scriptlets_detail": {
+    "message": "Невеликі скрипти, що знешкоджують рекламу й трекери"
+  },
+  "fix_part_autoReject": {
+    "message": "Автовідхилення cookie"
+  },
+  "fix_part_autoReject_detail": {
+    "message": "Автоматичне «відхилити все» на банерах cookie"
+  },
+  "fix_requests_blocked_one": {
+    "message": "Заблоковано {count} запит"
+  },
+  "fix_requests_blocked_few": {
+    "message": "Заблоковано {count} запити"
+  },
+  "fix_requests_blocked_many": {
+    "message": "Заблоковано {count} запитів"
+  },
+  "fix_requests_blocked_other": {
+    "message": "Заблоковано {count} запиту"
+  },
+  "fix_requests_blocked_by_one": {
+    "message": "{count} запит заблоковано списком {lists}"
+  },
+  "fix_requests_blocked_by_few": {
+    "message": "{count} запити заблоковано списком {lists}"
+  },
+  "fix_requests_blocked_by_many": {
+    "message": "{count} запитів заблоковано списком {lists}"
+  },
+  "fix_requests_blocked_by_other": {
+    "message": "{count} запиту заблоковано списком {lists}"
+  },
+  "fix_intro": {
+    "message": "Щось не працює? Velum кілька разів перезавантажить сторінку, щоразу вимикаючи частину захисту. Після кожного перезавантаження перевірте сторінку й скажіть Velum, чи вона працює."
+  },
+  "fix_only_this_tab": {
+    "message": "Під час перевірки змінюється лише ця вкладка."
+  },
+  "fix_nothing_changes": {
+    "message": "Нічого не зміниться, доки ви не підтвердите виправлення."
+  },
+  "fix_reloading": {
+    "message": "Перезавантаження…"
+  },
+  "fix_start": {
+    "message": "Почати"
+  },
+  "fix_test_n": {
+    "message": "Перевірка {n}"
+  },
+  "fix_tests_left_one": {
+    "message": "лишилася приблизно {count} перевірка"
+  },
+  "fix_tests_left_few": {
+    "message": "лишилося приблизно {count} перевірки"
+  },
+  "fix_tests_left_many": {
+    "message": "лишилося приблизно {count} перевірок"
+  },
+  "fix_tests_left_other": {
+    "message": "лишилося приблизно {count} перевірки"
+  },
+  "fix_all_off": {
+    "message": "Velum повністю вимкнено на цій вкладці."
+  },
+  "fix_only_this_off": {
+    "message": "Вимкнено лише це:"
+  },
+  "fix_off_for_test": {
+    "message": "Вимкнено для цієї перевірки ({n} з {total}):"
+  },
+  "fix_and_more_one": {
+    "message": "і ще {count}"
+  },
+  "fix_and_more_few": {
+    "message": "і ще {count}"
+  },
+  "fix_and_more_many": {
+    "message": "і ще {count}"
+  },
+  "fix_and_more_other": {
+    "message": "і ще {count}"
+  },
+  "fix_works_now": {
+    "message": "Сторінка тепер працює?"
+  },
+  "fix_it_works": {
+    "message": "Працює"
+  },
+  "fix_still_broken": {
+    "message": "Досі зламана"
+  },
+  "fix_stop": {
+    "message": "Зупинити й відновити"
+  },
+  "fix_found": {
+    "message": "Сторінка працює, коли Velum вимикає це:"
+  },
+  "fix_allow_on": {
+    "message": "Дозволити на {host}"
+  },
+  "fix_turn_off_on": {
+    "message": "Вимкнути на {host}"
+  },
+  "fix_keep_blocking": {
+    "message": "Блокувати далі"
+  },
+  "fix_applies_site": {
+    "message": "Діє лише на цьому сайті. Скасувати можна будь-коли в розділі «Сайти» панелі керування."
+  },
+  "fix_report": {
+    "message": "Повідомити укладачам списку"
+  },
+  "fix_not_velum": {
+    "message": "Причина не у Velum."
+  },
+  "fix_not_velum_detail": {
+    "message": "Сторінка не працювала й з вимкненим Velum. Захист знову ввімкнено."
+  },
+  "fix_no_cause": {
+    "message": "Єдиної причини не знайдено."
+  },
+  "fix_no_cause_detail": {
+    "message": "Можливо, причетні кілька частин Velum. Захист знову ввімкнено; натомість можна призупинити Velum на цьому сайті."
+  },
+  "fix_pause_site": {
+    "message": "Призупинити на сайті"
+  },
+  "zapper_dialog": {
+    "message": "Velum: сховати елемент"
+  },
+  "zapper_title": {
+    "message": "Сховати елемент"
+  },
+  "zapper_close": {
+    "message": "Закрити"
+  },
+  "zapper_close_hint": {
+    "message": "Закрити (Esc)"
+  },
+  "zapper_hint": {
+    "message": "Наведіть на щось на сторінці й клацніть. {esc} закриває."
+  },
+  "zapper_precision": {
+    "message": "Точність селектора"
+  },
+  "zapper_broad": {
+    "message": "Ширше"
+  },
+  "zapper_precise": {
+    "message": "Точніше"
+  },
+  "zapper_wider": {
+    "message": "Ширше"
+  },
+  "zapper_wider_hint": {
+    "message": "Вибрати батьківський елемент (↑)"
+  },
+  "zapper_cancel": {
+    "message": "Скасувати"
+  },
+  "zapper_hide": {
+    "message": "Сховати"
+  },
+  "zapper_none_hidden": {
+    "message": "Ще нічого не приховано"
+  },
+  "zapper_hidden_one": {
+    "message": "{count} приховано на сторінці"
+  },
+  "zapper_hidden_few": {
+    "message": "{count} приховано на сторінці"
+  },
+  "zapper_hidden_many": {
+    "message": "{count} приховано на сторінці"
+  },
+  "zapper_hidden_other": {
+    "message": "{count} приховано на сторінці"
+  },
+  "zapper_matches_this": {
+    "message": "Збігається лише з цим елементом"
+  },
+  "zapper_matches_one": {
+    "message": "Збігається з {count} елементом"
+  },
+  "zapper_matches_few": {
+    "message": "Збігається з {count} елементами"
+  },
+  "zapper_matches_many": {
+    "message": "Збігається з {count} елементами"
+  },
+  "zapper_matches_other": {
+    "message": "Збігається з {count} елемента"
+  },
+  "zapper_report": {
+    "message": "Повідомити"
+  },
+  "zapper_report_hint": {
+    "message": "Попросити укладачів списку фільтрів приховати це для всіх. Ви побачите звіт, перш ніж щось буде надіслано."
+  },
+  "zapper_undo": {
+    "message": "Скасувати дію"
+  },
+  "zapper_undo_hint": {
+    "message": "Скасувати дію (Ctrl+Z)"
+  },
+  "zapper_done": {
+    "message": "Готово"
+  },
+  "zapper_no_selector": {
+    "message": "Жоден селектор не збігається з цим елементом. Спробуйте «Ширше» або інший елемент."
+  },
+  "zapper_site_full": {
+    "message": "Для цього сайту вже збережено найбільшу кількість правил приховування, яку тримає Velum."
+  },
+  "zapper_save_failed": {
+    "message": "Velum не вдалося зберегти це правило."
+  },
+  "zapper_reloaded": {
+    "message": "Velum оновився чи перезапустився. Закрийте це вікно й спробуйте ще раз."
+  },
+  "zapper_report_failed": {
+    "message": "Velum не вдалося відкрити сторінку звіту."
+  },
+  "page_go_back": {
+    "message": "Назад"
+  },
+  "page_continue": {
+    "message": "Усе одно продовжити"
+  },
+  "page_close_tab": {
+    "message": "Закрити вкладку"
+  },
+  "warning_title": {
+    "message": "Цей сайт може бути небезпечним"
+  },
+  "warning_doc_title": {
+    "message": "Небезпечний сайт заблоковано: {host} · Velum"
+  },
+  "warning_body": {
+    "message": "Velum зупинив цю сторінку ще до завантаження. Сайт є в списку адрес, що поширюють шкідливі програми або намагаються викрасти паролі й платіжні дані. Йому нічого не надіслано."
+  },
+  "warning_details": {
+    "message": "Докладніше"
+  },
+  "warning_details_body": {
+    "message": "Списки можуть помилятися, а колись зламані сайти іноді очищують. Продовжуйте, лише якщо довіряєте цій адресі. Velum дозволить їй завантажуватися в цій вкладці, доки ви її не закриєте."
+  },
+  "warning_report": {
+    "message": "Не небезпечний? Повідомте про помилку"
+  },
+  "warning_reported_by": {
+    "message": "Джерело: {lists}."
+  },
+  "unwrap_title": {
+    "message": "Не вдалося розгорнути це посилання"
+  },
+  "unwrap_body": {
+    "message": "Velum оминає стежувальні переадресації, але не зміг з’ясувати, куди веде ця. Її не відкрито."
+  },
+  "unwrap_continue_hint": {
+    "message": "«Усе одно продовжити» відкриває переадресацію як є, тож сайт, що її створив, побачить перехід."
+  },
+  "settings_language": {
+    "message": "Мова"
+  },
+  "settings_language_text": {
+    "message": "Velum використовує мову браузера, якщо ви не виберете іншу тут."
+  },
+  "settings_language_auto": {
+    "message": "Як у браузері"
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "extName": {
+    "message": "Velum"
+  },
+  "extDescription": {
+    "message": "Calm, fast, privacy-first blocker for ads, trackers and annoyances."
+  },
+  "close": {
+    "message": "Close"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "my_filters": {
+    "message": "My filters"
+  },
+  "protection_level": {
+    "message": "Protection level"
+  },
+  "category_ads": {
+    "message": "Ads"
+  },
+  "category_trackers": {
+    "message": "Trackers"
+  },
+  "category_annoyances": {
+    "message": "Annoyances"
+  },
+  "profile_relaxed": {
+    "message": "Relaxed"
+  },
+  "profile_relaxed_hint": {
+    "message": "Blocks requests only; never changes the page. Maximum compatibility."
+  },
+  "profile_balanced": {
+    "message": "Balanced"
+  },
+  "profile_balanced_hint": {
+    "message": "Blocks ads, trackers and annoyances, and hides what is left of them."
+  },
+  "profile_strict": {
+    "message": "Strict"
+  },
+  "profile_strict_hint": {
+    "message": "Also blocks third-party fonts and frames."
+  },
+  "profile_lockdown": {
+    "message": "Lockdown"
+  },
+  "profile_lockdown_hint": {
+    "message": "Also blocks third-party scripts. Expect breakage."
+  },
+  "hint_title": {
+    "message": "Is this page not working?"
+  },
+  "hint_not_now": {
+    "message": "Not now"
+  },
+  "hint_reloads_one": {
+    "message": "You reloaded it {count} time in the last few minutes."
+  },
+  "hint_reloads_other": {
+    "message": "You reloaded it {count} times in the last few minutes."
+  },
+  "hint_errors": {
+    "message": "It reported {errors} after Velum blocked {blocked}."
+  },
+  "hint_script_errors_one": {
+    "message": "a script error"
+  },
+  "hint_script_errors_other": {
+    "message": "{count} script errors"
+  },
+  "hint_blocked_requests_one": {
+    "message": "one of its scripts or data requests"
+  },
+  "hint_blocked_requests_other": {
+    "message": "{count} of its scripts and data requests"
+  },
+  "popup_open_dashboard": {
+    "message": "Open dashboard"
+  },
+  "popup_protected": {
+    "message": "Protected"
+  },
+  "popup_paused_site": {
+    "message": "Paused on this site"
+  },
+  "popup_protection_toggle": {
+    "message": "Protection on this site"
+  },
+  "popup_blocked_on_page": {
+    "message": "blocked on this page"
+  },
+  "popup_paused_body": {
+    "message": "Velum isn’t blocking anything on {host}. Turn it back on any time."
+  },
+  "popup_reload_apply": {
+    "message": "Reload to apply"
+  },
+  "popup_this_site": {
+    "message": "this site"
+  },
+  "popup_site_tweaks": {
+    "message": "{site} tweaks"
+  },
+  "popup_all_tweaks": {
+    "message": "All tweaks"
+  },
+  "popup_hide_element": {
+    "message": "Hide element"
+  },
+  "popup_hide_element_caption": {
+    "message": "Point & remove"
+  },
+  "popup_fix_caption": {
+    "message": "Find what broke"
+  },
+  "popup_request_log": {
+    "message": "Request log"
+  },
+  "popup_request_log_caption": {
+    "message": "See what loaded"
+  },
+  "popup_cookie_banners": {
+    "message": "Cookie banners"
+  },
+  "popup_cookies_rejected_hidden": {
+    "message": "Rejected and hidden"
+  },
+  "popup_cookies_rejected": {
+    "message": "Rejected automatically"
+  },
+  "popup_cookies_hidden": {
+    "message": "Hidden on all sites"
+  },
+  "popup_cookies_shown": {
+    "message": "Shown"
+  },
+  "popup_unsupported_title": {
+    "message": "Nothing to filter here"
+  },
+  "popup_unsupported_body": {
+    "message": "Velum works on regular web pages. Open a site to see what it blocks."
+  },
+  "popup_blocked_since": {
+    "message": "{count} blocked since {date}"
+  },
+  "fix_title": {
+    "message": "Fix this site"
+  },
+  "fix_subscribed_list": {
+    "message": "a list you subscribed to"
+  },
+  "fix_part_cosmetics": {
+    "message": "Element hiding"
+  },
+  "fix_part_cosmetics_detail": {
+    "message": "Hidden ads and annoyances on the page"
+  },
+  "fix_part_scriptlets": {
+    "message": "Scriptlets"
+  },
+  "fix_part_scriptlets_detail": {
+    "message": "Small scripts that defuse ads and trackers"
+  },
+  "fix_part_autoReject": {
+    "message": "Cookie auto-reject"
+  },
+  "fix_part_autoReject_detail": {
+    "message": "Automatic “reject all” on cookie banners"
+  },
+  "fix_requests_blocked_one": {
+    "message": "{count} request blocked"
+  },
+  "fix_requests_blocked_other": {
+    "message": "{count} requests blocked"
+  },
+  "fix_requests_blocked_by_one": {
+    "message": "{count} request blocked by {lists}"
+  },
+  "fix_requests_blocked_by_other": {
+    "message": "{count} requests blocked by {lists}"
+  },
+  "fix_intro": {
+    "message": "Something not working? Velum will reload the page a few times with parts of its protection switched off. After each reload, try the page again and tell Velum whether it works."
+  },
+  "fix_only_this_tab": {
+    "message": "Only this tab is affected while testing."
+  },
+  "fix_nothing_changes": {
+    "message": "Nothing changes unless you confirm the fix."
+  },
+  "fix_reloading": {
+    "message": "Reloading…"
+  },
+  "fix_start": {
+    "message": "Start"
+  },
+  "fix_test_n": {
+    "message": "Test {n}"
+  },
+  "fix_tests_left_one": {
+    "message": "about {count} test left"
+  },
+  "fix_tests_left_other": {
+    "message": "about {count} tests left"
+  },
+  "fix_all_off": {
+    "message": "All of Velum is off on this tab."
+  },
+  "fix_only_this_off": {
+    "message": "Only this is off:"
+  },
+  "fix_off_for_test": {
+    "message": "Off for this test ({n} of {total}):"
+  },
+  "fix_and_more_one": {
+    "message": "and {count} more"
+  },
+  "fix_and_more_other": {
+    "message": "and {count} more"
+  },
+  "fix_works_now": {
+    "message": "Does the page work now?"
+  },
+  "fix_it_works": {
+    "message": "It works"
+  },
+  "fix_still_broken": {
+    "message": "Still broken"
+  },
+  "fix_stop": {
+    "message": "Stop and restore"
+  },
+  "fix_found": {
+    "message": "The page works when Velum stops this:"
+  },
+  "fix_allow_on": {
+    "message": "Allow it on {host}"
+  },
+  "fix_turn_off_on": {
+    "message": "Turn it off on {host}"
+  },
+  "fix_keep_blocking": {
+    "message": "Keep blocking"
+  },
+  "fix_applies_site": {
+    "message": "Applies to this site only. Undo it any time under Sites in the dashboard."
+  },
+  "fix_report": {
+    "message": "Report it to the list’s maintainers"
+  },
+  "fix_not_velum": {
+    "message": "Velum isn’t the cause."
+  },
+  "fix_not_velum_detail": {
+    "message": "The page didn’t work with Velum switched off either. Protection is back on."
+  },
+  "fix_no_cause": {
+    "message": "No single cause found."
+  },
+  "fix_no_cause_detail": {
+    "message": "More than one part of Velum may be involved. Protection is back on; you can pause Velum on this site instead."
+  },
+  "fix_pause_site": {
+    "message": "Pause on this site"
+  },
+  "zapper_dialog": {
+    "message": "Velum: hide element"
+  },
+  "zapper_title": {
+    "message": "Hide element"
+  },
+  "zapper_close": {
+    "message": "Close"
+  },
+  "zapper_close_hint": {
+    "message": "Close (Esc)"
+  },
+  "zapper_hint": {
+    "message": "Point at something on the page and click it. {esc} closes."
+  },
+  "zapper_precision": {
+    "message": "Selector precision"
+  },
+  "zapper_broad": {
+    "message": "Broad"
+  },
+  "zapper_precise": {
+    "message": "Precise"
+  },
+  "zapper_wider": {
+    "message": "Wider"
+  },
+  "zapper_wider_hint": {
+    "message": "Select the enclosing element (↑)"
+  },
+  "zapper_cancel": {
+    "message": "Cancel"
+  },
+  "zapper_hide": {
+    "message": "Hide"
+  },
+  "zapper_none_hidden": {
+    "message": "Nothing hidden yet"
+  },
+  "zapper_hidden_one": {
+    "message": "{count} hidden on this page"
+  },
+  "zapper_hidden_other": {
+    "message": "{count} hidden on this page"
+  },
+  "zapper_matches_this": {
+    "message": "Matches only this element"
+  },
+  "zapper_matches_one": {
+    "message": "Matches {count} element"
+  },
+  "zapper_matches_other": {
+    "message": "Matches {count} elements"
+  },
+  "zapper_report": {
+    "message": "Report"
+  },
+  "zapper_report_hint": {
+    "message": "Ask the filter list's maintainers to hide this for everyone. You see the report before anything is sent."
+  },
+  "zapper_undo": {
+    "message": "Undo"
+  },
+  "zapper_undo_hint": {
+    "message": "Undo (Ctrl+Z)"
+  },
+  "zapper_done": {
+    "message": "Done"
+  },
+  "zapper_no_selector": {
+    "message": "No selector matches this element. Try “Wider” or another element."
+  },
+  "zapper_site_full": {
+    "message": "This site already has the most hiding rules Velum keeps."
+  },
+  "zapper_save_failed": {
+    "message": "Velum could not save this rule."
+  },
+  "zapper_reloaded": {
+    "message": "Velum was updated or reloaded. Close this and try again."
+  },
+  "zapper_report_failed": {
+    "message": "Velum could not open the report page."
+  },
+  "page_go_back": {
+    "message": "Go back"
+  },
+  "page_continue": {
+    "message": "Continue anyway"
+  },
+  "page_close_tab": {
+    "message": "Close tab"
+  },
+  "warning_title": {
+    "message": "This site may be dangerous"
+  },
+  "warning_doc_title": {
+    "message": "Dangerous site blocked: {host} · Velum"
+  },
+  "warning_body": {
+    "message": "Velum stopped this page before it loaded. The site is on a list of addresses that spread malware or try to steal passwords and payment details. Nothing was sent to it."
+  },
+  "warning_details": {
+    "message": "Details"
+  },
+  "warning_details_body": {
+    "message": "Lists can be wrong, and sites that were once compromised are sometimes cleaned up. Continue only if you trust this address. Velum will let it load in this tab until you close it."
+  },
+  "warning_report": {
+    "message": "Not dangerous? Report a mistake"
+  },
+  "warning_reported_by": {
+    "message": "Reported by {lists}."
+  },
+  "unwrap_title": {
+    "message": "This link could not be unwrapped"
+  },
+  "unwrap_body": {
+    "message": "Velum skips tracking redirects, but could not find where this one leads. It has not been opened."
+  },
+  "unwrap_continue_hint": {
+    "message": "Continue anyway opens the redirect as it is, so the site that made it sees the click."
+  },
+  "settings_language": {
+    "message": "Language"
+  },
+  "settings_language_text": {
+    "message": "Velum follows your browser's language unless you choose one here."
+  },
+  "settings_language_auto": {
+    "message": "Same as browser"
+  }
+}

@@ -43,6 +43,9 @@ All three must pass.
 - **Tests.** Add unit tests for compiler and engine logic, and an end-to-end test for user-visible
   behaviour.
 - **Language.** Code, comments and documentation are written in English.
+- **Interface text** goes into `public/_locales/en/messages.json` and `uk/messages.json`, never straight
+  into components: `t('key')`, or `tp('key', n)` for counts (Ukrainian has four plural forms). Check that
+  the Ukrainian text fits wherever the English one does.
 
 ## License
 

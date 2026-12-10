@@ -10,6 +10,7 @@ import '@/src/ui/app.css';
 import { browser } from 'wxt/browser';
 import { applyTheme, getSettings } from '@/src/storage/settings';
 import { isExtension } from '@/src/platform/ext';
+import { initI18n, t, translateDocument } from '@/src/i18n';
 import { unwrapTarget, type UnwrapMessage } from '@/src/engine/unwrap';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -19,12 +20,15 @@ const top = window.top === window;
 const target = top ? unwrapTarget(source) : null;
 if (target) location.replace(target);
 else if (top) {
-  void getSettings().then((s) => applyTheme(s.theme));
+  const settings = await getSettings();
+  applyTheme(settings.theme);
+  await initI18n(settings.language);
+  translateDocument();
   $('source').textContent = source;
 
   // Opened straight into this tab (a link with `target="_blank"`): there is nowhere to go back to.
   const canGoBack = history.length > 1;
-  if (!canGoBack) $('back').textContent = 'Close tab';
+  if (!canGoBack) $('back').textContent = t('page_close_tab');
   $('back').addEventListener('click', () => {
     if (canGoBack) history.back();
     else

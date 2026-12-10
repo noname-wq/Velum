@@ -8,6 +8,7 @@ import '@/src/ui/app.css';
 import { browser } from 'wxt/browser';
 import { applyTheme, getSettings } from '@/src/storage/settings';
 import { isExtension } from '@/src/platform/ext';
+import { initI18n, t, translateDocument } from '@/src/i18n';
 import { httpHostname, type ThreatLookup, type ThreatMessage } from '@/src/engine/threats-core';
 import { reportableList, reportRoute } from '@/src/engine/report-core';
 
@@ -16,17 +17,20 @@ const target = location.hash.slice(1);
 const hostname = httpHostname(target);
 const send = (msg: ThreatMessage) => browser.runtime.sendMessage(msg);
 
-void getSettings().then((s) => applyTheme(s.theme));
+const settings = await getSettings();
+applyTheme(settings.theme);
+await initI18n(settings.language);
+translateDocument();
 
 // Only a top-level page with an http(s) address; a site cannot use this page in a frame.
 if (window.top === window && hostname) {
   $('host').textContent = hostname;
-  document.title = `Dangerous site blocked: ${hostname} · Velum`;
+  document.title = t('warning_doc_title', { host: hostname });
   const lookup = isExtension
     ? (send({ type: 'threat:lookup', url: target }) as Promise<ThreatLookup | null>)
     : Promise.resolve({ lists: ['Phishing URL Blocklist'], rulesets: ['security-phishing'] }); // design preview
   void lookup.then((res) => {
-    if (res?.lists.length) $('lists').textContent = `Reported by ${res.lists.join(' and ')}.`;
+    if (res?.lists.length) $('lists').textContent = t('warning_reported_by', { lists: new Intl.ListFormat(document.documentElement.lang).format(res.lists) });
     // A mistake goes to the maintainers of the lists that report the site; the user sees the report first.
     const lists = res?.rulesets.filter((id) => reportableList(id)) ?? [];
     if (!lists.length) return;
@@ -40,7 +44,7 @@ if (window.top === window && hostname) {
 
   // Opened straight into this tab: there is nowhere to go back to, so close it.
   const canGoBack = history.length > 1;
-  if (!canGoBack) $('back').textContent = 'Close tab';
+  if (!canGoBack) $('back').textContent = t('page_close_tab');
   $('back').addEventListener('click', () => {
     if (canGoBack) history.back();
     else
