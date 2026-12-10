@@ -6,6 +6,7 @@
   import { getSites, getStats, pausedHosts, DEFAULT_STATS } from '@/src/storage/settings';
   import { getEnabledLists } from '@/src/lists/state';
   import { kv, isExtension } from '@/src/platform/ext';
+  import { estimateSavings } from '@/src/engine/insights-core';
 
   let stats = $state({ ...DEFAULT_STATS });
   let paused = $state<string[]>([]);
@@ -24,9 +25,10 @@
   });
 
   const other = $derived(Math.max(0, stats.lifetimeBlocked - stats.lifetimeAds - stats.lifetimeTrackers));
-  // Rough, conservative estimates: ~25 KB and ~40 ms per blocked request.
-  const savedMb = $derived((stats.lifetimeBlocked * 25) / 1024);
-  const savedMin = $derived((stats.lifetimeBlocked * 0.04) / 60);
+  // Rough, conservative estimates per blocked request, shared with the privacy report.
+  const saved = $derived(estimateSavings(stats.lifetimeBlocked));
+  const savedMb = $derived(saved.mb);
+  const savedMin = $derived(saved.minutes);
 
   const cards = $derived<{ label: string; value: number; icon: IconName; tone: string; fmt?: (n: number) => string }[]>([
     { label: 'Requests blocked', value: stats.lifetimeBlocked, icon: 'shield', tone: 'text-brand bg-brand-soft' },
@@ -76,6 +78,7 @@
     </div>
     <p class="mt-5 border-t border-line pt-4 text-[12.5px] text-subtle">
       ≈ {savedMin.toFixed(0)} min of loading time saved. Estimates are computed locally and never leave your browser.
+      <a href="#/insights" class="ml-1 font-medium text-brand hover:underline">See who tried to follow you this week</a>
     </p>
   </div>
 

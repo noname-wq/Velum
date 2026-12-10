@@ -58,6 +58,7 @@ const SWITCHES: { key: BooleanSetting; title: string; hint: string; keywords: st
   { key: 'webrtcProxyOnly', title: 'Keep WebRTC behind your proxy', hint: 'Stop real-time features from revealing your IP address', keywords: ['ip leak', 'webrtc', 'leak protection'] },
   { key: 'filterUpdates', title: 'Update filters between releases', hint: 'Check daily for signed list updates', keywords: ['automatic updates', 'filter updates'] },
   { key: 'breakageHint', title: 'Suggest a fix when a page looks broken', hint: 'Notice reloads and script errors on this device', keywords: ['breakage hint', 'fix this site', 'broken page'] },
+  { key: 'privacyReport', title: 'Keep a privacy report', hint: 'Count blocked trackers by company on this device', keywords: ['insights', 'privacy report', 'statistics', 'companies'] },
   { key: 'showBadgeCount', title: 'Show count on toolbar icon', hint: 'Requests blocked on the current page', keywords: ['badge', 'counter'] },
 ];
 

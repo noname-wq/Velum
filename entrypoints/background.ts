@@ -27,6 +27,7 @@ import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { startReports } from '@/src/engine/report';
 import { startUnwrapBypass, syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
 import { syncLeakSettings } from '@/src/engine/leaks';
+import { startInsights, syncInsights } from '@/src/engine/insights';
 import { startThreatWarnings, syncThreatRules } from '@/src/engine/threats';
 import { CONSENT_RULESETS } from '@/src/lists/catalog';
 import {
@@ -99,6 +100,7 @@ export default defineBackground(() => {
       syncPrivacyRules({ cleanLinks: settings.cleanLinks, unwrapLinks: settings.unwrapLinks, gpc: settings.gpc }),
       syncGpcScript(settings.gpc, pausedHosts(sites)),
       syncBreakageProbe(settings.breakageHint, pausedHosts(sites)),
+      syncInsights(settings.privacyReport),
       syncLeakSettings({ blockPings: settings.blockPings, webrtcProxyOnly: settings.webrtcProxyOnly }),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
@@ -176,6 +178,7 @@ export default defineBackground(() => {
 
   // ── Breakage hint (reloads and script errors, session storage only) ───────
   startBreakageHints();
+  startInsights();
 
   // ── Malicious-site warning (“Continue anyway” from the warning page) ──────
   startThreatWarnings();

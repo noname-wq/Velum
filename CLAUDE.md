@@ -58,7 +58,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
   `zapper-client.ts` popup), reports to list maintainers (`report-core.ts` issue text, tracker addresses and the
-  `#/report` route; `report.ts` background for the zapper), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
+  `#/report` route; `report.ts` background for the zapper), privacy report (`insights-core.ts` model and weekly summary,
+  `insights.ts` background recorder, `insights-client.ts` dashboard), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
   `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `threats-core.ts` / `threats.ts`:
   malicious-site warning; `leaks.ts`: hyperlink auditing
   and WebRTC IP handling through the `privacy` API), the user's filters (`user-filters-core.ts` parser, lint, rule
@@ -66,7 +67,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   read side and store helpers; `user-filters.ts` background; `user-filters-client.ts` dashboard;
   `user-filters-ids.ts` rule ids for `dnr.ts`; `filter-highlight.ts` editor tokens), shared syntax helpers
   (`selectors.ts` selector checks, `scriptlet-args.ts`)
-- `src/lists/` — filter-list catalogue, download, cache; site tweaks catalogue (`tweaks.ts`, compiled by
+- `src/lists/` — filter-list catalogue, download, cache; `entities.ts` (Velum's own company map for the privacy report); site tweaks catalogue (`tweaks.ts`, compiled by
   `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
   (line shapes, site-exception options), shared by the list compiler and the user's filters
 - `src/storage/` — typed settings (`settings.ts`); backup and sync: `backup-core.ts` (snapshot, validator,
@@ -193,3 +194,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   own, so they follow `pageScopes` like My filters. List tweaks are the list's state; filter and script
   tweaks live in `settings.tweaks` (known ids only, catalogue order: `withTweak`). Script tweaks run in
   the isolated world wherever scriptlets run and expose nothing to the page.
+- Privacy report: `insights` in `storage.local` keeps, per local day, blocked third-party domains with
+  request counts and salted 32-bit hashes of the sites (never site names), for `KEEP_DAYS`. Only blocks
+  of `ads-`/`trackers-` rulesets the request log attributed count (`takeBlocks`, marked `inReport`).
+  Owners come only from `src/lists/entities.ts` (GPL-3.0, written by hand): never bundle the Disconnect
+  or DuckDuckGo Tracker Radar entity lists (CC BY-NC-SA). `settings.privacyReport` off deletes the data;
+  it is not part of backups or sync.

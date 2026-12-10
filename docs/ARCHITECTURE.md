@@ -30,7 +30,7 @@ src/lists/tweaks.ts ──┘
 | --- | --- | --- |
 | Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
-| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Report, Overview, Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. `#/report?…` is the report to list maintainers (section 7b); neither is in the sidebar. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
+| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Report, Overview, Privacy report (`Insights.svelte`), Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. `#/report?…` is the report to list maintainers (section 7b); neither is in the sidebar. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
 | Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts`, `autoplay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
@@ -48,6 +48,7 @@ outside the extension, so `npm run screenshots` and the design preview work with
 | `sites` | `Record<host, SiteSettings>` | popup, dashboard, zapper, Fix this site | background, scopes |
 | `lists` | list-enabled overrides | dashboard | `rulesets.ts` |
 | `stats` | lifetime counters | background | Overview |
+| `insights` | `Insights` (salt, start, per-day blocked domains with request counts and site hashes) | `insights.ts` (background) | Privacy report |
 | `engine` | `EngineStatus` (enabled rulesets, budget) | `syncRulesets` | background, dashboard |
 | `filterUpdate`, `filterUpdateRules`, `filterUpdateStatus` | verified update, rule origins, status | `updates.ts` | engine modules via `updates-data.ts` |
 | `userFilters` | My filters text and subscription settings | dashboard | background, `user-filters-data.ts` |
@@ -164,6 +165,23 @@ background takes the page address from `sender.url`, never from the message. The
 filters that blocked a host from `fix:<tabId>` or the request log, and opens the tracker only on
 “Open on …”. Velum itself sends nothing.
 
+## 7c. Privacy report
+
+`insights-core.ts` (pure) holds the model. Each request-log flush, after attribution, hands
+`takeBlocks(log)` to `noteBlocks` (`insights.ts`): subresources blocked or redirected by an `ads-` or
+`trackers-` ruleset (update rules count for their list; the user's filters, level rules, annoyance and
+security lists do not), whose registrable domain is not the page's. `takeBlocks` marks entries
+`inReport`, so later flushes skip them. The background batches them for a few seconds, then
+`addBlocks` files each under its day (local date), its `trackerKey` (registrable domain, or the whole
+host on shared hosting such as `cloudfront.net`) and a 32-bit salted hash of the page's site
+(`siteHash`), and drops days past `KEEP_DAYS`. The salt is random per device and replaced on “Clear”.
+
+The dashboard (`pages/Insights.svelte`, `insights-client.ts`) groups domains by owner with
+`summarizeWeek` and Velum's own map `src/lists/entities.ts` (GPL-3.0; the Disconnect and Tracker
+Radar lists are CC BY-NC-SA and must not be bundled), so a better map also improves past weeks.
+`syncInsights` in `syncEngine` removes the data when `settings.privacyReport` is off; “Clear report”
+sends `insights:clear`, handled in the recorder's queue so a flush in flight cannot restore it.
+
 ## 8. Filter updates
 
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
@@ -222,6 +240,7 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | `breakage:errors` | `breakage-relay.js` (top frame) → background | `breakage.ts` |
 | `breakage:clear` | popup → background | `breakage.ts` (extension pages only) |
 | `report:open` | zapper (top frame only) → background | `report.ts` |
+| `insights:clear` | dashboard → background | `insights.ts` (extension pages only) |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 
@@ -237,6 +256,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | Add a dynamic rule family | id range in `dnr.ts` and `CLAUDE.md`, a `sync…` function called from `syncEngine`, `describeRule`, `countMatched` if it blocks. |
 | Inject something new into pages | background injection path, the scope it follows, and `page-activity.ts` so “On this page” reports it. |
 | Add a site tweak | `TWEAKS` (and `TWEAK_GROUPS` for a new site) in `src/lists/tweaks.ts`, then `npm run lists`; `tests/tweaks.test.ts` checks it compiles cleanly. A new script tweak also needs `TweakScript`, `SCRIPTS` in `tweaks.ts` and its entrypoint. |
+| Name the owner of a tracking domain | `ENTITIES` in `src/lists/entities.ts` (registrable domains, one company each, sorted; `tests/insights.test.ts` checks it). Never copy from CC BY-NC-SA entity lists. |
 | Add a dashboard page | `entrypoints/dashboard/pages/`, the entry in `routes.ts` (sidebar and palette), its branch in `App.svelte`, demo data for the preview. |
 | Add a message | sender check in the handler, a type guard, a row in the table above. |
 

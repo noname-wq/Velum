@@ -201,6 +201,17 @@
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
+        <div class="text-[14px] font-medium">Keep a privacy report</div>
+        <div class="text-[13px] text-muted">
+          Counts which companies’ trackers Velum blocked, and on how many sites, for the
+          <a href="#/insights" class="text-brand hover:underline">Privacy report</a>. Kept on this device for five
+          weeks, without the names of the sites you visit. Off: nothing is counted and the report is deleted.
+        </div>
+      </div>
+      <Toggle label="Keep a privacy report" checked={s.privacyReport} onchange={(v) => save({ privacyReport: v })} />
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
         <div class="text-[14px] font-medium">Show count on toolbar icon</div>
         <div class="text-[13px] text-muted">Number of requests blocked on the current page.</div>
       </div>

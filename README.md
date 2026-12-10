@@ -84,6 +84,11 @@ site in one click and choose how strict each site should be, without learning fi
   recommendations, end screens and comments on YouTube, trends, “Who to follow” and Grok on X, and
   on every site pop-ups and newsletter prompts, chat widgets, “open in app” banners, notification
   requests and autoplaying video. Sites you visit show their tweaks in the popup.
+- **Privacy report.** A weekly view of which companies tried to follow you and on how many sites:
+  the trackers Velum blocked, grouped by owner with Velum's own GPL-licensed company map, with the
+  week day by day, the change from the week before and an estimate of data and time saved.
+  Counted and kept on your device for five weeks, with the sites you visited only as salted
+  hashes; switch it off or clear it at any time.
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
   and list behind each block, replacement or exception, plus what Velum does on the page itself:
   the hiding rules that match elements (with how many, the filter and its list) and the scriptlets
@@ -117,6 +122,10 @@ site in one click and choose how strict each site should be, without learning fi
 | First-run setup | Request log |
 | --- | --- |
 | ![First-run setup](docs/screenshots/dashboard-welcome.png) | ![Request log](docs/screenshots/dashboard-request-log.png) |
+
+| Privacy report |
+| --- |
+| ![Privacy report](docs/screenshots/dashboard-insights.png) |
 
 ## Comparison
 
@@ -206,7 +215,7 @@ entrypoints/background.ts  enables rulesets within budget, registers generic CSS
                            scriptlets, injects lazy generic CSS for the classes and ids pages
                            report, per-site CSS and procedural filters on navigation,
                            injects cookie auto-reject, records the per-tab request log,
-                           runs “Fix this site” tests, keeps statistics
+                           runs “Fix this site” tests, keeps statistics and the privacy report
 entrypoints/generic.ts     reports the classes and ids a frame uses (lazy generic hiding)
 entrypoints/procedural.ts  procedural cosmetic filtering, injected only where needed
 entrypoints/auto-reject.ts cookie-banner “reject all” (Autoconsent), injected with the rules that
@@ -221,8 +230,8 @@ entrypoints/breakage-*.ts  breakage hint: counts the top frame's script errors (
                            relays the counts (isolated world); not on paused sites
 entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
-entrypoints/dashboard      overview, filter lists, site tweaks, sites, my filters, request log, settings,
-                           command palette
+entrypoints/dashboard      overview, privacy report, filter lists, site tweaks, sites, my filters,
+                           request log, settings, command palette
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),
@@ -230,6 +239,7 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            breakage hint (reloads and script errors → “Fix this site”),
                            element zapper (selector candidates, the user's hiding rules),
                            reports to list maintainers (issue text, tracker addresses),
+                           privacy report (blocked trackers by day, domain and hashed site),
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),
                            malicious-site warning (security-list hosts → warning page),
@@ -385,6 +395,10 @@ level, but not while Velum is paused on the site.
   unaffected.
 - Auto-reject can be turned off for a site with “Fix this site” or switched back on under Sites;
   the popup has no per-site switch for it yet.
+- The privacy report counts third-party requests blocked by ad and tracker lists (not your own
+  filters, protection levels or annoyance lists) and names owners from a hand-made map of about a
+  hundred companies; other domains are listed on their own. Sites are counted up to 200 per domain
+  and day.
 - Filter updates leave some changes for the next release: generic selectors removed from the
   static stylesheet, scriptlets on `name.*` sites or on every site, and list-wide `$generichide` /
   `$elemhide` sites. On a site whose scriptlets an update changed, that list's scriptlets are

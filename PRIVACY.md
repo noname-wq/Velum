@@ -25,9 +25,22 @@ Velum stores the following in your browser’s local extension storage so it can
 | The filter update in effect and the time of the last check | Apply list changes published since the release |
 | Your own filters (“My filters”), the addresses of lists you subscribed to, and both in compiled form | Apply your filters |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
+| The privacy report: per day, the domains of third-party trackers blocked, how often, and short salted hashes of the sites they were blocked on | Show which companies tried to follow you, and on how many sites |
 
 This data never leaves your browser unless you export a backup or turn on sync (below). Uninstalling
 Velum deletes it.
+
+### Privacy report
+
+While the privacy report is on (Settings, “Keep a privacy report”; on by default), Velum notes
+each third-party request that an ad or tracker list blocked: the day, the blocked domain (for
+example `doubleclick.net`) and the site it was blocked on. The site is not stored by name: it is
+reduced to a short hash mixed with a random value created on your device, so the report can count
+on how many different sites a company tried to follow you, but cannot list them. Days older than
+five weeks are deleted. The report is grouped by company in the dashboard with a map that ships
+with Velum; nothing is looked up online. “Clear report” deletes it and starts over with a new
+random value, and turning the setting off deletes it and stops counting. The report is not part
+of backups or sync.
 
 ### Request log
 

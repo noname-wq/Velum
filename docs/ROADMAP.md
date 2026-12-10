@@ -176,9 +176,14 @@ no explanation of *why* something was blocked, and dated UX.
   leaves the browser until the user opens the tracker, and the issue is filed only if they submit it
 
 ## v0.8: Insights
-- **Privacy report:** weekly, local-only view of which companies tried to follow you and across
-  how many sites, grouped by owner with an open entity list (DuckDuckGo Tracker Radar or
-  Disconnect), plus estimated data and time saved. Computed and stored only on the device
+- ✅ **Privacy report:** a dashboard page for the last seven days: which companies' trackers Velum
+  blocked and on how many sites, the week day by day with the change from the week before, and
+  estimated data and time saved. Owners come from Velum's own company map (GPL-3.0, about a
+  hundred companies), since the DuckDuckGo Tracker Radar and Disconnect entity lists are
+  CC BY-NC-SA; other domains are listed on their own. The request log hands over third-party
+  requests blocked by ad and tracker lists; each day keeps blocked domains with request counts and
+  salted hashes of the sites, never their names, for five weeks. On by default; “Clear report”,
+  and switching it off deletes it. Not part of backups or sync
 - **DevTools panel:** the request log inside the browser’s developer tools
 
 ## v0.9: Reach

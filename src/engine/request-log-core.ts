@@ -53,7 +53,8 @@ export interface LogEntry {
   initiator?: string;
   outcome: Outcome;
   /** Rule that blocked or redirected the request, or the exception that let it through. */
-  rule?: RuleRef;
+  rule?: RuleRef;  /** Already counted in the privacy report (`takeBlocks` in `insights-core.ts`). */
+  inReport?: true;
 }
 
 export interface TabLog {

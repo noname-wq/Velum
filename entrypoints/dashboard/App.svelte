@@ -3,6 +3,7 @@
   import Logo from '@/src/ui/components/Logo.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import Overview from './pages/Overview.svelte';
+  import Insights from './pages/Insights.svelte';
   import Lists from './pages/Lists.svelte';
   import Tweaks from './pages/Tweaks.svelte';
   import Sites from './pages/Sites.svelte';
@@ -114,6 +115,8 @@
         {#key location.hash}<Report request={parseReportRoute(readHash().params)} />{/key}
       {:else if route === 'overview'}
         <Overview />
+      {:else if route === 'insights'}
+        <Insights />
       {:else if route === 'lists'}
         <Lists />
       {:else if route === 'tweaks'}

@@ -26,6 +26,8 @@ import {
   type RuleMatch,
   type TabLog,
 } from './request-log-core';
+import { takeBlocks } from './insights-core';
+import { noteBlocks } from './insights';
 import { isUpdateRule } from './updates-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRule } from './user-filters-core';
@@ -137,6 +139,8 @@ async function flush() {
       const matches = await matchedRules(tabId, Math.max(log.startedAt, notBefore) - MATCH_WINDOW_MS);
       if (matches.length) attribute(log, matches, await resolveRules(matches), notBefore);
     }
+    // Blocks attributed to an ad or tracker list go to the privacy report once.
+    noteBlocks(takeBlocks(log));
     try {
       await browser.storage.session.set({ [logKey(tabId)]: log });
     } catch {
