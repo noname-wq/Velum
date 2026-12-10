@@ -92,6 +92,9 @@ site in one click and choose how strict each site should be, without learning fi
   again any time from Settings.
 - **Everything one keystroke away.** Press Ctrl+K (⌘K on macOS) in the dashboard to find any
   setting, filter list, site or open tab and switch it or jump to it without leaving the keyboard.
+- **Your setup, backed up and in sync.** Export everything you chose to a password-encrypted file
+  and restore it anywhere, or turn on sync to keep every browser on your account the same. No Velum
+  server, no identifiers; turning sync off removes the data from your account.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots

@@ -137,7 +137,15 @@ no explanation of *why* something was blocked, and dated UX.
   request log. Switches flip in place and show their new state; sites and tabs open at their entry.
   Typing matches word starts and initials (`dpl` → “Default protection level”), ignoring case and
   accents, and the whole palette works from the keyboard
-- `storage.sync` and encrypted backup export/import
+- ✅ **Backup and sync:** “Export backup” saves settings, sites (pauses, exceptions, hidden
+  elements), list choices, My filters and subscriptions to a file, encrypted by default with a
+  password (AES-256-GCM, PBKDF2-SHA-256 with 600,000 iterations, the header bound as associated
+  data); “Restore” validates every field, shows what the file holds and replaces the current
+  choices in one write, with My filters compiled on the spot. Opt-in sync through the browser
+  account keeps the same snapshot in `storage.sync`, compressed and split to fit its quotas: local
+  changes are pushed after a short pause, other browsers' changes are pulled once complete and
+  validated like a backup, and the last writer wins. No server and no device identifiers; turning
+  sync off removes Velum's data from the account
 
 ## v0.7: Smarter, calmer pages
 - **Breakage hint:** when a page looks broken (repeated reloads, script errors next to blocked

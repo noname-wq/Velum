@@ -29,10 +29,13 @@
   };
 
   const readHost = (): string | null => readHash().params.get('host');
+  /** A part of a page to scroll to, e.g. `#/settings?section=backup`. */
+  const readSection = (): string | null => readHash().params.get('section');
 
   let route = $state<Route>(readRoute());
   let logTab = $state<number | null>(readTab());
   let siteHost = $state<string | null>(readHost());
+  let section = $state<string | null>(readSection());
   let paletteOpen = $state(false);
   const isMac = /mac/i.test(navigator.platform);
 
@@ -41,6 +44,7 @@
       route = readRoute();
       logTab = readTab();
       siteHost = readHost();
+      section = readSection();
     };
     window.addEventListener('hashchange', onHash);
     void getSettings().then((s) => applyTheme(s.theme));
@@ -110,7 +114,7 @@
       {:else if route === 'sites'}
         {#key siteHost}<Sites focusHost={siteHost} />{/key}
       {:else if route === 'settings'}
-        <Settings />
+        <Settings {section} />
       {:else if route === 'rules'}
         <MyFilters />
       {:else if route === 'logger'}

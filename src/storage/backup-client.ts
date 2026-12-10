@@ -1,0 +1,97 @@
+/**
+ * Backups and sync, dashboard side: export and import of backup files, and
+ * the sync switch (the background does the syncing; see `sync.ts`).
+ */
+import { browser } from 'wxt/browser';
+import { isExtension, kv, versionLabel } from '../platform/ext';
+import { applySnapshot, mineNeedsCompile, readSnapshot } from './backup';
+import {
+  backupFileName,
+  createBackup,
+  DEFAULT_SYNC_STATE,
+  isSyncMeta,
+  openBackup,
+  readBackupFile,
+  SYNC_META_KEY,
+  SYNC_STATE_KEY,
+  type BackupFile,
+  type Snapshot,
+  type SyncMessage,
+  type SyncMeta,
+  type SyncState,
+} from './backup-core';
+
+export { SYNC_STATE_KEY };
+
+/** Builds a backup of this profile and offers it as a download. */
+export async function exportBackup(password?: string): Promise<string> {
+  const file = await createBackup(await readSnapshot(), { password, app: versionLabel() });
+  const name = backupFileName();
+  const url = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }));
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+  } finally {
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  }
+  return name;
+}
+
+/** Reads a picked file far enough to tell whether it needs a password. */
+export async function readBackup(file: File): Promise<BackupFile> {
+  return readBackupFile(await file.text());
+}
+
+export { openBackup };
+
+/**
+ * Replaces this profile's choices with a backup's. My filters are compiled
+ * here first, so they apply at once; subscriptions download again.
+ */
+export async function importSnapshot(snapshot: Snapshot): Promise<void> {
+  let compiled;
+  if (isExtension && (await mineNeedsCompile(snapshot))) {
+    const { compileFilters } = await import('../engine/user-filters-compile');
+    compiled = await compileFilters(snapshot.userFilters.text, { trusted: true });
+  }
+  await applySnapshot(snapshot, compiled);
+  if (isExtension) {
+    // Where the background cannot compile (Firefox), download subscriptions from here.
+    const { refreshIfStale } = await import('../engine/user-filters-client');
+    void refreshIfStale();
+  }
+}
+
+// ── Sync ────────────────────────────────────────────────────────────────────
+
+export const readSyncState = async (): Promise<SyncState> => ({
+  ...DEFAULT_SYNC_STATE,
+  ...(await kv.get<Partial<SyncState>>(SYNC_STATE_KEY, {})),
+});
+
+/** Whether browser sync is available (Firefox without an account still has the area). */
+export const canSync = () => isExtension && !!browser.storage?.sync;
+
+/** What another browser has already put in the account, if anything. */
+export async function syncedData(): Promise<SyncMeta | null> {
+  if (!canSync()) return null;
+  const meta = (await browser.storage.sync.get(SYNC_META_KEY))[SYNC_META_KEY];
+  return isSyncMeta(meta) ? meta : null;
+}
+
+async function send(msg: SyncMessage): Promise<void> {
+  if (!isExtension) {
+    // Design preview: show the switch working.
+    const enabled = msg.type === 'sync:enable' || (msg.type === 'sync:now' && (await readSyncState()).enabled);
+    await kv.set(SYNC_STATE_KEY, enabled ? { enabled, syncedAt: Date.now() } : DEFAULT_SYNC_STATE);
+    return;
+  }
+  const res = (await browser.runtime.sendMessage(msg)) as { ok: boolean; error?: string } | undefined;
+  if (!res?.ok) throw new Error(res?.error ?? 'Sync did not answer');
+}
+
+export const enableSync = (start: 'push' | 'pull') => send({ type: 'sync:enable', start });
+export const disableSync = () => send({ type: 'sync:disable' });
+export const syncNow = () => send({ type: 'sync:now' });

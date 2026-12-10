@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 9 December 2026_
+_Last updated: 10 December 2026_
 
 Velum is built to protect your privacy, and it holds itself to the same standard.
 
@@ -10,7 +10,8 @@ Velum is built to protect your privacy, and it holds itself to the same standard
 no accounts and no servers that receive anything about you. The only request it makes on its own
 is a daily download of signed filter-list updates, which carries no identifiers and can be turned
 off (see [Filter updates](#filter-updates)). If you subscribe to filter lists by address, Velum
-downloads those too (see [Subscribed lists](#subscribed-lists)).
+downloads those too (see [Subscribed lists](#subscribed-lists)). Your settings leave the device
+only when you export a backup or turn on browser sync (see [Backups and sync](#backups-and-sync)).
 
 ## What stays on your device
 
@@ -25,7 +26,8 @@ Velum stores the following in your browser’s local extension storage so it can
 | Your own filters (“My filters”), the addresses of lists you subscribed to, and both in compiled form | Apply your filters |
 | Aggregate counters (total requests blocked, by category) | Show your statistics |
 
-This data never leaves your browser. Uninstalling Velum deletes it.
+This data never leaves your browser unless you export a backup or turn on sync (below). Uninstalling
+Velum deletes it.
 
 ### Request log
 
@@ -92,6 +94,23 @@ Both are browser-wide settings, so they also apply on sites where Velum is pause
 turn one off, Velum hands the setting back to the browser instead of changing it further. If your
 organisation or another extension controls a setting, Velum leaves it alone and says so in Settings.
 
+### Backups and sync
+
+**Export backup** in Settings saves your settings, the sites you customised (including paused sites,
+exceptions and hidden elements), your list choices, My filters and the addresses of lists you
+subscribed to in a file you choose where to keep. By default the file is encrypted with a password
+you pick (AES-256-GCM with a PBKDF2-SHA-256 key); Velum does not keep the password and cannot recover
+it. Counters, the request log and filter updates are not included. Restoring a backup checks every
+field of the file before anything is stored.
+
+**Sync across browsers** is off by default. When you turn it on, the same data as in a backup is kept
+in your browser's extension sync storage, so every browser signed in to your browser account (for
+example a Google account in Chrome, or Firefox Sync) uses the same settings. It is stored and
+transmitted by your browser's sync service under that service's privacy policy (Chrome encrypts it
+end to end only if you set a sync passphrase). Velum has no server of its own, adds no identifiers and
+sees nothing of it outside your browsers. Turning sync off removes Velum's data from your account;
+your browsers keep their current settings.
+
 ### Filter updates
 
 Filter lists change every day, so between releases Velum downloads the changes to its bundled lists
@@ -131,7 +150,7 @@ scriptlets. Remove a subscription to stop its downloads.
 | `webNavigation` | Apply site-specific rules as soon as a page starts loading |
 | `webRequest` | Observe (never modify or block) requests to build the request log described above |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
-| `storage` | Save the settings listed above |
+| `storage` | Save the settings listed above, and keep them in your browser account's sync storage if you turn sync on |
 | `alarms` | Check for filter updates once a day (only while filter updates are on) and refresh subscribed lists |
 | `offscreen` (Chromium) | Compile the lists you subscribed to in a short-lived background page, since the service worker cannot hold the filter converter |
 

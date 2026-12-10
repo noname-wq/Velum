@@ -130,6 +130,26 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       boost: 5,
       run: () => act.go('welcome'),
     },
+    {
+      id: 'action:backup',
+      group: 'Actions',
+      icon: 'archive',
+      title: 'Back up or restore settings',
+      hint: 'Save your settings to a file, or load them from one',
+      keywords: ['export', 'import', 'backup file', 'restore', 'migrate'],
+      boost: 5,
+      run: () => act.go('settings?section=backup'),
+    },
+    {
+      id: 'action:sync',
+      group: 'Actions',
+      icon: 'cloud',
+      title: 'Sync settings across browsers',
+      hint: 'Through your browser account',
+      keywords: ['sync', 'storage.sync', 'other devices', 'account'],
+      boost: 5,
+      run: () => act.go('settings?section=sync'),
+    },
   );
 
   for (const p of PROFILES) {

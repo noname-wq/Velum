@@ -64,7 +64,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (`selectors.ts` selector checks, `scriptlet-args.ts`)
 - `src/lists/` — filter-list catalogue, download, cache; `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
   (line shapes, site-exception options), shared by the list compiler and the user's filters
-- `src/storage/` — typed storage, sync & backup
+- `src/storage/` — typed settings (`settings.ts`); backup and sync: `backup-core.ts` (snapshot, validator,
+  backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
+  `sync.ts` (background)
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, redirect resources), `lib/` (split, optimise, scriptlets,
   redirects, firefox, update-diff), `screenshots.ts`
@@ -152,6 +154,14 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   completely. Update rules keep their origin list (`filterUpdateRules`), so counters, the request log
   and “Fix this site” name the list. The e2e test builds its own copy (`VELUM_OUT_DIR`,
   `VELUM_UPDATE_URL`, `VELUM_UPDATE_PUBLIC_KEY`) that trusts a throwaway key.
+- Backup and sync share one `Snapshot` (`settings`, `sites`, `lists`, `userFilters` as written; never compiled
+  data, stats, logs or filter updates). Backup files and synced data are untrusted: `validateSnapshot` checks
+  every field before `applySnapshot` writes the four keys in one `storage.local.set`. Backups are encrypted
+  by default (AES-256-GCM, PBKDF2-SHA-256 600k, header as associated data). Sync is opt-in; the background is
+  its only writer (`sync:*` messages from extension pages), stores `velum:meta` + `velum:<n>` gzip chunks
+  within the 8 KB item / 100 KB total quotas, last writer wins, hashes in `syncState` stop echoes, no
+  device identifiers; turning it off removes Velum's data from the account. Svelte `$state` proxies do
+  not serialise into extension storage (arrays become `{}`): hand storage plain objects (`$state.raw`).
 - The user's filters (“My filters”, subscriptions) compile only in extension pages (dashboard, offscreen document):
   `@adguard/dnr-converter` must never reach the background or the popup bundle (the dashboard loads
   `user-filters-compile.ts` with a dynamic import). Each source is stored compiled under `userFilterData:<id>`

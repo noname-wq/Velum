@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import PageHeader from './PageHeader.svelte';
+  import BackupSync from './BackupSync.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import {
@@ -16,6 +17,13 @@
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
   import { blockedLeakSettings, type LeakSetting, type LevelOfControl } from '@/src/engine/leaks';
   import { isExtension, kv } from '@/src/platform/ext';
+
+  /** Part of the page to show, from `#/settings?section=…` (the command palette links here). */
+  let { section = null }: { section?: string | null } = $props();
+
+  $effect(() => {
+    if (section) document.getElementById(section)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
 
   let s = $state<GlobalSettings>({ ...DEFAULT_SETTINGS });
   let lists = $state<Record<string, boolean>>({});
@@ -191,6 +199,8 @@
       <Toggle label="Show count on toolbar icon" checked={s.showBadgeCount} onchange={(v) => save({ showBadgeCount: v })} />
     </div>
   </section>
+
+  <BackupSync />
 
   <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
     <h2 class="text-[15px] font-semibold">Appearance</h2>

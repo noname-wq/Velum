@@ -40,6 +40,7 @@ import {
   type SiteSettings,
 } from '@/src/storage/settings';
 import { kv } from '@/src/platform/ext';
+import { startSync } from '@/src/storage/sync';
 
 const navKey = (tabId: number) => `nav:${tabId}`;
 
@@ -149,6 +150,9 @@ export default defineBackground(() => {
 
   // ── The user's own filters (“My filters”, subscriptions) ──────────────────
   void startUserFilters();
+
+  // ── Sync through the browser account (opt-in; pushes and pulls in the queue) ─
+  startSync(enqueue);
 
   // ── Filter updates between releases (daily check, “Check now”) ────────────
   startFilterUpdates((job) => {

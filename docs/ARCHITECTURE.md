@@ -29,7 +29,7 @@ src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets
 | --- | --- | --- |
 | Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
-| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Overview, Lists, Sites, My filters, Request log, Settings). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
+| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Overview, Lists, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
 | Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
@@ -52,9 +52,13 @@ outside the extension, so `npm run screenshots` and the design preview work with
 | `userFilters` | My filters text and subscription settings | dashboard | background, `user-filters-data.ts` |
 | `userFilterData:<sourceId>` | one compiled source (`user-mine`, subscriptions) | dashboard, background (offscreen results) | engine modules via `user-filters-data.ts` |
 | `userFilterRules`, `userFilterStatus` | dynamic rule origins, budget status | `user-filters.ts` | request log, dashboard |
+| `syncState` | `SyncState` (on/off, hashes last synced, time, error) | `sync.ts` (background) | Settings |
 
 A change to `settings`, `sites`, `lists`, `filterUpdate`, `userFilters` or any `userFilterData:*` triggers
 `syncEngine` in the background. Write a source's data and the settings in one `storage.local.set`.
+
+**`storage.sync`** (only while sync is on): `velum:meta` (`SyncMeta`: hash, chunk count, time) and
+`velum:<n>`, the gzip + base64 chunks of the snapshot's canonical JSON. Written only by the background.
 
 **`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state),
 `nav:<tabId>` (per-page counter window).
@@ -83,6 +87,21 @@ of the selectors filed under those keys (`lazyGenericSelectors`).
 minus paused sites, per-site switches, site exceptions in the user's filters (`$elemhide`, `$jsinject`,
 `host#@#+js()`) and running Fix this site tests. **Injection and page activity must
 both use it**; never compute a scope ad hoc.
+
+### Backup and sync (`src/storage/backup*.ts`, `sync.ts`)
+A `Snapshot` (`backup-core.ts`) is the user's choices only: `settings`, `sites`, `lists`, `userFilters`
+(text and subscription addresses, never compiled data). Backup files and synced data both pass
+`validateSnapshot` before `applySnapshot` (`backup.ts`) replaces the four keys in one `storage.local.set`,
+dropping compiled data of sources that changed (the dashboard compiles My filters during an import;
+subscriptions follow the usual stale-jobs path).
+
+- **Backup:** the dashboard builds the file (`createBackup`: plain, or AES-GCM with a PBKDF2 key and the
+  header as associated data) and reads it back (`readBackupFile`, `openBackup`).
+- **Sync:** `startSync` in the background pushes a few seconds after a change to the four keys and
+  pulls on `storage.onChanged` (area `sync`). `syncState` records the local and remote hashes last
+  synced, so a pull is never pushed back and a push is never pulled. An incomplete set of chunks (sync
+  delivers items one by one) is ignored until the rest arrives. Both run in the engine queue. Add a
+  synced setting by extending `GlobalSettings` (it is covered) or `Snapshot` and `validateSnapshot`.
 
 ## 5. Network rules (DNR)
 
@@ -145,6 +164,7 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 | `threat:lookup`, `threat:proceed` | warning page → background | `threats.ts` |
 | `updates:check` | dashboard → background | `updates.ts` (extension pages only) |
 | `userFilters:compile` | background → offscreen document | `entrypoints/offscreen/main.ts` |
+| `sync:enable`, `sync:disable`, `sync:now` | dashboard → background | `sync.ts` (extension pages only) |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 
@@ -154,7 +174,8 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | --- | --- |
 | Support new filter syntax in the user's filters | `user-filters-core.ts` (parse, lint), `filter-highlight.ts`, `tests/user-filters.test.ts`; shared shapes in `src/lists/syntax.ts`. |
 | Add a filter list | `src/lists/catalog.ts` (regional lists need `languages` for first-run suggestions), then `npm run lists`; check the default rule budget. |
-| Add a global setting | `GlobalSettings` and `DEFAULT_SETTINGS` (`settings.ts`), `Settings.svelte`, the palette's `SWITCHES` (`commands.ts`), `syncEngine` if it changes rules. |
+| Add a global setting | `GlobalSettings` and `DEFAULT_SETTINGS` (`settings.ts`), `Settings.svelte`, the palette's `SWITCHES` (`commands.ts`), `syncEngine` if it changes rules. Backups and sync carry it automatically (`validateSnapshot` checks every key of `DEFAULT_SETTINGS`; non-boolean settings need their own check there). |
+| Add a per-site field or other stored choice | `validateSite` / `validateSnapshot` in `backup-core.ts`, or it is dropped from backups and sync. |
 | Add a per-site switch or Fix this site suspect | `SiteSettings`, `updateSite` cleanup, `hasExceptions`, `pageScopes`, `fix-core.ts` suspect kinds, Sites page. |
 | Add a dynamic rule family | id range in `dnr.ts` and `CLAUDE.md`, a `sync…` function called from `syncEngine`, `describeRule`, `countMatched` if it blocks. |
 | Inject something new into pages | background injection path, the scope it follows, and `page-activity.ts` so “On this page” reports it. |
