@@ -69,6 +69,8 @@ site in one click and choose how strict each site should be, without learning fi
 - **Fix this site.** When a page breaks, Velum reloads it a few times with parts of its protection
   switched off, asks whether it works, and narrows the cause down to one blocked host, element
   hiding, scriptlets or cookie auto-reject. The fix is an exception for that site only, which you can undo any time.
+  When a page looks broken (you keep reloading it, or its scripts fail after Velum blocked some of
+  them), the popup suggests it on its own. That judgement is made on your device and never reported.
 - **Element zapper.** Point at anything on a page and hide it. A precision slider moves from a
   broad selector (every matching ad slot) to one that matches only the element you picked, with
   the matches outlined live; “Wider” selects the enclosing element. Each hide can be undone while
@@ -205,6 +207,8 @@ entrypoints/unwrap         decodes a tracking redirect and opens its destination
 entrypoints/warning        malicious-site warning (“Go back”, “Continue anyway”)
 entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from the popup
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
+entrypoints/breakage-*.ts  breakage hint: counts the top frame's script errors (main world) and
+                           relays the counts (isolated world); not on paused sites
 entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, filter lists, sites, my filters, request log, settings, command palette
@@ -212,6 +216,7 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
+                           breakage hint (reloads and script errors → “Fix this site”),
                            element zapper (selector candidates, the user's hiding rules),
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),

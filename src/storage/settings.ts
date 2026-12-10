@@ -67,6 +67,8 @@ export interface GlobalSettings {
   webrtcProxyOnly: boolean;
   /** Download signed filter updates between releases (`src/engine/updates.ts`). */
   filterUpdates: boolean;
+  /** Suggest “Fix this site” in the popup when a page looks broken (`src/engine/breakage.ts`). */
+  breakageHint: boolean;
 }
 
 export interface SiteSettings {
@@ -110,6 +112,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   blockPings: true,
   webrtcProxyOnly: false,
   filterUpdates: true,
+  breakageHint: true,
 };
 
 export const DEFAULT_STATS: Stats = {

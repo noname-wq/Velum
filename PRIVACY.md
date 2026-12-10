@@ -45,6 +45,13 @@ and not stored at all.
 “Fix this site” keeps its progress (which tests ran and your answers) in session storage in the
 same way, and deletes it when the test ends or the tab closes.
 
+To suggest “Fix this site” when a page looks broken, Velum notes in session storage, per tab, the
+site open in it, when you reloaded it in the last few minutes, and how many script errors the
+current page reported. The errors are counted by a small script in the page's top frame; only the
+counts reach Velum, never the error messages or the page's content. This is deleted when you
+close the tab, is not collected on paused sites, and can be turned off in Settings (“Suggest a
+fix when a page looks broken”).
+
 ### Cookie banners
 
 When cookie auto-reject is on, Velum answers cookie-consent banners on your behalf with

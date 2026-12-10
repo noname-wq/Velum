@@ -148,8 +148,14 @@ no explanation of *why* something was blocked, and dated UX.
   sync off removes Velum's data from the account
 
 ## v0.7: Smarter, calmer pages
-- **Breakage hint:** when a page looks broken (repeated reloads, script errors next to blocked
-  requests), the popup suggests “Fix this site”. Decided locally, never reported
+- ✅ **Breakage hint:** when a page looks broken, the popup suggests “Fix this site” and says why:
+  the site was reloaded twice within three minutes, or its scripts failed after Velum blocked some
+  of its scripts or data requests (errors such as `x is not defined` count at once, others once the
+  page was reloaded). A small probe in the top frame counts uncaught script errors from before the
+  first page script runs; it keeps nothing on the page and hands only counts to Velum, over an
+  event name picked at random before the page can listen. Signals stay in session memory and go
+  with the tab; nothing is reported. Never on paused sites or where nothing was blocked; “Not now”
+  quiets it for the site in that tab, and a switch in Settings turns it off
 - **Site tweaks:** plain-language switches for popular sites (hide Shorts, sponsored posts in
   feeds, “open in app” banners) and for common annoyances (newsletter pop-ups, chat widgets,
   push-notification prompts, autoplaying video)

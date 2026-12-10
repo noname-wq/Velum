@@ -12,6 +12,7 @@ import { setTestRules } from './dnr';
 import { answer, collectSuspects, fixKey, isFixKey, isTesting, startFix, testPlan, type FixState } from './fix-core';
 import { logKey, type TabLog } from './request-log-core';
 import { getSite, updateSite } from '../storage/settings';
+import { clearBreakage } from './breakage';
 
 export type FixMessage =
   | { type: 'fix:start'; tabId: number }
@@ -65,6 +66,8 @@ export function startFixFlow(syncContentScripts: () => Promise<void>): void {
     const plan = state ? testPlan(state) : null;
     await setTestRules(tabId, plan && (plan.all || plan.hosts.length) ? plan : null);
     await syncContentScripts();
+    // The flow's own reloads are no sign of a broken page.
+    await clearBreakage(tabId);
     if (reload) await browser.tabs.reload(tabId).catch(() => {});
   }
 

@@ -30,7 +30,7 @@ src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets
 | Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
 | Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Overview, Lists, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
-| Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
+| Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
 
@@ -61,7 +61,8 @@ A change to `settings`, `sites`, `lists`, `filterUpdate`, `userFilters` or any `
 `velum:<n>`, the gzip + base64 chunks of the snapshot's canonical JSON. Written only by the background.
 
 **`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state),
-`nav:<tabId>` (per-page counter window).
+`nav:<tabId>` (per-page counter window), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
+error counts, dismissal).
 
 ## 4. Background flows
 
@@ -129,6 +130,19 @@ scopes and lookups as injection.
 `testExclusions()` (read by `pageScopes`) for the other kinds. Keeping a culprit writes `SiteSettings.allow`
 or sets the matching `SiteSettings` switch to `false`.
 
+## 7a. Breakage hint
+
+`breakage.ts` records top-level commits per tab (`commitPage`: reloads of the same host within
+`RELOAD_WINDOW_MS`, error counts reset per page) and the error counts the page probe reports
+(`recordErrors`). The probe is two registered top-frame scripts at document_start, outside paused sites,
+while `settings.breakageHint` is on (`syncBreakageProbe`, called from `syncEngine`): `breakage-probe.js` in
+the main world (isolated worlds never receive a page's error events) and `breakage-relay.js` in the isolated
+world. They agree on a random event name through a synchronous handshake (`PROBE_HELLO`, `PROBE_OFFER`)
+that completes before any page script runs, so pages can neither see nor spoof the counts. The popup decides
+with `breakageHint` (`breakage-core.ts`), adding what the request log shows was blocked, and sends
+`breakage:clear` for “Not now” and before its own reloads; Fix this site clears the signals before each of
+its reloads.
+
 ## 8. Filter updates
 
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
@@ -166,6 +180,8 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 | `updates:check` | dashboard → background | `updates.ts` (extension pages only) |
 | `userFilters:compile` | background → offscreen document | `entrypoints/offscreen/main.ts` |
 | `sync:enable`, `sync:disable`, `sync:now` | dashboard → background | `sync.ts` (extension pages only) |
+| `breakage:errors` | `breakage-relay.js` (top frame) → background | `breakage.ts` |
+| `breakage:clear` | popup → background | `breakage.ts` (extension pages only) |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 

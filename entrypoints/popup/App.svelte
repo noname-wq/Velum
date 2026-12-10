@@ -7,6 +7,8 @@
   import AnimatedNumber from '@/src/ui/components/AnimatedNumber.svelte';
   import FixSite from './FixSite.svelte';
   import { getFixState } from '@/src/engine/fix-client';
+  import { clearBreakageHint, describeReason, getBreakageHint } from '@/src/engine/breakage-client';
+  import type { HintReason } from '@/src/engine/breakage-core';
   import type { FixState } from '@/src/engine/fix-core';
   import {
     applyTheme,
@@ -38,6 +40,8 @@
   let ready = $state(false);
   let fixOpen = $state(false);
   let fix = $state<FixState | null>(null);
+  /** Why the page looks broken, when it does (breakage hint). */
+  let hint = $state<HintReason[] | null>(null);
 
   const supported = $derived(tab.hostname !== null);
   const profileHint = $derived(PROFILES.find((p) => p.id === profile)?.hint ?? '');
@@ -59,13 +63,20 @@
       if (t.id !== null) {
         fix = await getFixState(t.id);
         fixOpen = fix !== null;
+        if (s.breakageHint) hint = await getBreakageHint(t.id, t.hostname, { paused: !site.enabled, fixing: fix !== null });
       }
     }
     ready = true;
   });
 
+  async function dismissHint() {
+    hint = null;
+    await clearBreakageHint(tab.id, true);
+  }
+
   async function onToggle(value: boolean) {
     if (!tab.hostname) return;
+    hint = null;
     await updateSite(tab.hostname, { enabled: value });
     needsReload = true;
   }
@@ -79,6 +90,8 @@
   }
 
   async function reload() {
+    // A reload to apply a change is no sign of a broken page.
+    await clearBreakageHint(tab.id);
     await reloadTab(tab.id);
     window.close();
   }
@@ -162,7 +175,10 @@
       tabId={tab.id}
       hostname={tab.hostname}
       bind:fix
-      onclose={() => (fixOpen = false)}
+      onclose={() => {
+        fixOpen = false;
+        hint = null;
+      }}
       onpause={async () => {
         enabled = false;
         await onToggle(false);
@@ -170,6 +186,36 @@
       }}
     />
   {:else if supported}
+    {#if hint && enabled}
+      <!-- Breakage hint: decided on this device from reloads and script errors -->
+      <section class="rounded-2xl bg-warn-soft p-3.5 ring-1 ring-warn/25 ring-inset" aria-live="polite">
+        <div class="flex gap-2.5">
+          <Icon name="info" size={17} class="mt-px shrink-0 text-warn" />
+          <div class="min-w-0 flex-1">
+            <h2 class="text-[13px] font-semibold">Is this page not working?</h2>
+            {#each hint as r (r.kind)}
+              <p class="mt-0.5 text-[12px] text-muted">{describeReason(r)}</p>
+            {/each}
+          </div>
+        </div>
+        <div class="mt-3 grid grid-cols-[1fr_auto] gap-2">
+          <button
+            type="button"
+            onclick={() => (fixOpen = true)}
+            class="flex items-center justify-center gap-1.5 rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
+          >
+            <Icon name="wrench" size={15} />Fix this site
+          </button>
+          <button
+            type="button"
+            onclick={dismissHint}
+            class="rounded-xl px-3 py-2 text-[13px] font-medium text-muted transition-colors hover:bg-surface hover:text-fg"
+          >
+            Not now
+          </button>
+        </div>
+      </section>
+    {/if}
     <!-- Site card -->
     <section
       class={[

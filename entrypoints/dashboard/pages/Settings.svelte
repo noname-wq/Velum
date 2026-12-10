@@ -193,6 +193,16 @@
     </div>
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
+        <div class="text-[14px] font-medium">Suggest a fix when a page looks broken</div>
+        <div class="text-[13px] text-muted">
+          When you reload a page several times, or its scripts fail after Velum blocked some of its requests, the
+          popup suggests “Fix this site”. Worked out on this device and forgotten when the tab closes.
+        </div>
+      </div>
+      <Toggle label="Suggest a fix when a page looks broken" checked={s.breakageHint} onchange={(v) => save({ breakageHint: v })} />
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
         <div class="text-[14px] font-medium">Show count on toolbar icon</div>
         <div class="text-[13px] text-muted">Number of requests blocked on the current page.</div>
       </div>

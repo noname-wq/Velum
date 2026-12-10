@@ -19,6 +19,7 @@ import { currentUpdate, scheduleUpdateChecks, startFilterUpdates, syncUpdateRule
 import { UPDATE_KEY } from '@/src/engine/updates-data';
 import { startRequestLog } from '@/src/engine/request-log';
 import { startFixFlow } from '@/src/engine/fix';
+import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
@@ -95,6 +96,7 @@ export default defineBackground(() => {
       syncLevels(levelScopes(sites, settings)),
       syncPrivacyRules({ cleanLinks: settings.cleanLinks, unwrapLinks: settings.unwrapLinks, gpc: settings.gpc }),
       syncGpcScript(settings.gpc, pausedHosts(sites)),
+      syncBreakageProbe(settings.breakageHint, pausedHosts(sites)),
       syncLeakSettings({ blockPings: settings.blockPings, webrtcProxyOnly: settings.webrtcProxyOnly }),
       enableBadgeCount(settings.showBadgeCount),
       browser.action.setBadgeBackgroundColor({ color: '#5b45d6' }),
@@ -165,6 +167,9 @@ export default defineBackground(() => {
 
   // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
   startFixFlow(scheduleContentScripts);
+
+  // ── Breakage hint (reloads and script errors, session storage only) ───────
+  startBreakageHints();
 
   // ── Malicious-site warning (“Continue anyway” from the warning page) ──────
   startThreatWarnings();

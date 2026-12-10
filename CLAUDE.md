@@ -38,7 +38,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (unlisted content script, the element zapper; injected into the top frame from the popup),
   `warning/` (the malicious-site warning page dangerous-host navigations are sent to),
   `activity.ts` (unlisted content script, the request log's page-activity probe; injected from the
-  dashboard on request), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
+  dashboard on request), `breakage-probe.ts` / `breakage-relay.ts` (registered top-frame scripts for the
+  breakage hint: main-world error counter and its isolated-world relay), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
   navigations are sent to; decodes the destination and replaces itself with it), `offscreen/` (Chromium only:
   compiles the user's filters for the background, opened for one batch and closed)
@@ -52,6 +53,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `page-activity-core.ts` / `page-activity.ts` hiding and scriptlet activity per page),
   page scopes (`scopes.ts`: where hiding, scriptlets and auto-reject run; shared by background and UI),
   “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup),
+  breakage hint (`breakage-core.ts` signals and decision, `breakage.ts` background, `breakage-client.ts` popup),
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
   `zapper-client.ts` popup), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
@@ -134,6 +136,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `generic:keys` batches; the background answers with `insertCSS` (USER origin). Cookie-notice lists
   are compiled fully lazy (`allLazy`) and held until `__velumGeneric.release()` (called by
   auto-reject on settle).
+- Breakage hint: signals live only in `storage.session` (`hint:<tabId>`) and are decided in the popup
+  (`breakageHint`); never persist or send them. The page probe hands over counts only, never error text,
+  over an event name the relay picks at random during a document_start handshake; it keeps nothing on
+  `window`. Reloads Velum causes (Fix this site, “Reload to apply”) clear the signals first.
 - Per-site switches and “Fix this site” suspect kinds share names (`cosmetics`, `scriptlets`,
   `autoReject`): keeping a found suspect sets that `SiteSettings` key to `false`.
 - Element zapper rules live in `SiteSettings.hide` (exact host, top frame only, at most 200 per site).
