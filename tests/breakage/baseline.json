@@ -83,6 +83,9 @@
     "privatbank/strict": [
       "first-party-blocked"
     ],
+    "spiegel/balanced": [
+      "first-party-blocked"
+    ],
     "stackoverflow/balanced": [
       "first-party-blocked",
       "missing-script"
