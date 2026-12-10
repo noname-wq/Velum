@@ -402,3 +402,19 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
   first. `tests/e2e/fixtures.ts` launches Chromium with the build and exposes the service worker (`sw`);
   `helpers.ts` picks real filters from the compiled assets, so tests survive upstream list changes.
 - Firefox end-to-end check (`tests/e2e-firefox/run.mjs`, `npm run test:e2e:firefox`): see section 5a.
+- Breakage regression suite (`tests/breakage/`, `npm run test:breakage`, live sites, on demand only):
+  `run.ts` launches three persistent Chromium contexts (plain, Velum Balanced, Velum Strict with
+  `--strict`, set through `settings.defaultProfile` and confirmed by dynamic rule 2) and loads each site of
+  `sites.json` in all of them at once. `collect.ts` records `LoadSignals` per load (status, navigation
+  error, visible text length, document height, key selectors, uncaught errors, failed requests; a block is
+  `net::ERR_BLOCKED_BY_CLIENT`) and a screenshot. `suite-core.ts` is the pure part: `compareLoads` turns a
+  reference/Velum pair into findings (`broken`: load failed, content missing, key element gone; `suspect`:
+  collapsed layout, missing-script errors per `isMissingScriptError` from `breakage-core.ts`, other new
+  errors, first-party resources blocked or failing, first party by `siteOf` plus the site's `firstParty`
+  domains). A site whose reference load fails is `unavailable`. Attempts repeat while findings remain, and
+  `reproducible` keeps only findings every attempt produced. `diffBaseline` sorts findings into new, known
+  (`baseline.json`, keyed `siteId/mode`) and fixed; only new `broken` findings fail the run. Reports
+  (`report.html`, `report.md`, `results.json`, `screenshots/`) go to the git-ignored `breakage-report/`.
+  `tests/breakage-suite.test.ts` covers the core, and `tests/e2e/breakage-suite.spec.ts` runs
+  `collect.ts` and `compareLoads` offline against routed fixture pages. `.github/workflows/breakage.yml`
+  runs the suite in CI when started by hand.

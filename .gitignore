@@ -24,3 +24,6 @@ playwright-report
 # Signing keys: only the public key (keys/filter-updates.pub) belongs in the repository
 *.pem
 *.key
+
+# Breakage regression suite report (npm run test:breakage)
+breakage-report

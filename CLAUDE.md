@@ -27,6 +27,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm test` — vitest unit tests (`tests/*.test.ts`)
 - `npm run test:e2e` — Playwright, real Chromium with `.output/chrome-mv3` loaded (build first)
 - `npm run test:e2e:firefox` — real Firefox with `.output/firefox-mv2` through WebDriver BiDi (`npm run build:firefox` first)
+- `npm run test:breakage` — breakage regression suite on live sites (`tests/breakage/`; network, build first, `--strict`,
+  `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 
 ## Layout

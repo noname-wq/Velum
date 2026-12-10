@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "sites": [
+    { "id": "bbc", "url": "https://www.bbc.com/news", "category": "news", "firstParty": ["bbci.co.uk", "bbc.co.uk"] },
+    { "id": "theguardian", "url": "https://www.theguardian.com/international", "category": "news", "firstParty": ["guim.co.uk"] },
+    { "id": "cnn", "url": "https://edition.cnn.com/", "category": "news" },
+    { "id": "reuters", "url": "https://www.reuters.com/", "category": "news" },
+    { "id": "spiegel", "url": "https://www.spiegel.de/", "category": "news", "region": "DE" },
+    { "id": "lemonde", "url": "https://www.lemonde.fr/", "category": "news", "region": "FR" },
+    { "id": "pravda-ua", "url": "https://www.pravda.com.ua/", "category": "news", "region": "UA" },
+    { "id": "ukrinform", "url": "https://www.ukrinform.ua/", "category": "news", "region": "UA" },
+    { "id": "suspilne", "url": "https://suspilne.media/", "category": "news", "region": "UA" },
+    { "id": "nv-ua", "url": "https://nv.ua/", "category": "news", "region": "UA" },
+    { "id": "ukr-net", "url": "https://www.ukr.net/", "category": "news", "region": "UA" },
+
+    { "id": "youtube", "url": "https://www.youtube.com/", "category": "video", "selectors": ["ytd-app"], "firstParty": ["ytimg.com", "ggpht.com", "googlevideo.com"] },
+    { "id": "vimeo", "url": "https://vimeo.com/", "category": "video", "firstParty": ["vimeocdn.com"] },
+    { "id": "dailymotion", "url": "https://www.dailymotion.com/", "category": "video", "firstParty": ["dmcdn.net"] },
+    { "id": "twitch", "url": "https://www.twitch.tv/", "category": "video", "firstParty": ["twitchcdn.net", "ttvnw.net", "jtvnw.net"] },
+
+    { "id": "amazon", "url": "https://www.amazon.com/", "category": "shopping", "firstParty": ["media-amazon.com", "ssl-images-amazon.com"] },
+    { "id": "ebay", "url": "https://www.ebay.com/", "category": "shopping", "selectors": ["#gh-ac"], "firstParty": ["ebaystatic.com", "ebayimg.com"] },
+    { "id": "etsy", "url": "https://www.etsy.com/", "category": "shopping", "firstParty": ["etsystatic.com"] },
+    { "id": "ikea", "url": "https://www.ikea.com/us/en/", "category": "shopping" },
+    { "id": "rozetka", "url": "https://rozetka.com.ua/", "category": "shopping", "region": "UA" },
+    { "id": "olx-ua", "url": "https://www.olx.ua/", "category": "shopping", "region": "UA" },
+    { "id": "prom-ua", "url": "https://prom.ua/", "category": "shopping", "region": "UA" },
+
+    { "id": "reddit", "url": "https://www.reddit.com/", "category": "social", "firstParty": ["redditstatic.com", "redditmedia.com", "redd.it"] },
+    { "id": "linkedin", "url": "https://www.linkedin.com/", "category": "social", "firstParty": ["licdn.com"] },
+    { "id": "pinterest", "url": "https://www.pinterest.com/", "category": "social", "firstParty": ["pinimg.com"] },
+    { "id": "mastodon", "url": "https://mastodon.social/explore", "category": "social" },
+
+    { "id": "google", "url": "https://www.google.com/", "category": "search", "selectors": ["textarea[name=\"q\"]"], "firstParty": ["gstatic.com", "googleapis.com"] },
+    { "id": "bing", "url": "https://www.bing.com/", "category": "search", "selectors": ["#sb_form_q"] },
+    { "id": "duckduckgo", "url": "https://duckduckgo.com/", "category": "search", "selectors": ["input[name=\"q\"]"] },
+
+    { "id": "wikipedia", "url": "https://en.wikipedia.org/wiki/Main_Page", "category": "reference", "selectors": ["#mw-content-text"], "firstParty": ["wikimedia.org"] },
+    { "id": "wikipedia-uk", "url": "https://uk.wikipedia.org/", "category": "reference", "region": "UA", "selectors": ["#mw-content-text"], "firstParty": ["wikimedia.org"] },
+    { "id": "github", "url": "https://github.com/", "category": "reference", "firstParty": ["githubassets.com", "githubusercontent.com"] },
+    { "id": "stackoverflow", "url": "https://stackoverflow.com/questions", "category": "reference", "firstParty": ["sstatic.net"] },
+    { "id": "mdn", "url": "https://developer.mozilla.org/en-US/", "category": "reference" },
+    { "id": "openstreetmap", "url": "https://www.openstreetmap.org/", "category": "reference", "selectors": ["#map"] },
+
+    { "id": "paypal", "url": "https://www.paypal.com/signin", "category": "banking", "firstParty": ["paypalobjects.com"] },
+    { "id": "chase", "url": "https://www.chase.com/", "category": "banking" },
+    { "id": "revolut", "url": "https://www.revolut.com/", "category": "banking" },
+    { "id": "privatbank", "url": "https://privatbank.ua/", "category": "banking", "region": "UA" },
+    { "id": "monobank", "url": "https://www.monobank.ua/", "category": "banking", "region": "UA" },
+
+    { "id": "booking", "url": "https://www.booking.com/", "category": "travel", "firstParty": ["bstatic.com"] },
+    { "id": "tripadvisor", "url": "https://www.tripadvisor.com/", "category": "travel" },
+
+    { "id": "gov-uk", "url": "https://www.gov.uk/", "category": "government", "region": "GB" },
+    { "id": "diia", "url": "https://diia.gov.ua/", "category": "government", "region": "UA" }
+  ]
+}

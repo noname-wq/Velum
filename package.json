@@ -20,6 +20,7 @@
     "postinstall": "node scripts/ensure-generated.mjs && wxt prepare",
     "test:e2e": "playwright test",
     "test:e2e:firefox": "node tests/e2e-firefox/run.mjs",
+    "test:breakage": "tsx tests/breakage/run.ts",
     "screenshots": "tsx scripts/screenshots.ts"
   },
   "devDependencies": {

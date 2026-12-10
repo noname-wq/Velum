@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "known": {
+    "amazon/balanced": [
+      "first-party-blocked"
+    ],
+    "amazon/strict": [
+      "first-party-blocked"
+    ],
+    "bbc/balanced": [
+      "first-party-blocked"
+    ],
+    "bbc/strict": [
+      "first-party-blocked"
+    ],
+    "bing/balanced": [
+      "first-party-blocked"
+    ],
+    "bing/strict": [
+      "first-party-blocked"
+    ],
+    "booking/balanced": [
+      "first-party-blocked"
+    ],
+    "booking/strict": [
+      "first-party-blocked"
+    ],
+    "chase/balanced": [
+      "first-party-blocked"
+    ],
+    "ebay/balanced": [
+      "first-party-blocked"
+    ],
+    "ebay/strict": [
+      "first-party-blocked"
+    ],
+    "google/balanced": [
+      "first-party-blocked"
+    ],
+    "google/strict": [
+      "first-party-blocked"
+    ],
+    "ikea/balanced": [
+      "first-party-blocked",
+      "new-errors"
+    ],
+    "ikea/strict": [
+      "first-party-blocked",
+      "new-errors"
+    ],
+    "lemonde/balanced": [
+      "first-party-blocked"
+    ],
+    "lemonde/strict": [
+      "first-party-blocked"
+    ],
+    "linkedin/balanced": [
+      "first-party-blocked"
+    ],
+    "mdn/balanced": [
+      "first-party-blocked"
+    ],
+    "mdn/strict": [
+      "first-party-blocked"
+    ],
+    "openstreetmap/balanced": [
+      "first-party-blocked"
+    ],
+    "openstreetmap/strict": [
+      "first-party-blocked"
+    ],
+    "pinterest/balanced": [
+      "first-party-blocked",
+      "new-errors"
+    ],
+    "pinterest/strict": [
+      "first-party-blocked",
+      "new-errors"
+    ],
+    "privatbank/balanced": [
+      "first-party-blocked"
+    ],
+    "privatbank/strict": [
+      "first-party-blocked"
+    ],
+    "stackoverflow/balanced": [
+      "first-party-blocked",
+      "missing-script"
+    ],
+    "stackoverflow/strict": [
+      "first-party-blocked",
+      "missing-script"
+    ],
+    "theguardian/balanced": [
+      "first-party-blocked",
+      "new-errors"
+    ],
+    "theguardian/strict": [
+      "first-party-blocked",
+      "new-errors"
+    ],
+    "twitch/balanced": [
+      "first-party-blocked"
+    ],
+    "twitch/strict": [
+      "first-party-blocked"
+    ],
+    "ukr-net/balanced": [
+      "first-party-blocked"
+    ],
+    "ukr-net/strict": [
+      "first-party-blocked"
+    ],
+    "vimeo/balanced": [
+      "new-errors"
+    ],
+    "vimeo/strict": [
+      "new-errors"
+    ],
+    "youtube/balanced": [
+      "first-party-failed"
+    ]
+  }
+}

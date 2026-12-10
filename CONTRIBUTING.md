@@ -33,6 +33,20 @@ All three must pass. The managed-configuration tests (Chromium and `npm run test
 the browser a real policy file by running it in a user and mount namespace (`unshare`); where
 unprivileged user namespaces are disabled they are skipped.
 
+For changes that can break sites (default lists, levels, cosmetic filtering, scriptlets, cookie-banner
+rejection), also run the breakage regression suite against live sites:
+
+```bash
+npm run build && npm run test:breakage -- --strict
+```
+
+It loads the sites in `tests/breakage/sites.json` with and without Velum and writes
+`breakage-report/report.html`. Mention new findings in the pull request; if one is expected (a site
+that only works without a tracker Velum must block), accept it with `--update-baseline` and commit
+the changed `tests/breakage/baseline.json`. To add a site, append it to `sites.json` with a stable `id`,
+a public page that needs no sign-in, its category and, where useful, key `selectors` and the other
+domains it serves its own files from (`firstParty`).
+
 ## Guidelines
 
 - **Commits** follow [Conventional Commits](https://www.conventionalcommits.org/):

@@ -247,13 +247,31 @@ npm run check          # svelte-check + TypeScript
 npm test               # unit tests (Vitest)
 npm run test:e2e       # end-to-end tests in real Chromium (Playwright; run `npm run build` first)
 npm run test:e2e:firefox  # end-to-end check in real Firefox (WebDriver BiDi; run `npm run build:firefox` first)
+npm run test:breakage  # breakage regression suite on live top sites (network; run `npm run build` first)
 ```
+
+**Breakage regression suite.** `npm run test:breakage` loads every site in
+`tests/breakage/sites.json` (news, video, shopping, social, search, reference, banking login pages,
+travel and government sites, Ukrainian ones among them) in plain Chromium and with Velum, side by
+side, and compares the two loads: whether the page loaded, how much visible text and layout it kept,
+whether its key elements are visible, new script errors, and first-party resources that were blocked
+or failed. A finding counts only when it reproduces in every attempt; a site that does not load even
+without Velum is reported as *unavailable*, never as broken (some sites refuse headless browsers
+with HTTP 403; `--headed` runs visible windows instead). Findings are checked against the known
+issues in `tests/breakage/baseline.json`, and the run fails only when a site is newly broken. The
+report (`breakage-report/report.html` and `report.md`, with screenshots of every load) is
+git-ignored. Options: `--strict` (also the Strict level), `--sites bbc,youtube`, `--category news`,
+`--attempts 3`, `--concurrency 4`, `--headed`, and `--update-baseline` to accept the current findings.
+The suite needs the network and live sites, so it is not part of `npm test` or `npm run test:e2e`
+(which run an offline self-check of it); in CI, start the *Breakage suite* workflow by hand
+(`.github/workflows/breakage.yml`), which uploads the report as an artifact.
 
 | Script | Purpose |
 | --- | --- |
 | `npm run lists` | Download (cached for 24 h) and compile filter lists |
 | `npm run lists:refresh` | Same, ignoring the download cache |
 | `npm run screenshots` | Regenerate the images in `docs/screenshots` |
+| `npm run test:breakage -- --strict` | Breakage regression suite on live sites, Balanced and Strict (see above) |
 | `npm run dev:firefox` · `build:firefox` | Firefox variants |
 | `npm run zip` | Store-ready archive |
 | `npx tsx scripts/updates.ts keygen` | Create the filter-update signing key pair (the private key is written outside the repository) |

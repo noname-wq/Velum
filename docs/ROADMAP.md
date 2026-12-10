@@ -228,7 +228,15 @@ no explanation of *why* something was blocked, and dated UX.
   and backups and sync carry only the user's own. Invalid entries are ignored one by one and listed
   in Settings. Inert on Firefox for Android, which has no policies. Checked with real policy files in
   Chromium and Firefox by the end-to-end tests
-- Breakage regression suite: top sites loaded with Velum and compared with a baseline
+- ✅ **Breakage regression suite:** `npm run test:breakage` loads a curated, versioned list of
+  popular sites (news, video, shopping, social, search, reference, banking login pages, travel and
+  government sites, Ukrainian ones among them) in plain Chromium and with Velum at the Balanced and
+  Strict levels at the same time, and compares each pair: page load, visible text and layout, key
+  elements, new script errors, and first-party resources blocked or failing. Findings must reproduce
+  in every attempt, a site that does not load even without Velum is reported as unavailable rather
+  than broken, and known issues are kept in a reviewed baseline, so only new breakage fails the run.
+  The report shows every load side by side with screenshots. Runs on demand, locally or as a manual
+  CI workflow, never in the regular test run
 - Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons
 
 ## Later
