@@ -35,6 +35,8 @@ export default defineConfig({
   modules: ['@wxt-dev/module-svelte'],
   srcDir: '.',
   ...(process.env.VELUM_OUT_DIR ? { outDir: process.env.VELUM_OUT_DIR } : {}),
+  // The sources zip for Firefox Add-ons review: WXT does not read .gitignore, so leave out test reports.
+  zip: { excludeSources: ['breakage-report/**', 'test-results/**', 'playwright-report/**'] },
   hooks: {
     // Cookie auto-reject rules (DuckDuckGo Autoconsent, MPL-2.0) ship with the
     // extension and are read by the background; nothing is fetched at runtime.
