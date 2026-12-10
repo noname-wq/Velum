@@ -92,7 +92,8 @@ site in one click and choose how strict each site should be, without learning fi
 - **Request log that explains *why*.** A per-tab timeline of every request, with the exact filter
   and list behind each block, replacement or exception, plus what Velum does on the page itself:
   the hiding rules that match elements (with how many, the filter and its list) and the scriptlets
-  that run, in the page and its frames. It lives in memory only and is cleared when the tab closes.
+  that run, in the page and its frames. Also a “Velum” panel in Chromium's developer tools, for the
+  inspected tab. It lives in memory only and is cleared when the tab closes.
 - **Filter updates between releases.** Once a day Velum fetches a small signed file with the list
   changes since its release and applies it only after checking the Ed25519 signature: new and
   changed network rules as dynamic rules, element-hiding and scriptlet data in place. Scriptlet code
@@ -123,9 +124,9 @@ site in one click and choose how strict each site should be, without learning fi
 | --- | --- |
 | ![First-run setup](docs/screenshots/dashboard-welcome.png) | ![Request log](docs/screenshots/dashboard-request-log.png) |
 
-| Privacy report |
-| --- |
-| ![Privacy report](docs/screenshots/dashboard-insights.png) |
+| Privacy report | DevTools panel |
+| --- | --- |
+| ![Privacy report](docs/screenshots/dashboard-insights.png) | ![Request log in DevTools](docs/screenshots/devtools-panel.png) |
 
 ## Comparison
 
@@ -228,6 +229,7 @@ entrypoints/autoplay.ts    “Stop autoplaying video” tweak: pauses media the 
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/breakage-*.ts  breakage hint: counts the top frame's script errors (main world) and
                            relays the counts (isolated world); not on paused sites
+entrypoints/devtools*      DevTools page and “Velum” panel: the inspected tab's request log (Chromium)
 entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, privacy report, filter lists, site tweaks, sites, my filters,

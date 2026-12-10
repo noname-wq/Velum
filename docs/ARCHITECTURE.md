@@ -31,6 +31,7 @@ src/lists/tweaks.ts ──┘
 | Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
 | Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Report, Overview, Privacy report (`Insights.svelte`), Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. `#/report?…` is the report to list maintainers (section 7b); neither is in the sidebar. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
+| DevTools | `entrypoints/devtools/`, `entrypoints/devtools-panel/` | Chromium only (Firefox gives DevTools pages only content-script APIs). The DevTools page adds the “Velum” panel; the panel shows the request log of `devtools.inspectedWindow.tabId` with the dashboard's view (`src/ui/request-log/RequestLogView.svelte`, `inspected` mode: no tab picker, “Reload page” while the tab has no log) and follows the DevTools theme. Reads the same `storage.session` keys as the dashboard; stores nothing. |
 | Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts`, `autoplay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
@@ -121,7 +122,7 @@ subscriptions follow the usual stale-jobs path).
 
 `request-log.ts` records `webRequest` events per tab into `log:<tabId>`, then pairs blocks, redirects and
 exceptions with `getMatchedRules` results (`attribute` in `request-log-core.ts`, checked by the local
-matcher `dnr-match.ts`). The dashboard resolves a `RuleRef` to its filter text and list through
+matcher `dnr-match.ts`). The dashboard and the DevTools panel share one view (`src/ui/request-log/RequestLogView.svelte`) and resolve a `RuleRef` to its filter text and list through
 `describeRule` (static: `public/sources/<rulesetId>.json`; filter updates: `filterUpdateRules`).
 “On this page” (`page-activity.ts`) recomputes hiding and scriptlet activity on demand with the same
 scopes and lookups as injection.

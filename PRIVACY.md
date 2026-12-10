@@ -48,7 +48,8 @@ To show what a page loaded and which filter blocked what, Velum keeps a log of e
 requests (address, type, time and outcome) for the page currently open in that tab. The log is
 held in the browser’s **session storage**: it is kept in memory only, never written to disk, and
 is deleted when you close the tab, navigate to another page, or quit the browser. It is never sent
-anywhere.
+anywhere. The “Velum” panel in the browser’s developer tools shows the same log for the inspected
+tab; it reads the log only while it is open and keeps nothing of its own.
 
 The log’s “On this page” view shows which hiding rules match elements on the page and which
 scriptlets run there. It is computed only when you open that view, by a small script that counts

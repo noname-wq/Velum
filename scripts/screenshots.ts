@@ -55,6 +55,7 @@ await shot('dashboard-welcome', 'dashboard.html#/welcome', 'light', { width: 128
 await shot('dashboard-lists', 'dashboard.html#/lists', 'dark', { width: 1280, height: 800 });
 await shot('dashboard-insights', 'dashboard.html#/insights', 'light', { width: 1280, height: 800 });
 await shot('dashboard-request-log', 'dashboard.html#/logger', 'light', { width: 1280, height: 800 });
+await shot('devtools-panel', 'devtools-panel.html', 'dark', { width: 1100, height: 560 });
 
 await browser.close();
 server.close();

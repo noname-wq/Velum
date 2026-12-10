@@ -42,9 +42,11 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   dashboard on request), `breakage-probe.ts` / `breakage-relay.ts` (registered top-frame scripts for the
   breakage hint: main-world error counter and its isolated-world relay), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
-  navigations are sent to; decodes the destination and replaces itself with it), `offscreen/` (Chromium only:
+  navigations are sent to; decodes the destination and replaces itself with it), `devtools/` + `devtools-panel/` (Chromium only: the DevTools page and its “Velum” panel, the request log
+  of the inspected tab), `offscreen/` (Chromium only:
   compiles the user's filters for the background, opened for one batch and closed)
-- `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components), command palette search
+- `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components), the request log view
+  shared by the dashboard and the DevTools panel (`request-log/RequestLogView.svelte`), command palette search
   (`palette.ts`; the dashboard's commands are in `entrypoints/dashboard/commands.ts`)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),

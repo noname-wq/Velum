@@ -184,7 +184,11 @@ no explanation of *why* something was blocked, and dated UX.
   requests blocked by ad and tracker lists; each day keeps blocked domains with request counts and
   salted hashes of the sites, never their names, for five weeks. On by default; “Clear report”,
   and switching it off deletes it. Not part of backups or sync
-- **DevTools panel:** the request log inside the browser’s developer tools
+- ✅ **DevTools panel:** a “Velum” panel in Chromium's developer tools shows the request log of the
+  inspected tab: the same timeline, filters and “On this page” view as the dashboard, updating as
+  the page loads, with “Reload page” while the tab has nothing logged yet and a link to the
+  dashboard. It follows the DevTools theme and keeps nothing of its own. Firefox gives DevTools
+  panels only content-script APIs, so its panel comes with the Firefox backend
 
 ## v0.9: Reach
 - Localisation: English and Ukrainian first
