@@ -10,6 +10,7 @@ import type { Searchable } from '@/src/ui/palette';
 import { CATALOG, CATEGORY_LABELS } from '@/src/lists/catalog';
 import { isEnabled } from '@/src/lists/state';
 import { TWEAK_GROUPS, TWEAKS, withTweak } from '@/src/lists/tweaks';
+import { listDescription, listName, tweakDescription, tweakGroupName, tweakTitle } from '@/src/lists/texts';
 import { hasExceptions, hasUserHiding, PROFILES, type GlobalSettings, type SiteSettings, type Theme } from '@/src/storage/settings';
 import type { LoggedTab } from '@/src/engine/request-log-client';
 import { NAV } from './routes';
@@ -221,9 +222,10 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       id: `tweak:${tw.id}`,
       group: 'tweaks',
       icon: 'wand',
-      title: group.hosts.length ? `${group.name}: ${tw.title}` : tw.title,
-      hint: tw.description,
-      keywords: ['site tweak', group.name, ...(tw.keywords ?? [])],
+      title: group.hosts.length ? `${tweakGroupName(group)}: ${tweakTitle(tw)}` : tweakTitle(tw),
+      hint: tweakDescription(tw),
+      // English titles too, so the palette finds a tweak by either name.
+      keywords: ['site tweak', group.name, tw.title, ...(tw.keywords ?? [])],
       state: on ? 'on' : 'off',
       keepOpen: true,
       run: () => act.saveSettings({ tweaks: withTweak(settings.tweaks, tw.id, !on) }),
@@ -236,9 +238,16 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       id: `list:${list.id}`,
       group: 'lists',
       icon: 'list',
-      title: list.name,
-      hint: `${CATEGORY_LABELS[list.category]} · ${list.description}`,
-      keywords: [CATEGORY_LABELS[list.category], ...(LIST_KEYWORDS[list.id] ?? []), ...(list.languages ?? []), 'filter list'],
+      title: listName(list),
+      hint: `${CATEGORY_LABELS[list.category]} · ${listDescription(list)}`,
+      keywords: [
+        list.name,
+        CATEGORY_LABELS[list.category],
+        ...(LIST_KEYWORDS[list.id] ?? []),
+        ...TWEAKS.filter((tw) => tw.list === list.id).map((tw) => tweakTitle(tw).toLowerCase()),
+        ...(list.languages ?? []),
+        'filter list',
+      ],
       state: on ? 'on' : 'off',
       keepOpen: true,
       run: () => act.setList(list.id, !on),

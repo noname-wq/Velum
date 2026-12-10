@@ -128,6 +128,62 @@ export function tParts(key: MessageKey): string[] {
   return raw(key).split(/\{(\w+)\}/);
 }
 
+/** Whether a message exists for `key` (in the interface language or English). */
+export const hasMessage = (key: string): boolean => key in messages || key in fallback;
+
+/** The message for a key built at run time (catalogue ids), or `otherwise` when there is none. */
+export function tOr(key: string, otherwise: string, vars?: Vars): string {
+  return hasMessage(key) ? interpolate(raw(key), vars) : otherwise;
+}
+
+// ── Texts kept for later ────────────────────────────────────────────────────
+
+/**
+ * A message by key, kept instead of its text where the text is shown later or
+ * elsewhere: errors and lint problems stored by the background or the
+ * offscreen document (which load no messages), and errors thrown by engine
+ * code. The page that shows it renders it in the language of that moment.
+ */
+export interface Text {
+  key: MessageKey;
+  vars?: Record<string, string | number>;
+}
+
+/** Shape check for a `Text` read from storage or another context. */
+export function isText(v: unknown): v is Text {
+  if (typeof v !== 'object' || v === null) return false;
+  const { key, vars } = v as { key?: unknown; vars?: unknown };
+  return (
+    typeof key === 'string' &&
+    /^\w+$/.test(key) &&
+    (vars === undefined ||
+      (typeof vars === 'object' && vars !== null && Object.values(vars).every((x) => typeof x === 'string' || typeof x === 'number')))
+  );
+}
+
+/** A kept text in the interface language. */
+export const showText = (text: Text): string => t(text.key, text.vars);
+
+/**
+ * An error with a message from the message files. `message` is rendered when
+ * it is thrown (English in tests and at build time); `text` renders it again
+ * in the language of the page that shows it.
+ */
+export class TextError extends Error {
+  readonly text: Text;
+  constructor(key: MessageKey, vars?: Text['vars']) {
+    super(t(key, vars));
+    this.text = vars ? { key, vars } : { key };
+  }
+}
+
+/** The `Text` of an error, if it has one. */
+export const textOf = (err: unknown): Text | undefined => (err instanceof TextError ? err.text : undefined);
+
+/** What to show for an error: its kept text in the interface language, else its message. */
+export const errorMessage = (err: unknown): string =>
+  err instanceof TextError ? showText(err.text) : err instanceof Error ? err.message : String(err);
+
 /** All messages whose key starts with `prefix`, resolved (to hand to a content script). */
 export function messagesWithPrefix(prefix: string): Record<string, string> {
   const out: Record<string, string> = {};

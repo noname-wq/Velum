@@ -8,6 +8,7 @@
 import { Filter, FilterConverter } from '@adguard/dnr-converter';
 import { browser } from 'wxt/browser';
 import { isExtension } from '../platform/ext';
+import { TextError } from '../i18n';
 import { selectorChecks } from './selectors';
 import {
   compiledFrom,
@@ -102,13 +103,13 @@ export async function compileFilters(text: string, options: CompileOptions): Pro
  */
 export async function downloadList(address: string): Promise<string> {
   const url = subscriptionUrl(address);
-  if (!url) throw new Error('Not a web address');
+  if (!url) throw new TextError('filters_err_not_web_address');
   const get = async (href: string) => {
     const res = await fetch(href, { credentials: 'omit', cache: 'no-cache', referrerPolicy: 'no-referrer', redirect: 'follow' });
-    if (!res.ok) throw new Error(`The server answered ${res.status}`);
+    if (!res.ok) throw new TextError('filters_err_status', { status: String(res.status) });
     const text = await res.text();
-    if (text.length > MAX_LIST_BYTES) throw new Error('The list is larger than 10 MB');
-    if (/^\s*<(?:!doctype|html)/i.test(text)) throw new Error('This address serves a web page, not a filter list');
+    if (text.length > MAX_LIST_BYTES) throw new TextError('filters_err_list_too_large');
+    if (/^\s*<(?:!doctype|html)/i.test(text)) throw new TextError('filters_err_web_page');
     return text;
   };
   const top = applyConditionals(await get(url.href), USER_ENV);

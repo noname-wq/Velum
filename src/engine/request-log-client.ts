@@ -6,6 +6,8 @@
 import { browser } from 'wxt/browser';
 import { isExtension } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
+import { listName, tweakTitle } from '../lists/texts';
+import { t } from '../i18n';
 import { LOCKDOWN_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE, STRICT_RULE_ID } from './dnr';
 import { GPC_RULE_ID, isCleanLinksRule, isUnwrapBypassRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
@@ -123,33 +125,33 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
     const [, source] = (isExtension ? await updateRuleOrigins() : {})[rule.ruleId] ?? [];
     const filter = filterText(source, rule);
     const list = describeList(rule.rulesetId);
-    return { ...(filter ? { filter } : {}), ...list, list: `${list.list} (filter update)` };
+    return { ...(filter ? { filter } : {}), ...list, list: t('log_rule_update', { list: list.list }) };
   }
   if (rule.rulesetId === '_session')
     return isThreatBypassRule(rule.ruleId)
-      ? { list: 'You chose to open this dangerous site', category: 'security' }
+      ? { list: t('log_rule_threat_bypass'), category: 'security' }
       : isUnwrapBypassRule(rule.ruleId)
-        ? { list: 'You chose to open this redirect', category: 'velum' }
-        : { list: '“Fix this site” test', category: 'velum' };
+        ? { list: t('log_rule_unwrap_bypass'), category: 'velum' }
+        : { list: t('log_rule_fix_test'), category: 'velum' };
   if (rule.rulesetId === '_dynamic') {
     const list =
       rule.ruleId === PAUSED_SITES_RULE_ID
-        ? 'Velum is paused on this site'
+        ? t('log_rule_paused')
         : rule.ruleId === STRICT_RULE_ID
-          ? 'Strict protection level'
+          ? t('log_rule_strict')
           : rule.ruleId === LOCKDOWN_RULE_ID
-            ? 'Lockdown protection level'
+            ? t('log_rule_lockdown')
             : rule.ruleId === GPC_RULE_ID
-              ? 'Global Privacy Control'
+              ? t('log_rule_gpc')
               : isCleanLinksRule(rule.ruleId)
-                ? 'Clean links: tracking parameters removed'
+                ? t('log_rule_clean_links')
                 : isUnwrapRule(rule.ruleId)
-                  ? 'Link unwrapping: tracking redirect skipped'
+                  ? t('log_rule_unwrap')
                   : isThreatRule(rule.ruleId)
-                    ? 'Dangerous site: warning shown'
+                    ? t('log_rule_threat')
                   : rule.ruleId >= SITE_EXCEPTION_RULE_BASE
-                    ? 'Your exception for this site'
-                    : 'Your rules';
+                    ? t('log_rule_site_exception')
+                    : t('log_rule_yours');
     return { list, category: 'velum' };
   }
   const filter = filterText((await sources(rule.rulesetId))[rule.ruleId - 1], rule);
@@ -160,12 +162,15 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
 export function describeList(rulesetId: string): Omit<RuleInfo, 'filter'> {
   if (isUserRuleset(rulesetId)) {
     const id = sourceIdOf(rulesetId);
-    return { list: id === MINE ? 'My filters' : (sourceNames[rulesetId] ?? 'Subscribed list'), category: 'velum' };
+    return { list: id === MINE ? t('my_filters') : (sourceNames[rulesetId] ?? t('fix_subscribed_list')), category: 'velum' };
   }
-  if (isTweakRuleset(rulesetId)) return { list: `Site tweak: ${tweakOf(rulesetId)?.title ?? 'removed tweak'}`, category: 'velum' };
+  if (isTweakRuleset(rulesetId)) {
+    const tweak = tweakOf(rulesetId);
+    return { list: t('log_rule_tweak', { tweak: tweak ? tweakTitle(tweak) : t('log_rule_tweak_removed') }), category: 'velum' };
+  }
   const list = CATALOG.find((l) => rulesetIdFor(l) === rulesetId);
   return {
-    list: list?.name ?? rulesetId,
+    list: list ? listName(list) : rulesetId,
     category: list?.category === 'security' ? 'security' : categorize(rulesetId),
   };
 }

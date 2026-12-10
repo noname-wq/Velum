@@ -1972,5 +1972,410 @@
   },
   "n_matched_elements_other": {
     "message": "{count} елемента"
+  },
+  "lint_bad_domain": {
+    "message": "Непідтримуваний домен {domain}: вкажіть ім’я хоста (example.com) або сутність (example.*)"
+  },
+  "lint_scriptlet_args": {
+    "message": "Неправильні аргументи скриптлета: візьміть кожен аргумент у лапки"
+  },
+  "lint_scriptlet_name_missing": {
+    "message": "Не вказано назву скриптлета"
+  },
+  "lint_scriptlet_off_needs_domain": {
+    "message": "Щоб вимкнути всі скриптлети, вкажіть домен (example.com#@#+js())"
+  },
+  "lint_scriptlet_unknown": {
+    "message": "Невідомий скриптлет {name}"
+  },
+  "lint_scriptlet_trusted": {
+    "message": "{name} працює лише у ваших власних фільтрах, не в підписаних списках"
+  },
+  "lint_scriptlet_lift": {
+    "message": "Скасовує цей скриптлет лише з ваших фільтрів; вимкнути всі скриптлети можна так: example.com#@#+js()"
+  },
+  "lint_scriptlet_except": {
+    "message": "Скриптлети «скрізь, окрім» не підтримуються: натомість перелічіть сайти"
+  },
+  "lint_js_filter": {
+    "message": "Фільтри JavaScript (#%#) не підтримуються; скористайтеся скриптлетом"
+  },
+  "lint_css_injection": {
+    "message": "Вставлення CSS (#$#) не підтримується; скористайтеся :style() або :remove()"
+  },
+  "lint_html_filter": {
+    "message": "Фільтри HTML (##^) не підтримуються"
+  },
+  "lint_selector_missing": {
+    "message": "Не вказано селектор"
+  },
+  "lint_selector_invalid": {
+    "message": "Неправильний селектор"
+  },
+  "lint_procedural_needs_domain": {
+    "message": "Процедурним селекторам потрібен домен (example.com##…)"
+  },
+  "lint_procedural_unsupported": {
+    "message": "Непідтримуваний процедурний селектор"
+  },
+  "lint_css_invalid": {
+    "message": "Неправильний селектор CSS"
+  },
+  "lint_no_rule": {
+    "message": "Пропущено: у браузера немає правила для цього фільтра"
+  },
+  "lint_cannot_express": {
+    "message": "Браузер не може виразити цей фільтр"
+  },
+  "filters_err_mine_too_large": {
+    "message": "«Мої фільтри» вміщують до 1 МБ тексту"
+  },
+  "filters_err_address": {
+    "message": "Введіть повну адресу списку фільтрів (https://…)"
+  },
+  "filters_err_too_many": {
+    "message": "Можна підписатися щонайбільше на {max} списків"
+  },
+  "filters_err_duplicate": {
+    "message": "Ви вже підписані на цей список"
+  },
+  "filters_err_preview": {
+    "message": "Підписки завантажуються лише всередині розширення"
+  },
+  "filters_err_empty": {
+    "message": "За цією адресою немає фільтрів"
+  },
+  "filters_err_not_web_address": {
+    "message": "Це не вебадреса"
+  },
+  "filters_err_status": {
+    "message": "Сервер відповів {status}"
+  },
+  "filters_err_list_too_large": {
+    "message": "Список більший за 10 МБ"
+  },
+  "filters_err_web_page": {
+    "message": "За цією адресою вебсторінка, а не список фільтрів"
+  },
+  "backup_err_settings_missing": {
+    "message": "Немає налаштувань"
+  },
+  "backup_err_theme": {
+    "message": "Невідома тема"
+  },
+  "backup_err_language": {
+    "message": "Мову інтерфейсу записано неправильно"
+  },
+  "backup_err_level": {
+    "message": "Невідомий рівень захисту"
+  },
+  "backup_err_tweaks": {
+    "message": "Покращення сайтів записано неправильно"
+  },
+  "backup_err_setting": {
+    "message": "Налаштування «{key}» не є ні ввімкненим, ні вимкненим"
+  },
+  "backup_err_site_address": {
+    "message": "«{host}» — не адреса сайту"
+  },
+  "backup_err_site": {
+    "message": "Налаштування для {host} записано неправильно"
+  },
+  "backup_err_site_level": {
+    "message": "Невідомий рівень захисту для {host}"
+  },
+  "backup_err_site_allow": {
+    "message": "Дозволені запити для {host} записано неправильно"
+  },
+  "backup_err_site_switch": {
+    "message": "Перемикач «{key}» для {host} записано неправильно"
+  },
+  "backup_err_site_hide": {
+    "message": "Приховані елементи для {host} записано неправильно"
+  },
+  "backup_err_sites": {
+    "message": "Налаштування сайтів записано неправильно"
+  },
+  "backup_err_too_many_sites": {
+    "message": "Більше ніж {max} сайтів"
+  },
+  "backup_err_lists": {
+    "message": "Перемикачі списків записано неправильно"
+  },
+  "backup_err_subscription": {
+    "message": "Підписку записано неправильно"
+  },
+  "backup_err_subscription_id": {
+    "message": "Ідентифікатор підписки записано неправильно"
+  },
+  "backup_err_subscription_url": {
+    "message": "Адреса підписки — не вебадреса"
+  },
+  "backup_err_subscription_switch": {
+    "message": "Перемикач підписки записано неправильно"
+  },
+  "backup_err_mine": {
+    "message": "«Мої фільтри» записано неправильно"
+  },
+  "backup_err_mine_switch": {
+    "message": "Перемикач «Мої фільтри» записано неправильно"
+  },
+  "backup_err_mine_too_large": {
+    "message": "«Мої фільтри» більші за 1 МБ"
+  },
+  "backup_err_subscriptions": {
+    "message": "Підписки записано неправильно"
+  },
+  "backup_err_subscription_same_id": {
+    "message": "Дві підписки мають однаковий ідентифікатор"
+  },
+  "backup_err_subscription_twice": {
+    "message": "На один список підписано двічі"
+  },
+  "backup_err_not_backup": {
+    "message": "Це не резервна копія Velum"
+  },
+  "backup_err_file_too_large": {
+    "message": "Файл завеликий для резервної копії Velum"
+  },
+  "backup_err_newer": {
+    "message": "Цю резервну копію створено новішою версією Velum"
+  },
+  "backup_err_encryption": {
+    "message": "Параметри шифрування резервної копії записано неправильно"
+  },
+  "backup_err_password_needed": {
+    "message": "Цю резервну копію захищено паролем"
+  },
+  "backup_err_password_wrong": {
+    "message": "Неправильний пароль або файл пошкоджено"
+  },
+  "backup_err_damaged": {
+    "message": "Резервну копію пошкоджено"
+  },
+  "sync_err_too_large": {
+    "message": "Ваші налаштування завеликі для синхронізації браузера (переважно «Мої фільтри»); натомість скористайтеся файлом резервної копії"
+  },
+  "sync_err_failed": {
+    "message": "Не вдалося синхронізувати: {error}"
+  },
+  "sync_err_no_answer": {
+    "message": "Синхронізація не відповіла"
+  },
+  "list_easylist_desc": {
+    "message": "Основний список фільтрів, що прибирає більшість реклами з міжнародних сайтів."
+  },
+  "list_ubo_filters_desc": {
+    "message": "Виправлення та доповнення від команди uBlock Origin."
+  },
+  "list_easyprivacy_desc": {
+    "message": "Прибирає скрипти стеження, вебжучки та маячки аналітики."
+  },
+  "list_ubo_privacy_desc": {
+    "message": "Додатковий захист від трекерів і відбитків браузера."
+  },
+  "list_peter_lowe_name": {
+    "message": "Список Пітера Лоу"
+  },
+  "list_peter_lowe_desc": {
+    "message": "Компактний список хостів рекламних і стежувальних серверів."
+  },
+  "list_urlhaus_desc": {
+    "message": "Домени, що зараз поширюють шкідливе ПЗ, зі стрічки URLhaus."
+  },
+  "list_phishing_desc": {
+    "message": "Домени, що використовуються для фішингу, з OpenPhish, PhishTank та IPThreat."
+  },
+  "list_adguard_cookies_name": {
+    "message": "Повідомлення про cookie"
+  },
+  "list_adguard_cookies_desc": {
+    "message": "Приховує банери згоди на cookie. Де може, Velum ще й автоматично відмовляється."
+  },
+  "list_adguard_popups_name": {
+    "message": "Спливні вікна та розсилки"
+  },
+  "list_adguard_popups_desc": {
+    "message": "Запрошення підписатися, набридливі запити сповіщень і накладки."
+  },
+  "list_adguard_mobile_app_name": {
+    "message": "Банери «Відкрити в застосунку»"
+  },
+  "list_adguard_mobile_app_desc": {
+    "message": "Приховує банери, що змушують встановити мобільний застосунок сайту."
+  },
+  "list_adguard_widgets_name": {
+    "message": "Чати та соціальні віджети"
+  },
+  "list_adguard_widgets_desc": {
+    "message": "Чати підтримки, панелі «Поділитися» та інші плаваючі віджети."
+  },
+  "list_adguard_ukrainian_name": {
+    "message": "Українська"
+  },
+  "list_adguard_ukrainian_desc": {
+    "message": "Реклама на україномовних сайтах."
+  },
+  "list_adguard_german_name": {
+    "message": "Німецька"
+  },
+  "list_adguard_german_desc": {
+    "message": "Реклама на німецькомовних сайтах (містить EasyList Germany)."
+  },
+  "list_adguard_french_name": {
+    "message": "Французька"
+  },
+  "list_adguard_french_desc": {
+    "message": "Реклама на франкомовних сайтах (містить Liste FR)."
+  },
+  "list_adguard_spanish_portuguese_name": {
+    "message": "Іспанська та португальська"
+  },
+  "list_adguard_spanish_portuguese_desc": {
+    "message": "Реклама на іспано- та португаломовних сайтах."
+  },
+  "list_adguard_dutch_name": {
+    "message": "Нідерландська"
+  },
+  "list_adguard_dutch_desc": {
+    "message": "Реклама на нідерландськомовних сайтах (містить EasyList Dutch)."
+  },
+  "list_adguard_turkish_name": {
+    "message": "Турецька"
+  },
+  "list_adguard_turkish_desc": {
+    "message": "Реклама на турецькомовних сайтах."
+  },
+  "list_adguard_japanese_name": {
+    "message": "Японська"
+  },
+  "list_adguard_japanese_desc": {
+    "message": "Реклама на японськомовних сайтах."
+  },
+  "list_adguard_chinese_name": {
+    "message": "Китайська"
+  },
+  "list_adguard_chinese_desc": {
+    "message": "Реклама на китайськомовних сайтах (містить EasyList China)."
+  },
+  "report_note_ublockorigin": {
+    "message": "Волонтери uBlock Origin приймають звіти лише про проблеми, що трапляються й в uBlock Origin з його типовими списками. Спершу перевірте це й заповніть їхню форму повністю."
+  },
+  "report_note_adguardteam": {
+    "message": "У формі AdGuard виберіть продукт «Other ad blocker» і позначте списки, якими користуєтеся."
+  },
+  "tweakgroup_annoyances": {
+    "message": "Подразники на всіх сайтах"
+  },
+  "tweak_newsletters_title": {
+    "message": "Приховувати спливні вікна та запрошення до розсилок"
+  },
+  "tweak_newsletters_desc": {
+    "message": "Запрошення підписатися, накладки «перш ніж піти» та набридливі запити сповіщень, які малює сторінка."
+  },
+  "tweak_chat_widgets_title": {
+    "message": "Приховувати чати та соціальні віджети"
+  },
+  "tweak_chat_widgets_desc": {
+    "message": "Бульбашки чатів підтримки, панелі «Поділитися» та інші плаваючі віджети."
+  },
+  "tweak_app_banners_title": {
+    "message": "Приховувати банери «Відкрити в застосунку»"
+  },
+  "tweak_app_banners_desc": {
+    "message": "Банери й панелі, що змушують встановити мобільний застосунок сайту."
+  },
+  "tweak_push_prompts_title": {
+    "message": "Зупинити запити сповіщень"
+  },
+  "tweak_push_prompts_desc": {
+    "message": "Сайти більше не можуть просити дозволу на сповіщення, тож браузер вас не питатиме. Сайти, яким ви вже дозволили, надсилатимуть їх і далі."
+  },
+  "tweak_autoplay_title": {
+    "message": "Зупинити автовідтворення відео"
+  },
+  "tweak_autoplay_desc": {
+    "message": "Відео й аудіо вмикаються лише після натискання «Відтворити». Призупиняє медіа, які сторінка запускає сама, зі звуком чи без."
+  },
+  "tweak_youtube_shorts_title": {
+    "message": "Приховувати Shorts"
+  },
+  "tweak_youtube_shorts_desc": {
+    "message": "Полиці Shorts на головній, у підписках і результатах пошуку, а також вкладку Shorts."
+  },
+  "tweak_youtube_related_title": {
+    "message": "Приховувати рекомендації поруч із відео"
+  },
+  "tweak_youtube_related_desc": {
+    "message": "Стовпець «Далі» на сторінках перегляду, щоб лишалося тільки відео."
+  },
+  "tweak_youtube_endscreen_title": {
+    "message": "Приховувати пропозиції в кінці відео"
+  },
+  "tweak_youtube_endscreen_desc": {
+    "message": "Картки, що закривають останні секунди відео, і стіну пропозицій після його завершення."
+  },
+  "tweak_youtube_comments_title": {
+    "message": "Приховувати коментарі"
+  },
+  "tweak_youtube_comments_desc": {
+    "message": "Розділ коментарів під відео."
+  },
+  "tweak_x_sidebar_title": {
+    "message": "Приховувати тренди та «Кого читати»"
+  },
+  "tweak_x_sidebar_desc": {
+    "message": "Популярні теми та пропозиції акаунтів на бічній панелі."
+  },
+  "tweak_x_grok_title": {
+    "message": "Приховувати Grok"
+  },
+  "tweak_x_grok_desc": {
+    "message": "Пункт Grok у меню та кнопки Grok у дописах."
+  },
+  "log_rule_update": {
+    "message": "{list} (оновлення фільтрів)"
+  },
+  "log_rule_threat_bypass": {
+    "message": "Ви вирішили відкрити цей небезпечний сайт"
+  },
+  "log_rule_unwrap_bypass": {
+    "message": "Ви вирішили відкрити це переспрямування"
+  },
+  "log_rule_fix_test": {
+    "message": "Перевірка «Полагодити сайт»"
+  },
+  "log_rule_paused": {
+    "message": "Velum призупинено на цьому сайті"
+  },
+  "log_rule_strict": {
+    "message": "Рівень захисту «Суворий»"
+  },
+  "log_rule_lockdown": {
+    "message": "Рівень захисту «Блокада»"
+  },
+  "log_rule_gpc": {
+    "message": "Global Privacy Control"
+  },
+  "log_rule_clean_links": {
+    "message": "Чисті посилання: параметри стеження прибрано"
+  },
+  "log_rule_unwrap": {
+    "message": "Розгортання посилань: стежувальне переспрямування пропущено"
+  },
+  "log_rule_threat": {
+    "message": "Небезпечний сайт: показано попередження"
+  },
+  "log_rule_site_exception": {
+    "message": "Ваш виняток для цього сайту"
+  },
+  "log_rule_yours": {
+    "message": "Ваші правила"
+  },
+  "log_rule_tweak": {
+    "message": "Покращення: {tweak}"
+  },
+  "log_rule_tweak_removed": {
+    "message": "вилучене покращення"
   }
 }

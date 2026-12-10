@@ -34,6 +34,17 @@ test('the dashboard, its command palette and the request log speak Ukrainian', a
   await expect(page.getByRole('heading', { name: 'Списки фільтрів' })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Розділи' }).getByRole('link', { name: 'Журнал запитів' })).toBeVisible();
   await expect(page.getByRole('switch', { name: 'Увімкнути EasyList' })).toBeVisible();
+  await expect(page.getByText('Прибирає скрипти стеження, вебжучки та маячки аналітики.')).toBeVisible();
+  await expect(page.getByRole('switch', { name: 'Увімкнути Українська' })).toBeVisible();
+
+  // Filter lint and catalogue tweaks.
+  await page.goto(`chrome-extension://${id}/dashboard.html#/rules`);
+  await page.getByRole('textbox', { name: 'Мої фільтри' }).fill('example.com#$#body { color: red }');
+  await expect(page.getByText('Вставлення CSS (#$#) не підтримується; скористайтеся :style() або :remove()').first()).toBeVisible();
+  await page.goto(`chrome-extension://${id}/dashboard.html#/tweaks`);
+  await expect(page.getByRole('heading', { name: 'Подразники на всіх сайтах' })).toBeVisible();
+  await expect(page.getByText('Приховувати коментарі')).toBeVisible();
+  await page.goto(`chrome-extension://${id}/dashboard.html#/lists`);
 
   await page.getByRole('button', { name: 'Пошук' }).click();
   const palette = page.getByRole('dialog', { name: 'Командна палітра' });

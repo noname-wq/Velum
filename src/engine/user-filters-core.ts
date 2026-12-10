@@ -29,6 +29,7 @@ import { splitAdgArgs, splitUboArgs } from './scriptlet-args';
 import { EXTENDED_SYNTAX, type SelectorChecks } from './selectors';
 import { isPlainSelector, validateRule, type DynamicRule, type NetRule } from './updates-core';
 import { evalCondition } from '../lists/preprocess';
+import { t, type MessageKey, type Text } from '../i18n';
 import {
   COSMETIC_ONLY_OPTIONS,
   COSMETIC_RE,
@@ -109,7 +110,10 @@ export interface Problem {
   /** 1-based line of the source text. */
   line: number;
   filter: string;
+  /** As written when compiled (English in the background, the offscreen document and at build time). */
   message: string;
+  /** The message by key, shown in the interface language; absent for the converter's own messages. */
+  text?: Text;
   /** `error`: the filter does nothing. `warning`: it applies, but not fully as written. */
   level: 'error' | 'warning';
 }
@@ -151,6 +155,8 @@ export interface StoredSource {
   checkedAt?: number;
   /** What went wrong with the last download (the previous data stays in use). */
   error?: string;
+  /** `error` by key, when Velum wrote it. */
+  errorText?: Text;
 }
 
 // ── Parsing ─────────────────────────────────────────────────────────────────
@@ -228,7 +234,8 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
   for (const [i, raw] of lines.entries()) {
     const n = i + 1;
     const line = raw.trim();
-    const problem = (message: string, level: Problem['level'] = 'error') => out.problems.push({ line: n, filter: line, message, level });
+    const problem = (key: MessageKey, vars?: Text['vars'], level: Problem['level'] = 'error') =>
+      out.problems.push({ line: n, filter: line, ...lintText(key, vars), level });
     if (line.startsWith('!#if ')) {
       stack.push(evalCondition(line.slice(5), USER_ENV));
       continue;
@@ -253,7 +260,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
       const negatives = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1));
       const bad = domains.map((d) => d.replace(/^~/, '')).filter((d) => !isSiteHost(d));
       if (bad.length) {
-        problem(`Unsupported domain ${bad[0]}: use host names (example.com) or entities (example.*)`);
+        problem('lint_bad_domain', { domain: bad[0]! });
         continue;
       }
       const exception = rawSep.includes('@');
@@ -264,35 +271,35 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
       if (ubo || adg) {
         const parts = ubo ? (ubo[1]!.trim() ? splitUboArgs(ubo[1]!.trim()) : []) : splitAdgArgs(adg ? adg[1]! : '');
         if (!parts) {
-          problem('Invalid scriptlet arguments: quote every argument');
+          problem('lint_scriptlet_args');
           continue;
         }
         if (!parts.length) {
           // `host#@#+js()`: no scriptlets at all on the site.
-          if (!exception) problem('Scriptlet name missing');
-          else if (!positives.length) problem('Turning off every scriptlet needs a domain (example.com#@#+js())');
+          if (!exception) problem('lint_scriptlet_name_missing');
+          else if (!positives.length) problem('lint_scriptlet_off_needs_domain');
           else for (const h of positives) sites.noScriptlets.add(h);
           continue;
         }
         const [rawName = '', ...args] = parts;
         const name = resolveScriptlet(rawName, ubo ? 'ubo' : 'adg', options.scriptletNames);
         if (!name) {
-          problem(`Unknown scriptlet ${rawName.trim()}`);
+          problem('lint_scriptlet_unknown', { name: rawName.trim() });
           continue;
         }
         if (!exception && isTrustedOnly(name) && !options.trusted) {
-          problem(`${rawName.trim()} runs only from your own filters, not from subscribed lists`);
+          problem('lint_scriptlet_trusted', { name: rawName.trim() });
           continue;
         }
         const call: ScriptletCall = [name, ...args];
         if (exception) {
           if (!positives.length) push(out.scriptletExcept, '', call, sameCall);
           for (const h of positives) push(out.scriptletExcept, h, call, sameCall);
-          problem('Lifts this scriptlet from your filters only; turn every scriptlet off with example.com#@#+js()', 'warning');
+          problem('lint_scriptlet_lift', undefined, 'warning');
           continue;
         }
         if (!positives.length && negatives.length) {
-          problem('“Everywhere except” scriptlets are not supported: name the sites instead');
+          problem('lint_scriptlet_except');
           continue;
         }
         if (!positives.length) push(out.scriptlets, ANY_KEY, call, sameCall);
@@ -301,25 +308,25 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
         continue;
       }
       if (rawSep.includes('%')) {
-        problem('JavaScript filters (#%#) are not supported; use a scriptlet');
+        problem('lint_js_filter');
         continue;
       }
       if (rawSep.includes('$')) {
-        problem('CSS injection (#$#) is not supported; use :style() or :remove()');
+        problem('lint_css_injection');
         continue;
       }
       if (body.startsWith('^')) {
-        problem('HTML filters (##^) are not supported');
+        problem('lint_html_filter');
         continue;
       }
       if (!body.trim()) {
-        problem('Selector missing');
+        problem('lint_selector_missing');
         continue;
       }
       const plain = options.checks.isValidSelector(body) && isPlainSelector(body);
       if (exception) {
         if (!plain && (/[{}]/.test(body) || !options.checks.isSupportedProcedural(body))) {
-          problem('Invalid selector');
+          problem('lint_selector_invalid');
           continue;
         }
         if (!positives.length) push(out.lifted, '', body);
@@ -330,14 +337,14 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
         // Procedural selectors run in a content script; braces never belong in one.
         if (!/[{}]/.test(body) && options.checks.isSupportedProcedural(body)) {
           if (!positives.length) {
-            problem('Procedural selectors need a domain (example.com##…)');
+            problem('lint_procedural_needs_domain');
             continue;
           }
           for (const h of positives) push(out.procedural, h, body);
           for (const h of negatives) push(out.lifted, h, body);
           continue;
         }
-        problem(EXTENDED_SYNTAX.test(body) || /:style\(/.test(body) ? 'Unsupported procedural selector' : 'Invalid CSS selector');
+        problem(EXTENDED_SYNTAX.test(body) || /:style\(/.test(body) ? 'lint_procedural_unsupported' : 'lint_css_invalid');
         continue;
       }
       if (!positives.length && negatives.length) {
@@ -402,11 +409,17 @@ export interface Conversion {
   errors: { filter: string; message: string }[];
 }
 
+/** A problem's message and its key. */
+const lintText = (key: MessageKey, vars?: Text['vars']): Pick<Problem, 'message' | 'text'> => ({
+  message: t(key, vars),
+  text: vars ? { key, vars } : { key },
+});
+
 /** Turns `Error` messages of the converter into one readable sentence. */
 export function conversionMessage(message: string): string {
   const m = /^"?(.*?)"? in the rule: ".*"$/s.exec(message);
   const text = (m?.[1] ?? message).replace(/^"|"$/g, '').trim();
-  return text ? text[0]!.toUpperCase() + text.slice(1) : 'The browser cannot express this filter';
+  return text ? text[0]!.toUpperCase() + text.slice(1) : t('lint_cannot_express');
 }
 
 /**
@@ -444,7 +457,7 @@ export function applyConversion(parsed: ParsedFilters, conversion: Conversion): 
     if (explained.has(l.filter)) continue;
     // `$badfilter` lines cancel other filters and produce no rule of their own.
     if (/\$(?:.*,)?badfilter\b/.test(l.filter)) continue;
-    problems.push({ line: l.line, filter: l.source, message: 'Ignored: the browser has no rule for this filter', level: 'error' });
+    problems.push({ line: l.line, filter: l.source, ...lintText('lint_no_rule'), level: 'error' });
   }
   return { network, problems };
 }
@@ -719,6 +732,7 @@ export interface CompileResult {
   id: string;
   data?: CompiledFilters;
   error?: string;
+  errorText?: Text;
 }
 
 export interface CompileMessage {

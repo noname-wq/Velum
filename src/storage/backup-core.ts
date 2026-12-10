@@ -14,7 +14,7 @@
  * worker and Node.
  */
 import { CATALOG } from '../lists/catalog';
-import { LANGUAGE_PREFS, type LanguagePref } from '../i18n';
+import { LANGUAGE_PREFS, TextError, type LanguagePref, type MessageKey, type Text } from '../i18n';
 import { isTweakId } from '../lists/tweaks';
 import { isSafeSelector, MAX_RULES_PER_SITE } from '../engine/zapper-core';
 import {
@@ -52,10 +52,10 @@ const MAX_TWEAKS = 200;
 
 // ── Validation ──────────────────────────────────────────────────────────────
 
-export class SnapshotError extends Error {}
+export class SnapshotError extends TextError {}
 
-const fail = (message: string): never => {
-  throw new SnapshotError(message);
+const fail = (key: MessageKey, vars?: Text['vars']): never => {
+  throw new SnapshotError(key, vars);
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -75,27 +75,27 @@ export function isHostname(v: unknown): v is string {
 }
 
 function validateSettings(raw: unknown): GlobalSettings {
-  if (!isRecord(raw)) return fail('Settings are missing');
+  if (!isRecord(raw)) return fail('backup_err_settings_missing');
   const out: GlobalSettings = { ...DEFAULT_SETTINGS };
   for (const key of Object.keys(DEFAULT_SETTINGS) as (keyof GlobalSettings)[]) {
     const v = raw[key];
     if (v === undefined) continue;
     if (key === 'theme') {
-      if (!THEMES.includes(v as Theme)) fail('Unknown theme');
+      if (!THEMES.includes(v as Theme)) fail('backup_err_theme');
       out.theme = v as Theme;
     } else if (key === 'language') {
       // A language this version does not know (a newer Velum's) follows the browser.
-      if (typeof v !== 'string') fail('Interface language is malformed');
+      if (typeof v !== 'string') fail('backup_err_language');
       out.language = LANGUAGE_PREFS.includes(v as LanguagePref) ? (v as LanguagePref) : 'auto';
     } else if (key === 'defaultProfile') {
-      if (!isProfile(v)) fail('Unknown protection level');
+      if (!isProfile(v)) fail('backup_err_level');
       out.defaultProfile = v as Profile;
     } else if (key === 'tweaks') {
-      if (!Array.isArray(v) || v.length > MAX_TWEAKS || !v.every((t) => typeof t === 'string')) fail('Site tweaks are malformed');
+      if (!Array.isArray(v) || v.length > MAX_TWEAKS || !v.every((t) => typeof t === 'string')) fail('backup_err_tweaks');
       // Tweaks this version does not know (a newer Velum's) are left out.
       out.tweaks = (v as string[]).filter(isTweakId);
     } else {
-      if (typeof v !== 'boolean') fail(`Setting “${key}” is not on or off`);
+      if (typeof v !== 'boolean') fail('backup_err_setting', { key });
       (out as unknown as Record<string, boolean>)[key] = v as boolean;
     }
   }
@@ -104,27 +104,27 @@ function validateSettings(raw: unknown): GlobalSettings {
 
 function validateSite(host: string, raw: unknown): SiteSettings {
   const shown = host.slice(0, 80);
-  if (!isHostname(host)) fail(`“${shown}” is not a site address`);
-  if (!isRecord(raw) || typeof raw.enabled !== 'boolean') return fail(`Settings for ${host} are malformed`);
+  if (!isHostname(host)) fail('backup_err_site_address', { host: shown });
+  if (!isRecord(raw) || typeof raw.enabled !== 'boolean') return fail('backup_err_site', { host });
   const site: SiteSettings = { enabled: raw.enabled };
   if (raw.profile !== undefined) {
-    if (!isProfile(raw.profile)) fail(`Unknown protection level for ${host}`);
+    if (!isProfile(raw.profile)) fail('backup_err_site_level', { host });
     site.profile = raw.profile as Profile;
   }
   if (raw.allow !== undefined) {
     if (!Array.isArray(raw.allow) || raw.allow.length > MAX_ALLOW_PER_SITE || !raw.allow.every(isHostname)) {
-      fail(`Allowed requests for ${host} are malformed`);
+      fail('backup_err_site_allow', { host });
     }
     if ((raw.allow as string[]).length) site.allow = [...new Set(raw.allow as string[])];
   }
   for (const key of ['cosmetics', 'scriptlets', 'autoReject'] as const) {
     if (raw[key] === undefined || raw[key] === true) continue;
-    if (raw[key] !== false) fail(`Switch “${key}” for ${host} is malformed`);
+    if (raw[key] !== false) fail('backup_err_site_switch', { key, host });
     site[key] = false;
   }
   if (raw.hide !== undefined) {
     if (!Array.isArray(raw.hide) || raw.hide.length > MAX_RULES_PER_SITE || !raw.hide.every(isSafeSelector)) {
-      fail(`Hidden elements for ${host} are malformed`);
+      fail('backup_err_site_hide', { host });
     }
     if ((raw.hide as string[]).length) site.hide = [...new Set(raw.hide as string[])];
   }
@@ -133,9 +133,9 @@ function validateSite(host: string, raw: unknown): SiteSettings {
 
 function validateSites(raw: unknown): Record<string, SiteSettings> {
   if (raw === undefined) return {};
-  if (!isRecord(raw)) return fail('Site settings are malformed');
+  if (!isRecord(raw)) return fail('backup_err_sites');
   const entries = Object.entries(raw);
-  if (entries.length > MAX_SITES) fail(`More than ${MAX_SITES} sites`);
+  if (entries.length > MAX_SITES) fail('backup_err_too_many_sites', { max: MAX_SITES });
   const out: Record<string, SiteSettings> = {};
   for (const [host, value] of entries) {
     const site = validateSite(host, value);
@@ -149,10 +149,10 @@ const LIST_DEFAULTS = new Map(CATALOG.map((l) => [l.id, l.defaultEnabled]));
 /** List switches; lists this version does not know are dropped, defaults are not stored. */
 function validateLists(raw: unknown): Record<string, boolean> {
   if (raw === undefined) return {};
-  if (!isRecord(raw)) return fail('List switches are malformed');
+  if (!isRecord(raw)) return fail('backup_err_lists');
   const out: Record<string, boolean> = {};
   for (const [id, v] of Object.entries(raw)) {
-    if (typeof v !== 'boolean') fail('List switches are malformed');
+    if (typeof v !== 'boolean') fail('backup_err_lists');
     const def = LIST_DEFAULTS.get(id);
     if (def !== undefined && def !== v) out[id] = v as boolean;
   }
@@ -160,12 +160,12 @@ function validateLists(raw: unknown): Record<string, boolean> {
 }
 
 function validateSubscription(raw: unknown): Subscription {
-  if (!isRecord(raw)) return fail('A subscription is malformed');
+  if (!isRecord(raw)) return fail('backup_err_subscription');
   const { id, url, title, enabled, addedAt } = raw;
-  if (typeof id !== 'string' || !/^[a-z0-9]{1,16}$/.test(id)) fail('A subscription id is malformed');
+  if (typeof id !== 'string' || !/^[a-z0-9]{1,16}$/.test(id)) fail('backup_err_subscription_id');
   const parsed = typeof url === 'string' ? subscriptionUrl(url) : null;
-  if (!parsed || parsed.href.length > 2048) return fail('A subscription address is not a web address');
-  if (typeof enabled !== 'boolean') fail('A subscription switch is malformed');
+  if (!parsed || parsed.href.length > 2048) return fail('backup_err_subscription_url');
+  if (typeof enabled !== 'boolean') fail('backup_err_subscription_switch');
   return {
     id: id as string,
     url: parsed.href,
@@ -177,17 +177,17 @@ function validateSubscription(raw: unknown): Subscription {
 
 function validateUserFilters(raw: unknown): UserFilterSettings {
   if (raw === undefined) return { ...DEFAULT_USER_FILTERS };
-  if (!isRecord(raw)) return fail('My filters are malformed');
+  if (!isRecord(raw)) return fail('backup_err_mine');
   const enabled = raw.enabled ?? true;
   const text = raw.text ?? '';
   const subs = raw.subscriptions ?? [];
-  if (typeof enabled !== 'boolean') fail('The My filters switch is malformed');
-  if (typeof text !== 'string') fail('My filters are malformed');
-  if (new TextEncoder().encode(text as string).length > MAX_MINE_BYTES) fail('My filters are larger than 1 MB');
-  if (!Array.isArray(subs) || subs.length > MAX_SUBSCRIPTIONS) return fail('Subscriptions are malformed');
+  if (typeof enabled !== 'boolean') fail('backup_err_mine_switch');
+  if (typeof text !== 'string') fail('backup_err_mine');
+  if (new TextEncoder().encode(text as string).length > MAX_MINE_BYTES) fail('backup_err_mine_too_large');
+  if (!Array.isArray(subs) || subs.length > MAX_SUBSCRIPTIONS) return fail('backup_err_subscriptions');
   const subscriptions = subs.map(validateSubscription);
-  if (new Set(subscriptions.map((s) => s.id)).size !== subscriptions.length) fail('Two subscriptions share an id');
-  if (new Set(subscriptions.map((s) => s.url)).size !== subscriptions.length) fail('A list is subscribed twice');
+  if (new Set(subscriptions.map((s) => s.id)).size !== subscriptions.length) fail('backup_err_subscription_same_id');
+  if (new Set(subscriptions.map((s) => s.url)).size !== subscriptions.length) fail('backup_err_subscription_twice');
   return { enabled: enabled as boolean, text: text as string, subscriptions };
 }
 
@@ -197,7 +197,7 @@ function validateUserFilters(raw: unknown): UserFilterSettings {
  * filled in, anything malformed throws `SnapshotError`.
  */
 export function validateSnapshot(raw: unknown): Snapshot {
-  if (!isRecord(raw)) return fail('Not a Velum backup');
+  if (!isRecord(raw)) return fail('backup_err_not_backup');
   return {
     settings: validateSettings(raw.settings),
     sites: validateSites(raw.sites),
@@ -291,7 +291,7 @@ export interface EncryptedBackup extends BackupHeader {
 
 export type BackupFile = PlainBackup | EncryptedBackup;
 
-export class BackupPasswordError extends Error {}
+export class BackupPasswordError extends TextError {}
 
 async function deriveKey(password: string, salt: Uint8Array<ArrayBuffer>, iterations: number): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password.normalize('NFC')), 'PBKDF2', false, [
@@ -344,15 +344,15 @@ export async function createBackup(
 
 /** Parses a backup file's text far enough to tell whether it needs a password. */
 export function readBackupFile(text: string): BackupFile {
-  if (text.length > MAX_BACKUP_BYTES) fail('The file is too large to be a Velum backup');
+  if (text.length > MAX_BACKUP_BYTES) fail('backup_err_file_too_large');
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
-    return fail('Not a Velum backup');
+    return fail('backup_err_not_backup');
   }
-  if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) return fail('Not a Velum backup');
-  if (raw.version !== BACKUP_VERSION) fail('This backup was made by a newer version of Velum');
+  if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) return fail('backup_err_not_backup');
+  if (raw.version !== BACKUP_VERSION) fail('backup_err_newer');
   if (raw.encrypted === true) {
     const { kdf, cipher, data } = raw;
     if (
@@ -369,10 +369,10 @@ export function readBackupFile(text: string): BackupFile {
       typeof cipher.iv !== 'string' ||
       typeof data !== 'string'
     ) {
-      fail('The backup’s encryption details are malformed');
+      fail('backup_err_encryption');
     }
   } else if (raw.encrypted !== false) {
-    fail('Not a Velum backup');
+    fail('backup_err_not_backup');
   }
   return raw as unknown as BackupFile;
 }
@@ -380,7 +380,7 @@ export function readBackupFile(text: string): BackupFile {
 /** The validated snapshot in a backup file; `password` is needed when it is encrypted. */
 export async function openBackup(file: BackupFile, password?: string): Promise<Snapshot> {
   if (!file.encrypted) return validateSnapshot(file.data);
-  if (!password) throw new BackupPasswordError('This backup is protected with a password');
+  if (!password) throw new BackupPasswordError('backup_err_password_needed');
   let plain: ArrayBuffer;
   try {
     const key = await deriveKey(password, fromBase64(file.kdf.salt), file.kdf.iterations);
@@ -391,13 +391,13 @@ export async function openBackup(file: BackupFile, password?: string): Promise<S
     );
   } catch {
     // AES-GCM authenticates: a wrong password and a damaged file look the same.
-    throw new BackupPasswordError('Wrong password, or the file is damaged');
+    throw new BackupPasswordError('backup_err_password_wrong');
   }
   let raw: unknown;
   try {
     raw = JSON.parse(new TextDecoder().decode(plain));
   } catch {
-    return fail('The backup is damaged');
+    return fail('backup_err_damaged');
   }
   return validateSnapshot(raw);
 }
@@ -443,7 +443,7 @@ export function isSyncMeta(v: unknown): v is SyncMeta {
   );
 }
 
-export class SyncTooLargeError extends Error {}
+export class SyncTooLargeError extends TextError {}
 
 async function pipe(bytes: Uint8Array<ArrayBuffer>, stream: CompressionStream | DecompressionStream): Promise<Uint8Array> {
   const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
@@ -457,7 +457,7 @@ export async function encodeForSync(snapshot: Snapshot, now = Date.now()): Promi
   const chunks: string[] = [];
   for (let i = 0; i < packed.length; i += SYNC_CHUNK_CHARS) chunks.push(packed.slice(i, i + SYNC_CHUNK_CHARS));
   if (packed.length + 512 > SYNC_MAX_BYTES) {
-    throw new SyncTooLargeError('Your settings are too large for browser sync (mostly My filters); use a backup file instead');
+    throw new SyncTooLargeError('sync_err_too_large');
   }
   const meta: SyncMeta = { format: SYNC_FORMAT, hash: await sha256Hex(text), chunks: chunks.length, updatedAt: now };
   const items: Record<string, unknown> = { [SYNC_META_KEY]: meta };
@@ -508,6 +508,8 @@ export interface SyncState {
   /** When this browser last wrote or applied synced data (ms). */
   syncedAt?: number;
   error?: string;
+  /** `error` by key, shown in the interface language. */
+  errorText?: Text;
 }
 
 export const DEFAULT_SYNC_STATE: SyncState = { enabled: false };

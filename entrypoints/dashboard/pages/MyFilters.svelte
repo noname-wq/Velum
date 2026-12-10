@@ -4,7 +4,7 @@
   import Icon from '@/src/ui/components/Icon.svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import { ago } from '@/src/ui/format';
-  import { t, tp } from '@/src/i18n';
+  import { errorMessage, showText, t, tp, type Text } from '@/src/i18n';
   import { kv } from '@/src/platform/ext';
   import { highlightLine, type TokenKind } from '@/src/engine/filter-highlight';
   import {
@@ -52,6 +52,8 @@
   /** The stored text has been read; until then the editor is read-only. */
   let loaded = $state(false);
   let scroller = $state<HTMLDivElement | null>(null);
+  /** A lint problem in the interface language (the converter's own messages stay as written). */
+  const problemText = (p: { message: string; text?: Text }) => (p.text ? showText(p.text) : p.message);
   const dirty = $derived(text !== saved);
   const lines = $derived(text.split('\n'));
   const problemsByLine = $derived.by(() => {
@@ -83,7 +85,7 @@
         const result = await lint(text);
         if (run === lintRun) draft = result;
       } catch (err) {
-        if (run === lintRun) saveError = (err as Error).message;
+        if (run === lintRun) saveError = errorMessage(err);
       } finally {
         if (run === lintRun) linting = false;
       }
@@ -104,7 +106,7 @@
       draft = await saveMine(text);
       saved = text;
     } catch (err) {
-      saveError = (err as Error).message;
+      saveError = errorMessage(err);
     } finally {
       saving = false;
     }
@@ -158,7 +160,7 @@
       report = await testOnTab(testTab, data);
       if (!report) testError = t('filters_no_page');
     } catch (err) {
-      testError = (err as Error).message;
+      testError = errorMessage(err);
     } finally {
       testing = false;
     }
@@ -179,7 +181,7 @@
       await addSubscription(address);
       address = '';
     } catch (err) {
-      addError = (err as Error).message;
+      addError = errorMessage(err);
     } finally {
       adding = false;
     }
@@ -302,7 +304,7 @@
         {/each}
       </div>
       <div class="relative min-w-[600px] flex-1">
-        <pre class="pointer-events-none m-0 py-3 pr-6 pl-3 whitespace-pre" aria-hidden="true">{#each lines as line, i (i)}{@const p = problemsByLine.get(i + 1)}<div class={['min-h-[20px]', p?.some((x) => x.level === 'error') ? 'bg-off-soft' : p ? 'bg-warn-soft' : '']} title={p?.map((x) => x.message).join('\n')}>{#each highlightLine(line) as tok, j (j)}<span class={TOKEN_CLASS[tok.kind]}>{tok.text}</span>{/each}{line ? '' : ' '}</div>{/each}</pre>
+        <pre class="pointer-events-none m-0 py-3 pr-6 pl-3 whitespace-pre" aria-hidden="true">{#each lines as line, i (i)}{@const p = problemsByLine.get(i + 1)}<div class={['min-h-[20px]', p?.some((x) => x.level === 'error') ? 'bg-off-soft' : p ? 'bg-warn-soft' : '']} title={p?.map(problemText).join('\n')}>{#each highlightLine(line) as tok, j (j)}<span class={TOKEN_CLASS[tok.kind]}>{tok.text}</span>{/each}{line ? '' : ' '}</div>{/each}</pre>
         <textarea
           bind:this={textarea}
           bind:value={text}
@@ -326,7 +328,7 @@
         <li>
           <button type="button" onclick={() => goToLine(p.line)} class="flex w-full items-baseline gap-3 px-5 py-1.5 text-left hover:bg-surface-2">
             <span class={['w-14 shrink-0 font-medium tabular-nums', p.level === 'error' ? 'text-off' : 'text-warn']}>{t('filters_line', { n: p.line })}</span>
-            <span class="min-w-0 flex-1">{p.message}</span>
+            <span class="min-w-0 flex-1">{problemText(p)}</span>
             <code class="max-w-[40%] truncate text-[11.5px] text-subtle">{p.filter}</code>
           </button>
         </li>
@@ -408,11 +410,11 @@
           <p class="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
             {#if stored?.data && counts}
               <span>{t('filters_counts', { filters: tp('n_filters', stored.data.filters), network: tp('n_network_rules', counts.network), hiding: tp('n_hiding_short', counts.hiding), scriptlets: tp('n_scriptlets', counts.scriptlets) })}</span>
-              {#if stored.data.problemCount}<span title={stored.data.problems.slice(0, 5).map((p) => `${p.filter}: ${p.message}`).join('\n')}>{tp('filters_not_applied', stored.data.problemCount)}</span>{/if}
+              {#if stored.data.problemCount}<span title={stored.data.problems.slice(0, 5).map((p) => `${p.filter}: ${problemText(p)}`).join('\n')}>{tp('filters_not_applied', stored.data.problemCount)}</span>{/if}
             {/if}
             {#if stored?.fetchedAt}<span>{t('filters_updated', { when: ago(stored.fetchedAt) })}</span>{/if}
           </p>
-          {#if stored?.error}<p class="mt-1 text-[12.5px] text-off">{t('filters_update_failed', { error: stored.error })}</p>{/if}
+          {#if stored?.error}<p class="mt-1 text-[12.5px] text-off">{t('filters_update_failed', { error: stored.errorText ? showText(stored.errorText) : stored.error })}</p>{/if}
         </div>
         <button
           type="button"

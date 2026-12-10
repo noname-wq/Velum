@@ -48,6 +48,18 @@ never carry HTML. Module-level tables that hold labels (`NAV`, the profiles) rea
 because modules load before `initI18n` has run. Reports to list maintainers stay in English, the
 trackers' language, whatever the interface language.
 
+Engine texts follow two patterns. The list catalogue and the site tweaks keep their English in
+`catalog.ts` / `tweaks.ts` (the list compiler, reports and the palette's extra keywords read it); the UI
+shows them through `src/lists/texts.ts`, which looks up `list_<id>_name` / `_desc`, `tweak_<id>_title` /
+`_desc`, `tweakgroup_<id>` and `report_note_<owner>` and keeps proper names (EasyList) as written; the
+tests check that the English messages match the catalogue. Errors and lint problems are kept by key:
+engine code throws `TextError(key, vars)` (backup and snapshot validation, subscriptions, sync), and lint
+problems carry `text` beside `message`. Where they are stored, by the background or the offscreen
+document, which load no messages (`StoredSource.errorText`, `SyncState.errorText`, `Problem.text`), the
+key travels with the English text, and the dashboard shows `showText` / `errorMessage` in the language of
+the moment. The DNR converter's own messages and filter update errors stay in English. The list build
+loads the English messages so tweak problems fail the build readably.
+
 UI code reads state through `src/platform/ext.ts` (`kv`), which falls back to `localStorage` and demo data
 outside the extension, so `npm run screenshots` and the design preview work without a browser profile.
 

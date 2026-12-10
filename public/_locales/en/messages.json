@@ -1738,5 +1738,410 @@
   },
   "n_matched_elements_other": {
     "message": "{count} elements"
+  },
+  "lint_bad_domain": {
+    "message": "Unsupported domain {domain}: use host names (example.com) or entities (example.*)"
+  },
+  "lint_scriptlet_args": {
+    "message": "Invalid scriptlet arguments: quote every argument"
+  },
+  "lint_scriptlet_name_missing": {
+    "message": "Scriptlet name missing"
+  },
+  "lint_scriptlet_off_needs_domain": {
+    "message": "Turning off every scriptlet needs a domain (example.com#@#+js())"
+  },
+  "lint_scriptlet_unknown": {
+    "message": "Unknown scriptlet {name}"
+  },
+  "lint_scriptlet_trusted": {
+    "message": "{name} runs only from your own filters, not from subscribed lists"
+  },
+  "lint_scriptlet_lift": {
+    "message": "Lifts this scriptlet from your filters only; turn every scriptlet off with example.com#@#+js()"
+  },
+  "lint_scriptlet_except": {
+    "message": "“Everywhere except” scriptlets are not supported: name the sites instead"
+  },
+  "lint_js_filter": {
+    "message": "JavaScript filters (#%#) are not supported; use a scriptlet"
+  },
+  "lint_css_injection": {
+    "message": "CSS injection (#$#) is not supported; use :style() or :remove()"
+  },
+  "lint_html_filter": {
+    "message": "HTML filters (##^) are not supported"
+  },
+  "lint_selector_missing": {
+    "message": "Selector missing"
+  },
+  "lint_selector_invalid": {
+    "message": "Invalid selector"
+  },
+  "lint_procedural_needs_domain": {
+    "message": "Procedural selectors need a domain (example.com##…)"
+  },
+  "lint_procedural_unsupported": {
+    "message": "Unsupported procedural selector"
+  },
+  "lint_css_invalid": {
+    "message": "Invalid CSS selector"
+  },
+  "lint_no_rule": {
+    "message": "Ignored: the browser has no rule for this filter"
+  },
+  "lint_cannot_express": {
+    "message": "The browser cannot express this filter"
+  },
+  "filters_err_mine_too_large": {
+    "message": "My filters can hold up to 1 MB of text"
+  },
+  "filters_err_address": {
+    "message": "Enter the full address of a filter list (https://…)"
+  },
+  "filters_err_too_many": {
+    "message": "You can subscribe to up to {max} lists"
+  },
+  "filters_err_duplicate": {
+    "message": "You already subscribe to this list"
+  },
+  "filters_err_preview": {
+    "message": "Subscriptions are downloaded only inside the extension"
+  },
+  "filters_err_empty": {
+    "message": "No filters found at this address"
+  },
+  "filters_err_not_web_address": {
+    "message": "Not a web address"
+  },
+  "filters_err_status": {
+    "message": "The server answered {status}"
+  },
+  "filters_err_list_too_large": {
+    "message": "The list is larger than 10 MB"
+  },
+  "filters_err_web_page": {
+    "message": "This address serves a web page, not a filter list"
+  },
+  "backup_err_settings_missing": {
+    "message": "Settings are missing"
+  },
+  "backup_err_theme": {
+    "message": "Unknown theme"
+  },
+  "backup_err_language": {
+    "message": "Interface language is malformed"
+  },
+  "backup_err_level": {
+    "message": "Unknown protection level"
+  },
+  "backup_err_tweaks": {
+    "message": "Site tweaks are malformed"
+  },
+  "backup_err_setting": {
+    "message": "Setting “{key}” is not on or off"
+  },
+  "backup_err_site_address": {
+    "message": "“{host}” is not a site address"
+  },
+  "backup_err_site": {
+    "message": "Settings for {host} are malformed"
+  },
+  "backup_err_site_level": {
+    "message": "Unknown protection level for {host}"
+  },
+  "backup_err_site_allow": {
+    "message": "Allowed requests for {host} are malformed"
+  },
+  "backup_err_site_switch": {
+    "message": "Switch “{key}” for {host} is malformed"
+  },
+  "backup_err_site_hide": {
+    "message": "Hidden elements for {host} are malformed"
+  },
+  "backup_err_sites": {
+    "message": "Site settings are malformed"
+  },
+  "backup_err_too_many_sites": {
+    "message": "More than {max} sites"
+  },
+  "backup_err_lists": {
+    "message": "List switches are malformed"
+  },
+  "backup_err_subscription": {
+    "message": "A subscription is malformed"
+  },
+  "backup_err_subscription_id": {
+    "message": "A subscription id is malformed"
+  },
+  "backup_err_subscription_url": {
+    "message": "A subscription address is not a web address"
+  },
+  "backup_err_subscription_switch": {
+    "message": "A subscription switch is malformed"
+  },
+  "backup_err_mine": {
+    "message": "My filters are malformed"
+  },
+  "backup_err_mine_switch": {
+    "message": "The My filters switch is malformed"
+  },
+  "backup_err_mine_too_large": {
+    "message": "My filters are larger than 1 MB"
+  },
+  "backup_err_subscriptions": {
+    "message": "Subscriptions are malformed"
+  },
+  "backup_err_subscription_same_id": {
+    "message": "Two subscriptions share an id"
+  },
+  "backup_err_subscription_twice": {
+    "message": "A list is subscribed twice"
+  },
+  "backup_err_not_backup": {
+    "message": "Not a Velum backup"
+  },
+  "backup_err_file_too_large": {
+    "message": "The file is too large to be a Velum backup"
+  },
+  "backup_err_newer": {
+    "message": "This backup was made by a newer version of Velum"
+  },
+  "backup_err_encryption": {
+    "message": "The backup’s encryption details are malformed"
+  },
+  "backup_err_password_needed": {
+    "message": "This backup is protected with a password"
+  },
+  "backup_err_password_wrong": {
+    "message": "Wrong password, or the file is damaged"
+  },
+  "backup_err_damaged": {
+    "message": "The backup is damaged"
+  },
+  "sync_err_too_large": {
+    "message": "Your settings are too large for browser sync (mostly My filters); use a backup file instead"
+  },
+  "sync_err_failed": {
+    "message": "Sync failed: {error}"
+  },
+  "sync_err_no_answer": {
+    "message": "Sync did not answer"
+  },
+  "list_easylist_desc": {
+    "message": "The primary filter list that removes most adverts from international pages."
+  },
+  "list_ubo_filters_desc": {
+    "message": "Fixes and additions maintained by the uBlock Origin team."
+  },
+  "list_easyprivacy_desc": {
+    "message": "Removes tracking scripts, web bugs and analytics beacons."
+  },
+  "list_ubo_privacy_desc": {
+    "message": "Additional tracker and fingerprinting protection."
+  },
+  "list_peter_lowe_name": {
+    "message": "Peter Lowe's list"
+  },
+  "list_peter_lowe_desc": {
+    "message": "Compact hosts list of ad and tracking servers."
+  },
+  "list_urlhaus_desc": {
+    "message": "Domains currently serving malware, from the URLhaus feed."
+  },
+  "list_phishing_desc": {
+    "message": "Domains used for phishing, from OpenPhish, PhishTank and IPThreat."
+  },
+  "list_adguard_cookies_name": {
+    "message": "Cookie notices"
+  },
+  "list_adguard_cookies_desc": {
+    "message": "Hides cookie consent banners. Velum also auto-rejects where it can."
+  },
+  "list_adguard_popups_name": {
+    "message": "Pop-ups & newsletters"
+  },
+  "list_adguard_popups_desc": {
+    "message": "Subscription prompts, push-notification nags and overlays."
+  },
+  "list_adguard_mobile_app_name": {
+    "message": "“Open in app” banners"
+  },
+  "list_adguard_mobile_app_desc": {
+    "message": "Hides banners pushing you to install a site’s mobile app."
+  },
+  "list_adguard_widgets_name": {
+    "message": "Chat & social widgets"
+  },
+  "list_adguard_widgets_desc": {
+    "message": "Support chats, share bars and other floating widgets."
+  },
+  "list_adguard_ukrainian_name": {
+    "message": "Ukrainian"
+  },
+  "list_adguard_ukrainian_desc": {
+    "message": "Ads on Ukrainian-language websites."
+  },
+  "list_adguard_german_name": {
+    "message": "German"
+  },
+  "list_adguard_german_desc": {
+    "message": "Ads on German-language websites (includes EasyList Germany)."
+  },
+  "list_adguard_french_name": {
+    "message": "French"
+  },
+  "list_adguard_french_desc": {
+    "message": "Ads on French-language websites (includes Liste FR)."
+  },
+  "list_adguard_spanish_portuguese_name": {
+    "message": "Spanish & Portuguese"
+  },
+  "list_adguard_spanish_portuguese_desc": {
+    "message": "Ads on Spanish- and Portuguese-language websites."
+  },
+  "list_adguard_dutch_name": {
+    "message": "Dutch"
+  },
+  "list_adguard_dutch_desc": {
+    "message": "Ads on Dutch-language websites (includes EasyList Dutch)."
+  },
+  "list_adguard_turkish_name": {
+    "message": "Turkish"
+  },
+  "list_adguard_turkish_desc": {
+    "message": "Ads on Turkish-language websites."
+  },
+  "list_adguard_japanese_name": {
+    "message": "Japanese"
+  },
+  "list_adguard_japanese_desc": {
+    "message": "Ads on Japanese-language websites."
+  },
+  "list_adguard_chinese_name": {
+    "message": "Chinese"
+  },
+  "list_adguard_chinese_desc": {
+    "message": "Ads on Chinese-language websites (includes EasyList China)."
+  },
+  "report_note_ublockorigin": {
+    "message": "uBlock Origin’s volunteers accept reports only for issues that also occur in uBlock Origin with its default lists. Check that first, and fill in their form completely."
+  },
+  "report_note_adguardteam": {
+    "message": "In AdGuard’s form, choose “Other ad blocker” as the product and tick the lists you use."
+  },
+  "tweakgroup_annoyances": {
+    "message": "Annoyances on every site"
+  },
+  "tweak_newsletters_title": {
+    "message": "Hide pop-ups and newsletter prompts"
+  },
+  "tweak_newsletters_desc": {
+    "message": "Subscription prompts, “before you go” overlays and push-notification nags drawn by the page."
+  },
+  "tweak_chat_widgets_title": {
+    "message": "Hide chat and social widgets"
+  },
+  "tweak_chat_widgets_desc": {
+    "message": "Support chat bubbles, share bars and other floating widgets."
+  },
+  "tweak_app_banners_title": {
+    "message": "Hide “open in app” banners"
+  },
+  "tweak_app_banners_desc": {
+    "message": "Banners and sheets that push you to install a site’s mobile app."
+  },
+  "tweak_push_prompts_title": {
+    "message": "Stop notification requests"
+  },
+  "tweak_push_prompts_desc": {
+    "message": "Sites can no longer ask to show notifications, so the browser never prompts you. Sites you already allowed keep sending them."
+  },
+  "tweak_autoplay_title": {
+    "message": "Stop autoplaying video"
+  },
+  "tweak_autoplay_desc": {
+    "message": "Video and audio start only when you press play. Pauses media that a page starts on its own, muted or not."
+  },
+  "tweak_youtube_shorts_title": {
+    "message": "Hide Shorts"
+  },
+  "tweak_youtube_shorts_desc": {
+    "message": "Shorts shelves on the home page, in subscriptions and search results, and the Shorts tab."
+  },
+  "tweak_youtube_related_title": {
+    "message": "Hide recommendations beside videos"
+  },
+  "tweak_youtube_related_desc": {
+    "message": "The “Up next” column on watch pages, so a video is all there is."
+  },
+  "tweak_youtube_endscreen_title": {
+    "message": "Hide end-of-video suggestions"
+  },
+  "tweak_youtube_endscreen_desc": {
+    "message": "Cards that cover the last seconds of a video, and the wall of suggestions when it ends."
+  },
+  "tweak_youtube_comments_title": {
+    "message": "Hide comments"
+  },
+  "tweak_youtube_comments_desc": {
+    "message": "The comment section under videos."
+  },
+  "tweak_x_sidebar_title": {
+    "message": "Hide trends and “Who to follow”"
+  },
+  "tweak_x_sidebar_desc": {
+    "message": "The trending topics and account suggestions in the sidebar."
+  },
+  "tweak_x_grok_title": {
+    "message": "Hide Grok"
+  },
+  "tweak_x_grok_desc": {
+    "message": "The Grok entry in the menu and the Grok buttons on posts."
+  },
+  "log_rule_update": {
+    "message": "{list} (filter update)"
+  },
+  "log_rule_threat_bypass": {
+    "message": "You chose to open this dangerous site"
+  },
+  "log_rule_unwrap_bypass": {
+    "message": "You chose to open this redirect"
+  },
+  "log_rule_fix_test": {
+    "message": "“Fix this site” test"
+  },
+  "log_rule_paused": {
+    "message": "Velum is paused on this site"
+  },
+  "log_rule_strict": {
+    "message": "Strict protection level"
+  },
+  "log_rule_lockdown": {
+    "message": "Lockdown protection level"
+  },
+  "log_rule_gpc": {
+    "message": "Global Privacy Control"
+  },
+  "log_rule_clean_links": {
+    "message": "Clean links: tracking parameters removed"
+  },
+  "log_rule_unwrap": {
+    "message": "Link unwrapping: tracking redirect skipped"
+  },
+  "log_rule_threat": {
+    "message": "Dangerous site: warning shown"
+  },
+  "log_rule_site_exception": {
+    "message": "Your exception for this site"
+  },
+  "log_rule_yours": {
+    "message": "Your rules"
+  },
+  "log_rule_tweak": {
+    "message": "Site tweak: {tweak}"
+  },
+  "log_rule_tweak_removed": {
+    "message": "removed tweak"
   }
 }

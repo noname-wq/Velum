@@ -4,6 +4,7 @@
  */
 import { browser } from 'wxt/browser';
 import { isExtension, kv } from '../platform/ext';
+import { isText } from '../i18n';
 import {
   DEFAULT_USER_FILTERS,
   REFRESH_AFTER_MS,
@@ -115,7 +116,13 @@ export async function storeResult(result: CompileResult, now = Date.now()): Prom
   const before = await readSource(result.id);
   const next: StoredSource = result.data
     ? { data: result.data, fetchedAt: now, checkedAt: now }
-    : { ...before, checkedAt: now, error: result.error ?? 'Unknown error' };
+    : {
+        ...before,
+        checkedAt: now,
+        error: result.error ?? 'Unknown error',
+        // Messages from the offscreen document: keep only a well-formed key.
+        errorText: isText(result.errorText) ? result.errorText : undefined,
+      };
   await kv.set(userDataKey(result.id), next);
 }
 

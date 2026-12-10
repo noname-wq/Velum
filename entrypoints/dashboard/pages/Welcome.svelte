@@ -9,6 +9,7 @@
   import { ENGINE_KEY, type EngineStatus } from '@/src/engine/rulesets';
   import { kv } from '@/src/platform/ext';
   import { fmt, t, type MessageKey } from '@/src/i18n';
+  import { listDescription, listName } from '@/src/lists/texts';
 
   /** The list that hides cookie banners left on the page. */
   const COOKIE_LIST = 'adguard-cookies';
@@ -130,12 +131,12 @@
         <div class="flex items-center gap-4 py-3">
           <div class="flex-1">
             <div class="flex items-center gap-2 text-[14px] font-medium">
-              {l.name}
+              {listName(l)}
               {#if suggestion}<span class="rounded bg-brand-soft px-1.5 py-px text-[10.5px] font-medium text-brand">{t('welcome_suggested')}</span>{/if}
             </div>
-            <div class="text-[13px] text-muted">{l.description} {t('welcome_network_rules', { count: fmt(rules(l.id)) })}</div>
+            <div class="text-[13px] text-muted">{listDescription(l)} {t('welcome_network_rules', { count: fmt(rules(l.id)) })}</div>
           </div>
-          <Toggle label={t('lists_enable', { name: l.name })} bind:checked={regional[l.id]} />
+          <Toggle label={t('lists_enable', { name: listName(l) })} bind:checked={regional[l.id]} />
         </div>
       {/snippet}
       <div class="mt-3 divide-y divide-line">

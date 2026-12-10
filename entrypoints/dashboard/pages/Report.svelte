@@ -6,6 +6,12 @@
   import { getEnabledLists } from '@/src/lists/state';
   import { browser } from 'wxt/browser';
   import { t, type MessageKey } from '@/src/i18n';
+  import { listDescription, listName, trackerNote } from '@/src/lists/texts';
+
+  const optionName = (id: string) => {
+    const l = reportableList(id);
+    return l ? listName(l) : '';
+  };
   import Message from '@/src/ui/components/Message.svelte';
   import { extensionVersion, isExtension } from '@/src/platform/ext';
   import { fixKey, type FixState } from '@/src/engine/fix-core';
@@ -157,10 +163,10 @@
           <span class="text-[13px] font-medium">{t('report_list')}</span>
           <select bind:value={listId} class={[field, 'max-w-md']}>
             {#each lists as id (id)}
-              <option value={id}>{reportableList(id)?.name}{request.lists.includes(id) ? ` ${t('report_suggested')}` : ''}</option>
+              <option value={id}>{optionName(id)}{request.lists.includes(id) ? ` ${t('report_suggested')}` : ''}</option>
             {/each}
           </select>
-          {#if list}<span class="text-[12.5px] text-subtle">{list.description}</span>{/if}
+          {#if list}<span class="text-[12.5px] text-subtle">{listDescription(list)}</span>{/if}
           {#if request.kind === 'breakage' && request.part !== 'requests'}
             <span class="text-[12.5px] text-subtle">
               {t(request.part === 'scriptlets' ? 'report_unknown_scriptlets' : 'report_unknown_hiding')}
@@ -198,12 +204,12 @@
           <p class="mt-0.5 text-[13px] text-muted">{title}</p>
         </div>
         <pre class="max-h-80 overflow-auto px-6 py-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-muted">{body}</pre>
-        {#if list?.report.note || link?.pasteBody}
+        {#if trackerNote(list?.report) || link?.pasteBody}
           <div class="flex gap-2.5 border-t border-line px-6 py-3.5 text-[12.5px] text-muted">
             <Icon name="info" size={15} class="mt-px shrink-0 text-warn" />
             <p>
               {#if link?.pasteBody}{t('report_paste')}{/if}
-              {list?.report.note ?? ''}
+              {trackerNote(list?.report) ?? ''}
             </p>
           </div>
         {/if}

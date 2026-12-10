@@ -7,6 +7,7 @@
  */
 import { browser } from 'wxt/browser';
 import { compileFilters, compileSubscription } from '@/src/engine/user-filters-compile';
+import { textOf } from '@/src/i18n';
 import { isCompileMessage, type CompileResult } from '@/src/engine/user-filters-core';
 
 // The converter checks regular expressions with the DNR API, which this
@@ -30,7 +31,7 @@ browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {
             : await compileFilters(job.text ?? '', { trusted: job.trusted });
         results.push({ id: job.id, data });
       } catch (err) {
-        results.push({ id: job.id, error: (err as Error).message });
+        results.push({ id: job.id, error: (err as Error).message, errorText: textOf(err) });
       }
     }
     sendResponse({ results });

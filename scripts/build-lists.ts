@@ -31,6 +31,8 @@ import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from '../src/lis
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
 import { isSupportedProcedural, isValidSelector, splitList, toHidingCss, type SplitResult } from './lib/split';
 import { compileTweaks, TWEAKS_FILE } from '../src/engine/tweaks-core';
+import { setMessages } from '../src/i18n';
+import en from '../public/_locales/en/messages.json' with { type: 'json' };
 import { emitRunners, emitScriptletFiles, mergeExceptions } from './lib/scriptlets';
 import { REDIRECTS_PATH, redirectSourceDir, resolveRedirects } from './lib/redirects';
 
@@ -271,6 +273,8 @@ async function writeRunners(): Promise<Record<string, string>> {
  * filters. A tweak filter Velum cannot apply as written fails the build.
  */
 async function writeTweaks(runners: Record<string, string>): Promise<number> {
+  // Problems are written through the message files: read them in English.
+  setMessages('en', en);
   const { data, problems } = compileTweaks({
     checks: { isValidSelector, isSupportedProcedural },
     scriptletNames: new Set(Object.keys(runners)),

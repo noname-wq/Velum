@@ -11,6 +11,10 @@
   import { getSettings, KEYS } from '@/src/storage/settings';
   import { ago } from '@/src/ui/format';
   import { fmt, locale, t, tp } from '@/src/i18n';
+  import { listDescription, listName } from '@/src/lists/texts';
+
+  /** A catalogue list's name in the interface language, by list id. */
+  const nameOf = (id: string) => CATALOG.filter((l) => l.id === id).map(listName)[0] ?? id;
   import { checkUpdatesNow, readUpdateStatus, UPDATE_STATUS_KEY, type UpdateStatus } from '@/src/engine/updates-client';
 
   let overrides = $state<Record<string, boolean>>({});
@@ -57,14 +61,14 @@
   });
 
   const skippedNames = $derived(
-    (updates.skipped ?? []).map((id) => COMPILED.lists.find((l) => l.rulesetId === id)?.id).map((id) => CATALOG.find((l) => l.id === id)?.name ?? id),
+    (updates.skipped ?? []).map((id) => COMPILED.lists.find((l) => l.rulesetId === id)?.id).map((id) => nameOf(id ?? '')),
   );
 
   const groups = $derived.by(() => {
     const q = query.trim().toLowerCase();
     const map = new Map<FilterList['category'], FilterList[]>();
     for (const l of CATALOG) {
-      if (q && !`${l.name} ${l.description}`.toLowerCase().includes(q)) continue;
+      if (q && !`${l.name} ${listName(l)} ${listDescription(l)}`.toLowerCase().includes(q)) continue;
       map.set(l.category, [...(map.get(l.category) ?? []), l]);
     }
     return [...map.entries()];
@@ -77,7 +81,7 @@
   const activeRules = $derived(activeLists.reduce((n, l) => n + l.networkRules, 0));
   const activeScriptletSites = $derived(activeLists.reduce((n, l) => n + (l.scriptletHosts ?? 0), 0));
   const overBudgetNames = $derived(
-    (engine?.overBudget ?? []).map((id) => CATALOG.find((l) => l.id === id)?.name ?? id),
+    (engine?.overBudget ?? []).map((id) => nameOf(id ?? '')),
   );
 
   async function toggle(id: string, value: boolean) {
@@ -175,14 +179,14 @@
         <div class="flex items-center gap-4 px-5 py-4">
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-2">
-              <span class="text-[14px] font-medium">{l.name}</span>
+              <span class="text-[14px] font-medium">{listName(l)}</span>
               {#if live}
                 <span class="rounded-md bg-ok-soft px-1.5 py-px text-[10.5px] font-medium text-ok">{t('lists_active')}</span>
               {:else if !c}
                 <span class="rounded-md bg-surface-3 px-1.5 py-px text-[10.5px] font-medium text-muted">{t('lists_not_in_build')}</span>
               {/if}
             </div>
-            <p class="mt-0.5 text-[13px] text-muted">{l.description}</p>
+            <p class="mt-0.5 text-[13px] text-muted">{listDescription(l)}</p>
             {#if c}
               <p class="mt-1.5 flex flex-wrap gap-x-4 gap-y-0.5 text-[12px] text-subtle tabular-nums">
                 <span title={t('lists_filters_hint')}>{tp('n_filters', c.networkFilters)} → {tp('n_rules', c.networkRules)}</span>
@@ -203,7 +207,7 @@
               <Icon name="external" size={16} />
             </a>
           {/if}
-          <Toggle label={t('lists_enable', { name: l.name })} checked={on} disabled={!c} onchange={(v) => toggle(l.id, v)} />
+          <Toggle label={t('lists_enable', { name: listName(l) })} checked={on} disabled={!c} onchange={(v) => toggle(l.id, v)} />
         </div>
       {/each}
     </div>

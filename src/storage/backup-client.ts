@@ -4,6 +4,7 @@
  */
 import { browser } from 'wxt/browser';
 import { isExtension, kv, versionLabel } from '../platform/ext';
+import { isText, TextError } from '../i18n';
 import { applySnapshot, mineNeedsCompile, readSnapshot } from './backup';
 import {
   backupFileName,
@@ -88,8 +89,10 @@ async function send(msg: SyncMessage): Promise<void> {
     await kv.set(SYNC_STATE_KEY, enabled ? { enabled, syncedAt: Date.now() } : DEFAULT_SYNC_STATE);
     return;
   }
-  const res = (await browser.runtime.sendMessage(msg)) as { ok: boolean; error?: string } | undefined;
-  if (!res?.ok) throw new Error(res?.error ?? 'Sync did not answer');
+  const res = (await browser.runtime.sendMessage(msg)) as { ok: boolean; error?: string; errorText?: unknown } | undefined;
+  if (res?.ok) return;
+  if (isText(res?.errorText)) throw new TextError(res.errorText.key, res.errorText.vars);
+  throw res?.error ? new Error(res.error) : new TextError('sync_err_no_answer');
 }
 
 export const enableSync = (start: 'push' | 'pull') => send({ type: 'sync:enable', start });

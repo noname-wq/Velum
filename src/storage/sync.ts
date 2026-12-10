@@ -45,10 +45,15 @@ async function patchState(patch: Partial<SyncState>): Promise<SyncState> {
   return next;
 }
 
-const errorText = (err: unknown) =>
-  err instanceof SyncTooLargeError
-    ? err.message
-    : `Sync failed: ${(err as Error)?.message ?? 'unknown error'}`.slice(0, 300);
+/**
+ * What went wrong, for `SyncState`: `error` as written (the background loads no
+ * messages), `errorText` for the dashboard to show in the interface language.
+ */
+function failure(err: unknown): Pick<SyncState, 'error' | 'errorText'> {
+  if (err instanceof SyncTooLargeError) return { error: err.message, errorText: err.text };
+  const error = String((err as Error)?.message ?? 'unknown error').slice(0, 300);
+  return { error: `Sync failed: ${error}`, errorText: { key: 'sync_err_failed', vars: { error } } };
+}
 
 /** Writes this browser's snapshot to the account if it changed since the last sync. */
 async function push(force = false): Promise<void> {
@@ -59,7 +64,7 @@ async function push(force = false): Promise<void> {
   if (!force && hash === state.localHash && !state.error) return;
   const { meta, items } = await encodeForSync(snapshot);
   if (!force && meta.hash === state.remoteHash) {
-    await patchState({ localHash: hash, error: undefined });
+    await patchState({ localHash: hash, error: undefined, errorText: undefined });
     return;
   }
   // Record what is being written first, so its own change event is not pulled.
@@ -67,7 +72,7 @@ async function push(force = false): Promise<void> {
   await browser.storage.sync.set(items);
   const stale = staleChunkKeys(Object.keys(await browser.storage.sync.get(null)), meta.chunks);
   if (stale.length) await browser.storage.sync.remove(stale);
-  await patchState({ syncedAt: meta.updatedAt, error: undefined });
+  await patchState({ syncedAt: meta.updatedAt, error: undefined, errorText: undefined });
 }
 
 /** Applies the snapshot in the account if it is complete and differs from the last one seen. */
@@ -83,7 +88,7 @@ async function pull(force = false): Promise<'applied' | 'unchanged' | 'empty' | 
   // Recorded before the write, so the local change it causes is not pushed back.
   await patchState({ localHash: await snapshotHash(snapshot), remoteHash: meta.hash });
   await applySnapshot(snapshot);
-  await patchState({ syncedAt: meta.updatedAt, error: undefined });
+  await patchState({ syncedAt: meta.updatedAt, error: undefined, errorText: undefined });
   return 'applied';
 }
 
@@ -104,7 +109,7 @@ export function startSync(run: (label: string, job: () => Promise<void>) => void
         await job();
       } catch (err) {
         console.error('[velum] sync', err);
-        await patchState({ error: errorText(err) }).catch(() => {});
+        await patchState(failure(err)).catch(() => {});
       }
     });
 
@@ -133,9 +138,9 @@ export function startSync(run: (label: string, job: () => Promise<void>) => void
         } else if ((await pull()) !== 'applied') await push();
         sendResponse({ ok: true });
       } catch (err) {
-        const error = errorText(err);
-        await patchState({ error }).catch(() => {});
-        sendResponse({ ok: false, error });
+        const failed = failure(err);
+        await patchState(failed).catch(() => {});
+        sendResponse({ ok: false, ...failed });
       }
     });
     return true;

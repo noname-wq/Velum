@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from '@/src/ui/components/Icon.svelte';
   import { CATALOG, rulesetIdFor } from '@/src/lists/catalog';
+  import { listName as catalogName } from '@/src/lists/texts';
   import { isTesting, LEVEL_SOURCES, testsLeft, type FixState, type Suspect } from '@/src/engine/fix-core';
   import { sendFix } from '@/src/engine/fix-client';
   import type { FixMessage } from '@/src/engine/fix';
@@ -54,7 +55,7 @@
   // The user's own filters are `user-mine` (“My filters”) and `user-<id>` (subscriptions).
   const listName = (rulesetId: string) =>
     LEVEL_SOURCES[rulesetId] ??
-    CATALOG.find((l) => rulesetIdFor(l) === rulesetId)?.name ??
+    CATALOG.filter((l) => rulesetIdFor(l) === rulesetId).map(catalogName)[0] ??
     (rulesetId === 'user-mine' ? t('my_filters') : rulesetId.startsWith('user-') ? t('fix_subscribed_list') : rulesetId);
 
   function title(s: Suspect): string {

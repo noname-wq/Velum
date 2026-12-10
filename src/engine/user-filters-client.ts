@@ -7,6 +7,7 @@
  */
 import { browser } from 'wxt/browser';
 import { isExtension, kv } from '../platform/ext';
+import { textOf, TextError } from '../i18n';
 import { matchesCondition, type MatchRequest, type RuleCondition } from './dnr-match';
 import type { ActivityProbe } from './page-activity-core';
 import { readLog } from './request-log-client';
@@ -44,7 +45,7 @@ export async function lint(text: string): Promise<CompiledFilters> {
 
 /** Compiles and saves “My filters”. */
 export async function saveMine(text: string): Promise<CompiledFilters> {
-  if (new Blob([text]).size > MAX_MINE_BYTES) throw new Error('My filters can hold up to 1 MB of text');
+  if (new Blob([text]).size > MAX_MINE_BYTES) throw new TextError('filters_err_mine_too_large');
   const data = await lint(text);
   const settings = await getUserFilters();
   const stored: StoredSource = { data };
@@ -70,13 +71,13 @@ const newId = () => {
 /** Downloads, compiles and adds a subscription. Nothing is added if the list cannot be used. */
 export async function addSubscription(address: string): Promise<Subscription> {
   const url = subscriptionUrl(address);
-  if (!url) throw new Error('Enter the full address of a filter list (https://…)');
+  if (!url) throw new TextError('filters_err_address');
   const settings = await getUserFilters();
-  if (settings.subscriptions.length >= MAX_SUBSCRIPTIONS) throw new Error(`You can subscribe to up to ${MAX_SUBSCRIPTIONS} lists`);
-  if (settings.subscriptions.some((s) => s.url === url.href)) throw new Error('You already subscribe to this list');
-  if (!isExtension) throw new Error('Subscriptions are downloaded only inside the extension');
+  if (settings.subscriptions.length >= MAX_SUBSCRIPTIONS) throw new TextError('filters_err_too_many', { max: MAX_SUBSCRIPTIONS });
+  if (settings.subscriptions.some((s) => s.url === url.href)) throw new TextError('filters_err_duplicate');
+  if (!isExtension) throw new TextError('filters_err_preview');
   const data = await (await compiler()).compileSubscription(url.href);
-  if (!data.filters) throw new Error('No filters found at this address');
+  if (!data.filters) throw new TextError('filters_err_empty');
   const sub: Subscription = { id: newId(), url: url.href, title: data.title ?? url.hostname, enabled: true, addedAt: Date.now() };
   const now = Date.now();
   await setMany({
@@ -110,7 +111,7 @@ export async function updateSubscriptions(id?: string): Promise<void> {
       try {
         await storeResult({ id: s.id, data: await compileSubscription(s.url) });
       } catch (err) {
-        await storeResult({ id: s.id, error: (err as Error).message });
+        await storeResult({ id: s.id, error: (err as Error).message, errorText: textOf(err) });
       }
     }),
   );
@@ -130,7 +131,7 @@ export async function refreshIfStale(): Promise<boolean> {
       const data = job.url ? await compileSubscription(job.url) : await compileFilters(job.text ?? '', { trusted: job.trusted });
       await storeResult({ id: job.id, data });
     } catch (err) {
-      await storeResult({ id: job.id, error: (err as Error).message });
+      await storeResult({ id: job.id, error: (err as Error).message, errorText: textOf(err) });
     }
   }
   return true;

@@ -3,7 +3,35 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import en from '../public/_locales/en/messages.json';
 import uk from '../public/_locales/uk/messages.json';
-import { fmt, messagesWithPrefix, resolveLocale, setMessages, t, tp, tParts, type MessageFile } from '../src/i18n';
+import {
+  errorMessage,
+  fmt,
+  isText,
+  messagesWithPrefix,
+  resolveLocale,
+  setMessages,
+  showText,
+  t,
+  TextError,
+  tp,
+  tParts,
+  type MessageFile,
+} from '../src/i18n';
+import { CATALOG } from '../src/lists/catalog';
+import { TWEAK_GROUPS, TWEAKS } from '../src/lists/tweaks';
+import {
+  listDescription,
+  listDescriptionKey,
+  listName,
+  listNameKey,
+  trackerNote,
+  trackerNoteKey,
+  tweakDescriptionKey,
+  tweakGroupKey,
+  tweakTitle,
+  tweakTitleKey,
+} from '../src/lists/texts';
+import { SnapshotError, validateSnapshot } from '../src/storage/backup-core';
 
 const FILES: Record<string, MessageFile> = { en, uk };
 const PLURAL = /_(zero|one|two|few|many|other)$/;
@@ -111,5 +139,64 @@ describe('t and tp', () => {
     const zapper = messagesWithPrefix('zapper_');
     expect(Object.keys(zapper).length).toBeGreaterThan(10);
     expect(Object.keys(zapper).every((k) => k.startsWith('zapper_'))).toBe(true);
+  });
+});
+
+describe('engine texts', () => {
+  const messages = en as MessageFile;
+
+  it('match the English catalogue, which every description and tweak has', () => {
+    for (const l of CATALOG) {
+      expect(messages[listDescriptionKey(l.id)]?.message, l.id).toBe(l.description);
+      const name = messages[listNameKey(l.id)];
+      if (name) expect(name.message, l.id).toBe(l.name);
+      if (l.report?.note) expect(messages[trackerNoteKey(l.report)]?.message, l.id).toBe(l.report.note);
+    }
+    for (const tw of TWEAKS) {
+      expect(messages[tweakTitleKey(tw.id)]?.message, tw.id).toBe(tw.title);
+      expect(messages[tweakDescriptionKey(tw.id)]?.message, tw.id).toBe(tw.description);
+    }
+    for (const g of TWEAK_GROUPS) {
+      const name = messages[tweakGroupKey(g.id)];
+      if (name) expect(name.message, g.id).toBe(g.name);
+    }
+  });
+
+  it('show the catalogue in the interface language, proper names as written', () => {
+    setMessages('uk', uk, en);
+    const ukrainian = CATALOG.find((l) => l.id === 'adguard-ukrainian')!;
+    expect(listName(ukrainian)).toBe('Українська');
+    expect(listDescription(ukrainian)).toBe('Реклама на україномовних сайтах.');
+    expect(listName(CATALOG.find((l) => l.id === 'easylist')!)).toBe('EasyList');
+    expect(trackerNote(ukrainian.report)).toMatch(/^У формі AdGuard/);
+    expect(tweakTitle(TWEAKS.find((tw) => tw.id === 'youtube-comments')!)).toBe('Приховувати коментарі');
+  });
+
+  it('keep errors by key and show them in the language of the moment', () => {
+    const err = new TextError('filters_err_status', { status: '404' });
+    expect(err.message).toBe('The server answered 404');
+    expect(err.text).toEqual({ key: 'filters_err_status', vars: { status: '404' } });
+    setMessages('uk', uk, en);
+    expect(errorMessage(err)).toBe('Сервер відповів 404');
+    expect(errorMessage(new Error('plain'))).toBe('plain');
+    expect(showText({ key: 'backup_err_not_backup' })).toBe('Це не резервна копія Velum');
+  });
+
+  it('throws validation errors with their key', () => {
+    let caught: unknown;
+    try {
+      validateSnapshot({ format: 'nope' });
+    } catch (err) {
+      caught = err;
+    }
+    expect(caught).toBeInstanceOf(SnapshotError);
+    expect(isText((caught as SnapshotError).text)).toBe(true);
+  });
+
+  it('accepts only well-formed kept texts', () => {
+    expect(isText({ key: 'sync_err_failed', vars: { error: 'x', n: 1 } })).toBe(true);
+    expect(isText({ key: 'a b' })).toBe(false);
+    expect(isText({ key: 'x', vars: { a: {} } })).toBe(false);
+    expect(isText('sync_err_failed')).toBe(false);
   });
 });

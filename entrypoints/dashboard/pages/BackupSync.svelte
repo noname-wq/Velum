@@ -3,7 +3,7 @@
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import { ago } from '@/src/ui/format';
-  import { t, tp } from '@/src/i18n';
+  import { errorMessage, showText, t, tp } from '@/src/i18n';
   import { PROFILES } from '@/src/storage/settings';
   import { isExtension, kv } from '@/src/platform/ext';
   import {
@@ -20,7 +20,6 @@
     syncNow,
   } from '@/src/storage/backup-client';
   import {
-    BackupPasswordError,
     DEFAULT_SYNC_STATE,
     summarize,
     type BackupFile,
@@ -57,7 +56,7 @@
       exported = await exportBackup(encrypt ? password : undefined);
       password = confirm = '';
     } catch (err) {
-      exportError = (err as Error).message;
+      exportError = errorMessage(err);
     } finally {
       exporting = false;
     }
@@ -91,7 +90,7 @@
       picked = { name: f.name, file };
       if (!file.encrypted) pending = await openBackup(file);
     } catch (err) {
-      importError = (err as Error).message;
+      importError = errorMessage(err);
     }
   }
 
@@ -103,7 +102,7 @@
     try {
       pending = await openBackup(picked.file, importPassword);
     } catch (err) {
-      importError = err instanceof BackupPasswordError ? err.message : (err as Error).message;
+      importError = errorMessage(err);
     } finally {
       importing = false;
     }
@@ -118,7 +117,7 @@
       resetImport();
       imported = true;
     } catch (err) {
-      importError = (err as Error).message;
+      importError = errorMessage(err);
     } finally {
       importing = false;
     }
@@ -147,7 +146,7 @@
     try {
       await job();
     } catch (err) {
-      syncError = (err as Error).message;
+      syncError = errorMessage(err);
     } finally {
       syncBusy = false;
       sync = await readSyncState();
@@ -255,7 +254,7 @@
       {:else if sync.enabled}
         <div class="mt-1 flex items-center gap-3 text-[12.5px]">
           {#if sync.error}
-            <span class="text-off">{sync.error}</span>
+            <span class="text-off">{sync.errorText ? showText(sync.errorText) : sync.error}</span>
           {:else if sync.syncedAt}
             <span class="text-subtle">{t('sync_last', { when: ago(sync.syncedAt) })}</span>
           {:else}

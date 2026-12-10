@@ -7,6 +7,7 @@
   import { TWEAK_GROUPS, TWEAKS, tweakOn, type Tweak } from '@/src/lists/tweaks';
   import { kv } from '@/src/platform/ext';
   import { locale, t } from '@/src/i18n';
+  import { tweakDescription, tweakGroupName, tweakTitle } from '@/src/lists/texts';
 
   /** Group to scroll to, from `#/tweaks?section=<groupId>` (the command palette links here). */
   let { section = null }: { section?: string | null } = $props();
@@ -39,7 +40,7 @@
   {#each groups as group (group.id)}
     <section id={`tweaks-${group.id}`} class="scroll-mt-6 divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
       <div class="px-6 pt-5 pb-3">
-        <h2 class="text-[15px] font-semibold">{group.name}</h2>
+        <h2 class="text-[15px] font-semibold">{tweakGroupName(group)}</h2>
         {#if group.hosts.length}
           <p class="mt-0.5 text-[13px] text-muted">{t('tweaks_on_hosts', { hosts: new Intl.ListFormat(locale(), { type: 'conjunction' }).format(group.hosts) })}</p>
         {/if}
@@ -47,10 +48,10 @@
       {#each group.tweaks as tw (tw.id)}
         <div class="flex items-center gap-4 px-6 py-4">
           <div class="flex-1">
-            <div class="text-[14px] font-medium">{tw.title}</div>
-            <div class="text-[13px] text-muted">{tw.description}</div>
+            <div class="text-[14px] font-medium">{tweakTitle(tw)}</div>
+            <div class="text-[13px] text-muted">{tweakDescription(tw)}</div>
           </div>
-          <Toggle label={tw.title} checked={on(tw)} onchange={(v) => setTweak(tw, v)} />
+          <Toggle label={tweakTitle(tw)} checked={on(tw)} onchange={(v) => setTweak(tw, v)} />
         </div>
       {/each}
     </section>
