@@ -66,15 +66,19 @@ through the [publishing workflow](#later-versions).
 
 ### Firefox Add-ons
 
-1. Sign in at the [Add-on Developer Hub](https://addons.mozilla.org/developers/) (no fee).
+1. Sign in at the [Add-on Developer Hub](https://addons.mozilla.org/developers/) (no fee). Submitting
+   asks for two-step authentication on the Mozilla account and, the first time, the distribution agreement.
 2. “Submit a New Add-on”, on this site (listed), for Firefox and Firefox for Android: upload
    `velum-<version>-firefox.zip`. The add-on id is `velum@velum.dev` (from the manifest).
-3. **Source code:** yes, upload `velum-<version>-sources.zip`; paste `firefox-review-notes.md`
-   into “Notes to reviewer”.
-4. **Describe add-on:** summary and description from `listing.en.md`, categories Privacy &
-   Security, licence GPL-3.0-or-later, privacy policy: paste the text of `PRIVACY.md` (Firefox Add-ons
-   stores the policy itself rather than a link).
-5. **Images:** screenshots from `images/` with the captions from `listing.en.md`.
+3. **Describe add-on:** the summary comes from the manifest; description from `listing.en.md`,
+   category Privacy & Security, support website the issues page. Licence: “Other”, named
+   “GNU General Public License v3.0 or later”, with the text of `LICENSE` (the built-in choices are
+   “only” licences). Privacy policy: paste the text of `PRIVACY.md` (Firefox Add-ons stores the
+   policy itself rather than a link). Paste `firefox-review-notes.md` into “Notes to Reviewer”: the
+   field takes at most 3000 characters, which `tests/store.test.ts` checks.
+4. **Source code** (asked after “Submit Version”): yes, upload `velum-<version>-sources.zip`.
+5. **Images** (“Manage Listing” once the version is submitted): screenshots from `images/` with the
+   captions from `listing.en.md`.
 
 ## Later versions
 
