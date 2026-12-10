@@ -26,6 +26,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run check` — svelte-check + TypeScript
 - `npm test` — vitest unit tests (`tests/*.test.ts`)
 - `npm run test:e2e` — Playwright, real Chromium with `.output/chrome-mv3` loaded (build first)
+- `npm run test:e2e:firefox` — real Firefox with `.output/firefox-mv2` through WebDriver BiDi (`npm run build:firefox` first)
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 
 ## Layout
@@ -48,7 +49,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components), the request log view
   shared by the dashboard and the DevTools panel (`request-log/RequestLogView.svelte`), command palette search
   (`palette.ts`; the dashboard's commands are in `entrypoints/dashboard/commands.ts`)
-- `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
+- `src/engine/` — network rules API `net.ts` (the browser's DNR on Chromium; on Firefox Velum's blocking
+  `webRequest` engine: `webrequest-core.ts` matcher and DNR semantics, `webrequest.ts` listeners and state), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
@@ -126,8 +128,18 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   address can always be unwrapped (the unwrap page cannot fall through to the redirector: the rule
   would fire again). `unwrap.html` is web-accessible with `use_dynamic_url`; Chrome resolves
   `runtime.getURL` in `regexSubstitution` to the per-session address. Redirector filters match the whole address
-  (`pattern.*`): Firefox replaces the URL with the substitution, Chrome only the matched part. “Continue anyway”
+  (`pattern.*`): Chrome (and Velum's Firefox engine) replaces only the matched part, Firefox's own DNR the whole URL. “Continue anyway”
   is a session `allow` rule for that exact address in that tab (main frame only), removed when the tab closes.
+- Network rules go through `net()` (`src/engine/net.ts`), never `browser.declarativeNetRequest`: on Firefox
+  they are applied by Velum's blocking `webRequest` engine with Chromium's DNR semantics (same ids and
+  priorities; ties allow > allowAllRequests > block > upgradeScheme > redirect; `allowAllRequests` carried
+  through the frame tree; `modifyHeaders` above the highest allow; response-header conditions at
+  `onHeadersReceived`). It keeps dynamic rules in `webRequestRules` and enabled rulesets / switched-off rules
+  in `webRequestState` (`storage.local`), session rules in `webRequestSession` (`storage.session`), matched
+  rules in memory. Firefox has no static-rule budget (`EngineStatus.unlimited`). The engine registers
+  itself from the background (`useWebRequestEngine`), so pages never bundle it; pages ask the background
+  (`page:counts` for the popup counters). Its listeners are added first in the background, so Firefox holds
+  requests at start-up until they are in place. The Firefox build has `webRequestBlocking` and no DNR.
 - Malicious-site warning: security lists stay static rulesets for subresources; the compiler also
   writes the hosts they block outright to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
   background builds `main_frame` redirect rules from the enabled ones. “Continue anyway” is a session

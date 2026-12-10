@@ -188,7 +188,7 @@ no explanation of *why* something was blocked, and dated UX.
   inspected tab: the same timeline, filters and “On this page” view as the dashboard, updating as
   the page loads, with “Reload page” while the tab has nothing logged yet and a link to the
   dashboard. It follows the DevTools theme and keeps nothing of its own. Firefox gives DevTools
-  panels only content-script APIs, so its panel comes with the Firefox backend
+  panels only content-script APIs, so its panel needs the log over a background message (still to do)
 
 ## v0.9: Reach
 - **Localisation:** English and Ukrainian, following the browser's language or chosen in Settings,
@@ -196,7 +196,16 @@ no explanation of *why* something was blocked, and dated UX.
   and link-unwrapping pages, store texts, the language switch, the dashboard (with the command
   palette), the DevTools panel and engine texts (list catalogue, site tweaks, filter lint,
   subscription, backup, sync and validation messages, request log rule labels)
-- Firefox backend using blocking `webRequest`, then Firefox for Android
+- ✅ **Firefox backend using blocking `webRequest`:** Velum applies its own rules in Firefox
+  instead of the browser's `declarativeNetRequest`. The same compiled rulesets, filter updates, your
+  filters, pauses, exceptions, levels, clean links, link unwrapping, the malicious-site warning,
+  Global Privacy Control and “Fix this site” run through one engine with Chromium's semantics, so
+  ids and priorities mean the same on both browsers. No rule budget (every list you pick is on),
+  response-header rules apply, and the request log and counters see exactly which rule matched.
+  Checked in a real Firefox by `npm run test:e2e:firefox`
+- Firefox: the DevTools panel (the log over a background message) and uncloaking of trackers hidden
+  behind CNAME records (`dns` API, a new permission)
+- Firefox for Android
 - Managed configuration for organisations (`storage.managed` policies)
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline
 - Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons

@@ -175,11 +175,12 @@ you open. The issue is published only if you submit it there, under your own acc
 
 | Permission | Why |
 | --- | --- |
-| `declarativeNetRequest`, `declarativeNetRequestFeedback` | Block requests natively, remove tracking parameters from addresses, skip tracking redirects, send the Global Privacy Control header, and count what was blocked on the current page |
+| `declarativeNetRequest`, `declarativeNetRequestFeedback` (Chromium) | Block requests natively, remove tracking parameters from addresses, skip tracking redirects, send the Global Privacy Control header, and count what was blocked on the current page |
+| `webRequestBlocking` (Firefox) | The same in Firefox, where Velum applies its rules itself: block or replace requests, remove tracking parameters, skip tracking redirects, send the Global Privacy Control header and count what was blocked. Requests are checked in memory and never recorded beyond the session-only request log |
 | `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) and reject cookie banners on the pages you visit |
 | `privacy` | Turn off hyperlink auditing (link-click pings) and, if you choose, keep WebRTC behind your proxy |
 | `webNavigation` | Apply site-specific rules as soon as a page starts loading |
-| `webRequest` | Observe (never modify or block) requests to build the request log described above |
+| `webRequest` | Observe requests to build the request log described above (in Firefox, also to apply the rules, see `webRequestBlocking`) |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
 | `storage` | Save the settings listed above, and keep them in your browser account's sync storage if you turn sync on |
 | `alarms` | Check for filter updates once a day (only while filter updates are on) and refresh subscribed lists |

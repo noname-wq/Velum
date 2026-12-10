@@ -11,6 +11,10 @@ Loaded when working in this folder. Flows and extension points: `docs/ARCHITECTU
 - Anything injected into pages: follow `pageScopes` (`scopes.ts`) and keep `page-activity.ts` in step.
 - Anything that adds DNR rules: reserve an id range in `dnr.ts` (header comment) and in the root
   `CLAUDE.md`, name the rules in `describeRule`, and decide whether `countMatched` counts them.
+  Apply them through `net()` (`net.ts`), never `browser.declarativeNetRequest`, so Firefox's
+  `webRequest` engine (`webrequest.ts`) gets them too; only the background may call `net()`.
+- A new rule shape (action, condition key) must also work in `webrequest-core.ts`; add a case to
+  `tests/webrequest.test.ts`.
 - Generated files are fetched and cached per module (`Map<string, Promise<…>>`); caches built on the
   filter update must be cleared through `onUpdateChange`.
 - `user-filters-compile.ts` pulls in `@adguard/dnr-converter`: import it only from extension pages
@@ -19,4 +23,5 @@ Loaded when working in this folder. Flows and extension points: `docs/ARCHITECTU
   them concurrently from new code.
 
 ## Checks
-- `npm test` for `*-core.ts` changes; `npm run build && npm run test:e2e -- <spec>` for browser behaviour.
+- `npm test` for `*-core.ts` changes; `npm run build && npm run test:e2e -- <spec>` for browser behaviour;
+  `npm run build:firefox && npm run test:e2e:firefox` for the Firefox engine.

@@ -28,7 +28,8 @@ site in one click and choose how strict each site should be, without learning fi
 
 - **Native-speed blocking.** Filter lists are compiled at build time into Chromium's
   `declarativeNetRequest` rules, so the browser does the matching itself, with no extension
-  code on the request path.
+  code on the request path. In Firefox, Velum's own indexed engine applies the same rules through
+  blocking `webRequest`, with no rule budget.
 - **Lean rulesets.** A rule optimiser folds host-only filters into shared `requestDomains`
   rules. The nineteen bundled lists compile to ≈44,000 rules; the lists enabled by default use
   ≈24,500, under Chromium's guaranteed per-extension quota.
@@ -164,6 +165,11 @@ Velum is in **alpha** and not yet published to extension stores.
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select
    `.output/chrome-mv3`.
 
+**Firefox 128+:** build with `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`,
+click **Load Temporary Add-on…** and select `.output/firefox-mv2/manifest.json`. In Firefox, Velum
+filters requests itself with blocking `webRequest` instead of the browser's `declarativeNetRequest`:
+the same rules and features, with no limit on how many lists are on.
+
 ## Development
 
 **Requirements:** Node.js 20+ and npm. Chromium for end-to-end tests is installed by Playwright.
@@ -175,6 +181,7 @@ npm run build          # production build → .output/chrome-mv3
 npm run check          # svelte-check + TypeScript
 npm test               # unit tests (Vitest)
 npm run test:e2e       # end-to-end tests in real Chromium (Playwright; run `npm run build` first)
+npm run test:e2e:firefox  # end-to-end check in real Firefox (WebDriver BiDi; run `npm run build:firefox` first)
 ```
 
 | Script | Purpose |
@@ -212,8 +219,8 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                              public/scriptlets/lib/<scriptlet>.js (code-only runners for updates)
                            → build id (a hash of every generated file)
 scripts/updates.ts         release snapshot + today's lists → diff → signed <buildId>.json
-entrypoints/background.ts  enables rulesets within budget, registers generic CSS and main-world
-                           scriptlets, injects lazy generic CSS for the classes and ids pages
+entrypoints/background.ts  starts the webRequest engine first (Firefox), enables rulesets within
+                           budget, registers generic CSS and main-world scriptlets, injects lazy generic CSS for the classes and ids pages
                            report, per-site CSS and procedural filters on navigation,
                            injects cookie auto-reject, records the per-tab request log,
                            runs “Fix this site” tests, keeps statistics and the privacy report
@@ -234,7 +241,8 @@ entrypoints/offscreen      compiles subscribed lists for the background (Chromiu
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, privacy report, filter lists, site tweaks, sites, my filters,
                            request log, settings, command palette
-src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
+src/engine                 network rules (DNR on Chromium, Velum's blocking webRequest engine on
+                           Firefox, one API: net.ts), ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
@@ -262,7 +270,8 @@ non-blocking `webRequest` events, then checks the reported rules against each bl
 excepted request with a local DNR condition matcher and pairs them. The compiler keeps the source
 filter of every rule (`public/sources/`), so the log shows the filter as written in the list, even
 for rules merged from thousands of `||host^` filters. When a match cannot be confirmed against the
-URL, the log pairs it by time and marks it as a best match.
+URL, the log pairs it by time and marks it as a best match. In Firefox, Velum's own engine reports
+the matches the same way, so the log works identically.
 
 **How the request log shows page activity.** “On this page” is computed when you open it (or
 scan again), never in the background. For each frame of the tab, Velum works out the hiding rules
@@ -378,6 +387,11 @@ level, but not while Velum is paused on the site.
   calls; turn every scriptlet off on a site with `site#@#+js()`.
 - Subscribed lists refresh in the background on Chromium. In Firefox they refresh when you open the
   dashboard.
+- In Firefox, Velum matches requests itself (blocking `webRequest`) with Chromium's rule semantics.
+  Third-party checks in rules (`$third-party`) use the same approximation of registrable domains as
+  the request log, so subdomains of shared hosting such as `github.io` count as one site. The
+  DevTools panel is not available in Firefox yet, and trackers hidden behind CNAME records are not
+  uncloaked.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural

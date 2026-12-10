@@ -28,7 +28,7 @@ src/lists/tweaks.ts ──┘
 
 | Context | Entry | Role |
 | --- | --- | --- |
-| Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
+| Background (service worker; Firefox: persistent background page) | `entrypoints/background.ts` | Owns every network rule (through `net()`: the browser's DNR on Chromium, Velum's `webRequest` engine on Firefox, section 5a), content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
 | Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Report, Overview, Privacy report (`Insights.svelte`), Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. `#/report?…` is the report to list maintainers (section 7b); neither is in the sidebar. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
 | DevTools | `entrypoints/devtools/`, `entrypoints/devtools-panel/` | Chromium only (Firefox gives DevTools pages only content-script APIs). The DevTools page adds the “Velum” panel; the panel shows the request log of `devtools.inspectedWindow.tabId` with the dashboard's view (`src/ui/request-log/RequestLogView.svelte`, `inspected` mode: no tab picker, “Reload page” while the tab has no log) and follows the DevTools theme. Reads the same `storage.session` keys as the dashboard; stores nothing. |
@@ -80,6 +80,8 @@ outside the extension, so `npm run screenshots` and the design preview work with
 | `userFilterData:<sourceId>` | one compiled source (`user-mine`, subscriptions) | dashboard, background (offscreen results) | engine modules via `user-filters-data.ts` |
 | `userFilterRules`, `userFilterStatus` | dynamic rule origins, budget status | `user-filters.ts` | request log, dashboard |
 | `syncState` | `SyncState` (on/off, hashes last synced, time, error) | `sync.ts` (background) | Settings |
+| `webRequestRules` | Firefox only: the dynamic rules (`updateDynamicRules`) | `webrequest.ts` | `webrequest.ts` |
+| `webRequestState` | Firefox only: enabled static rulesets and their switched-off rule ids (`updateStaticRules`) | `webrequest.ts` | `webrequest.ts` |
 
 A change to `settings`, `sites`, `lists`, `filterUpdate`, `userFilters` or any `userFilterData:*` triggers
 `syncEngine` in the background. Write a source's data and the settings in one `storage.local.set`.
@@ -89,7 +91,7 @@ A change to `settings`, `sites`, `lists`, `filterUpdate`, `userFilters` or any `
 
 **`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state),
 `nav:<tabId>` (per-page counter window), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
-error counts, dismissal).
+error counts, dismissal), `webRequestSession` (Firefox only: the session rules).
 
 ## 4. Background flows
 
@@ -141,6 +143,54 @@ subscriptions follow the usual stale-jobs path).
   `describeRule` (`request-log-client.ts`).
 - Priorities: `USER_PRIORITY` (pause, exceptions, tests) > `USER_PRIORITY - 1` (levels, privacy, warnings)
   > list rules (including `$important`).
+
+## 5a. Firefox: the blocking `webRequest` engine
+
+Firefox builds have no `declarativeNetRequest`; `net()` (`src/engine/net.ts`) hands every background
+module Velum's own implementation of the DNR calls it uses instead (`webRequestNet` in `webrequest.ts`).
+Rule builders, id ranges and priorities are shared, so a feature written for Chromium works on Firefox
+as long as `webrequest-core.ts` knows its rule shape.
+
+```
+rulesets/<id>.json ─┐                       ┌─ onBeforeRequest   → cancel / redirectUrl (block, redirect,
+dynamic rules ──────┼─► RuleIndex (core) ───┤                       upgradeScheme), frame allowAllRequests
+session rules ──────┘   decide()            ├─ onBeforeSendHeaders → modifyHeaders (request)
+                                            └─ onHeadersReceived  → response-header rules, modifyHeaders (response)
+```
+
+- **Index.** Each rule is filed once: under its `requestDomains`, the host of a `||host^` filter, the
+  rarest bounded token of its URL filter, its `initiatorDomains`, or per resource type. A request looks up
+  its host suffixes, URL tokens and initiator suffixes, then checks the full condition. Static rulesets
+  form one index, rebuilt when lists or switched-off rules change; dynamic and session rules have their own.
+- **Semantics** follow Chromium: the highest priority wins; ties allow > allowAllRequests > block >
+  upgradeScheme > redirect; a rule without resource types skips pages; `allowAllRequests` matched by a page
+  or frame request counts, at its priority, for that document and its child frames (`FrameAllowances`,
+  keyed by tab and frame, reset by a new top-level page); `modifyHeaders` rules above the highest matching
+  allow apply when the request goes ahead; a redirect to the same address is ignored; requests from
+  extension pages and the background are left alone.
+- **State.** Enabled rulesets and switched-off rule ids persist in `webRequestState`, dynamic rules in
+  `webRequestRules`, session rules in `webRequestSession`. Matched rules stay in memory per tab
+  (`getMatchedRules`, capped at `MATCHES_PER_TAB`), which feeds the request log, the counters, the
+  badge (`setExtensionActionOptions` is emulated per tab) and Fix this site.
+- **Start-up.** The background adds the listeners before anything else; requests that arrive before the
+  rules are loaded wait for them (blocking listeners may answer with a promise), and Firefox holds back
+  requests at browser start until the listeners are in place.
+- **Pages** never call `net()`: the engine registers itself in the background (`useWebRequestEngine`), so
+  the popup does not bundle it, and the popup's counters come from the background (`page:counts`).
+
+| Feature | Chromium (DNR) | Firefox (webRequest engine) |
+| --- | --- | --- |
+| Static lists | Within the static-rule budget (`planRulesets`) | Every list the user picks (`EngineStatus.unlimited`) |
+| Response-header rules (`$header=`) | Applied by the browser | Applied at `onHeadersReceived` |
+| Filter updates (`updateStaticRules`), the user's filters, pauses, exceptions, levels, privacy and warning rules, session rules | Browser | Engine, same ids and priorities |
+| `$third-party` (`domainType`) | Public Suffix List | `siteOf` approximation (as the request log) |
+| Request log attribution | `getMatchedRules` paired by time and condition | The same pairing over the engine's own matches |
+| DevTools panel | Yes | Not yet (Firefox DevTools pages lack the storage API) |
+
+`tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
+through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
+every host, and checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
+warning page, counters and the request log.
 
 ## 6. Request log and attribution
 
@@ -266,6 +316,7 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | `breakage:clear` | popup → background | `breakage.ts` (extension pages only) |
 | `report:open` | zapper (top frame only) → background | `report.ts` |
 | `insights:clear` | dashboard → background | `insights.ts` (extension pages only) |
+| `page:counts` | popup → background (Firefox only) | `background.ts` with `countPage` (`page-stats.ts`; extension pages only) |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 
@@ -278,7 +329,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | Add a global setting | `GlobalSettings` and `DEFAULT_SETTINGS` (`settings.ts`), `Settings.svelte`, the palette's `SWITCHES` (`commands.ts`), `syncEngine` if it changes rules. Backups and sync carry it automatically (`validateSnapshot` checks every key of `DEFAULT_SETTINGS`; non-boolean settings need their own check there). |
 | Add a per-site field or other stored choice | `validateSite` / `validateSnapshot` in `backup-core.ts`, or it is dropped from backups and sync. |
 | Add a per-site switch or Fix this site suspect | `SiteSettings`, `updateSite` cleanup, `hasExceptions`, `pageScopes`, `fix-core.ts` suspect kinds, Sites page. |
-| Add a dynamic rule family | id range in `dnr.ts` and `CLAUDE.md`, a `sync…` function called from `syncEngine`, `describeRule`, `countMatched` if it blocks. |
+| Add a dynamic rule family | id range in `dnr.ts` and `CLAUDE.md`, a `sync…` function called from `syncEngine` that applies the rules through `net()`, `describeRule`, `countMatched` if it blocks; a new action or condition key also needs `webrequest-core.ts` (Firefox). |
 | Inject something new into pages | background injection path, the scope it follows, and `page-activity.ts` so “On this page” reports it. |
 | Add a site tweak | `TWEAKS` (and `TWEAK_GROUPS` for a new site) in `src/lists/tweaks.ts`, then `npm run lists`; `tests/tweaks.test.ts` checks it compiles cleanly. A new script tweak also needs `TweakScript`, `SCRIPTS` in `tweaks.ts` and its entrypoint. |
 | Name the owner of a tracking domain | `ENTITIES` in `src/lists/entities.ts` (registrable domains, one company each, sorted; `tests/insights.test.ts` checks it). Never copy from CC BY-NC-SA entity lists. |
@@ -293,3 +344,4 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 - End-to-end tests (`tests/e2e/*.spec.ts`, Playwright) load `.output/chrome-mv3` into real Chromium; build
   first. `tests/e2e/fixtures.ts` launches Chromium with the build and exposes the service worker (`sw`);
   `helpers.ts` picks real filters from the compiled assets, so tests survive upstream list changes.
+- Firefox end-to-end check (`tests/e2e-firefox/run.mjs`, `npm run test:e2e:firefox`): see section 5a.
