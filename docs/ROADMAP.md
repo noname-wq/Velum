@@ -132,7 +132,11 @@ no explanation of *why* something was blocked, and dated UX.
   list's rule count and a warning when they would not fit the rule budget), and cookie-banner
   rejection and hiding. Choices apply together on “Finish”; it starts from the current settings
   when run again from Settings
-- Command palette (Ctrl+K)
+- ✅ **Command palette:** Ctrl+K (⌘K on macOS) or “Search” in the dashboard sidebar finds sections,
+  settings, protection levels, themes, filter lists, sites with their own settings and tabs with a
+  request log. Switches flip in place and show their new state; sites and tabs open at their entry.
+  Typing matches word starts and initials (`dpl` → “Default protection level”), ignoring case and
+  accents, and the whole palette works from the keyboard
 - `storage.sync` and encrypted backup export/import
 
 ## v0.7: Smarter, calmer pages

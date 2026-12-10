@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import Logo from '@/src/ui/components/Logo.svelte';
-  import Icon, { type IconName } from '@/src/ui/components/Icon.svelte';
+  import Icon from '@/src/ui/components/Icon.svelte';
   import Overview from './pages/Overview.svelte';
   import Lists from './pages/Lists.svelte';
   import Sites from './pages/Sites.svelte';
@@ -9,19 +9,10 @@
   import RequestLog from './pages/RequestLog.svelte';
   import MyFilters from './pages/MyFilters.svelte';
   import Welcome from './pages/Welcome.svelte';
+  import CommandPalette from './CommandPalette.svelte';
+  import { NAV, type Route } from './routes';
   import { applyTheme, getSettings } from '@/src/storage/settings';
   import { kv, versionLabel } from '@/src/platform/ext';
-
-  type Route = 'overview' | 'welcome' | 'lists' | 'sites' | 'rules' | 'logger' | 'settings';
-
-  const NAV: { id: Route; label: string; icon: IconName; soon?: boolean }[] = [
-    { id: 'overview', label: 'Overview', icon: 'layout' },
-    { id: 'lists', label: 'Filter lists', icon: 'list' },
-    { id: 'sites', label: 'Sites', icon: 'globe' },
-    { id: 'rules', label: 'My filters', icon: 'code' },
-    { id: 'logger', label: 'Request log', icon: 'activity' },
-    { id: 'settings', label: 'Settings', icon: 'sliders' },
-  ];
 
   // `#/<route>?<params>`, e.g. `#/logger?tab=12`.
   const readHash = () => {
@@ -37,13 +28,19 @@
     return Number.isInteger(tab) && tab > 0 ? tab : null;
   };
 
+  const readHost = (): string | null => readHash().params.get('host');
+
   let route = $state<Route>(readRoute());
   let logTab = $state<number | null>(readTab());
+  let siteHost = $state<string | null>(readHost());
+  let paletteOpen = $state(false);
+  const isMac = /mac/i.test(navigator.platform);
 
   onMount(() => {
     const onHash = () => {
       route = readRoute();
       logTab = readTab();
+      siteHost = readHost();
     };
     window.addEventListener('hashchange', onHash);
     void getSettings().then((s) => applyTheme(s.theme));
@@ -67,7 +64,18 @@
       </div>
     </div>
 
-    <nav class="mt-7 flex flex-col gap-0.5" aria-label="Sections">
+    <button
+      type="button"
+      onclick={() => (paletteOpen = true)}
+      aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
+      class="mt-6 flex items-center gap-2 rounded-lg bg-surface-2 px-2.5 py-2 text-left text-[13px] text-subtle ring-1 ring-line transition-colors ring-inset hover:text-muted"
+    >
+      <Icon name="search" size={15} />
+      <span class="flex-1">Search</span>
+      <kbd class="rounded bg-surface px-1.5 py-px font-sans text-[11px] ring-1 ring-line ring-inset">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+    </button>
+
+    <nav class="mt-4 flex flex-col gap-0.5" aria-label="Sections">
       {#each NAV as item (item.id)}
         <a
           href="#/{item.id}"
@@ -79,9 +87,6 @@
         >
           <Icon name={item.icon} size={17} />
           <span class="flex-1">{item.label}</span>
-          {#if item.soon}
-            <span class="rounded bg-surface-3 px-1.5 py-px text-[10px] font-medium text-subtle">Soon</span>
-          {/if}
         </a>
       {/each}
     </nav>
@@ -103,7 +108,7 @@
       {:else if route === 'lists'}
         <Lists />
       {:else if route === 'sites'}
-        <Sites />
+        {#key siteHost}<Sites focusHost={siteHost} />{/key}
       {:else if route === 'settings'}
         <Settings />
       {:else if route === 'rules'}
@@ -114,3 +119,5 @@
     </div>
   </main>
 </div>
+
+<CommandPalette bind:open={paletteOpen} />

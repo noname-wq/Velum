@@ -1,9 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import { getSites, hasExceptions, hasUserHiding, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
   import { kv } from '@/src/platform/ext';
+
+  /** A site to bring into view, from the command palette (`#/sites?host=…`). */
+  let { focusHost = null }: { focusHost?: string | null } = $props();
 
   let sites = $state<[string, SiteSettings][]>([]);
 
@@ -11,8 +14,14 @@
     sites = Object.entries(await getSites()).sort(([a], [b]) => a.localeCompare(b));
   }
 
+  const rowId = (host: string) => `site-${host}`;
+
   onMount(() => {
-    void load();
+    void load().then(async () => {
+      if (!focusHost) return;
+      await tick();
+      document.getElementById(rowId(focusHost))?.scrollIntoView({ block: 'center' });
+    });
     return kv.watch(() => void load());
   });
 
@@ -54,7 +63,11 @@
       <span>Site</span><span>Protection</span><span>Level</span><span></span>
     </div>
     {#each sites as [host, s] (host)}
-      <div class="border-b border-line px-5 py-3 last:border-b-0">
+      <div
+        id={rowId(host)}
+        aria-current={host === focusHost ? 'true' : undefined}
+        class={['border-b border-line px-5 py-3 last:border-b-0', host === focusHost && 'bg-brand-soft/60']}
+      >
       <div class="grid grid-cols-[1fr_140px_140px_48px] items-center text-[13.5px]">
         <span class="flex items-center gap-2.5 font-medium"><Icon name="globe" size={16} class="text-subtle" />{host}</span>
         <span>

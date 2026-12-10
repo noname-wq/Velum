@@ -50,7 +50,7 @@
     void load();
     void loadUpdates();
     return kv.watch((changes) => {
-      if (ENGINE_KEY in changes) void load();
+      if (ENGINE_KEY in changes || KEYS.lists in changes) void load();
       if (UPDATE_STATUS_KEY in changes || KEYS.settings in changes) void loadUpdates();
     });
   });

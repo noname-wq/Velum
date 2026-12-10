@@ -7,6 +7,7 @@
     applyTheme,
     DEFAULT_SETTINGS,
     getSettings,
+    KEYS,
     PROFILES,
     updateSettings,
     type GlobalSettings,
@@ -14,17 +15,23 @@
   } from '@/src/storage/settings';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
   import { blockedLeakSettings, type LeakSetting, type LevelOfControl } from '@/src/engine/leaks';
-  import { isExtension } from '@/src/platform/ext';
+  import { isExtension, kv } from '@/src/platform/ext';
 
   let s = $state<GlobalSettings>({ ...DEFAULT_SETTINGS });
   let lists = $state<Record<string, boolean>>({});
   /** Leak settings Velum cannot change, because a policy or another extension controls them. */
   let leakBlocked = $state<Partial<Record<LeakSetting, LevelOfControl>>>({});
 
-  onMount(async () => {
-    s = await getSettings();
-    lists = await getListOverrides();
-    if (isExtension) leakBlocked = await blockedLeakSettings();
+  onMount(() => {
+    const load = async () => {
+      [s, lists] = await Promise.all([getSettings(), getListOverrides()]);
+      if (isExtension) leakBlocked = await blockedLeakSettings();
+    };
+    void load();
+    // The command palette and the popup change settings too.
+    return kv.watch((changes) => {
+      if (KEYS.settings in changes || KEYS.lists in changes) void load();
+    });
   });
 
   const LEAKS: { key: LeakSetting; title: string; text: string }[] = [

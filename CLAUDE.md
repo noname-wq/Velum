@@ -42,7 +42,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
   navigations are sent to; decodes the destination and replaces itself with it), `offscreen/` (Chromium only:
   compiles the user's filters for the background, opened for one batch and closed)
-- `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components)
+- `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components), command palette search
+  (`palette.ts`; the dashboard's commands are in `entrypoints/dashboard/commands.ts`)
 - `src/engine/` — blocking backends (DNR for Chromium, webRequest for Firefox), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,

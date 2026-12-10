@@ -90,6 +90,8 @@ site in one click and choose how strict each site should be, without learning fi
 - **Set up in three steps.** On first run, pick a protection level, take the regional lists
   suggested from your browser's languages, and choose how cookie banners are handled. Run it
   again any time from Settings.
+- **Everything one keystroke away.** Press Ctrl+K (⌘K on macOS) in the dashboard to find any
+  setting, filter list, site or open tab and switch it or jump to it without leaving the keyboard.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -202,7 +204,7 @@ entrypoints/zapper.ts      element zapper (point-and-hide picker), injected from
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
-entrypoints/dashboard      overview, filter lists, sites, my filters, request log, settings
+entrypoints/dashboard      overview, filter lists, sites, my filters, request log, settings, command palette
 src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            request log (recorder, rule matcher, attribution, page activity),

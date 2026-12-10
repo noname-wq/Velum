@@ -1,0 +1,13 @@
+import type { IconName } from '@/src/ui/components/Icon.svelte';
+
+export type Route = 'overview' | 'welcome' | 'lists' | 'sites' | 'rules' | 'logger' | 'settings';
+
+/** Dashboard sections, in sidebar order. */
+export const NAV: { id: Route; label: string; icon: IconName; keywords: string[] }[] = [
+  { id: 'overview', label: 'Overview', icon: 'layout', keywords: ['home', 'statistics', 'blocked'] },
+  { id: 'lists', label: 'Filter lists', icon: 'list', keywords: ['rulesets', 'subscriptions', 'updates'] },
+  { id: 'sites', label: 'Sites', icon: 'globe', keywords: ['exceptions', 'paused', 'allowlist', 'hidden elements'] },
+  { id: 'rules', label: 'My filters', icon: 'code', keywords: ['custom filters', 'user rules', 'subscriptions', 'editor'] },
+  { id: 'logger', label: 'Request log', icon: 'activity', keywords: ['logger', 'timeline', 'requests', 'on this page'] },
+  { id: 'settings', label: 'Settings', icon: 'sliders', keywords: ['preferences', 'options'] },
+];
