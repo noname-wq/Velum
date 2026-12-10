@@ -104,3 +104,42 @@ test('refuses selectors that could break out of their rule', async ({ context, s
   expect((res as { ok?: boolean } | null)?.ok).toBeFalsy();
   expect((await sites(sw))['zapper.velum.test']).toBeUndefined();
 });
+
+test('reports what was hidden through a page the user reviews first', async ({ context, sw }) => {
+  const page = await context.newPage();
+  await serve(page, `${SITE}?session=secret`, PAGE);
+  await page.goto(`${SITE}?session=secret`);
+  await startZapper(sw);
+  const panel = page.getByRole('dialog', { name: 'Velum: hide element' });
+  await expect(panel.getByRole('button', { name: 'Report' })).toBeHidden();
+
+  const box = (await page.locator('.promo').first().boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + 20);
+  await panel.getByRole('button', { name: 'Hide', exact: true }).click();
+  await expect(panel.getByText('1 hidden on this page')).toBeVisible();
+
+  // The report page opens next to the tab; nothing is opened on a tracker yet.
+  const [report] = await Promise.all([context.waitForEvent('page'), panel.getByRole('button', { name: 'Report' }).click()]);
+  await report.waitForLoadState();
+  expect(report.url()).toMatch(/^chrome-extension:\/\/[^/]+\/dashboard\.html#\/report\?kind=missed/);
+  await expect(report.getByRole('heading', { name: 'Report a missed ad' })).toBeVisible();
+  // The query string is left out of the address; the hidden selector becomes a site filter.
+  await expect(report.getByRole('textbox', { name: 'Page address' })).toHaveValue('https://zapper.velum.test/article');
+  const preview = report.locator('pre').last();
+  await expect(preview).toContainText('`https://zapper.velum.test/article`');
+  await expect(preview).toContainText('zapper.velum.test##');
+  await expect(preview).not.toContainText('secret');
+  await expect(report.getByRole('combobox', { name: 'Filter list' })).toHaveValue('ads-easylist');
+  expect(context.pages().some((p) => /github\.com|gitlab\.com/.test(p.url()))).toBe(false);
+
+  // Only top frames of web pages may open it, and only with safe selectors.
+  const res = await sw.evaluate(async () => {
+    const [tab] = await chrome.tabs.query({ url: 'https://zapper.velum.test/*' });
+    const [r] = await chrome.scripting.executeScript({
+      target: { tabId: tab!.id! },
+      func: () => chrome.runtime.sendMessage({ type: 'report:open', selectors: ['a{}'] }).catch(() => undefined),
+    });
+    return r!.result;
+  });
+  expect(res).toBeFalsy();
+});

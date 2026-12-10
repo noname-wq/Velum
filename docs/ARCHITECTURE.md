@@ -30,7 +30,7 @@ src/lists/tweaks.ts ──┘
 | --- | --- | --- |
 | Background (service worker) | `entrypoints/background.ts` | Owns every DNR rule, content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
-| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Overview, Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
+| Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Report, Overview, Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. `#/report?…` is the report to list maintainers (section 7b); neither is in the sidebar. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
 | Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts`, `autoplay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
@@ -145,6 +145,25 @@ with `breakageHint` (`breakage-core.ts`), adding what the request log shows was 
 `breakage:clear` for “Not now” and before its own reloads; Fix this site clears the signals before each of
 its reloads.
 
+## 7b. Reports to list maintainers
+
+`report-core.ts` (pure) holds the report: `reportRoute` / `parseReportRoute` for the dashboard's
+`#/report?kind=…&page=…&lists=…` (kinds `missed`, `breakage`, `dangerous`), the issue text
+(`reportTitle`, `reportBody`, `hidingFilters`) and the tracker address (`trackerLink`). Trackers are
+`FilterList.report` in the catalogue (`ReportTracker`: GitHub markdown templates take `body`, issue
+forms take their field ids, GitLab takes `issue[title]` / `issue[description]`; a form that takes no
+body, or an address over `MAX_TRACKER_URL`, leaves the text to be pasted). Lists without a public
+tracker (Peter Lowe's), My filters, subscriptions and site tweaks have no `report`.
+
+Entry points: the popup's “Fix this site” in the `found` phase (`openDashboard(reportRoute(…))`;
+request suspects keep the rules that blocked them in `Suspect.rules`, because the log loses them once
+the host is allowed for a test), the warning page (`ThreatLookup.rulesets`), and the zapper, which
+sends `report:open` (`report.ts`) because a content script cannot open extension pages; the
+background takes the page address from `sender.url`, never from the message. The report page
+(`pages/Report.svelte`) defaults the address to `pageAddress` (no query or fragment), reads the
+filters that blocked a host from `fix:<tabId>` or the request log, and opens the tracker only on
+“Open on …”. Velum itself sends nothing.
+
 ## 8. Filter updates
 
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
@@ -202,6 +221,7 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | `sync:enable`, `sync:disable`, `sync:now` | dashboard → background | `sync.ts` (extension pages only) |
 | `breakage:errors` | `breakage-relay.js` (top frame) → background | `breakage.ts` |
 | `breakage:clear` | popup → background | `breakage.ts` (extension pages only) |
+| `report:open` | zapper (top frame only) → background | `report.ts` |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 
@@ -210,7 +230,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | Task | Touch |
 | --- | --- |
 | Support new filter syntax in the user's filters | `user-filters-core.ts` (parse, lint), `filter-highlight.ts`, `tests/user-filters.test.ts`; shared shapes in `src/lists/syntax.ts`. |
-| Add a filter list | `src/lists/catalog.ts` (regional lists need `languages` for first-run suggestions), then `npm run lists`; check the default rule budget. |
+| Add a filter list | `src/lists/catalog.ts` (regional lists need `languages` for first-run suggestions, and `report` when the maintainers have a public tracker), then `npm run lists`; check the default rule budget. |
 | Add a global setting | `GlobalSettings` and `DEFAULT_SETTINGS` (`settings.ts`), `Settings.svelte`, the palette's `SWITCHES` (`commands.ts`), `syncEngine` if it changes rules. Backups and sync carry it automatically (`validateSnapshot` checks every key of `DEFAULT_SETTINGS`; non-boolean settings need their own check there). |
 | Add a per-site field or other stored choice | `validateSite` / `validateSnapshot` in `backup-core.ts`, or it is dropped from backups and sync. |
 | Add a per-site switch or Fix this site suspect | `SiteSettings`, `updateSite` cleanup, `hasExceptions`, `pageScopes`, `fix-core.ts` suspect kinds, Sites page. |

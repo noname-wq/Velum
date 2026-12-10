@@ -147,6 +147,16 @@ contain filter rules only: element hiding and scriptlet arguments from a list ar
 scriptlet code always comes from the package. Lists you subscribe to cannot use `trusted-*`
 scriptlets. Remove a subscription to stop its downloads.
 
+### Reports to list maintainers
+
+“Report” in the element zapper, in “Fix this site” and on the dangerous-site warning opens a Velum
+page with a draft issue for the filter list's maintainers: the page address (without anything after
+`?` or `#`), the filters involved, your description, and your browser's name and major version with
+Velum's version. Nothing leaves your device while you review and edit it. Only when you choose
+“Open on GitHub” or “Open on GitLab” does the browser open the list's public issue tracker with the
+draft in the address of that page, so the tracker's operator receives the draft then, like any page
+you open. The issue is published only if you submit it there, under your own account.
+
 ## Permissions and why they are needed
 
 | Permission | Why |
@@ -179,7 +189,7 @@ signed filter updates described under [Filter updates](#filter-updates), which y
 Lists you subscribe to are downloaded from the addresses you chose (see
 [Subscribed lists](#subscribed-lists)).
 Cookie-banner rules are never downloaded at runtime. Pages linked from the dashboard (for example,
-a filter list’s homepage) open only when you click them.
+a filter list’s homepage or its issue tracker for a report) open only when you click them.
 
 ## Changes
 

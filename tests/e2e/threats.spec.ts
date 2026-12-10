@@ -35,6 +35,13 @@ test('a dangerous site shows a warning instead of loading, and can be opened in 
   expect(decodeURI(new URL(page.url()).hash.slice(1))).toBe(TARGET);
   await expect(page.locator('#host')).toHaveText(HOST);
   await expect(page.locator('#lists')).toHaveText('Reported by Phishing URL Blocklist.');
+  // A mistake can be reported to the list's maintainers, after the user reviews it.
+  await page.locator('summary', { hasText: 'Details' }).click();
+  const [report] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Not dangerous? Report a mistake' }).click()]);
+  await expect(report.getByRole('heading', { name: 'Report a site listed by mistake' })).toBeVisible();
+  await expect(report.getByRole('textbox', { name: 'Page address' })).toHaveValue(`http://${HOST}/login`);
+  await expect(report.getByRole('button', { name: 'Open on GitLab' })).toBeEnabled();
+  await report.close();
   expect(served.filter((u) => u.includes(HOST))).toEqual([]);
 
   // Go back returns to the page before; the warning does not stay in history.

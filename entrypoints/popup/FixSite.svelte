@@ -4,16 +4,21 @@
   import { isTesting, LEVEL_SOURCES, testsLeft, type FixState, type Suspect } from '@/src/engine/fix-core';
   import { sendFix } from '@/src/engine/fix-client';
   import type { FixMessage } from '@/src/engine/fix';
+  import { reportableList, reportRoute } from '@/src/engine/report-core';
+  import { openDashboard } from '@/src/platform/ext';
 
   let {
     tabId,
     hostname,
+    pageUrl,
     fix = $bindable(),
     onclose,
     onpause,
   }: {
     tabId: number;
     hostname: string;
+    /** The tab's address, for a report to the list's maintainers. */
+    pageUrl: string | null;
     fix: FixState | null;
     onclose: () => void;
     onpause: () => void;
@@ -74,6 +79,32 @@
   });
   const suspectCount = $derived(fix?.suspects.length ?? 0);
   const culprit = $derived(fix?.phase === 'found' && fix.culprit !== undefined ? fix.suspects[fix.culprit] : undefined);
+  /**
+   * Lists to report the culprit to: those that blocked the host, or none known
+   * for element hiding and scriptlets (the report page then offers the enabled
+   * lists). Cookie auto-reject is not a list, so it has nobody to report to.
+   */
+  const reportLists = $derived.by((): string[] | null => {
+    if (!culprit || !pageUrl) return null;
+    if (culprit.kind === 'requests') {
+      const lists = culprit.rulesets.filter((id) => reportableList(id));
+      return lists.length ? lists : null;
+    }
+    return culprit.kind === 'autoReject' ? null : [];
+  });
+  function report() {
+    if (!culprit || !pageUrl || !reportLists) return;
+    openDashboard(
+      reportRoute({
+        kind: 'breakage',
+        page: pageUrl,
+        lists: reportLists,
+        part: culprit.kind,
+        ...(culprit.kind === 'requests' ? { host: culprit.host } : {}),
+        tab: tabId,
+      }),
+    );
+  }
 </script>
 
 <section class="rounded-2xl bg-surface p-4 shadow-card ring-1 ring-line ring-inset" aria-live="polite">
@@ -184,6 +215,15 @@
       Keep blocking
     </button>
     <p class="mt-2 text-[11.5px] text-subtle">Applies to this site only. Undo it any time under Sites in the dashboard.</p>
+    {#if reportLists}
+      <button
+        type="button"
+        onclick={report}
+        class="mt-2 flex w-full items-center justify-center gap-1.5 text-[12px] text-muted underline-offset-2 hover:text-fg hover:underline"
+      >
+        <Icon name="flag" size={13} />Report it to the list’s maintainers
+      </button>
+    {/if}
   {:else if fix.phase === 'not-velum'}
     <div class="flex gap-2.5 rounded-xl bg-surface-2 p-3 text-[12.5px] ring-1 ring-line ring-inset">
       <Icon name="shield" size={16} class="mt-px shrink-0 text-ok" />

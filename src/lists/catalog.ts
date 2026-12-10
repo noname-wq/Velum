@@ -1,5 +1,43 @@
 import type { Category } from '../engine/categories';
 
+/**
+ * Where a list's maintainers take reports (see `src/engine/report-core.ts`).
+ * GitHub markdown templates are filled through `bodyField: 'body'`; issue
+ * forms through the ids of their fields. Without `bodyField` the user pastes
+ * the report text into the form.
+ */
+export interface ReportTracker {
+  site: 'github' | 'gitlab';
+  /** `owner/repository` (GitLab: the project path). */
+  repo: string;
+  /** GitHub issue template file. */
+  template?: string;
+  /** GitHub query parameter that takes the report text. */
+  bodyField?: string;
+  /** GitHub issue-form field that takes the page address. */
+  pageField?: string;
+  /** What the user should know before filing, shown on the report page. */
+  note?: string;
+}
+
+const EASYLIST_TRACKER: ReportTracker = { site: 'github', repo: 'easylist/easylist', template: 'custom.md', bodyField: 'body' };
+const UASSETS_TRACKER: ReportTracker = {
+  site: 'github',
+  repo: 'uBlockOrigin/uAssets',
+  template: 'bug_report.yml',
+  note:
+    'uBlock Origin’s volunteers accept reports only for issues that also occur in uBlock Origin with its default lists. ' +
+    'Check that first, and fill in their form completely.',
+};
+const ADGUARD_TRACKER: ReportTracker = {
+  site: 'github',
+  repo: 'AdguardTeam/AdguardFilters',
+  template: 'bug_report.yml',
+  bodyField: 'comments',
+  pageField: 'url',
+  note: 'In AdGuard’s form, choose “Other ad blocker” as the product and tick the lists you use.',
+};
+
 export interface FilterList {
   id: string;
   name: string;
@@ -24,6 +62,8 @@ export interface FilterList {
    * prefers one of them.
    */
   languages?: string[];
+  /** Public issue tracker of the list's maintainers, for reports from Velum. */
+  report?: ReportTracker;
 }
 
 /**
@@ -50,6 +90,7 @@ export const CATALOG: FilterList[] = [
     category: 'ads',
     url: 'https://easylist.to/easylist/easylist.txt',
     homepage: 'https://easylist.to/',
+    report: EASYLIST_TRACKER,
     defaultEnabled: true,
   },
   {
@@ -59,6 +100,7 @@ export const CATALOG: FilterList[] = [
     category: 'ads',
     url: 'https://ublockorigin.github.io/uAssets/filters/filters.txt',
     homepage: 'https://github.com/uBlockOrigin/uAssets',
+    report: UASSETS_TRACKER,
     defaultEnabled: true,
     trusted: true,
   },
@@ -69,6 +111,7 @@ export const CATALOG: FilterList[] = [
     category: 'trackers',
     url: 'https://easylist.to/easylist/easyprivacy.txt',
     homepage: 'https://easylist.to/',
+    report: EASYLIST_TRACKER,
     defaultEnabled: true,
   },
   {
@@ -78,6 +121,7 @@ export const CATALOG: FilterList[] = [
     category: 'trackers',
     url: 'https://ublockorigin.github.io/uAssets/filters/privacy.txt',
     homepage: 'https://github.com/uBlockOrigin/uAssets',
+    report: UASSETS_TRACKER,
     defaultEnabled: true,
     trusted: true,
   },
@@ -97,6 +141,7 @@ export const CATALOG: FilterList[] = [
     category: 'security',
     url: 'https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-domains-online.txt',
     homepage: 'https://gitlab.com/malware-filter/urlhaus-filter',
+    report: { site: 'gitlab', repo: 'malware-filter/urlhaus-filter' },
     defaultEnabled: true,
   },
   {
@@ -106,6 +151,7 @@ export const CATALOG: FilterList[] = [
     category: 'security',
     url: 'https://malware-filter.gitlab.io/malware-filter/phishing-filter-domains.txt',
     homepage: 'https://gitlab.com/malware-filter/phishing-filter',
+    report: { site: 'gitlab', repo: 'malware-filter/phishing-filter' },
     defaultEnabled: true,
   },
   {
@@ -115,6 +161,7 @@ export const CATALOG: FilterList[] = [
     category: 'annoyances',
     url: 'https://filters.adtidy.org/extension/ublock/filters/18.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: true,
     trusted: true,
     consent: true,
@@ -126,6 +173,7 @@ export const CATALOG: FilterList[] = [
     category: 'annoyances',
     url: 'https://filters.adtidy.org/extension/ublock/filters/19.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: true,
     trusted: true,
   },
@@ -136,6 +184,7 @@ export const CATALOG: FilterList[] = [
     category: 'annoyances',
     url: 'https://filters.adtidy.org/extension/ublock/filters/20.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
   },
@@ -146,6 +195,7 @@ export const CATALOG: FilterList[] = [
     category: 'annoyances',
     url: 'https://filters.adtidy.org/extension/ublock/filters/22.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
   },
@@ -156,6 +206,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/23.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['uk'],
@@ -167,6 +218,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/6.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['de'],
@@ -178,6 +230,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/16.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['fr'],
@@ -189,6 +242,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/9.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['es', 'pt'],
@@ -200,6 +254,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/8.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['nl'],
@@ -211,6 +266,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/13.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['tr'],
@@ -222,6 +278,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/7.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['ja'],
@@ -233,6 +290,7 @@ export const CATALOG: FilterList[] = [
     category: 'regional',
     url: 'https://filters.adtidy.org/extension/ublock/filters/224.txt',
     homepage: 'https://adguard.com/kb/general/ad-filtering/adguard-filters/',
+    report: ADGUARD_TRACKER,
     defaultEnabled: false,
     trusted: true,
     languages: ['zh'],

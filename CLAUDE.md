@@ -57,7 +57,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   breakage hint (`breakage-core.ts` signals and decision, `breakage.ts` background, `breakage-client.ts` popup),
   cookie auto-reject (`auto-reject.ts`: per-frame rule selection, page snippets),
   element zapper (`zapper-core.ts` selector candidates and checks, `zapper.ts` background,
-  `zapper-client.ts` popup), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
+  `zapper-client.ts` popup), reports to list maintainers (`report-core.ts` issue text, tracker addresses and the
+  `#/report` route; `report.ts` background for the zapper), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
   `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `threats-core.ts` / `threats.ts`:
   malicious-site warning; `leaks.ts`: hyperlink auditing
   and WebRTC IP handling through the `privacy` API), the user's filters (`user-filters-core.ts` parser, lint, rule
@@ -148,6 +149,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   They apply at every level but not on paused sites (`userHidingFor`). The background accepts
   `zap:add` / `zap:remove` only from top frames and only selectors that pass `isSafeSelector`
   (no `{`, `}`, `;`, comments or at-rules), since it has no DOM to parse them.
+- Reports to list maintainers: Velum never sends a report. The dashboard's `#/report` page shows the
+  draft and opens the list's tracker (`FilterList.report`) only when the user clicks “Open on …”; the page
+  address defaults to origin + path (`pageAddress`). `report:open` is accepted only from top frames of web
+  pages, with selectors that pass `isSafeSelector`; the page address comes from `sender.url`.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.
 - Page activity (“On this page” in the request log) is computed on demand from the dashboard and

@@ -71,6 +71,17 @@ test('bisects to the blocked host the page needs and keeps a scoped exception', 
   expect(state!.phase).toBe('found');
   expect(state!.suspects[state!.culprit!]).toMatchObject({ host: 'securepubads.g.doubleclick.net' });
 
+  // The report page names the filters that blocked the host, from the tab's request log.
+  const culprit = state!.suspects[state!.culprit!] as { host: string; rulesets: string[] };
+  const params = new URLSearchParams({ kind: 'breakage', page: SITE, lists: culprit.rulesets.join(','), part: 'requests', host: culprit.host, tab: String(tabId) });
+  const report = await context.newPage();
+  await report.goto(`chrome-extension://${new URL(sw.url()).host}/dashboard.html#/report?${params}`);
+  await expect(report.getByRole('heading', { name: 'Report a broken site' })).toBeVisible();
+  await expect(report.locator('pre').last()).toContainText('blocking requests to `securepubads.g.doubleclick.net`');
+  await expect(report.getByText('Filters involved', { exact: true })).toBeVisible();
+  await expect(report.locator('pre').first()).toContainText('doubleclick');
+  await report.close();
+
   const done = await ui.evaluate((m) => chrome.runtime.sendMessage(m), { type: 'fix:keep', tabId });
   expect(done).toEqual({ ok: true, state: null });
 

@@ -28,8 +28,9 @@ describe('fix this site', () => {
     upsertEntry(log, e('3', 'https://b.com/2', 'redirected'));
     upsertEntry(log, e('4', 'https://site.com/app.js', 'allowed'));
     expect(collectSuspects(log)).toEqual([
-      { kind: 'requests', host: 'b.com', count: 2, rulesets: ['ads-easylist'] },
-      { kind: 'requests', host: 'a.com', count: 1, rulesets: ['ads-easylist'] },
+      // One rule per distinct list rule, kept for reports.
+      { kind: 'requests', host: 'b.com', count: 2, rulesets: ['ads-easylist'], rules: [{ rulesetId: 'ads-easylist', ruleId: 1, at: 0 }] },
+      { kind: 'requests', host: 'a.com', count: 1, rulesets: ['ads-easylist'], rules: [{ rulesetId: 'ads-easylist', ruleId: 1, at: 0 }] },
       { kind: 'cosmetics' },
       { kind: 'scriptlets' },
       { kind: 'autoReject' },

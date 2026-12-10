@@ -55,6 +55,8 @@ export type ThreatMessage =
 export interface ThreatLookup {
   /** Names of the enabled lists that report the site. */
   lists: string[];
+  /** Their ruleset ids, in the same order (for reports to the maintainers). */
+  rulesets: string[];
 }
 
 export const isThreatMessage = (m: unknown): m is ThreatMessage =>

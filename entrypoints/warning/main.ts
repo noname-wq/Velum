@@ -9,6 +9,7 @@ import { browser } from 'wxt/browser';
 import { applyTheme, getSettings } from '@/src/storage/settings';
 import { isExtension } from '@/src/platform/ext';
 import { httpHostname, type ThreatLookup, type ThreatMessage } from '@/src/engine/threats-core';
+import { reportableList, reportRoute } from '@/src/engine/report-core';
 
 const $ = (id: string) => document.getElementById(id)!;
 const target = location.hash.slice(1);
@@ -23,9 +24,18 @@ if (window.top === window && hostname) {
   document.title = `Dangerous site blocked: ${hostname} · Velum`;
   const lookup = isExtension
     ? (send({ type: 'threat:lookup', url: target }) as Promise<ThreatLookup | null>)
-    : Promise.resolve({ lists: ['Phishing URL Blocklist'] }); // design preview
+    : Promise.resolve({ lists: ['Phishing URL Blocklist'], rulesets: ['security-phishing'] }); // design preview
   void lookup.then((res) => {
     if (res?.lists.length) $('lists').textContent = `Reported by ${res.lists.join(' and ')}.`;
+    // A mistake goes to the maintainers of the lists that report the site; the user sees the report first.
+    const lists = res?.rulesets.filter((id) => reportableList(id)) ?? [];
+    if (!lists.length) return;
+    $('report').hidden = false;
+    $('report').addEventListener('click', () => {
+      const hash = `#/${reportRoute({ kind: 'dangerous', page: target, lists })}`;
+      if (isExtension) void browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html${hash}`) });
+      else window.open(`dashboard.html${hash}`);
+    });
   });
 
   // Opened straight into this tab: there is nowhere to go back to, so close it.

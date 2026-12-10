@@ -189,6 +189,7 @@
     <FixSite
       tabId={tab.id}
       hostname={tab.hostname}
+      pageUrl={tab.url}
       bind:fix
       onclose={() => {
         fixOpen = false;

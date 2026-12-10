@@ -1,6 +1,6 @@
 import type { IconName } from '@/src/ui/components/Icon.svelte';
 
-export type Route = 'overview' | 'welcome' | 'lists' | 'tweaks' | 'sites' | 'rules' | 'logger' | 'settings';
+export type Route = 'overview' | 'welcome' | 'report' | 'lists' | 'tweaks' | 'sites' | 'rules' | 'logger' | 'settings';
 
 /** Dashboard sections, in sidebar order. */
 export const NAV: { id: Route; label: string; icon: IconName; keywords: string[] }[] = [

@@ -10,6 +10,8 @@
   import RequestLog from './pages/RequestLog.svelte';
   import MyFilters from './pages/MyFilters.svelte';
   import Welcome from './pages/Welcome.svelte';
+  import Report from './pages/Report.svelte';
+  import { parseReportRoute } from '@/src/engine/report-core';
   import CommandPalette from './CommandPalette.svelte';
   import { NAV, type Route } from './routes';
   import { applyTheme, getSettings } from '@/src/storage/settings';
@@ -22,7 +24,7 @@
   };
   const readRoute = (): Route => {
     const r = readHash().path;
-    return r === 'welcome' || NAV.some((n) => n.id === r) ? r : 'overview';
+    return r === 'welcome' || r === 'report' || NAV.some((n) => n.id === r) ? r : 'overview';
   };
   const readTab = (): number | null => {
     const tab = Number(readHash().params.get('tab'));
@@ -108,6 +110,8 @@
     <div class="mx-auto max-w-5xl">
       {#if route === 'welcome'}
         <Welcome />
+      {:else if route === 'report'}
+        {#key location.hash}<Report request={parseReportRoute(readHash().params)} />{/key}
       {:else if route === 'overview'}
         <Overview />
       {:else if route === 'lists'}

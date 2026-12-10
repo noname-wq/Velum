@@ -34,6 +34,12 @@ export type Suspect =
       count: number;
       /** Rulesets whose rules blocked them (`level-*` for protection levels). */
       rulesets: string[];
+      /**
+       * The list rules that blocked them (at most `MAX_SUSPECT_RULES`), kept for a
+       * report to the list's maintainers: once the host is allowed for a test,
+       * the request log no longer shows them.
+       */
+      rules?: RuleRef[];
     }
   | { kind: 'cosmetics' }
   | { kind: 'scriptlets' }
@@ -84,11 +90,14 @@ export interface TestPlan {
 export const fixKey = (tabId: number) => `fix:${tabId}`;
 export const isFixKey = (key: string) => key.startsWith('fix:');
 
+/** List rules kept per request suspect. */
+export const MAX_SUSPECT_RULES = 8;
+
 const counted = (e: LogEntry) => e.outcome === 'blocked' || e.outcome === 'redirected';
 
 /** Suspects for a page from its request log: busiest hosts first, then element hiding, scriptlets and auto-reject. */
 export function collectSuspects(log: TabLog | null): Suspect[] {
-  const byHost = new Map<string, { count: number; rulesets: Set<string> }>();
+  const byHost = new Map<string, { count: number; rulesets: Set<string>; rules: Map<string, RuleRef> }>();
   for (const e of log?.entries ?? []) {
     if (!counted(e)) continue;
     let host: string;
@@ -97,15 +106,27 @@ export function collectSuspects(log: TabLog | null): Suspect[] {
     } catch {
       continue;
     }
-    const s = byHost.get(host) ?? { count: 0, rulesets: new Set<string>() };
+    const s = byHost.get(host) ?? { count: 0, rulesets: new Set<string>(), rules: new Map<string, RuleRef>() };
     s.count++;
     const source = e.rule ? sourceOf(e.rule) : null;
     if (source) s.rulesets.add(source);
+    // Rules of lists (static rulesets, filter updates, the user's sources); not Velum's own dynamic rules.
+    if (e.rule && !e.rule.rulesetId.startsWith('_') && s.rules.size < MAX_SUSPECT_RULES) {
+      const r = e.rule;
+      const key = `${r.rulesetId}:${r.ruleId}:${r.update ? 'u' : ''}${r.user ? 'm' : ''}`;
+      if (!s.rules.has(key)) s.rules.set(key, r);
+    }
     byHost.set(host, s);
   }
   const requests: Suspect[] = [...byHost]
     .sort(([a, x], [b, y]) => y.count - x.count || a.localeCompare(b))
-    .map(([host, s]) => ({ kind: 'requests', host, count: s.count, rulesets: [...s.rulesets].sort() }));
+    .map(([host, s]) => ({
+      kind: 'requests',
+      host,
+      count: s.count,
+      rulesets: [...s.rulesets].sort(),
+      ...(s.rules.size ? { rules: [...s.rules.values()] } : {}),
+    }));
   return [...requests, { kind: 'cosmetics' }, { kind: 'scriptlets' }, { kind: 'autoReject' }];
 }
 

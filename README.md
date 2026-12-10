@@ -75,6 +75,11 @@ site in one click and choose how strict each site should be, without learning fi
   broad selector (every matching ad slot) to one that matches only the element you picked, with
   the matches outlined live; “Wider” selects the enclosing element. Each hide can be undone while
   the zapper is open, and later under Sites. The page never sees your clicks while you pick.
+- **Report to the lists’ maintainers.** After hiding a missed ad, once “Fix this site” finds the
+  filter that breaks a page, or on a site wrongly flagged as dangerous, Velum drafts an issue for the
+  list that should change: the page address without its query string, the filters involved and your
+  description, all shown and editable first. It then opens the list’s own tracker with the report
+  filled in; you file it there, or not. Velum sends nothing itself.
 - **Site tweaks.** Plain switches for distractions the ad lists leave alone: Shorts,
   recommendations, end screens and comments on YouTube, trends, “Who to follow” and Grok on X, and
   on every site pop-ups and newsletter prompts, chat widgets, “open in app” banners, notification
@@ -224,6 +229,7 @@ src/engine                 DNR, ruleset budget, cosmetic, procedural and scriptl
                            “Fix this site” (bisection, test and site exceptions),
                            breakage hint (reloads and script errors → “Fix this site”),
                            element zapper (selector candidates, the user's hiding rules),
+                           reports to list maintainers (issue text, tracker addresses),
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),
                            malicious-site warning (security-list hosts → warning page),

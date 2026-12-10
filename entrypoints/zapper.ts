@@ -19,6 +19,8 @@ import {
   type ElementInfo,
 } from '@/src/engine/zapper-core';
 import type { ZapMessage } from '@/src/engine/zapper';
+import type { ReportMessage } from '@/src/engine/report';
+import { MAX_REPORT_SELECTORS } from '@/src/engine/report-core';
 
 /** Most matched elements outlined at once. */
 const MAX_BOXES = 150;
@@ -102,6 +104,7 @@ const TEMPLATE = `
   </div>
   <p class="error" hidden></p>
   <footer><span class="hidden-count">Nothing hidden yet</span>
+    <button type="button" data-act="report" hidden title="Ask the filter list's maintainers to hide this for everyone. You see the report before anything is sent.">Report</button>
     <button type="button" data-act="undo" disabled title="Undo (Ctrl+Z)">Undo</button>
     <button type="button" data-act="done">Done</button></footer>
 </section>`;
@@ -155,6 +158,7 @@ export default defineUnlistedScript(() => {
   const errorOut = $<HTMLParagraphElement>('.error');
   const hiddenOut = $<HTMLSpanElement>('.hidden-count');
   const undoBtn = $<HTMLButtonElement>('[data-act="undo"]');
+  const reportBtn = $<HTMLButtonElement>('[data-act="report"]');
   const hideBtn = $<HTMLButtonElement>('[data-act="hide"]');
 
   void browser.storage.local.get('settings').then((res) => {
@@ -209,6 +213,8 @@ export default defineUnlistedScript(() => {
   function updateFooter() {
     hiddenOut.textContent = history.length ? `${history.length} hidden on this page` : 'Nothing hidden yet';
     undoBtn.disabled = !history.length || busy;
+    reportBtn.hidden = !history.length;
+    reportBtn.disabled = busy;
   }
   function updateSelection() {
     const c = current();
@@ -282,6 +288,17 @@ export default defineUnlistedScript(() => {
       redraw();
     }
   }
+  /** Opens the report page for what was hidden here (in a new tab, through the background). */
+  async function report() {
+    if (!history.length || busy) return;
+    const msg: ReportMessage = { type: 'report:open', selectors: history.slice(-MAX_REPORT_SELECTORS) };
+    try {
+      const res = (await browser.runtime.sendMessage(msg)) as { ok?: boolean } | undefined;
+      if (!res?.ok) showError('Velum could not open the report page.');
+    } catch {
+      showError('Velum was updated or reloaded. Close this and try again.');
+    }
+  }
   function wider() {
     const parent = target?.parentElement ?? null;
     if (pickable(parent)) select(parent!);
@@ -336,6 +353,7 @@ export default defineUnlistedScript(() => {
     const act = (e.target as Element).closest('button')?.dataset.act;
     if (act === 'hide') void hide();
     else if (act === 'undo') void undo();
+    else if (act === 'report') void report();
     else if (act === 'wider') wider();
     else if (act === 'back') toPicking();
     else if (act === 'done') stop();

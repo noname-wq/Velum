@@ -175,14 +175,17 @@ export function startThreatWarnings(): void {
     }
     const hostname = httpHostname(msg.url);
     void (async (): Promise<ThreatLookup | boolean> => {
-      if (!hostname) return msg.type === 'threat:lookup' ? { lists: [] } : false;
+      if (!hostname) return msg.type === 'threat:lookup' ? { lists: [], rulesets: [] } : false;
       const engine = await kv.get<EngineStatus | null>(ENGINE_KEY, null);
       const reported = [...(await enabledThreatHosts(engine?.enabled ?? [], await activeUpdate()))].flatMap(([id, hosts]) => {
         const host = matchesHost(hostname, new Set(hosts));
         return host ? [{ id, host }] : [];
       });
       if (msg.type === 'threat:lookup')
-        return { lists: reported.map((r) => CATALOG.find((l) => rulesetIdFor(l) === r.id)?.name ?? r.id) };
+        return {
+          lists: reported.map((r) => CATALOG.find((l) => rulesetIdFor(l) === r.id)?.name ?? r.id),
+          rulesets: reported.map((r) => r.id),
+        };
       // Allow the listed host (it covers its subdomains), not just the one in the address.
       if (!reported.length) return false;
       await allowInTab(tabId, reported.map((r) => r.host));

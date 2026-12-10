@@ -24,6 +24,7 @@ import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
+import { startReports } from '@/src/engine/report';
 import { startUnwrapBypass, syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
 import { syncLeakSettings } from '@/src/engine/leaks';
 import { startThreatWarnings, syncThreatRules } from '@/src/engine/threats';
@@ -182,6 +183,7 @@ export default defineBackground(() => {
 
   // ── Element zapper (the user's own hiding rules, per site) ────────────────
   startZapper();
+  startReports();
 
   // ── Cookie banners: automatic “reject all”, then hide ─────────────────────
   // Once auto-reject is done with a frame, apply the cookie-notice hiding held back for it.

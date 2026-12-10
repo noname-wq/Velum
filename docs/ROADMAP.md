@@ -165,8 +165,15 @@ no explanation of *why* something was blocked, and dated UX.
   syntax, compiled at build time by the parser of the user's filters (the build fails on any filter
   it cannot apply) and applied like a source of “My filters”, with the same scopes, page activity
   and “Fix this site”. Sponsored posts in feeds stay with the ad lists, which already hide them
-- **Report to list maintainers:** from the zapper or “Fix this site”, open a prefilled issue for
-  the list that should change. The user sees and sends it; Velum sends nothing itself
+- ✅ **Report to list maintainers:** “Report” in the element zapper (a missed ad, with the hidden
+  selectors as suggested site filters), “Report it to the list’s maintainers” once “Fix this site”
+  has found a blocked host, element hiding or scriptlets to blame (with the filters that blocked the
+  host), and “Not dangerous? Report a mistake” on the dangerous-site warning. A Velum page shows the
+  whole report first: the list (suggested ones first), the page address without its query string or
+  fragment and editable, the user's description, and a preview. “Open on GitHub/GitLab” opens the
+  list's own tracker (EasyList, uBlock filters, AdGuard, malware-filter) with the report filled in
+  where its form allows, otherwise copied for pasting, with each tracker's own rules shown. Nothing
+  leaves the browser until the user opens the tracker, and the issue is filed only if they submit it
 
 ## v0.8: Insights
 - **Privacy report:** weekly, local-only view of which companies tried to follow you and across
