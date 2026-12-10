@@ -198,6 +198,16 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | Trackers behind CNAME records | Not possible (no DNS API) | Uncloaked through the `dns` API |
 | DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |
 
+**Firefox for Android** runs the same Firefox build (`browser_specific_settings.gecko_android`).
+`isAndroid` (`src/platform/ext.ts`, from the user agent) is the only switch: pages call `markMobile()`
+before mounting, which sets `<html data-mobile>` for the `mobile:` style variant (`src/ui/app.css`; the
+popup fills the screen), and sync is off (`canSync`, and the background never starts it) because
+Firefox for Android keeps `storage.sync` on the device. Android has no `devtools` API, so the DevTools
+page is simply never opened. Layouts that must fit a phone use Tailwind's width breakpoints (`sm:`,
+`md:`, `lg:`), not `mobile:`, so narrow desktop windows and the DevTools panel benefit too: the
+dashboard's sidebar becomes a bar with a sections menu below `md`, and the request log drops its
+secondary columns below `sm` (they stay in the expanded row).
+
 `tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
 through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
 every host, and checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the

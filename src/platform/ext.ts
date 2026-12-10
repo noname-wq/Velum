@@ -11,6 +11,17 @@ import { browser } from 'wxt/browser';
 const maybeChrome = (globalThis as { chrome?: { runtime?: { id?: string } } }).chrome;
 export const isExtension: boolean = Boolean(maybeChrome?.runtime?.id);
 
+/**
+ * Firefox for Android (the background page and Velum's pages). Pages mark it on
+ * `<html data-mobile>` (`markMobile`) for the `mobile:` style variant.
+ */
+export const isAndroid: boolean = typeof navigator !== 'undefined' && /\bAndroid\b/.test(navigator.userAgent);
+
+/** Lets a page's styles adapt to Android (`mobile:` variant in `src/ui/app.css`). */
+export function markMobile(): void {
+  if (isAndroid) document.documentElement.dataset.mobile = '';
+}
+
 type Listener = (changes: Record<string, unknown>) => void;
 const previewListeners = new Set<Listener>();
 

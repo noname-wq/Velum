@@ -92,14 +92,14 @@
 
 <PageHeader title={t('nav_lists')} subtitle={t('lists_subtitle')}>
   {#snippet actions()}
-    <label class="flex w-64 items-center gap-2 rounded-xl bg-surface px-3 py-2 ring-1 ring-line ring-inset focus-within:shadow-ring">
+    <label class="flex w-full items-center sm:w-64 gap-2 rounded-xl bg-surface px-3 py-2 ring-1 ring-line ring-inset focus-within:shadow-ring">
       <Icon name="search" size={16} class="text-subtle" />
       <input bind:value={query} placeholder={t('lists_search')} class="w-full bg-transparent text-[13.5px] outline-none placeholder:text-subtle" />
     </label>
   {/snippet}
 </PageHeader>
 
-<section class="mb-6 grid grid-cols-4 gap-4">
+<section class="mb-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
   <div class="rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset">
     <div class="text-[12px] font-medium text-muted">{t('lists_active_rules')}</div>
     <div class="mt-1 text-[22px] font-semibold tabular-nums">{fmt(activeRules)}</div>

@@ -450,7 +450,7 @@
 
 <details class="mb-7 rounded-2xl bg-surface px-5 py-4 text-[13px] shadow-card ring-1 ring-line ring-inset">
   <summary class="cursor-pointer font-medium">{t('filters_syntax')}</summary>
-  <dl class="mt-3 grid grid-cols-[minmax(0,16rem)_1fr] gap-x-6 gap-y-2 font-mono text-[12.5px]">
+  <dl class="mt-3 grid grid-cols-1 gap-x-6 gap-y-0.5 font-mono text-[12.5px] break-all sm:grid-cols-[minmax(0,16rem)_1fr] sm:gap-y-2">
     <dt>||ads.example.com^</dt><dd class="font-sans text-muted">{t('filters_syntax_block')}</dd>
     <dt>||example.com/ad/*$script</dt><dd class="font-sans text-muted">{t('filters_syntax_path')}</dd>
     <dt>@@||example.org^$document</dt><dd class="font-sans text-muted">{t('filters_syntax_allow')}</dd>

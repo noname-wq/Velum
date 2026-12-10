@@ -170,6 +170,11 @@ click **Load Temporary Add-on…** and select `.output/firefox-mv2/manifest.json
 filters requests itself with blocking `webRequest` instead of the browser's `declarativeNetRequest`:
 the same rules and features, with no limit on how many lists are on.
 
+**Firefox for Android 128+:** the same build. With a phone connected over USB debugging (and remote
+debugging on in Firefox's settings), run
+`npx web-ext run -t firefox-android -s .output/firefox-mv2 --adb-device <device id>`. The popup opens
+from the main menu under **Extensions › Velum**; the dashboard is under **Add-ons › Velum › Settings**.
+
 ## Development
 
 **Requirements:** Node.js 20+ and npm. Chromium for end-to-end tests is installed by Playwright.
@@ -392,6 +397,10 @@ level, but not while Velum is paused on the site.
   the request log, so subdomains of shared hosting such as `github.io` count as one site. Trackers
   hidden behind CNAME records are uncloaked (by host, as in uBlock Origin), except for requests that go
   through a proxy; Chromium gives extensions no DNS API, so this is Firefox only.
+- Firefox for Android runs the Firefox build with the same engine and features, except the DevTools
+  panel (Android has no developer tools for extensions) and sync, since Firefox for Android keeps
+  extension sync storage on the device; move your choices with a backup file instead. The dashboard
+  switches to a single column with a menu on narrow screens, and the element zapper picks with a tap.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural

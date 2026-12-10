@@ -5,7 +5,7 @@
   import { ago } from '@/src/ui/format';
   import { errorMessage, showText, t, tp } from '@/src/i18n';
   import { PROFILES } from '@/src/storage/settings';
-  import { isExtension, kv } from '@/src/platform/ext';
+  import { isAndroid, isExtension, kv } from '@/src/platform/ext';
   import {
     canSync,
     disableSync,
@@ -190,8 +190,8 @@
     </div>
     {#if encrypt}
       <div class="flex flex-wrap gap-3">
-        <input bind:value={password} type="password" autocomplete="new-password" placeholder={t('backup_password')} aria-label={t('backup_password_label')} class={[field, 'w-56']} />
-        <input bind:value={confirm} type="password" autocomplete="new-password" placeholder={t('backup_repeat')} aria-label={t('backup_repeat_label')} class={[field, 'w-56']} />
+        <input bind:value={password} type="password" autocomplete="new-password" placeholder={t('backup_password')} aria-label={t('backup_password_label')} class={[field, 'w-full sm:w-56']} />
+        <input bind:value={confirm} type="password" autocomplete="new-password" placeholder={t('backup_repeat')} aria-label={t('backup_repeat_label')} class={[field, 'w-full sm:w-56']} />
       </div>
     {/if}
     <div class="flex items-center gap-3">
@@ -216,7 +216,7 @@
 
     {#if picked?.file.encrypted && !pending}
       <form class="flex items-center gap-3" onsubmit={unlock}>
-        <input bind:value={importPassword} type="password" autocomplete="current-password" placeholder={t('backup_password_label')} aria-label={t('backup_password_of')} class={[field, 'w-56']} />
+        <input bind:value={importPassword} type="password" autocomplete="current-password" placeholder={t('backup_password_label')} aria-label={t('backup_password_of')} class={[field, 'w-full sm:w-56']} />
         <button type="submit" class={primary} disabled={!importPassword || importing}>{importing ? t('backup_opening') : t('backup_open')}</button>
       </form>
     {/if}
@@ -250,7 +250,7 @@
         {t('sync_text')}
       </div>
       {#if !available}
-        <div class="mt-1 text-[12.5px] text-warn">{t('sync_unavailable')}</div>
+        <div class="mt-1 text-[12.5px] text-warn">{t(isAndroid ? 'sync_unavailable_android' : 'sync_unavailable')}</div>
       {:else if sync.enabled}
         <div class="mt-1 flex items-center gap-3 text-[12.5px]">
           {#if sync.error}

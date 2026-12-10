@@ -169,7 +169,7 @@
   ]);
 </script>
 
-<main class="flex w-[360px] flex-col gap-3 bg-bg p-3 text-fg" class:opacity-0={!ready}>
+<main class="flex w-[360px] flex-col mobile:w-full gap-3 bg-bg p-3 text-fg" class:opacity-0={!ready}>
   <!-- Header -->
   <header class="flex items-center justify-between px-1">
     <div class="flex items-center gap-2">

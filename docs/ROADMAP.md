@@ -190,7 +190,7 @@ no explanation of *why* something was blocked, and dated UX.
   dashboard. It follows the DevTools theme and keeps nothing of its own. In Firefox since v0.9
 
 ## v0.9: Reach
-- **Localisation:** English and Ukrainian, following the browser's language or chosen in Settings,
+- ✅ **Localisation:** English and Ukrainian, following the browser's language or chosen in Settings,
   with Ukrainian plural forms. Done: the popup, “Fix this site”, the element zapper, the warning
   and link-unwrapping pages, store texts, the language switch, the dashboard (with the command
   palette), the DevTools panel and engine texts (list catalogue, site tweaks, filter lint,
@@ -212,7 +212,12 @@ no explanation of *why* something was blocked, and dated UX.
   site and requests through a proxy are left alone; the request log shows the real host and the
   privacy report counts the tracker. A switch in Settings, on by default (`dns` permission). Checked
   in a real Firefox by `npm run test:e2e:firefox`
-- Firefox for Android
+- ✅ **Firefox for Android:** the Firefox build runs on Android with the same engine, lists, privacy
+  features, “Fix this site”, element zapper and request log. The popup fills the screen, the
+  dashboard turns into a single column with a sections menu on narrow screens (narrow desktop
+  windows and the DevTools panel benefit too), the request log keeps its key columns, and the
+  element zapper picks with a tap and fits its panel to the screen. Sync is not offered on Android,
+  where Firefox keeps extension sync storage on the device; a backup file moves choices instead
 - Managed configuration for organisations (`storage.managed` policies)
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline
 - Store listings: Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons

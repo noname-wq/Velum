@@ -50,7 +50,7 @@
 
 <PageHeader title={t('nav_overview')} subtitle={t('overview_subtitle', { date: since })} />
 
-<section class="grid grid-cols-4 gap-4">
+<section class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
   {#each cards as c (c.label)}
     <div class="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line ring-inset">
       <div class={['grid size-9 place-items-center rounded-xl', c.tone]}><Icon name={c.icon} size={18} /></div>
@@ -62,7 +62,7 @@
   {/each}
 </section>
 
-<section class="mt-4 grid grid-cols-3 gap-4">
+<section class="mt-4 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
   <div class="col-span-2 rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
     <h2 class="text-[15px] font-semibold">{t('overview_what_blocked')}</h2>
     <p class="mt-0.5 text-[13px] text-muted">{t('overview_share')}</p>
@@ -84,7 +84,7 @@
     </p>
   </div>
 
-  <div class="flex flex-col gap-4">
+  <div class="col-span-2 grid grid-cols-2 gap-3 md:gap-4 lg:col-span-1 lg:flex lg:flex-col">
     <a href="#/lists" class="group rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line ring-inset transition-colors hover:ring-line-strong">
       <div class="flex items-center justify-between text-muted"><Icon name="list" /><Icon name="external" size={14} class="opacity-0 transition-opacity group-hover:opacity-100" /></div>
       <div class="mt-3 text-[22px] font-semibold">{listCount}</div>

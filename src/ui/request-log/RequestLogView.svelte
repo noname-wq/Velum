@@ -239,12 +239,12 @@
           {/if}
         </div>
         {#if inspected}
-          <div class="min-w-0 flex-1">
+          <div class="min-w-48 flex-1">
             <span class="block truncate text-[14px] font-semibold" title={current?.title}>{current?.title}</span>
             {#if log}<span class="block truncate text-[12px] text-muted" title={log.pageUrl}>{log.pageUrl}</span>{/if}
           </div>
         {:else}
-        <label class="min-w-0 flex-1">
+        <label class="min-w-48 flex-1">
           <span class="sr-only">{t('log_tab')}</span>
           <select
             class="w-full truncate rounded-lg bg-transparent py-1 text-[14px] font-semibold outline-none"
@@ -277,11 +277,11 @@
 
     <!-- Filters -->
     <div class="flex flex-wrap items-center gap-3">
-      <div class="w-64">
+      <div class="w-full sm:w-64">
         <Segmented label={t('log_view')} options={VIEWS} bind:value={view} onchange={(v) => v === 'page' && !activity && void loadActivity()} />
       </div>
       {#if view === 'requests'}
-        <div class="w-80"><Segmented label={t('log_show')} options={SHOW} bind:value={show} /></div>
+        <div class="w-full sm:w-80"><Segmented label={t('log_show')} options={SHOW} bind:value={show} /></div>
       {:else}
         <button
           type="button"
@@ -306,8 +306,8 @@
     {#if view === 'requests'}
     <!-- Timeline -->
     <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_view_requests')}>
-      <div class="grid grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
-        <span>{t('log_col_time')}</span><span>{t('log_col_result')}</span><span>{t('log_col_type')}</span><span>URL</span><span>{t('log_col_rule')}</span>
+      <div class="grid grid-cols-[56px_84px_minmax(0,1fr)] sm:grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
+        <span>{t('log_col_time')}</span><span>{t('log_col_result')}</span><span class="hidden sm:inline">{t('log_col_type')}</span><span>URL</span><span class="hidden sm:inline">{t('log_col_rule')}</span>
       </div>
       {#if log && log.dropped > 0}
         <div class="border-b border-line px-4 py-2 text-[12px] text-subtle">
@@ -324,7 +324,7 @@
             onclick={() => (open = open === e.id ? null : e.id)}
             aria-expanded={open === e.id}
             class={[
-              'grid w-full grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] items-center px-4 py-2 text-left text-[12.5px] transition-colors hover:bg-surface-2',
+              'grid w-full grid-cols-[56px_84px_minmax(0,1fr)] sm:grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] items-center px-4 py-2 text-left text-[12.5px] transition-colors hover:bg-surface-2',
               open === e.id && 'bg-surface-2',
             ]}
           >
@@ -332,11 +332,11 @@
             <span class={['flex items-center gap-1.5 font-medium', o.text]}>
               <span class={['size-1.5 shrink-0 rounded-full', o.dot]}></span>{o.label}
             </span>
-            <span class="text-muted">{typeLabel(e.type)}</span>
+            <span class="hidden text-muted sm:inline">{typeLabel(e.type)}</span>
             <span class="truncate" title={e.url}>
               <span class="font-medium">{u.host}</span><span class="text-muted">{u.rest}</span>
             </span>
-            <span class="flex min-w-0 items-center gap-1.5 pl-3 text-muted">
+            <span class="hidden min-w-0 items-center gap-1.5 pl-3 text-muted sm:flex">
               {#if info}
                 <span class={['size-2 shrink-0 rounded-sm', CATEGORY_DOT[info.category]]}></span>
                 <span class="truncate">{info.list}</span>
@@ -347,7 +347,7 @@
           </button>
 
           {#if open === e.id}
-            <div class="grid gap-3 bg-surface-2 px-4 pt-1 pb-4 pl-[88px] text-[12.5px]">
+            <div class="grid gap-3 bg-surface-2 px-4 pt-1 pb-4 sm:pl-[88px] text-[12.5px]">
               {#if e.rule}
                 <div class="rounded-xl bg-surface p-3 ring-1 ring-line ring-inset">
                   <div class="mb-1.5 flex items-center justify-between gap-3">
@@ -434,14 +434,14 @@
       {/if}
 
       <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_hidden_elements')}>
-        <div class="grid grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
-          <span>{t('log_col_hiding')}</span><span>{t('log_col_rule')}</span><span>{t('log_col_list')}</span><span class="text-right">{t('log_col_elements')}</span>
+        <div class="grid grid-cols-[minmax(0,1fr)_56px] sm:grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
+          <span class="hidden sm:inline">{t('log_col_hiding')}</span><span>{t('log_col_rule')}</span><span class="hidden sm:inline">{t('log_col_list')}</span><span class="text-right">{t('log_col_elements')}</span>
         </div>
         {#each hiding as h (`${h.kind}:${h.rulesetId ?? ''}:${h.filter}`)}
           {@const info = hitList(h)}
           {@const elsewhere = otherHosts(h)}
-          <div class="group grid grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] items-center border-b border-line px-4 py-2 text-[12.5px] last:border-b-0" data-kind={h.kind}>
-            <span class="font-medium text-muted" title={KIND[h.kind].hint}>{KIND[h.kind].label}</span>
+          <div class="group grid grid-cols-[minmax(0,1fr)_56px] sm:grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] items-center border-b border-line px-4 py-2 text-[12.5px] last:border-b-0" data-kind={h.kind}>
+            <span class="hidden font-medium text-muted sm:inline" title={KIND[h.kind].hint}>{KIND[h.kind].label}</span>
             <span class="flex min-w-0 items-center gap-1.5">
               <code class="truncate font-mono text-[12px]" title={h.filter}>{h.filter}</code>
               {#if elsewhere.length}
@@ -455,7 +455,7 @@
                 title={t('log_copy')}
               ><Icon name={copied === h.filter ? 'check' : 'code'} size={13} /></button>
             </span>
-            <span class="flex min-w-0 items-center gap-1.5 pl-3 text-muted">
+            <span class="hidden min-w-0 items-center gap-1.5 pl-3 text-muted sm:flex">
               <span class={['size-2 shrink-0 rounded-sm', CATEGORY_DOT[info.category]]}></span>
               <span class="truncate">{info.list}</span>
             </span>
@@ -469,12 +469,12 @@
       </section>
 
       <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_scriptlets')}>
-        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
-          <span>{t('log_col_scriptlet')}</span><span>{t('log_col_list')}</span><span>{t('log_col_runs_in')}</span>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,120px)] sm:grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
+          <span>{t('log_col_scriptlet')}</span><span>{t('log_col_list')}</span><span class="hidden sm:inline">{t('log_col_runs_in')}</span>
         </div>
         {#each scriptletHits as c (`${c.rulesetId}:${c.filter}`)}
           {@const info = hitList(c)}
-          <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] items-center border-b border-line px-4 py-2 text-[12.5px] last:border-b-0">
+          <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,120px)] sm:grid-cols-[minmax(0,1fr)_minmax(0,200px)_minmax(0,160px)] items-center border-b border-line px-4 py-2 text-[12.5px] last:border-b-0">
             <span class="min-w-0 truncate font-mono text-[12px]" title={c.filter}>
               <span class="font-medium">{c.name}</span><span class="text-muted">({c.args.join(', ')})</span>
             </span>
@@ -482,7 +482,7 @@
               <span class={['size-2 shrink-0 rounded-sm', CATEGORY_DOT[info.category]]}></span>
               <span class="truncate">{info.list}</span>
             </span>
-            <span class="truncate pl-3 text-muted" title={c.hosts.join(', ')}>
+            <span class="hidden truncate pl-3 text-muted sm:inline" title={c.hosts.join(', ')}>
               {c.hosts.length === 1 && c.hosts[0] === topFrame?.host ? t('log_this_page') : c.hosts.join(', ')}
             </span>
           </div>

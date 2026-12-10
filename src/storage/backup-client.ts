@@ -3,7 +3,7 @@
  * the sync switch (the background does the syncing; see `sync.ts`).
  */
 import { browser } from 'wxt/browser';
-import { isExtension, kv, versionLabel } from '../platform/ext';
+import { isAndroid, isExtension, kv, versionLabel } from '../platform/ext';
 import { isText, TextError } from '../i18n';
 import { applySnapshot, mineNeedsCompile, readSnapshot } from './backup';
 import {
@@ -73,7 +73,8 @@ export const readSyncState = async (): Promise<SyncState> => ({
 });
 
 /** Whether browser sync is available (Firefox without an account still has the area). */
-export const canSync = () => isExtension && !!browser.storage?.sync;
+/** Firefox for Android has `storage.sync` but never syncs it with the account. */
+export const canSync = () => isExtension && !isAndroid && !!browser.storage?.sync;
 
 /** What another browser has already put in the account, if anything. */
 export async function syncedData(): Promise<SyncMeta | null> {

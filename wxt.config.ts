@@ -114,6 +114,8 @@ export default defineConfig({
               strict_min_version: '128.0',
               data_collection_permissions: { required: ['none'] },
             },
+            // Firefox for Android: the same build (`isAndroid` in `src/platform/ext.ts`).
+            gecko_android: { strict_min_version: '128.0' },
           },
         }
       // 137: Ed25519 in WebCrypto, which verifies filter updates.

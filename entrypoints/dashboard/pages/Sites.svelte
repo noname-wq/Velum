@@ -60,7 +60,7 @@
 
 {#if sites.length}
   <div class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
-    <div class="grid grid-cols-[1fr_140px_140px_48px] border-b border-line bg-surface-2 px-5 py-2.5 text-[12px] font-medium text-muted">
+    <div class="hidden grid-cols-[1fr_140px_140px_48px] border-b border-line bg-surface-2 px-5 py-2.5 text-[12px] font-medium text-muted sm:grid">
       <span>{t('sites_col_site')}</span><span>{t('sites_col_protection')}</span><span>{t('sites_col_level')}</span><span></span>
     </div>
     {#each sites as [host, s] (host)}
@@ -69,8 +69,14 @@
         aria-current={host === focusHost ? 'true' : undefined}
         class={['border-b border-line px-5 py-3 last:border-b-0', host === focusHost && 'bg-brand-soft/60']}
       >
-      <div class="grid grid-cols-[1fr_140px_140px_48px] items-center text-[13.5px]">
-        <span class="flex items-center gap-2.5 font-medium"><Icon name="globe" size={16} class="text-subtle" />{host}</span>
+      <div class="grid grid-cols-[minmax(0,1fr)_auto_40px] items-center gap-x-3 text-[13.5px] sm:grid-cols-[1fr_140px_140px_48px] sm:gap-x-0">
+        <span class="flex min-w-0 items-center gap-2.5 font-medium">
+          <Icon name="globe" size={16} class="shrink-0 text-subtle" />
+          <span class="min-w-0">
+            <span class="block truncate">{host}</span>
+            <span class="block text-[12px] font-normal text-muted sm:hidden">{profileLabel(s)}</span>
+          </span>
+        </span>
         <span>
           {#if s.enabled}
             <span class="inline-flex items-center gap-1.5 text-ok"><span class="size-1.5 rounded-full bg-ok"></span>{t('sites_on')}</span>
@@ -78,7 +84,7 @@
             <span class="inline-flex items-center gap-1.5 text-off"><span class="size-1.5 rounded-full bg-off"></span>{t('site_paused')}</span>
           {/if}
         </span>
-        <span class="text-muted">{profileLabel(s)}</span>
+        <span class="hidden text-muted sm:block">{profileLabel(s)}</span>
         <button
           type="button"
           onclick={() => reset(host)}

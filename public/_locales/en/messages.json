@@ -1214,6 +1214,9 @@
   "sync_unavailable": {
     "message": "This browser does not offer sync to extensions."
   },
+  "sync_unavailable_android": {
+    "message": "Firefox for Android keeps sync data on this device only, so sync is off here. A backup file moves your choices between devices."
+  },
   "sync_last": {
     "message": "Last synced {when}"
   },

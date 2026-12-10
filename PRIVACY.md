@@ -126,7 +126,8 @@ field of the file before anything is stored.
 
 **Sync across browsers** is off by default. When you turn it on, the same data as in a backup is kept
 in your browser's extension sync storage, so every browser signed in to your browser account (for
-example a Google account in Chrome, or Firefox Sync) uses the same settings. It is stored and
+example a Google account in Chrome, or Firefox Sync) uses the same settings. Firefox for Android
+keeps extension sync storage on the device, so sync is not offered there. It is stored and
 transmitted by your browser's sync service under that service's privacy policy (Chrome encrypts it
 end to end only if you set a sync passphrase). Velum has no server of its own, adds no identifiers and
 sees nothing of it outside your browsers. Turning sync off removes Velum's data from your account;

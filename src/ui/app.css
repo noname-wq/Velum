@@ -1,6 +1,9 @@
 @import 'tailwindcss';
 @import './tokens.css';
 
+/* Firefox for Android: pages set `<html data-mobile>` (`markMobile` in `src/platform/ext.ts`). */
+@custom-variant mobile (&:where([data-mobile], [data-mobile] *));
+
 @theme inline {
   --color-brand: var(--v-brand);
   --color-brand-strong: var(--v-brand-strong);

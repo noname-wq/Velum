@@ -120,7 +120,7 @@
     </p>
   </section>
 {:else}
-  <section class="grid grid-cols-4 gap-4">
+  <section class="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
     {#each cards as c (c.label)}
       <div class="rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line ring-inset">
         <div class={['grid size-9 place-items-center rounded-xl', c.tone]}><Icon name={c.icon} size={18} /></div>
@@ -133,7 +133,7 @@
   </section>
 
   <section class="mt-4 rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset">
-    <div class="flex items-baseline justify-between gap-4">
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
       <div>
         <h2 class="text-[15px] font-semibold">{t('insights_this_week')}</h2>
         <p class="mt-0.5 text-[13px] text-muted">
@@ -148,7 +148,7 @@
       </div>
       <span class="text-[12.5px] text-subtle">{t('insights_time_saved', { time: loadTime(week.savedMinutes) })}</span>
     </div>
-    <div class="mt-5 grid h-36 grid-cols-7 items-end gap-3" role="list" aria-label={t('insights_per_day_label')}>
+    <div class="mt-5 grid h-36 grid-cols-7 items-end gap-1.5 sm:gap-3" role="list" aria-label={t('insights_per_day_label')}>
       {#each week.days as d (d.date)}
         <div class="flex h-full flex-col items-center justify-end gap-2" role="listitem" title="{longDate(d.date)}: {fmt(d.blocked)}">
           <span class="text-[11.5px] text-subtle tabular-nums">{d.blocked ? fmt(d.blocked) : ''}</span>
@@ -172,7 +172,7 @@
     </div>
     <ul class="divide-y divide-line">
       {#each shown as c (c.name)}
-        <li class="grid grid-cols-[minmax(0,1fr)_14rem_6rem] items-center gap-6 px-6 py-3">
+        <li class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-1.5 px-6 py-3 sm:grid-cols-[minmax(0,1fr)_14rem_6rem]">
           <div class="min-w-0">
             <div class="truncate text-[14px] font-medium" class:font-mono={!c.known} class:text-[13px]={!c.known}>{c.name}</div>
             {#if c.known}
@@ -181,7 +181,7 @@
               </div>
             {/if}
           </div>
-          <div class="flex items-center gap-3">
+          <div class="col-span-2 row-start-2 flex items-center gap-3 sm:col-span-1 sm:row-start-auto">
             <span class="h-2 flex-1 overflow-hidden rounded-full bg-surface-3">
               <span class="block h-full rounded-full bg-brand" style:width="{(c.sites / maxSites) * 100}%"></span>
             </span>

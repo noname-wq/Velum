@@ -37,18 +37,18 @@ ${tokens.replaceAll(":root[data-theme='dark']", ":host([data-theme='dark'])").re
 }
 .box.other { outline-style: dashed; background: color-mix(in oklch, var(--v-brand) 9%, transparent); }
 .tag {
-  position: fixed; pointer-events: none; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  position: fixed; pointer-events: none; max-width: min(320px, calc(100vw - 16px)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   padding: 2px 6px; border-radius: 5px; background: var(--v-brand); color: var(--v-on-brand);
   font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 .panel {
-  position: fixed; right: 16px; bottom: 16px; width: 320px; pointer-events: auto; cursor: default;
+  position: fixed; right: 16px; bottom: 16px; width: min(320px, calc(100vw - 32px)); pointer-events: auto; cursor: default;
   display: flex; flex-direction: column; gap: 10px; padding: 12px;
   border-radius: 16px; background: var(--v-surface); color: var(--v-fg);
   box-shadow: var(--v-shadow), 0 0 0 1px var(--v-line);
   font: 13px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
-header { display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none; }
+header { display: flex; align-items: center; gap: 8px; cursor: grab; user-select: none; touch-action: none; }
 header.dragging { cursor: grabbing; }
 .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--v-brand); }
 h1 { flex: 1; margin: 0; font-size: 13.5px; font-weight: 600; }

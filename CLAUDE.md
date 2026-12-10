@@ -111,6 +111,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   messages must match it). Engine errors are `TextError(key, vars)`; errors and lint problems stored by the
   background or the offscreen document keep their `Text` (`errorText`, `Problem.text`) beside the English. Markup inside a sentence goes through `Message.svelte` slots, never HTML in messages.
 - Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components.
+- Firefox for Android runs the Firefox build: `isAndroid` (`src/platform/ext.ts`) is the only switch (sync off,
+  `mobile:` variant via `markMobile()`). Layouts must fit 360 px: use `sm:`/`md:`/`lg:` breakpoints, no fixed
+  multi-column grids or widths without a narrow fallback.
 - Popup must open fast: keep its bundle small, no heavy deps in `entrypoints/popup`.
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
