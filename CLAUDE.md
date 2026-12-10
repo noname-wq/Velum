@@ -145,6 +145,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   writes the hosts they block outright to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
   background builds `main_frame` redirect rules from the enabled ones. “Continue anyway” is a session
   `allow` rule (every resource type) for the listed host in that tab, removed when the tab closes.
+- CNAME uncloaking (Firefox only, `dns` permission, `settings.uncloakCname`): a request that goes ahead
+  without an exception is checked again as `scheme://<canonical name>/`, and only a `block` counts. Never
+  look up requests that go through a proxy (the lookup would bypass it), pages, or canonical names of the
+  same site. Canonical names stay in memory only; the match carries `cname` for the request log and report.
 - Leak hardening uses browser-wide `privacy` settings, so it also applies on paused sites. A switch
   that is off releases the setting (`clear`), never forces the opposite value; settings controlled by
   a policy or another extension are left alone and flagged in Settings (`blockedLeakSettings`).

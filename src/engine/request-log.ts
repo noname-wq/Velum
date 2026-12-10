@@ -88,14 +88,20 @@ async function matchedRules(tabId: number, since: number): Promise<RuleMatch[]> 
       updateRuleOrigins(),
       userRuleOrigins(),
     ]);
-    return rulesMatchedInfo.map((m) => {
+    return rulesMatchedInfo.map((m): RuleMatch => {
       const dynamic = m.rule.rulesetId === '_dynamic';
       // Filter-update rules are named after the list they came from, the user's after their source.
       const origin = dynamic && isUpdateRule(m.rule.ruleId) ? origins[m.rule.ruleId]?.[0] : undefined;
       const user = dynamic && isUserRule(m.rule.ruleId) ? userOrigins[m.rule.ruleId]?.[0] : undefined;
-      if (origin) return { rulesetId: origin, ruleId: m.rule.ruleId, timeStamp: m.timeStamp, update: true as const };
-      if (user) return { rulesetId: user, ruleId: m.rule.ruleId, timeStamp: m.timeStamp, user: true as const };
-      return { rulesetId: m.rule.rulesetId, ruleId: m.rule.ruleId, timeStamp: m.timeStamp };
+      // Firefox's engine adds the canonical name of CNAME blocks.
+      const cname = (m as { cname?: string }).cname;
+      return {
+        rulesetId: origin ?? user ?? m.rule.rulesetId,
+        ruleId: m.rule.ruleId,
+        timeStamp: m.timeStamp,
+        ...(origin ? { update: true as const } : user ? { user: true as const } : {}),
+        ...(cname ? { cname } : {}),
+      };
     });
   } catch {
     return [];

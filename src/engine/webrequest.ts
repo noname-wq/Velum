@@ -15,6 +15,11 @@
  * - matched rules (for `getMatchedRules`: request log, counters, Fix this
  *   site) and the per-frame `allowAllRequests` stay in memory.
  *
+ * CNAME uncloaking: a request that goes ahead is checked once more under the
+ * canonical name of its host (`dns.resolve`), see `webrequest-core.ts`.
+ * Canonical names are cached in memory for a few minutes; requests that go
+ * through a proxy are never resolved here, so no lookup bypasses the proxy.
+ *
  * Listeners are added when the background starts, before anything else: Firefox
  * holds back requests at browser start until they are, and requests that come
  * before the rules are loaded wait for them.
@@ -25,6 +30,8 @@ import { useWebRequestEngine, type NetApi } from './net';
 import { CATALOG } from '../lists/catalog';
 import {
   applyRuleUpdate,
+  canUncloak,
+  cloakedBy,
   decide,
   decideResponse,
   DYNAMIC_RULESET,
@@ -41,6 +48,10 @@ import {
   type MatchedRule,
   type NetRequest,
   type NetRule,
+  type AllowAllFrame,
+  type Decision,
+  uncloakedBlock,
+  uncloakedRequest,
 } from './webrequest-core';
 
 export const WR_RULES_KEY = 'webRequestRules';
@@ -162,11 +173,66 @@ function saveDynamic() {
 }
 
 // ── Matches and the badge ───────────────────────────────────────────────────
-function note(tabId: number, e: { rulesetId: string; ruleId: number }, timeStamp: number) {
+function note(tabId: number, e: { rulesetId: string; ruleId: number }, timeStamp: number, cname?: string) {
   if (tabId < 0) return;
   let list = matched.get(tabId);
   if (!list) matched.set(tabId, (list = []));
-  noteMatch(list, { rulesetId: e.rulesetId, ruleId: e.ruleId, tabId, timeStamp });
+  noteMatch(list, { rulesetId: e.rulesetId, ruleId: e.ruleId, tabId, timeStamp, ...(cname ? { cname } : {}) });
+}
+
+// ── CNAME uncloaking ────────────────────────────────────────────────────────
+let uncloakOn = true;
+/** host → canonical name (null: none or unknown), until a time. */
+const cnames = new Map<string, { name: string | null; until: number }>();
+const resolving = new Map<string, Promise<string | null>>();
+const CNAME_TTL_MS = 10 * 60_000;
+const CNAME_FAIL_TTL_MS = 60_000;
+const CNAME_TIMEOUT_MS = 2000;
+const CNAME_CACHE_MAX = 4096;
+
+type DnsApi = { resolve(host: string, flags: string[]): Promise<{ canonicalName?: string }> };
+const dnsApi = () => (browser as unknown as { dns?: DnsApi }).dns;
+
+/** Turns CNAME uncloaking on or off (`settings.uncloakCname`). */
+export function setCnameUncloaking(on: boolean): void {
+  uncloakOn = on;
+  if (!on) cnames.clear();
+}
+
+function knownCname(host: string): string | null | undefined {
+  const c = cnames.get(host);
+  if (!c) return undefined;
+  if (c.until > Date.now()) return c.name;
+  cnames.delete(host);
+  return undefined;
+}
+
+function remember(host: string, name: string | null, ttl: number) {
+  if (cnames.size >= CNAME_CACHE_MAX) cnames.delete(cnames.keys().next().value!);
+  cnames.set(host, { name, until: Date.now() + ttl });
+}
+
+function resolveCname(host: string, dns: DnsApi): Promise<string | null> {
+  let p = resolving.get(host);
+  if (!p) {
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), CNAME_TIMEOUT_MS));
+    p = Promise.race([
+      dns.resolve(host, ['canonical_name']).then(
+        (r) => {
+          const name = r.canonicalName ?? null;
+          remember(host, name, CNAME_TTL_MS);
+          return name;
+        },
+        () => {
+          remember(host, null, CNAME_FAIL_TTL_MS);
+          return null;
+        },
+      ),
+      timeout,
+    ]).finally(() => resolving.delete(host));
+    resolving.set(host, p);
+  }
+  return p;
 }
 
 const badgeApi = () =>
@@ -203,6 +269,8 @@ interface Details {
   frameAncestors?: { url: string; frameId: number }[];
   requestHeaders?: HttpHeader[];
   responseHeaders?: HttpHeader[];
+  /** Set when the request goes through a proxy. */
+  proxyInfo?: { type?: string } | null;
 }
 
 const extensionUrl = (path: string) => browser.runtime.getURL(path as '/');
@@ -214,11 +282,10 @@ function isOwnRequest(d: Details): boolean {
   return from.startsWith('moz-extension:') || from.startsWith('chrome-extension:');
 }
 
-function onRequest(d: Details): { cancel?: boolean; redirectUrl?: string } {
+function onRequest(d: Details): BlockingResponse | Promise<BlockingResponse> {
   if (isOwnRequest(d)) return {};
   const req = prepareRequest(d);
   if (!req) return {};
-  const isDoc = req.type === 'main_frame' || req.type === 'sub_frame';
   const ancestors = (d.frameAncestors ?? []).map((f) => f.frameId);
   const inherited =
     req.type === 'main_frame'
@@ -230,9 +297,9 @@ function onRequest(d: Details): { cancel?: boolean; redirectUrl?: string } {
   if (req.type === 'main_frame') countForBadge(d.tabId, true);
 
   const winner = decision.winner;
+  const isDoc = req.type === 'main_frame' || req.type === 'sub_frame';
   if (winner) note(d.tabId, { rulesetId: winner.rulesetId, ruleId: winner.rule.id }, d.timeStamp);
   else if (decision.inherited && isDoc) note(d.tabId, decision.inherited, d.timeStamp);
-  for (const h of decision.headers) note(d.tabId, { rulesetId: h.rulesetId, ruleId: h.rule.id }, d.timeStamp);
 
   const type = winner?.rule.action.type;
   if (type === 'block') {
@@ -246,7 +313,38 @@ function onRequest(d: Details): { cancel?: boolean; redirectUrl?: string } {
       return { redirectUrl: target };
     }
   }
-  if (isDoc && d.tabId >= 0) frames.set(d.tabId, d.frameId, decision.frameAllowAll);
+
+  const dns = uncloakOn ? dnsApi() : undefined;
+  // Behind a proxy the host is the proxy's to resolve: a lookup here would leave it.
+  const proxied = !!d.proxyInfo && d.proxyInfo.type !== 'direct';
+  if (dns && !proxied && canUncloak(req, decision)) {
+    const known = knownCname(req.host);
+    if (known === undefined) {
+      return resolveCname(req.host, dns).then((name) => uncloak(d, req, inherited, name) ?? goAhead(d, req, decision));
+    }
+    const blocked = uncloak(d, req, inherited, known);
+    if (blocked) return blocked;
+  }
+  return goAhead(d, req, decision);
+}
+
+type BlockingResponse = { cancel?: boolean; redirectUrl?: string };
+
+/** Blocks the request when a block rule matches it under its canonical name. */
+function uncloak(d: Details, req: NetRequest, inherited: AllowAllFrame | null, name: string | null): BlockingResponse | null {
+  const cname = cloakedBy(req.host, name);
+  if (!cname) return null;
+  const block = uncloakedBlock(indexes, uncloakedRequest(req, cname), inherited);
+  if (!block) return null;
+  note(d.tabId, { rulesetId: block.rulesetId, ruleId: block.rule.id }, d.timeStamp, cname);
+  countForBadge(d.tabId);
+  return { cancel: true };
+}
+
+/** A request that goes ahead: its document's allowAllRequests, and the header stages it waits for. */
+function goAhead(d: Details, req: NetRequest, decision: Decision): BlockingResponse {
+  for (const h of decision.headers) note(d.tabId, { rulesetId: h.rulesetId, ruleId: h.rule.id }, d.timeStamp);
+  if ((req.type === 'main_frame' || req.type === 'sub_frame') && d.tabId >= 0) frames.set(d.tabId, d.frameId, decision.frameAllowAll);
   // Keep the request for the header stages only when a rule waits there.
   if (decision.headers.length || (hasResponseRules && indexes.some((i) => i.responseMatches(req).length))) {
     if (pending.size >= PENDING_MAX) pending.delete(pending.keys().next().value!);
@@ -409,7 +507,13 @@ export const webRequestNet = {
       rulesMatchedInfo: lists.flatMap((list) =>
         list
           .filter((m) => m.timeStamp >= since)
-          .map((m) => ({ rule: { rulesetId: m.rulesetId, ruleId: m.ruleId }, tabId: m.tabId, timeStamp: m.timeStamp })),
+          .map((m) => ({
+            rule: { rulesetId: m.rulesetId, ruleId: m.ruleId },
+            tabId: m.tabId,
+            timeStamp: m.timeStamp,
+            // Velum's own field: the canonical name a CNAME-cloaked request was blocked under.
+            ...(m.cname ? { cname: m.cname } : {}),
+          })),
       ),
     };
   },

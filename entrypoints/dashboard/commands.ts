@@ -69,6 +69,8 @@ const SWITCHES: { key: BooleanSetting; keywords: string[] }[] = [
   { key: 'cleanLinks', keywords: ['utm', 'fbclid', 'gclid', 'tracking parameters'] },
   { key: 'unwrapLinks', keywords: ['unwrap links', 'amp', 'redirectors'] },
   { key: 'gpc', keywords: ['gpc', 'sec-gpc', 'do not sell', 'do not track'] },
+  // Firefox only: Chromium has no DNS API for extensions.
+  ...(import.meta.env.FIREFOX ? [{ key: 'uncloakCname' as const, keywords: ['cname', 'cloaked trackers', 'dns'] }] : []),
   { key: 'blockPings', keywords: ['hyperlink auditing', 'ping', 'leak protection'] },
   { key: 'webrtcProxyOnly', keywords: ['ip leak', 'webrtc', 'leak protection'] },
   { key: 'filterUpdates', keywords: ['automatic updates', 'filter updates'] },

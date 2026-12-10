@@ -81,6 +81,9 @@ export default defineConfig({
       // Velum's network engine (blocking `webRequest`, `src/engine/webrequest.ts`).
       'webRequest',
       ...(browser === 'firefox' ? ['webRequestBlocking'] : ['declarativeNetRequest', 'declarativeNetRequestFeedback']),
+      // Firefox: canonical names of request hosts, to block trackers hidden behind a
+      // first-party CNAME (`src/engine/webrequest.ts`). Chromium has no such API.
+      ...(browser === 'firefox' ? ['dns'] : []),
       // Leak hardening: hyperlink auditing and the WebRTC IP handling policy (`src/engine/leaks.ts`).
       'privacy',
       // The daily check for signed filter updates (`src/engine/updates.ts`).

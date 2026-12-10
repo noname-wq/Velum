@@ -545,6 +545,12 @@
   "cmd_switch_gpc_hint": {
     "message": "Tell sites not to sell or share your data"
   },
+  "cmd_switch_uncloakCname": {
+    "message": "Uncover hidden trackers"
+  },
+  "cmd_switch_uncloakCname_hint": {
+    "message": "Block trackers behind a first-party CNAME"
+  },
   "cmd_switch_blockPings": {
     "message": "Block link-click pings"
   },
@@ -943,6 +949,9 @@
   },
   "settings_gpc_text": {
     "message": "Tells sites you do not want your data sold or shared. In some places, such as California, sites must honour it."
+  },
+  "settings_uncloakCname_text": {
+    "message": "Some sites serve trackers from their own subdomain, which points to the tracker through a DNS alias (CNAME). Velum looks up the real host and blocks the request when a list blocks that host. Requests that go through a proxy are left alone, so no lookup bypasses it."
   },
   "settings_filterUpdates_text": {
     "message": "Checks once a day for signed list updates and applies them only after the signature checks out. The download carries no identifiers. Off: lists change only with new versions of Velum."
@@ -1639,6 +1648,12 @@
   },
   "log_requested_by": {
     "message": "Requested by"
+  },
+  "log_cname": {
+    "message": "Real host"
+  },
+  "log_cname_hint": {
+    "message": "The request was blocked under the host its address is a DNS alias (CNAME) for"
   },
   "log_in_frame": {
     "message": "(in a frame)"

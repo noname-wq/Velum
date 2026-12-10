@@ -549,6 +549,59 @@ export function decideResponse(
   return best.rule.action.type === 'block' ? best : null;
 }
 
+// ── CNAME uncloaking ────────────────────────────────────────────────────────
+//
+// A tracker can hide behind a first-party name (`metrics.news.example` with a
+// CNAME record pointing at `news.tracker.example`). Firefox's `dns` API gives
+// the canonical name; a request that went ahead is then checked once more as
+// `scheme://<canonical name>/`, and only a `block` decision counts. As in
+// uBlock Origin: page requests, requests an exception let through, and
+// canonical names of the same site are left alone, and only the origin is
+// replayed, since paths of the first-party address mean nothing on the
+// tracker's host.
+
+const IP_V4 = /^\d{1,3}(?:\.\d{1,3}){3}$/;
+
+/** Whether a request that was not blocked or redirected may be checked under its canonical name. */
+export function canUncloak(req: NetRequest, decision: Decision): boolean {
+  if (req.type === 'main_frame') return false;
+  // An exception (allow, allowAllRequests, or the document's) settles the request.
+  if (decision.winner || decision.inherited) return false;
+  const host = req.host;
+  return host.includes('.') && !host.includes(':') && !IP_V4.test(host) && !host.endsWith('.localhost') && !host.endsWith('.local');
+}
+
+/**
+ * The canonical name worth checking for `host`, or null: none, the host
+ * itself, or a name of the same site (a site's own CDN alias is no cloak).
+ */
+export function cloakedBy(host: string, canonicalName: string | null | undefined): string | null {
+  if (!canonicalName) return null;
+  const name = canonicalName.toLowerCase().replace(/\.$/, '');
+  if (!name || name === host || IP_V4.test(name) || siteOf(name) === siteOf(host)) return null;
+  return name;
+}
+
+/** The request as it would look at its canonical name (origin only). */
+export function uncloakedRequest(req: NetRequest, cname: string): NetRequest {
+  const url = `${req.scheme}://${cname}/`;
+  return {
+    ...req,
+    url,
+    lowerUrl: url,
+    host: cname,
+    hostSuffixes: suffixes(cname),
+    thirdParty: req.initiatorHost !== undefined && siteOf(req.initiatorHost) !== siteOf(cname),
+    tokens: new Set(url.match(TOKEN_RE) ?? []),
+  };
+}
+
+/** The block rule that applies to the uncloaked request, if any. */
+export function uncloakedBlock(indexes: RuleIndex[], req: NetRequest, inherited: AllowAllFrame | null): Entry | null {
+  const d = decide(indexes, req, inherited);
+  return d.winner?.rule.action.type === 'block' ? d.winner : null;
+}
+
 // ── Actions ─────────────────────────────────────────────────────────────────
 
 /**
@@ -701,6 +754,8 @@ export interface MatchedRule {
   ruleId: number;
   tabId: number;
   timeStamp: number;
+  /** Canonical name the request was blocked under (CNAME uncloaking). */
+  cname?: string;
 }
 
 export const MATCHES_PER_TAB = 5000;

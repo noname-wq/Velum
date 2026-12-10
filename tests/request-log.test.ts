@@ -166,6 +166,14 @@ describe('request log', () => {
     expect(log.dropped).toBe(6);
   });
 
+  it('confirms CNAME blocks against the canonical host (Firefox)', () => {
+    const log = newTabLog(1, 'https://news.example/', T0);
+    upsertEntry(log, entry('a', 10, 'https://metrics.news.example/p?x=1', 'failed'));
+    attribute(log, [{ ...match(1, 10), cname: 'news.doubleclick.net' }], ruleOf);
+    expect(log.entries[0]).toMatchObject({ outcome: 'blocked', rule: { ruleId: 1, domain: 'doubleclick.net', cname: 'news.doubleclick.net' } });
+    expect(log.entries[0]!.rule?.approximate).toBeUndefined();
+  });
+
   it('renders the source filter of merged rules for the matched domain', () => {
     expect(filterText('||{host}^$third-party', { rulesetId: 'x', ruleId: 1, at: 0, domain: 'ads.com' })).toBe('||ads.com^$third-party');
     expect(filterText('/banner/', { rulesetId: 'x', ruleId: 2, at: 0 })).toBe('/banner/');

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyRuleUpdate,
+  canUncloak,
+  cloakedBy,
   decide,
   decideResponse,
   FrameAllowances,
@@ -19,6 +21,8 @@ import {
   type MatchedRule,
   type NetRule,
   type RequestDetails,
+  uncloakedBlock,
+  uncloakedRequest,
 } from '../src/engine/webrequest-core';
 import { levelRules, siteExceptionRules, USER_PRIORITY } from '../src/engine/dnr';
 import { cleanUrl, privacyRules } from '../src/engine/privacy';
@@ -313,5 +317,51 @@ describe('rule updates', () => {
     for (let i = 0; i < MATCHES_PER_TAB + 10; i++) noteMatch(list, { rulesetId: 'l', ruleId: i, tabId: 1, timeStamp: i });
     expect(list).toHaveLength(MATCHES_PER_TAB);
     expect(list[0]!.ruleId).toBe(10);
+  });
+});
+
+describe('CNAME uncloaking', () => {
+  const lists = new RuleIndex([
+    {
+      rulesetId: 'trackers-easyprivacy',
+      rules: [
+        block(1, { requestDomains: ['tracker.example'] }),
+        block(2, { urlFilter: '||cdn.example^', domainType: 'thirdParty' }),
+        block(3, { urlFilter: '/collect' }),
+      ],
+    },
+  ]);
+  const exceptions = new RuleIndex([{ rulesetId: 'ads-easylist', rules: [allow(4, { requestDomains: ['metrics.site.com'] })] }]);
+
+  it('checks only canonical names of another site', () => {
+    expect(cloakedBy('metrics.site.com', 'site.tracker.example.')).toBe('site.tracker.example');
+    expect(cloakedBy('metrics.site.com', 'METRICS.SITE.COM')).toBeNull();
+    expect(cloakedBy('www.site.com', 'edge.site.com')).toBeNull();
+    expect(cloakedBy('metrics.site.com', '203.0.113.7')).toBeNull();
+    expect(cloakedBy('metrics.site.com', null)).toBeNull();
+  });
+
+  it('blocks a cloaked request by the canonical host, origin only, as a third party', () => {
+    const r = req({ url: 'https://metrics.site.com/collect?id=1' });
+    const u = uncloakedRequest(r, 'site.tracker.example');
+    expect(u.url).toBe('https://site.tracker.example/');
+    expect(u.thirdParty).toBe(true);
+    expect(uncloakedBlock([lists], u, null)?.rule.id).toBe(1);
+    // A path rule says nothing about the tracker's host.
+    expect(uncloakedBlock([lists], uncloakedRequest(r, 'other.net'), null)).toBeNull();
+    // `$third-party` rules see the canonical host's party.
+    expect(uncloakedBlock([lists], uncloakedRequest(r, 'x.cdn.example'), null)?.rule.id).toBe(2);
+  });
+
+  it('leaves pages, exceptions, paused documents and addresses alone', () => {
+    const plain = req({ url: 'https://metrics.site.com/a.js' });
+    expect(canUncloak(plain, decide([lists], plain, null))).toBe(true);
+    const page = req({ url: 'https://metrics.site.com/', type: 'main_frame' });
+    expect(canUncloak(page, decide([lists], page, null))).toBe(false);
+    expect(canUncloak(plain, decide([exceptions, lists], plain, null))).toBe(false);
+    const paused: AllowAllFrame = { rulesetId: '_dynamic', ruleId: 1, priority: USER_PRIORITY };
+    expect(canUncloak(plain, decide([lists], plain, paused))).toBe(false);
+    const ip = req({ url: 'http://192.0.2.1/a.js' });
+    expect(canUncloak(ip, decide([lists], ip, null))).toBe(false);
   });
 });

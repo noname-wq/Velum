@@ -71,6 +71,11 @@ export interface GlobalSettings {
   unwrapLinks: boolean;
   /** Send Global Privacy Control (`Sec-GPC: 1`, `navigator.globalPrivacyControl`). */
   gpc: boolean;
+  /**
+   * Firefox: check requests once more under the canonical name (CNAME) of
+   * their host, so trackers behind a first-party name are blocked too.
+   */
+  uncloakCname: boolean;
   /** Turn hyperlink auditing (`<a ping>` requests) off in the browser. */
   blockPings: boolean;
   /** Limit WebRTC to the proxied interface, so it cannot reveal the address behind a proxy. */
@@ -124,6 +129,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   cleanLinks: true,
   unwrapLinks: true,
   gpc: true,
+  uncloakCname: true,
   blockPings: true,
   webrtcProxyOnly: false,
   filterUpdates: true,

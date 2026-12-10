@@ -22,7 +22,7 @@ import { startRequestLog } from '@/src/engine/request-log';
 import { USES_WEBREQUEST } from '@/src/engine/net';
 import { countPage, isPageCountsMessage } from '@/src/engine/page-stats';
 import { startLogRelay } from '@/src/engine/request-log-relay';
-import { startWebRequestEngine } from '@/src/engine/webrequest';
+import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
@@ -97,6 +97,7 @@ export default defineBackground(() => {
     const update = await currentUpdate(settings.filterUpdates);
     // Content scripts depend only on the enabled rulesets; don't hold them up behind the rules below.
     void scheduleContentScripts();
+    if (USES_WEBREQUEST) setCnameUncloaking(settings.uncloakCname);
     await Promise.all([
       syncUpdateRules(engine.enabled, update),
       syncUserFilterRules(),

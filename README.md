@@ -390,7 +390,8 @@ level, but not while Velum is paused on the site.
 - In Firefox, Velum matches requests itself (blocking `webRequest`) with Chromium's rule semantics.
   Third-party checks in rules (`$third-party`) use the same approximation of registrable domains as
   the request log, so subdomains of shared hosting such as `github.io` count as one site. Trackers
-  hidden behind CNAME records are not uncloaked yet.
+  hidden behind CNAME records are uncloaked (by host, as in uBlock Origin), except for requests that go
+  through a proxy; Chromium gives extensions no DNS API, so this is Firefox only.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural

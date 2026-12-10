@@ -387,6 +387,10 @@
               <dl class="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1">
                 <dt class="text-muted">URL</dt>
                 <dd class="font-mono text-[12px] break-all">{e.url}</dd>
+                {#if e.rule?.cname}
+                  <dt class="text-muted">{t('log_cname')}</dt>
+                  <dd class="font-mono text-[12px] break-all" title={t('log_cname_hint')}>{e.rule.cname}</dd>
+                {/if}
                 <dt class="text-muted">{t('log_requested_by')}</dt>
                 <dd>{e.initiator ?? '—'}{e.frameId > 0 ? ` ${t('log_in_frame')}` : ''}</dd>
                 <dt class="text-muted">{t('log_method_type')}</dt>

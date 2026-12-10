@@ -206,7 +206,12 @@ no explanation of *why* something was blocked, and dated UX.
   live updates and “On this page” view. Firefox gives DevTools pages only content-script APIs, so
   the panel reads the log through the background. Checked in Firefox's real toolbox by
   `npm run test:e2e:firefox`
-- Firefox: uncloaking of trackers hidden behind CNAME records (`dns` API, a new permission)
+- ✅ **Firefox: trackers hidden behind CNAME records:** a site's subdomain that is a DNS alias of
+  a tracker (`metrics.news.example` → `news.tracker.example`) is checked once more under its real
+  host, and blocked when a list blocks that host. Exceptions, paused sites, aliases within the same
+  site and requests through a proxy are left alone; the request log shows the real host and the
+  privacy report counts the tracker. A switch in Settings, on by default (`dns` permission). Checked
+  in a real Firefox by `npm run test:e2e:firefox`
 - Firefox for Android
 - Managed configuration for organisations (`storage.managed` policies)
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline

@@ -62,6 +62,16 @@ describe('takeBlocks', () => {
     expect(takeBlocks(log).map((e) => e.domain)).toEqual(['unattributed.example']);
   });
 
+  it('files CNAME-cloaked blocks under the tracker they hide', () => {
+    const log = newTabLog(1, 'https://www.news.example/', NOW);
+    log.entries.push(
+      entry('https://metrics.news.example/p', {
+        rule: { rulesetId: 'trackers-easyprivacy', ruleId: 1, at: NOW, cname: 'news.tracker.example' },
+      }),
+    );
+    expect(takeBlocks(log).map((e) => e.domain)).toEqual(['tracker.example']);
+  });
+
   it('ignores pages that are not web pages', () => {
     const log = newTabLog(1, 'chrome://newtab/', NOW);
     log.entries.push(entry('https://www.google-analytics.com/g/collect'));

@@ -175,6 +175,16 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 - **Start-up.** The background adds the listeners before anything else; requests that arrive before the
   rules are loaded wait for them (blocking listeners may answer with a promise), and Firefox holds back
   requests at browser start until the listeners are in place.
+- **CNAME uncloaking** (`dns` permission, `settings.uncloakCname`, on by default). A subresource or frame
+  request that goes ahead without an exception is looked up with `dns.resolve(host, ['canonical_name'])`;
+  when the canonical name belongs to another site (`cloakedBy`), it is checked again as
+  `scheme://<canonical name>/` (origin only, party worked out for that host) and only a `block` decision
+  counts (`uncloakedBlock`). Pages, requests an allow or `allowAllRequests` rule let through (so paused
+  sites, exceptions and Fix this site tests), IP addresses and requests that go through a proxy (a lookup
+  would bypass it) are left alone. Canonical names are cached in memory (10 minutes, 1 minute for failures,
+  4,096 hosts); requests wait for a lookup at most 2 s. The match is recorded with its `cname`, which
+  `getMatchedRules` passes on: the request log checks the rule against the canonical host and shows it
+  (`RuleRef.cname`, “Real host”), and the privacy report files the block under that host.
 - **Pages** never call `net()`: the engine registers itself in the background (`useWebRequestEngine`), so
   the popup does not bundle it, and the popup's counters come from the background (`page:counts`).
 
@@ -185,12 +195,14 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | Filter updates (`updateStaticRules`), the user's filters, pauses, exceptions, levels, privacy and warning rules, session rules | Browser | Engine, same ids and priorities |
 | `$third-party` (`domainType`) | Public Suffix List | `siteOf` approximation (as the request log) |
 | Request log attribution | `getMatchedRules` paired by time and condition | The same pairing over the engine's own matches |
+| Trackers behind CNAME records | Not possible (no DNS API) | Uncloaked through the `dns` API |
 | DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |
 
 `tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
 through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
 every host, and checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
-warning page, counters and the request log. It also opens the real DevTools toolbox from the browser
+warning page, counters and the request log. CNAME uncloaking is checked with hosts that bypass the proxy
+and get their addresses and canonical names from Firefox's DNS override (`nsINativeDNSResolverOverride`). It also opens the real DevTools toolbox from the browser
 chrome (system access, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS`), reads the Velum panel through accessibility and
 checks the log, live updates, “On this page”, “Open in dashboard” and that content scripts are refused.
 

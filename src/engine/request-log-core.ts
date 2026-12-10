@@ -38,6 +38,11 @@ export interface RuleRef {
    * (`user-<id>`) and `ruleId` is its dynamic rule id.
    */
   user?: true;
+  /**
+   * Firefox: the canonical name (CNAME) the request was blocked under; the
+   * rule matched that host, not the one in the address.
+   */
+  cname?: string;
 }
 
 export interface LogEntry {
@@ -76,6 +81,8 @@ export interface RuleMatch {
   update?: true;
   /** See `RuleRef.user`. */
   user?: true;
+  /** See `RuleRef.cname`. */
+  cname?: string;
 }
 
 /** Most entries kept per tab; older ones are dropped first. */
@@ -184,7 +191,9 @@ export function attribute(
       if (dt > MATCH_WINDOW_MS || used.has(key(m, m.timeStamp))) continue;
       const rule = ruleOf(m);
       if (!rule || !compatible(entry.outcome, entry, rule.action.type)) continue;
-      const exact = matchesCondition(rule.condition, req) || rule.action.type === 'allowAllRequests';
+      // A CNAME block matched the canonical name, checked as its origin only.
+      const at = m.cname ? { ...req, url: uncloakedUrl(entry.url, m.cname) } : req;
+      const exact = matchesCondition(rule.condition, at) || rule.action.type === 'allowAllRequests';
       if (!exact && entry.outcome !== 'blocked' && entry.outcome !== 'redirected') continue;
       if (!best || (exact && !best.exact) || (exact === best.exact && dt < best.dt)) best = { m, rule, exact, dt };
     }
@@ -195,7 +204,7 @@ export function attribute(
       entry.outcome = 'blocked';
     }
     used.add(key(best.m, best.m.timeStamp));
-    const domain = best.rule ? matchedRequestDomain(best.rule.condition, host) : undefined;
+    const domain = best.rule ? matchedRequestDomain(best.rule.condition, best.m.cname ?? host) : undefined;
     entry.rule = {
       rulesetId: best.m.rulesetId,
       ruleId: best.m.ruleId,
@@ -204,10 +213,17 @@ export function attribute(
       ...(best.exact ? {} : { approximate: true as const }),
       ...(best.m.update ? { update: true as const } : {}),
       ...(best.m.user ? { user: true as const } : {}),
+      ...(best.m.cname ? { cname: best.m.cname } : {}),
     };
     assigned++;
   }
   return assigned;
+}
+
+/** The address a request is matched at under its canonical name (`scheme://cname/`). */
+export function uncloakedUrl(url: string, cname: string): string {
+  const scheme = url.slice(0, Math.max(0, url.indexOf(':'))) || 'https';
+  return `${scheme}://${cname}/`;
 }
 
 /** Fills `{host}` in the source of a merged rule. */

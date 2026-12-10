@@ -158,7 +158,8 @@ export function takeBlocks(log: TabLog): BlockEvent[] {
   for (const e of log.entries) {
     if (!counts(e)) continue;
     e.inReport = true;
-    const host = hostOf(e.url);
+    // A CNAME-cloaked tracker counts under its real host.
+    const host = e.rule?.cname ?? hostOf(e.url);
     if (!host || siteOf(host) === site) continue;
     out.push({ t: e.t, domain: trackerKey(host), site });
   }

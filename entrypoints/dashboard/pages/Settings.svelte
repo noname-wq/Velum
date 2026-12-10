@@ -152,6 +152,21 @@
       </div>
       <Toggle label={t('cmd_switch_gpc')} checked={s.gpc} onchange={(v) => save({ gpc: v })} />
     </div>
+    {#if import.meta.env.FIREFOX}
+      <div class="flex items-center gap-4 px-6 py-4">
+        <div class="flex-1">
+          <div class="text-[14px] font-medium">{t('cmd_switch_uncloakCname')}</div>
+          <div class="text-[13px] text-muted">
+            {t('settings_uncloakCname_text')}
+          </div>
+        </div>
+        <Toggle
+          label={t('cmd_switch_uncloakCname')}
+          checked={s.uncloakCname}
+          onchange={(v) => save({ uncloakCname: v })}
+        />
+      </div>
+    {/if}
   </section>
 
   <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">

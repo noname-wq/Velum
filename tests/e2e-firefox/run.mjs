@@ -69,9 +69,23 @@ const PANEL_HELPERS = `
   };
 `;
 
+// CNAME uncloaking: these hosts bypass the proxy (DNS lookups behind a proxy are
+// never made) and resolve to the local server through Firefox's DNS override,
+// with the canonical names set there.
+const DIRECT = {
+  'metrics.velum-test.org': 'metrics.google-analytics.com', // cloaked tracker (EasyPrivacy, third-party script)
+  'edge.velum-test.org': 'cdn.velum-test.org', // a site's own alias
+  'assets.velum-test.org': 'assets.velum-cdn.net', // another site, on no list
+};
+const cnamePage = (port) => `<!doctype html><title>c</title>
+${Object.keys(DIRECT).map((h) => `<script src="http://${h}:${port}/c.js"></script>`).join('\n')}
+<script src="http://proxied.velum-test.org/c.js"></script>`;
+
 const proxy = http.createServer((req, res) => {
-  seen.push({ url: req.url, gpc: req.headers['sec-gpc'] });
+  // Requests that bypass the proxy carry a path; rebuild their address from the Host header.
+  seen.push({ url: req.url.startsWith('/') ? `http://${req.headers.host}${req.url}` : req.url, gpc: req.headers['sec-gpc'] });
   const u = new URL(req.url, 'http://x');
+  if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
   if (u.hostname === 'test.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
   if (u.hostname === 'frame.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(FRAME);
   const type = u.pathname.endsWith('.js') || u.hostname === 'www.velum-pop.com' ? 'text/javascript' : u.pathname.endsWith('.png') ? 'image/png' : 'text/plain';
@@ -87,7 +101,7 @@ const prefs = {
   'network.proxy.type': 1,
   'network.proxy.http': '127.0.0.1',
   'network.proxy.http_port': port,
-  'network.proxy.no_proxies_on': '',
+  'network.proxy.no_proxies_on': Object.keys(DIRECT).join(', '),
   'network.proxy.allow_hijacking_localhost': true,
   'extensions.webextensions.uuids': JSON.stringify({ 'velum@velum.dev': UUID }),
   'browser.shell.checkDefaultBrowser': false,
@@ -239,6 +253,29 @@ try {
   const { contexts: now } = await send('browsingContext.getTree', {});
   const at = now.find((c) => c.context === tab)?.url ?? '';
   check('malicious host opens the warning page', at.startsWith(`${EXT_ORIGIN}/warning.html`) && !seen.some((s) => s.url.includes(THREAT_HOST)), at);
+
+  // CNAME uncloaking (`dns` API): a first-party name hiding a listed tracker is blocked.
+  await chrome(`
+    const o = Cc['@mozilla.org/network/native-dns-override;1'].getService(Ci.nsINativeDNSResolverOverride);
+    for (const [host, cname] of Object.entries(${JSON.stringify({ ...DIRECT, 'proxied.velum-test.org': 'proxied.google-analytics.com' })})) {
+      o.addIPOverride(host, '127.0.0.1');
+      o.setCnameOverride(host, cname);
+    }
+    Services.dns.clearCache(true);
+    return 'null';
+  `);
+  urls = await load('http://test.velum/cname.html');
+  check('CNAME: a tracker behind a first-party name is blocked', !urls.some((u) => u.includes('metrics.velum-test.org')), urls.join(', '));
+  check('CNAME: aliases of the same site and unlisted hosts load', urls.some((u) => u.includes('edge.velum-test.org')) && urls.some((u) => u.includes('assets.velum-test.org')));
+  check('CNAME: requests through a proxy are not looked up', urls.includes('http://proxied.velum-test.org/c.js'));
+  await sleep(1000);
+  const cnameLog = JSON.parse((await ext(`const k = 'log:${tabId.value}'; return JSON.stringify((await browser.storage.session.get(k))[k]);`)).value);
+  const cloaked = cnameLog.entries.find((e) => e.url.includes('metrics.velum-test.org'));
+  check('CNAME: request log names the list and the real host', cloaked?.outcome === 'blocked' && cloaked?.rule?.rulesetId === 'trackers-easyprivacy' && cloaked?.rule?.cname === 'metrics.google-analytics.com', JSON.stringify(cloaked?.rule ?? cloaked?.outcome));
+  await ext(`const s = (await browser.storage.local.get('settings')).settings ?? {}; await browser.storage.local.set({ settings: { ...s, uncloakCname: false } });`);
+  await sleep(1500);
+  urls = await load('http://test.velum/cname.html');
+  check('CNAME: the switch turns uncloaking off', urls.some((u) => u.includes('metrics.velum-test.org')));
 } catch (err) {
   console.error('ERROR', err);
   results.push({ name: 'run', ok: false });
