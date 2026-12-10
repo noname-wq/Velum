@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { changedLogTabs, fromExtensionPage, isLogRelayMessage } from '../src/engine/request-log-relay-core';
 import { hostMatches, matchesCondition, siteOf, toResourceType, urlFilterToRegExp, type Rule } from '../src/engine/dnr-match';
 import {
   attribute,
@@ -190,5 +191,38 @@ describe('mergeDomainRules sources', () => {
     expect(out.find((r) => r.condition.requestDomains)?.source).toBe('||{host}^$third-party');
     expect(out.find((r) => r.condition.urlFilter === '||c.com^')?.source).toBe('@@||c.com^$third-party');
     expect(out.find((r) => r.condition.urlFilter === '||d.com/x')?.source).toBe('||d.com/x$third-party');
+  });
+});
+
+describe('request log relay (Firefox DevTools panel)', () => {
+  const ID = 'velum@velum.dev';
+  const BASE = 'moz-extension://abc/';
+
+  it('accepts only well-formed log messages', () => {
+    expect(isLogRelayMessage({ type: 'log:tabs' })).toBe(true);
+    expect(isLogRelayMessage({ type: 'log:read', tabId: 7 })).toBe(true);
+    expect(isLogRelayMessage({ type: 'log:activity', tabId: 0 })).toBe(true);
+    expect(isLogRelayMessage({ type: 'log:dashboard', tabId: 3 })).toBe(true);
+    expect(isLogRelayMessage({ type: 'log:read' })).toBe(false);
+    expect(isLogRelayMessage({ type: 'log:read', tabId: '7' })).toBe(false);
+    expect(isLogRelayMessage({ type: 'log:read', tabId: -1 })).toBe(false);
+    expect(isLogRelayMessage({ type: 'log:read', tabId: 1.5 })).toBe(false);
+    expect(isLogRelayMessage({ type: 'log:write', tabId: 1 })).toBe(false);
+    expect(isLogRelayMessage(null)).toBe(false);
+    expect(isLogRelayMessage('log:tabs')).toBe(false);
+  });
+
+  it('trusts only Velum’s own pages', () => {
+    expect(fromExtensionPage({ id: ID, url: `${BASE}devtools-panel.html` }, ID, BASE)).toBe(true);
+    // A content script carries the web page's address.
+    expect(fromExtensionPage({ id: ID, url: 'https://example.com/' }, ID, BASE)).toBe(false);
+    expect(fromExtensionPage({ id: 'other@ext', url: `${BASE}devtools-panel.html` }, ID, BASE)).toBe(false);
+    expect(fromExtensionPage({ id: ID }, ID, BASE)).toBe(false);
+    expect(fromExtensionPage(undefined, ID, BASE)).toBe(false);
+  });
+
+  it('picks the tabs whose log changed', () => {
+    expect(changedLogTabs({ 'log:4': {}, 'nav:4': 1, 'log:12': undefined, 'hint:4': {} })).toEqual([4, 12]);
+    expect(changedLogTabs({ 'nav:4': 1 })).toEqual([]);
   });
 });

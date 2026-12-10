@@ -187,8 +187,7 @@ no explanation of *why* something was blocked, and dated UX.
 - ✅ **DevTools panel:** a “Velum” panel in Chromium's developer tools shows the request log of the
   inspected tab: the same timeline, filters and “On this page” view as the dashboard, updating as
   the page loads, with “Reload page” while the tab has nothing logged yet and a link to the
-  dashboard. It follows the DevTools theme and keeps nothing of its own. Firefox gives DevTools
-  panels only content-script APIs, so its panel needs the log over a background message (still to do)
+  dashboard. It follows the DevTools theme and keeps nothing of its own. In Firefox since v0.9
 
 ## v0.9: Reach
 - **Localisation:** English and Ukrainian, following the browser's language or chosen in Settings,
@@ -203,8 +202,11 @@ no explanation of *why* something was blocked, and dated UX.
   ids and priorities mean the same on both browsers. No rule budget (every list you pick is on),
   response-header rules apply, and the request log and counters see exactly which rule matched.
   Checked in a real Firefox by `npm run test:e2e:firefox`
-- Firefox: the DevTools panel (the log over a background message) and uncloaking of trackers hidden
-  behind CNAME records (`dns` API, a new permission)
+- ✅ **Firefox DevTools panel:** the “Velum” panel in Firefox's developer tools, with the same log,
+  live updates and “On this page” view. Firefox gives DevTools pages only content-script APIs, so
+  the panel reads the log through the background. Checked in Firefox's real toolbox by
+  `npm run test:e2e:firefox`
+- Firefox: uncloaking of trackers hidden behind CNAME records (`dns` API, a new permission)
 - Firefox for Android
 - Managed configuration for organisations (`storage.managed` policies)
 - Breakage regression suite: top sites loaded with Velum and compared with a baseline

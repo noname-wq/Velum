@@ -107,7 +107,7 @@
         pending = null;
         // The first log of a tab may have just appeared: pick it before reading.
         void loadTabs().then(() => {
-          if (selected === null || !ids.includes(selected)) return;
+          if (selected === null || (ids.length > 0 && !ids.includes(selected))) return;
           return loadLog().then(() => {
             // The tab moved to another page: what was found no longer applies.
             if (view === 'page' && activity && log && log.pageUrl !== activity.pageUrl && !scanning) void loadActivity();

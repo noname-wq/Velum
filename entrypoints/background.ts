@@ -21,6 +21,7 @@ import { UPDATE_KEY } from '@/src/engine/updates-data';
 import { startRequestLog } from '@/src/engine/request-log';
 import { USES_WEBREQUEST } from '@/src/engine/net';
 import { countPage, isPageCountsMessage } from '@/src/engine/page-stats';
+import { startLogRelay } from '@/src/engine/request-log-relay';
 import { startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
@@ -312,5 +313,7 @@ export default defineBackground(() => {
       void countPage(msg.tabId).then(sendResponse, () => sendResponse(null));
       return true;
     });
+    // Firefox's DevTools panel has no tabs, storage.session or scripting: it reads the log here.
+    startLogRelay();
   }
 });

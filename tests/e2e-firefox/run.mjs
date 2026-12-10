@@ -3,7 +3,8 @@
 // extensions. Run `npm run build:firefox` first, then `npm run test:e2e:firefox`.
 //
 // A local HTTP proxy stands in for every host, so the test sees exactly which
-// requests left the browser. Environment: FIREFOX (binary, default `firefox`),
+// requests left the browser. The DevTools panel is opened in the real toolbox
+// from the browser chrome (system access). Environment: FIREFOX (binary, default `firefox`),
 // VELUM_FIREFOX_PORT (BiDi port, default 9339).
 import http from 'node:http';
 import { spawn } from 'node:child_process';
@@ -29,6 +30,44 @@ const PAGE = `<!doctype html><title>t</title>
 <script src="http://www.velum-pop.com/a.css" onload="document.title += ' a:loaded'" onerror="document.title += ' a:blocked'"></script>
 <script src="http://www.velum-pop.com/b.css" onload="document.title += ' b:loaded'" onerror="document.title += ' b:blocked'"></script>`;
 const FRAME = `<!doctype html><script src="http://000491b06a.com/in-frame.js"></script>`;
+
+// Runs in the browser chrome: the toolbox, and the Velum panel's text read through
+// accessibility (the panel lives in the extension process).
+const PANEL_HELPERS = `
+  const devtools = () => ChromeUtils.importESModule('resource://devtools/shared/loader/Loader.sys.mjs').require('devtools/client/framework/devtools');
+  const gBrowser = () => Services.wm.getMostRecentWindow('navigator:browser').gBrowser;
+  const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+  const panelRoot = () => {
+    const toolbox = devtools().gDevTools.getToolboxes()[0];
+    const frame = toolbox?.doc.querySelector('[id^="toolbox-panel-iframe-webext-devtools-panel"]');
+    const browser = frame?.contentDocument?.querySelector('browser');
+    return browser ? Cc['@mozilla.org/accessibilityService;1'].getService(Ci.nsIAccessibilityService).getAccessibleFor(browser) : null;
+  };
+  const leaves = (acc, out = []) => {
+    if (!acc) return out;
+    if (acc.childCount === 0 && acc.name) out.push(acc.name);
+    for (let i = 0; i < acc.childCount; i++) leaves(acc.getChildAt(i), out);
+    return out;
+  };
+  const panelText = async (ms, want, done = () => true) => {
+    let text = [];
+    for (let t = 0; t < ms; t += 250) {
+      text = leaves(panelRoot());
+      if (text.some((x) => x.includes(want)) && done(text)) break;
+      await pause(250);
+    }
+    return text;
+  };
+  const press = (name) => {
+    const find = (acc) => {
+      if (!acc) return null;
+      if (acc.name === name && acc.actionCount > 0) return acc;
+      for (let i = 0; i < acc.childCount; i++) { const f = find(acc.getChildAt(i)); if (f) return f; }
+      return null;
+    };
+    find(panelRoot())?.doAction(0);
+  };
+`;
 
 const proxy = http.createServer((req, res) => {
   seen.push({ url: req.url, gpc: req.headers['sec-gpc'] });
@@ -134,6 +173,42 @@ try {
   const engine = await ext(`return JSON.stringify((await browser.storage.local.get('engine')).engine);`);
   const eng = JSON.parse(engine.value);
   check('engine status: rulesets enabled, no budget', eng.enabled.length >= 8 && eng.unlimited === true && !eng.error, `${eng.enabled.length} rulesets, error=${eng.error}`);
+
+  // DevTools panel: Firefox gives DevTools pages only content-script APIs, so the
+  // panel reads the log through the background. The real toolbox is opened from
+  // the browser chrome (system access) and the panel read through accessibility.
+  const { contexts: chromeWindows } = await send('browsingContext.getTree', { 'moz:scope': 'chrome' });
+  const chromeCtx = chromeWindows[0].context;
+  const chrome = async (body) => {
+    const r = await send('script.evaluate', { expression: `(async () => { ${PANEL_HELPERS} ${body} })()`, target: { context: chromeCtx }, awaitPromise: true });
+    if (r.type === 'exception') throw new Error(r.exceptionDetails.text);
+    return JSON.parse(r.result.value);
+  };
+  const opened = await chrome(`
+    const { gDevTools } = devtools();
+    const tab = gBrowser().tabs.find((t) => t.linkedBrowser.currentURI.spec.startsWith('http://test.velum/'));
+    const toolbox = await gDevTools.showToolboxForTab(tab, { toolId: 'webconsole' });
+    await pause(1000);
+    const id = toolbox.doc.querySelector('[id^="toolbox-tab-webext-devtools-panel"]')?.id.slice('toolbox-tab-'.length);
+    if (!id) return JSON.stringify({ id: null });
+    await toolbox.selectTool(id);
+    return JSON.stringify({ id, text: await panelText(5000, 'EasyList') });
+  `);
+  check('DevTools panel is in the Firefox toolbox', !!opened.id, opened.id ?? 'no Velum tab');
+  const shown = opened.text ?? [];
+  check('DevTools panel shows the inspected tab\'s log with list names', shown.includes('/ad.js') && shown.includes('EasyList'), shown.slice(0, 12).join(' | '));
+  await send('browsingContext.navigate', { context: tab, url: 'http://test.velum/live.html', wait: 'complete' });
+  const live = await chrome(`return JSON.stringify(await panelText(5000, '/live.html'));`);
+  check('DevTools panel updates live (log:watch port)', live.includes('/live.html'));
+  const page = await chrome(`press('On this page'); return JSON.stringify(await panelText(8000, 'rules checked in 2 frames'));`);
+  const summary = page.find((t) => t.includes('rules checked')) ?? '';
+  check('DevTools panel scans the page (log:activity)', /[1-9][\d,]* rules checked in 2 frames/.test(summary), summary);
+  await chrome(`press('Open in dashboard'); return 'null';`);
+  await sleep(1500);
+  const { contexts: afterOpen } = await send('browsingContext.getTree', {});
+  check('“Open in dashboard” opens the log of the tab (log:dashboard)', afterOpen.some((c) => c.url.startsWith(`${EXT_ORIGIN}/dashboard.html#/logger?tab=${tabId.value}`)), afterOpen.map((c) => c.url).join(', '));
+  const refused = await ext(`return String(await new Promise((r) => browser.tabs.executeScript(${tabId.value}, { code: 'browser.runtime.sendMessage({ type: "log:read", tabId: ${tabId.value} }).then((x) => x === undefined ? "refused" : "answered", () => "refused")' }).then(([x]) => r(x), (e) => r('err ' + e))));`);
+  check('log:* messages from content scripts are refused', refused.value === 'refused', refused.value);
 
   // Pause the site: everything goes through, GPC header included.
   await ext(`const s = (await browser.storage.local.get('sites')).sites ?? {}; s['test.velum'] = { ...(s['test.velum'] ?? {}), enabled: false }; await browser.storage.local.set({ sites: s });`);

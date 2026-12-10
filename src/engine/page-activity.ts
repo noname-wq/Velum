@@ -1,6 +1,7 @@
 /**
  * Page activity, read side: computed on demand for the request log's
- * “On this page” view (dashboard only).
+ * “On this page” view (dashboard and DevTools panel; Firefox's panel, which has
+ * no `scripting`, has the background compute it: `request-log-relay.ts`).
  *
  * For every frame of the tab it works out, with the same scopes and lookups
  * the background uses to inject, which hiding rules apply and which scriptlet
@@ -26,6 +27,7 @@ import { userScriptletCalls } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
 import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
 import { pageScopes, webHostname } from './scopes';
+import { logRelay } from './request-log-relay-core';
 import {
   addHidingHit,
   addScriptletHit,
@@ -124,6 +126,7 @@ async function frameScriptlets(host: string, enabled: string[]) {
 /** What Velum hides and runs on the page in a tab now, or null when the tab shows no web page. */
 export async function readPageActivity(tabId: number): Promise<PageActivity | null> {
   if (!isExtension) return demoActivity();
+  if (logRelay()) return browser.runtime.sendMessage({ type: 'log:activity', tabId }).then((r) => (r ?? null) as PageActivity | null, () => null);
   const all = (await browser.webNavigation.getAllFrames({ tabId }).catch(() => null)) ?? [];
   const top = all.find((f) => f.frameId === 0);
   const topHost = webHostname(top?.url);

@@ -43,8 +43,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   dashboard on request), `breakage-probe.ts` / `breakage-relay.ts` (registered top-frame scripts for the
   breakage hint: main-world error counter and its isolated-world relay), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
-  navigations are sent to; decodes the destination and replaces itself with it), `devtools/` + `devtools-panel/` (Chromium only: the DevTools page and its “Velum” panel, the request log
-  of the inspected tab), `offscreen/` (Chromium only:
+  navigations are sent to; decodes the destination and replaces itself with it), `devtools/` + `devtools-panel/` (the DevTools page and its “Velum” panel, the request log
+  of the inspected tab; in Firefox it reads through the background), `offscreen/` (Chromium only:
   compiles the user's filters for the background, opened for one batch and closed)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components), the request log view
   shared by the dashboard and the DevTools panel (`request-log/RequestLogView.svelte`), command palette search
@@ -54,6 +54,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
+  `request-log-relay-core.ts` / `request-log-relay.ts` Firefox DevTools panel's reads through the background,
   `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI,
   `page-activity-core.ts` / `page-activity.ts` hiding and scriptlet activity per page),
   page scopes (`scopes.ts`: where hiding, scriptlets and auto-reject run; shared by background and UI),
@@ -177,6 +178,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   pages, with selectors that pass `isSafeSelector`; the page address comes from `sender.url`.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.
+  Firefox's DevTools panel (only content-script APIs) reads it through the background: `log:*` messages and
+  the `velum:log-watch` port, accepted only from extension pages (`fromExtensionPage`), read-only.
 - Page activity (“On this page” in the request log) is computed on demand from the dashboard and
   never stored. It must use the same scopes and selector lookups as injection (`pageScopes`,
   the `*Selectors` functions in `cosmetic.ts`, `scriptletFilesFor`); scriptlet tables are read from

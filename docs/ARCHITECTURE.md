@@ -31,7 +31,7 @@ src/lists/tweaks.ts ──┘
 | Background (service worker; Firefox: persistent background page) | `entrypoints/background.ts` | Owns every network rule (through `net()`: the browser's DNR on Chromium, Velum's `webRequest` engine on Firefox, section 5a), content-script registration and injection. Keep it light: no heavy dependencies. |
 | Popup | `entrypoints/popup/` | Per-site controls, counters, “Fix this site”, zapper launch. Must open fast. |
 | Dashboard | `entrypoints/dashboard/` | Pages under `pages/` (Welcome, Report, Overview, Privacy report (`Insights.svelte`), Lists, Site tweaks, Sites, My filters, Request log, Settings with `BackupSync.svelte`; `#/settings?section=backup` scrolls to a part). `#/welcome` is first-run setup, opened by `onInstalled`; it writes `lists` (`setListsEnabled`) and `settings` on “Finish”. `#/report?…` is the report to list maintainers (section 7b); neither is in the sidebar. Hash routes `#/<route>?<params>` in `App.svelte`, sections in `routes.ts`. The command palette (Ctrl+K, `CommandPalette.svelte`) builds its commands in `commands.ts` from a storage snapshot, ranks them with `src/ui/palette.ts` and runs them through the same storage helpers as the pages, which therefore watch storage. Compiles the user's filters (dynamic import of `user-filters-compile.ts`). |
-| DevTools | `entrypoints/devtools/`, `entrypoints/devtools-panel/` | Chromium only (Firefox gives DevTools pages only content-script APIs). The DevTools page adds the “Velum” panel; the panel shows the request log of `devtools.inspectedWindow.tabId` with the dashboard's view (`src/ui/request-log/RequestLogView.svelte`, `inspected` mode: no tab picker, “Reload page” while the tab has no log) and follows the DevTools theme. Reads the same `storage.session` keys as the dashboard; stores nothing. |
+| DevTools | `entrypoints/devtools/`, `entrypoints/devtools-panel/` | Chromium and Firefox. The DevTools page adds the “Velum” panel; the panel shows the request log of `devtools.inspectedWindow.tabId` with the dashboard's view (`src/ui/request-log/RequestLogView.svelte`, `inspected` mode: no tab picker, “Reload page” while the tab has no log) and follows the DevTools theme. On Chromium it reads the same `storage.session` keys as the dashboard. Firefox gives DevTools pages only content-script APIs (no `tabs`, `storage.session` or `scripting`), so there the panel calls `useLogRelay()` and reads the open tabs, the log and page activity through the background (`log:*` messages, `request-log-relay.ts`) and hears about changes over the `velum:log-watch` port; rule details (`describeRule`) still come from `storage.local` and the bundled source files, which DevTools pages can read. Stores nothing. |
 | Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts`, `autoplay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
@@ -185,12 +185,14 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | Filter updates (`updateStaticRules`), the user's filters, pauses, exceptions, levels, privacy and warning rules, session rules | Browser | Engine, same ids and priorities |
 | `$third-party` (`domainType`) | Public Suffix List | `siteOf` approximation (as the request log) |
 | Request log attribution | `getMatchedRules` paired by time and condition | The same pairing over the engine's own matches |
-| DevTools panel | Yes | Not yet (Firefox DevTools pages lack the storage API) |
+| DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |
 
 `tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
 through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
 every host, and checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
-warning page, counters and the request log.
+warning page, counters and the request log. It also opens the real DevTools toolbox from the browser
+chrome (system access, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS`), reads the Velum panel through accessibility and
+checks the log, live updates, “On this page”, “Open in dashboard” and that content scripts are refused.
 
 ## 6. Request log and attribution
 
@@ -199,7 +201,8 @@ exceptions with `getMatchedRules` results (`attribute` in `request-log-core.ts`,
 matcher `dnr-match.ts`). The dashboard and the DevTools panel share one view (`src/ui/request-log/RequestLogView.svelte`) and resolve a `RuleRef` to its filter text and list through
 `describeRule` (static: `public/sources/<rulesetId>.json`; filter updates: `filterUpdateRules`).
 “On this page” (`page-activity.ts`) recomputes hiding and scriptlet activity on demand with the same
-scopes and lookups as injection.
+scopes and lookups as injection. In Firefox's DevTools panel (`logRelay()`), the read side asks the
+background instead (`request-log-relay-core.ts` messages, section 10), which runs the same functions.
 
 ## 7. Fix this site
 
@@ -317,6 +320,8 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | `report:open` | zapper (top frame only) → background | `report.ts` |
 | `insights:clear` | dashboard → background | `insights.ts` (extension pages only) |
 | `page:counts` | popup → background (Firefox only) | `background.ts` with `countPage` (`page-stats.ts`; extension pages only) |
+| `log:tabs`, `log:read`, `log:activity`, `log:dashboard` | DevTools panel → background (Firefox only) | `request-log-relay.ts` (extension pages only; read side, `log:dashboard` opens the dashboard's log of that tab) |
+| port `velum:log-watch` | DevTools panel ↔ background (Firefox only) | `request-log-relay.ts` posts the tab ids whose `log:<tabId>` changed (extension pages only) |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 

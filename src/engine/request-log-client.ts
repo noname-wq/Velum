@@ -1,6 +1,8 @@
 /**
- * Request log, read side: used by the dashboard. Reads per-tab logs from
- * `storage.session` and resolves rules to their source filter and list.
+ * Request log, read side: used by the dashboard and the DevTools panel. Reads
+ * per-tab logs from `storage.session` and resolves rules to their source filter
+ * and list. Firefox's DevTools panel has no `tabs` or `storage.session`: it reads
+ * the logs through the background instead (`logRelay`, `request-log-relay.ts`).
  * Outside the extension (design preview) it serves a demo log.
  */
 import { browser } from 'wxt/browser';
@@ -12,7 +14,8 @@ import { LOCKDOWN_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE, STRIC
 import { GPC_RULE_ID, isCleanLinksRule, isUnwrapBypassRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
 import { categorize, type Category } from './categories';
-import { filterText, isLogKey, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
+import { filterText, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
+import { changedLogTabs, LOG_WATCH_PORT, logRelay, type LogRelayMessage } from './request-log-relay-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRuleset, MINE, sourceIdOf, userRulesetId } from './user-filters-core';
 import { isTweakRuleset, tweakOf } from '../lists/tweaks';
@@ -42,6 +45,7 @@ export async function loggedTabs(): Promise<LoggedTab[]> {
       active: true,
     }];
   }
+  if (logRelay()) return (await ask<LoggedTab[]>({ type: 'log:tabs' })) ?? [];
   const [all, tabs] = await Promise.all([browser.storage.session.get(null), browser.tabs.query({})]);
   const out: (LoggedTab & { lastAccessed: number })[] = [];
   for (const tab of tabs) {
@@ -64,20 +68,58 @@ export async function loggedTabs(): Promise<LoggedTab[]> {
 
 export async function readLog(tabId: number): Promise<TabLog | null> {
   if (!isExtension) return tabId === demoLog().tabId ? demoLog() : null;
+  if (logRelay()) return ask<TabLog>({ type: 'log:read', tabId });
   const key = logKey(tabId);
   return ((await browser.storage.session.get(key))[key] as TabLog | undefined) ?? null;
 }
 
-/** Calls `fn` whenever any tab's log changes; returns an unsubscribe function. */
+/**
+ * Calls `fn` whenever any tab's log changes (an empty list: any may have changed);
+ * returns an unsubscribe function.
+ */
 export function watchLogs(fn: (tabIds: number[]) => void): () => void {
   if (!isExtension) return () => {};
+  if (logRelay()) return watchThroughBackground(fn);
   const handler = (changes: Record<string, unknown>, area: string) => {
     if (area !== 'session') return;
-    const ids = Object.keys(changes).filter(isLogKey).map((k) => Number(k.slice(4)));
+    const ids = changedLogTabs(changes);
     if (ids.length) fn(ids);
   };
   browser.storage.onChanged.addListener(handler);
   return () => browser.storage.onChanged.removeListener(handler);
+}
+
+/** Asks the background (Firefox DevTools panel); null when it cannot answer. */
+export const ask = <T>(msg: LogRelayMessage): Promise<T | null> =>
+  browser.runtime.sendMessage(msg).then((res) => (res ?? null) as T | null, () => null);
+
+/** The background posts the tab ids whose log changed; reconnects if it restarts. */
+function watchThroughBackground(fn: (tabIds: number[]) => void): () => void {
+  let port: ReturnType<typeof browser.runtime.connect> | null = null;
+  let retry: ReturnType<typeof setTimeout> | null = null;
+  let stopped = false;
+  const connect = () => {
+    port = browser.runtime.connect({ name: LOG_WATCH_PORT });
+    port.onMessage.addListener((ids: unknown) => {
+      if (Array.isArray(ids) && ids.every(Number.isInteger) && ids.length) fn(ids as number[]);
+    });
+    port.onDisconnect.addListener(() => {
+      port = null;
+      if (stopped) return;
+      retry = setTimeout(() => {
+        retry = null;
+        connect();
+        // Changes may have been missed while disconnected: let the view re-read.
+        fn([]);
+      }, 1000);
+    });
+  };
+  connect();
+  return () => {
+    stopped = true;
+    if (retry) clearTimeout(retry);
+    port?.disconnect();
+  };
 }
 
 // ── Rules → filters and lists ───────────────────────────────────────────────

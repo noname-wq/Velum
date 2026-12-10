@@ -9,7 +9,8 @@
   import Logo from '@/src/ui/components/Logo.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import RequestLogView from '@/src/ui/request-log/RequestLogView.svelte';
-  import { loggedTabs } from '@/src/engine/request-log-client';
+  import { ask, loggedTabs } from '@/src/engine/request-log-client';
+  import { logRelay } from '@/src/engine/request-log-relay-core';
   import { isExtension } from '@/src/platform/ext';
   import { t } from '@/src/i18n';
 
@@ -39,8 +40,12 @@
   });
 
   const reload = () => devtools?.inspectedWindow.reload({});
-  const openDashboard = () =>
-    void browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html#/logger?tab=${tabId}` as '/') });
+  const openDashboard = () => {
+    if (tabId === null) return;
+    // Firefox's DevTools pages have no `tabs`: the background opens it.
+    if (logRelay()) void ask({ type: 'log:dashboard', tabId });
+    else void browser.tabs.create({ url: browser.runtime.getURL(`/dashboard.html#/logger?tab=${tabId}` as '/') });
+  };
 </script>
 
 <div class="mx-auto max-w-6xl p-3">

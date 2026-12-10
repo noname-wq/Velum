@@ -236,7 +236,7 @@ entrypoints/autoplay.ts    “Stop autoplaying video” tweak: pauses media the 
 entrypoints/activity.ts    page activity probe for the request log, injected only on request
 entrypoints/breakage-*.ts  breakage hint: counts the top frame's script errors (main world) and
                            relays the counts (isolated world); not on paused sites
-entrypoints/devtools*      DevTools page and “Velum” panel: the inspected tab's request log (Chromium)
+entrypoints/devtools*      DevTools page and “Velum” panel: the inspected tab's request log
 entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, privacy report, filter lists, site tweaks, sites, my filters,
@@ -389,9 +389,8 @@ level, but not while Velum is paused on the site.
   dashboard.
 - In Firefox, Velum matches requests itself (blocking `webRequest`) with Chromium's rule semantics.
   Third-party checks in rules (`$third-party`) use the same approximation of registrable domains as
-  the request log, so subdomains of shared hosting such as `github.io` count as one site. The
-  DevTools panel is not available in Firefox yet, and trackers hidden behind CNAME records are not
-  uncloaked.
+  the request log, so subdomains of shared hosting such as `github.io` count as one site. Trackers
+  hidden behind CNAME records are not uncloaked yet.
 - The request log decides first- and third-party with a built-in approximation of registrable
   domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural
