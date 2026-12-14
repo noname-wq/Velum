@@ -2206,5 +2206,68 @@
   },
   "managed_subscription": {
     "message": "Added by your organisation"
+  },
+  "backup_err_level_allow": {
+    "message": "Hosts allowed at every protection level are malformed"
+  },
+  "backup_err_site_level_allow": {
+    "message": "Hosts allowed at the protection level for {host} are malformed"
+  },
+  "fix_allow_level_on": {
+    "message": "Let it through the level on {host}"
+  },
+  "popup_level_blocked": {
+    "message": "Blocked by this level on the page"
+  },
+  "popup_level_allow": {
+    "message": "Allow"
+  },
+  "popup_level_allow_host": {
+    "message": "Let {host} through the level on {site}"
+  },
+  "popup_level_allowed": {
+    "message": "Allowed"
+  },
+  "log_level_lift": {
+    "message": "Let {host} through the level:"
+  },
+  "log_level_allow_on": {
+    "message": "On {site}"
+  },
+  "log_level_allow_everywhere": {
+    "message": "Everywhere"
+  },
+  "log_level_allowed_on": {
+    "message": "Allowed on {site}"
+  },
+  "log_level_allowed_everywhere": {
+    "message": "Allowed everywhere"
+  },
+  "log_level_reload": {
+    "message": "Reload the page to apply."
+  },
+  "sites_level_everywhere": {
+    "message": "Allowed at every protection level"
+  },
+  "sites_level_everywhere_hint": {
+    "message": "Frames, fonts and scripts from these hosts and their subdomains are never blocked by the Strict and Lockdown levels. Filter lists still apply. Local apps (localhost, 127.0.0.x, [::1]) are always exempt between themselves."
+  },
+  "sites_level_block_again_everywhere": {
+    "message": "Block {allowed} at the level again"
+  },
+  "sites_level_add_label": {
+    "message": "Host to allow at every level"
+  },
+  "sites_level_add": {
+    "message": "Allow"
+  },
+  "sites_level_add_invalid": {
+    "message": "Enter a host name or address, such as player.example.com."
+  },
+  "sites_level_allows": {
+    "message": "Level allows"
+  },
+  "sites_level_block_again": {
+    "message": "Block {allowed} at the level on {host} again"
   }
 }

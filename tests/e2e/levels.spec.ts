@@ -91,3 +91,50 @@ test('a default level applies everywhere, and a site exception still wins', asyn
     }))
     .toMatchObject({ rulesetId: '_dynamic', ruleId: 2 });
 });
+
+/** Loads a page at `pageUrl` that frames `frames`, and returns which frames reached the network. */
+async function loadFrames(page: Page, pageUrl: string, frames: string[]) {
+  const hits = new Set<string>();
+  await page.unroute('**/*');
+  await page.route('**/*', (route) => {
+    const url = route.request().url();
+    hits.add(url);
+    if (url === pageUrl) return route.fulfill({ contentType: 'text/html', body: frames.map((f) => `<iframe src="${f}"></iframe>`).join('') });
+    return route.fulfill({ contentType: 'text/html', body: '<p>frame</p>' });
+  });
+  await page.goto(pageUrl);
+  await page.waitForLoadState('load');
+  return frames.map((f) => hits.has(f));
+}
+
+test('local apps frame each other at Strict, and leave the machine only through the level', async ({ context, sw }) => {
+  await setSite(sw, { enabled: true }, { defaultProfile: 'strict' });
+  // Chromium takes the loopback rule, `[::1]` included.
+  await expect
+    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).filter((id) => id === 2 || id === 5)))
+    .toEqual([2, 5]);
+  const page = await context.newPage();
+  expect(await loadFrames(page, 'http://127.0.0.1:8123/', ['http://127.0.0.2:8124/app.html', 'http://app.localhost:8125/', FRAME])).toEqual([
+    true,
+    true,
+    false,
+  ]);
+  expect(await loadFrames(page, 'http://[::1]:8123/', ['http://localhost:8126/'])).toEqual([true]);
+  // A public page cannot frame a local app.
+  expect(await loadFrames(page, SITE, ['http://127.0.0.1:8127/'])).toEqual([false]);
+});
+
+test('level exceptions let a host through on one site or everywhere, and lists still apply', async ({ context, sw }) => {
+  await setSite(sw, { enabled: true, profile: 'lockdown', levelAllow: ['widgets.velum-cdn.test', 'securepubads.g.doubleclick.net'] });
+  await expect
+    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).filter((id) => id >= 100 && id < 1000)))
+    .toEqual([100, 550]);
+  const page = await context.newPage();
+  expect(await load(page)).toEqual({ font: false, frame: true, lib: false, own: true, ad: false, hidden: true });
+
+  await setSite(sw, { enabled: true, profile: 'lockdown' }, { levelAllow: ['cdn.velum-lib.test'] });
+  await expect
+    .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).find((r) => r.id === 3)?.condition.excludedRequestDomains ?? []))
+    .toEqual(['cdn.velum-lib.test']);
+  expect(await load(page)).toEqual({ font: false, frame: false, lib: true, own: true, ad: false, hidden: true });
+});

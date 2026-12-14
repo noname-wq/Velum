@@ -5,8 +5,9 @@
  *
  * Dynamic rule id space (Chromium allows 30k dynamic rules):
  *   1              — allowAllRequests for sites where the user paused protection
- *   2, 3           — Strict and Lockdown protection levels (third-party fonts and
- *                    frames; third-party scripts)
+ *   2, 3, 5, 6     — Strict and Lockdown protection levels (third-party fonts and
+ *                    frames; third-party scripts): default and loopback-page rules
+ *   100..999       — level rules of sites with level exceptions of their own (`levels-core.ts`)
  *   4              — Global Privacy Control header (`privacy.ts`)
  *   10..29         — clean links: tracking-parameter removal (`privacy.ts`)
  *   30..49         — link unwrapping: tracking redirectors and AMP (`privacy.ts`)
@@ -24,57 +25,29 @@
 import { browser } from 'wxt/browser';
 import { net } from './net';
 import { emptyCounts, tally, type MatchCounts } from './categories';
-import type { HostScope } from '../storage/settings';
 import { isUpdateRule } from './updates-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRule, USER_RULES_KEY } from './user-filters-ids';
+import { LEVEL_RULE_IDS, levelOfRule, levelRules, USER_PRIORITY, type LevelExceptions, type LevelScopes } from './levels-core';
 
+export {
+  levelRules,
+  LOCKDOWN_RULE_ID,
+  STRICT_RULE_ID,
+  USER_PRIORITY,
+  type LevelExceptions,
+  type LevelScopes,
+} from './levels-core';
 export const PAUSED_SITES_RULE_ID = 1;
-export const STRICT_RULE_ID = 2;
-export const LOCKDOWN_RULE_ID = 3;
 export const SITE_EXCEPTION_RULE_BASE = 100_000;
-/**
- * Above every static rule: the list compiler gives `$important` filters
- * priorities just over 1,000,000. A pause or an exception the user asked for
- * must win over them too.
- */
-export const USER_PRIORITY = 10_000_000;
 
-/** Where the Strict and Lockdown levels apply (see `profileScope`). */
-export interface LevelScopes {
-  strict: HostScope;
-  lockdown: HostScope;
-}
-
-/**
- * Protection-level rules. They block below `USER_PRIORITY`, so exceptions
- * made with “Fix this site” still win, and above every list rule, so a list's
- * own exceptions do not undo a level the user chose.
- */
-export function levelRules(scopes: LevelScopes): Browser.declarativeNetRequest.Rule[] {
-  const rule = (id: number, scope: HostScope, resourceTypes: `${Browser.declarativeNetRequest.ResourceType}`[]) => {
-    if (!scope.all && !scope.hosts.length) return [];
-    const sites = scope.all
-      ? scope.hosts.length ? { excludedInitiatorDomains: scope.hosts } : {}
-      : { initiatorDomains: scope.hosts };
-    return [{
-      id,
-      priority: USER_PRIORITY - 1,
-      action: { type: 'block' },
-      condition: { domainType: 'thirdParty', resourceTypes, ...sites },
-    } as Browser.declarativeNetRequest.Rule];
-  };
-  return [
-    ...rule(STRICT_RULE_ID, scopes.strict, ['font', 'sub_frame']),
-    ...rule(LOCKDOWN_RULE_ID, scopes.lockdown, ['script']),
-  ];
-}
-
-export async function syncLevels(scopes: LevelScopes): Promise<void> {
-  await net().updateDynamicRules({
-    removeRuleIds: [STRICT_RULE_ID, LOCKDOWN_RULE_ID],
-    addRules: levelRules(scopes),
-  });
+export async function syncLevels(scopes: LevelScopes, exceptions: LevelExceptions): Promise<void> {
+  const next = levelRules(scopes, exceptions);
+  const current = (await net().getDynamicRules()).filter((r) => levelOfRule(r.id) !== null);
+  if (JSON.stringify(current.map(({ id, condition }) => [id, condition])) === JSON.stringify(next.map(({ id, condition }) => [id, condition]))) {
+    return;
+  }
+  await net().updateDynamicRules({ removeRuleIds: [...LEVEL_RULE_IDS], addRules: next });
 }
 
 export async function syncPausedSites(hosts: string[]): Promise<void> {
@@ -145,8 +118,7 @@ export async function setTestRules(tabId: number, test: { all: boolean; hosts: s
   await net().updateSessionRules({ removeRuleIds: [tabId], addRules: rule ? [rule] : [] });
 }
 
-export const isLevelRule = (rulesetId: string, ruleId: number) =>
-  rulesetId === '_dynamic' && (ruleId === STRICT_RULE_ID || ruleId === LOCKDOWN_RULE_ID);
+export const isLevelRule = (rulesetId: string, ruleId: number) => rulesetId === '_dynamic' && levelOfRule(ruleId) !== null;
 
 /** Requests blocked in a tab since `since` (ms epoch). */
 export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {

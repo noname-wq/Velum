@@ -10,7 +10,8 @@ import { isExtension } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
 import { listName, tweakTitle } from '../lists/texts';
 import { t } from '../i18n';
-import { LOCKDOWN_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE, STRICT_RULE_ID } from './dnr';
+import { PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE } from './dnr';
+import { levelOfRule } from './levels-core';
 import { GPC_RULE_ID, isCleanLinksRule, isUnwrapBypassRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
 import { categorize, type Category } from './categories';
@@ -179,9 +180,9 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
     const list =
       rule.ruleId === PAUSED_SITES_RULE_ID
         ? t('log_rule_paused')
-        : rule.ruleId === STRICT_RULE_ID
+        : levelOfRule(rule.ruleId) === 'strict'
           ? t('log_rule_strict')
-          : rule.ruleId === LOCKDOWN_RULE_ID
+          : levelOfRule(rule.ruleId) === 'lockdown'
             ? t('log_rule_lockdown')
             : rule.ruleId === GPC_RULE_ID
               ? t('log_rule_gpc')

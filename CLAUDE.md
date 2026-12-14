@@ -126,14 +126,18 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
-- Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 4 = Global Privacy Control header,
+- Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 5/6 = their rules for loopback pages,
+  4 = Global Privacy Control header,
   10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
   (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
-  `warning.html#<url>`), 1000..9999 = filter updates, 10000..29999 = the user's filters (My filters, then subscriptions), 100000+n = per-site
+  `warning.html#<url>`), 100..999 = level rules of sites with level exceptions (`levels-core.ts`: 100..549 Strict, 550..999 Lockdown),
+  1000..9999 = filter updates, 10000..29999 = the user's filters (My filters, then subscriptions), 100000+n = per-site
   exceptions; session rule id = tab id for “Fix this site” tests, and ids counting down from 2^31 - 1 for
   “Continue anyway” on the warning page, and from 2_099_999_999 down for “Continue anyway” on the unwrap page
   (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
-  so the paused-site `allowAllRequests` rule turns them off. A DNR rule without `resourceTypes`
+  so the paused-site `allowAllRequests` rule turns them off. Level exceptions (`levelAllow`, everywhere and per
+  site) and the loopback exemption are `excluded*Domains` on the level block rules, never `allow` rules, so
+  list blocks still apply. A DNR rule without `resourceTypes`
   skips `main_frame`; list every type when a rule must apply to pages too. User overrides use
   `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
 - Link unwrapping: each redirector pattern must require an http(s) destination, so a matched

@@ -74,7 +74,7 @@ outside the extension, so `npm run screenshots` and the design preview work with
 
 | Key | Shape | Written by | Read by |
 | --- | --- | --- | --- |
-| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on; `language`: `auto`, `en` or `uk`) | dashboard, popup | everything |
+| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on; `language`: `auto`, `en` or `uk`; `levelAllow`: hosts no level blocks) | dashboard, popup | everything |
 | `sites` | `Record<host, SiteSettings>` | popup, dashboard, zapper, Fix this site | background, scopes |
 | `lists` | list-enabled overrides | dashboard | `rulesets.ts` |
 | `stats` | lifetime counters | background | Overview |
@@ -178,6 +178,15 @@ at start-up. `readPolicy` (`managed.ts`) reads it once per context, checks it wi
   `describeRule` (`request-log-client.ts`).
 - Priorities: `USER_PRIORITY` (pause, exceptions, tests) > `USER_PRIORITY - 1` (levels, privacy, warnings)
   > list rules (including `$important`).
+- Level rules (`levels-core.ts`, applied by `syncLevels`): per level a default third-party block, a block
+  for loopback pages (`localhost`, `127.0.0.1`..`127.0.0.255`, `[::1]`) that spares loopback requests, and
+  one block per site with level exceptions of its own (`SiteSettings.levelAllow`, inherited by subdomain
+  sites; ids 100..999). Exceptions are `excludedRequestDomains` (everywhere: `GlobalSettings.levelAllow`),
+  never `allow` rules, so they lift only the level block and the lists still apply. `levelOfRule` names the
+  level of any of these ids (request log, Fix this site, counters). The popup lists the page's level blocks
+  (`pageLevelBlocks`, from the request log); the popup, the request log and Sites write exceptions through
+  `levels-client.ts`. A policy's `levelAllow` (top level and per site) is added to the user's and locked
+  (`levelAllowLocked`).
 
 ## 5a. Firefox: the blocking `webRequest` engine
 
@@ -266,7 +275,8 @@ background instead (`request-log-relay-core.ts` messages, section 10), which run
 `fix-core.ts` (pure) builds suspects from the request log (blocked hosts) plus `cosmetics`, `scriptlets`,
 `autoReject`, and bisects them. `fix.ts` applies each test: a tab-scoped session rule for hosts, and
 `testExclusions()` (read by `pageScopes`) for the other kinds. Keeping a culprit writes `SiteSettings.allow`
-or sets the matching `SiteSettings` switch to `false`.
+(`SiteSettings.levelAllow` when only protection levels blocked the host, `isLevelOnly`) or sets the
+matching `SiteSettings` switch to `false`.
 
 ## 7a. Breakage hint
 

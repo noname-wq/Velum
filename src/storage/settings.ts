@@ -90,6 +90,11 @@ export interface GlobalSettings {
   privacyReport: boolean;
   /** Site tweaks that are on (filter and script tweaks; list tweaks follow their list). See `src/lists/tweaks.ts`. */
   tweaks: string[];
+  /**
+   * Request hosts the Strict and Lockdown levels never block on any site
+   * (frames, fonts and scripts; subdomains included). Lists still apply.
+   */
+  levelAllow: string[];
 }
 
 export interface SiteSettings {
@@ -98,6 +103,11 @@ export interface SiteSettings {
   profile?: Profile;
   /** Request hosts allowed on this site (exceptions made with “Fix this site”). */
   allow?: string[];
+  /**
+   * Request hosts the Strict and Lockdown levels do not block on this site and
+   * its subdomains (frames, fonts and scripts). Lists still apply.
+   */
+  levelAllow?: string[];
   /** false = element hiding is off on this site. */
   cosmetics?: false;
   /** false = scriptlets are off on this site. */
@@ -138,6 +148,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   breakageHint: true,
   privacyReport: true,
   tweaks: [],
+  levelAllow: [],
 };
 
 export const DEFAULT_STATS: Stats = {
@@ -188,6 +199,7 @@ export async function updateSite(hostname: string, patch: Partial<SiteSettings>)
   const next: SiteSettings = { enabled: true, ...sites[hostname], ...patch };
   // Keep storage lean: drop empty and default-valued fields, then default entries.
   if (!next.allow?.length) delete next.allow;
+  if (!next.levelAllow?.length) delete next.levelAllow;
   if (!next.hide?.length) delete next.hide;
   if (next.cosmetics !== false) delete next.cosmetics;
   if (next.scriptlets !== false) delete next.scriptlets;
@@ -222,7 +234,7 @@ export function userHidingFor(sites: Record<string, SiteSettings>, hostname: str
 
 /** Whether a site has exceptions made with “Fix this site” or switched off by the user. */
 export function hasExceptions(s: SiteSettings): boolean {
-  return !!s.allow?.length || s.cosmetics === false || s.scriptlets === false || s.autoReject === false;
+  return !!s.allow?.length || !!s.levelAllow?.length || s.cosmetics === false || s.scriptlets === false || s.autoReject === false;
 }
 
 /** Hostnames where element hiding must not run: paused sites and sites with it turned off. */
@@ -265,6 +277,14 @@ export function autoRejectScope(
 }
 
 /** Hostnames where protection is paused, for the DNR allow rule. */
+/** Hosts whose level blocks are lifted, everywhere and per site (`levels-core.ts`). */
+export function levelExceptions(sites: Record<string, SiteSettings>, settings: GlobalSettings) {
+  return {
+    everywhere: settings.levelAllow,
+    sites: Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.levelAllow?.length ? [[host, s.levelAllow]] : []))),
+  };
+}
+
 export function pausedHosts(sites: Record<string, SiteSettings>): string[] {
   return Object.entries(sites)
     .filter(([, s]) => !s.enabled)

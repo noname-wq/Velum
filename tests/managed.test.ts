@@ -54,6 +54,7 @@ describe('validatePolicy', () => {
       allowSync: false,
       // Normalised (no fragment) and without duplicates.
       subscriptions: ['https://lists.example.org/corp.txt'],
+      levelAllow: [],
     });
     expect(isManaged(p)).toBe(true);
   });
@@ -221,10 +222,10 @@ describe('merge', () => {
 describe('managed-schema.json', () => {
   it('describes what the validator reads', () => {
     expect(Object.keys(schema.properties).sort()).toEqual(
-      ['allowCustomFilters', 'allowPause', 'allowSync', 'lists', 'settings', 'sites', 'subscriptions'].sort(),
+      ['allowCustomFilters', 'allowPause', 'allowSync', 'levelAllow', 'lists', 'settings', 'sites', 'subscriptions'].sort(),
     );
     expect(Object.keys(schema.properties.settings.properties).sort()).toEqual([...MANAGED_SETTINGS].sort());
-    expect(Object.keys(schema.properties.sites.additionalProperties.properties).sort()).toEqual([...MANAGED_SITE_FIELDS].sort());
+    expect(Object.keys(schema.properties.sites.additionalProperties.properties).sort()).toEqual([...MANAGED_SITE_FIELDS, 'levelAllow'].sort());
     expect(schema.properties.settings.properties.defaultProfile.enum).toEqual(['relaxed', 'balanced', 'strict', 'lockdown']);
   });
 });

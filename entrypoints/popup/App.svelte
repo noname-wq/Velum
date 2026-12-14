@@ -18,6 +18,7 @@
     getSettings,
     getSite,
     getStats,
+    atLeast,
     PROFILES,
     updateSettings,
     updateSite,
@@ -31,6 +32,8 @@
   import { getListOverrides, isEnabled, setListEnabled, setTweak } from '@/src/lists/state';
   import { TWEAKS, tweakGroupsFor, tweakOn, type Tweak } from '@/src/lists/tweaks';
   import { startZapper } from '@/src/engine/zapper-client';
+  import { allowAtLevel, pageLevelBlocks } from '@/src/engine/levels-client';
+  import type { LevelBlock } from '@/src/engine/levels-core';
   import { fmt, t, tParts } from '@/src/i18n';
   import { tweakDescription, tweakGroupName, tweakTitle } from '@/src/lists/texts';
 
@@ -46,6 +49,10 @@
   let ready = $state(false);
   let fixOpen = $state(false);
   let fix = $state<FixState | null>(null);
+  /** Frames, fonts and scripts the Strict or Lockdown level blocked on the page. */
+  let levelBlocked = $state<LevelBlock[]>([]);
+  /** Hosts allowed from here since the popup opened. */
+  let levelAllowedNow = $state<string[]>([]);
   /** Why the page looks broken, when it does (breakage hint). */
   let hint = $state<HintReason[] | null>(null);
 
@@ -87,6 +94,7 @@
       enabled = site.enabled;
       profile = site.profile ?? s.defaultProfile;
       counts = await getPageCounts(t.id);
+      if (site.enabled && atLeast(profile, 'strict')) levelBlocked = await pageLevelBlocks(t.id);
       if (t.id !== null) {
         fix = await getFixState(t.id);
         fixOpen = fix !== null;
@@ -113,6 +121,13 @@
     await updateSite(tab.hostname, {
       profile: value === settings.defaultProfile ? undefined : value,
     });
+    needsReload = true;
+  }
+
+  async function allowLevelBlock(host: string) {
+    if (!tab.hostname) return;
+    await allowAtLevel(tab.hostname, host);
+    levelAllowedNow = [...levelAllowedNow, host];
     needsReload = true;
   }
 
@@ -320,6 +335,29 @@
       <Segmented label={t('protection_level')} options={PROFILES} bind:value={profile} disabled={!enabled || levelLocked} onchange={onProfile} />
       <p class="mt-2 px-1 text-[12px] text-muted">{profileHint}</p>
       {#if levelLocked}<ManagedNote class="mt-1 px-1" />{/if}
+      {#if levelBlocked.length && enabled && atLeast(profile, 'strict')}
+        <div class="mt-2 rounded-xl bg-surface-2 p-2" role="group" aria-label={t('popup_level_blocked')}>
+          <p class="px-1 pb-1 text-[11.5px] text-muted">{t('popup_level_blocked')}</p>
+          <ul class="max-h-32 overflow-y-auto">
+            {#each levelBlocked as b (b.host)}
+              <li class="flex items-center gap-2 py-0.5 pl-1 text-[12.5px]">
+                <span class="min-w-0 flex-1 truncate font-medium" title={b.host}>{b.host}</span>
+                <span class="shrink-0 text-[11px] text-subtle tabular-nums">{fmt(b.count)}</span>
+                {#if levelAllowedNow.includes(b.host)}
+                  <span class="inline-flex shrink-0 items-center gap-1 px-1.5 text-[11.5px] text-ok"><Icon name="check" size={12} />{t('popup_level_allowed')}</span>
+                {:else}
+                  <button
+                    type="button"
+                    class="shrink-0 rounded-md px-1.5 py-0.5 text-[11.5px] font-medium text-brand hover:bg-surface-3"
+                    aria-label={t('popup_level_allow_host', { host: b.host, site: tab.hostname ?? '' })}
+                    onclick={() => allowLevelBlock(b.host)}
+                  >{t('popup_level_allow')}</button>
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        </div>
+      {/if}
     </section>
 
     {#if siteTweaks.length && enabled}

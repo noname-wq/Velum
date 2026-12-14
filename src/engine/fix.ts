@@ -9,7 +9,7 @@
  */
 import { browser } from 'wxt/browser';
 import { setTestRules } from './dnr';
-import { answer, collectSuspects, fixKey, isFixKey, isTesting, startFix, testPlan, type FixState } from './fix-core';
+import { answer, collectSuspects, fixKey, isFixKey, isLevelOnly, isTesting, startFix, testPlan, type FixState } from './fix-core';
 import { logKey, type TabLog } from './request-log-core';
 import { getSite, updateSite } from '../storage/settings';
 import { clearBreakage } from './breakage';
@@ -98,7 +98,10 @@ export function startFixFlow(syncContentScripts: () => Promise<void>): void {
         if (current?.phase !== 'found' || current.culprit === undefined) return current;
         const suspect = current.suspects[current.culprit]!;
         const site = await getSite(current.host);
-        if (suspect.kind === 'requests') {
+        if (suspect.kind === 'requests' && isLevelOnly(suspect)) {
+          // Blocked only by the protection level: lift the level block, the lists still apply.
+          await updateSite(current.host, { levelAllow: [...new Set([...(site.levelAllow ?? []), suspect.host])].sort() });
+        } else if (suspect.kind === 'requests') {
           await updateSite(current.host, { allow: [...new Set([...(site.allow ?? []), suspect.host])].sort() });
         } else {
           await updateSite(current.host, { [suspect.kind]: false });

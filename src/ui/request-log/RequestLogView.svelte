@@ -19,6 +19,9 @@
   } from '@/src/engine/request-log-client';
   import { summarize, type LogEntry, type RuleRef, type TabLog } from '@/src/engine/request-log-core';
   import { readPageActivity } from '@/src/engine/page-activity';
+  import { levelOfRule } from '@/src/engine/levels-core';
+  import { allowAtLevel } from '@/src/engine/levels-client';
+  import { logRelay } from '@/src/engine/request-log-relay-core';
   import type { HidingHit, HidingKind, PageActivity } from '@/src/engine/page-activity-core';
   import { fmt, locale, t, tp } from '@/src/i18n';
 
@@ -58,6 +61,28 @@
   let loaded = $state(false);
   let view = $state<View>('requests');
   let activity = $state<PageActivity | null>(null);
+  /** Level exceptions added from here: `<host>` → where (a site, or everywhere). */
+  let levelAllowed = $state<Record<string, string>>({});
+  /**
+   * Blocks by the Strict or Lockdown level can be lifted from here. Not in
+   * Firefox's DevTools panel, which reads through the background and writes nothing.
+   */
+  const levelBlock = (e: LogEntry) =>
+    !logRelay() && e.outcome === 'blocked' && e.rule?.rulesetId === '_dynamic' && levelOfRule(e.rule.ruleId) !== null;
+  const hostOf = (url: string | undefined) => {
+    try {
+      return url ? new URL(url).hostname : null;
+    } catch {
+      return null;
+    }
+  };
+  async function allowLevel(e: LogEntry, everywhere: boolean) {
+    const host = hostOf(e.url);
+    const site = hostOf(log?.pageUrl);
+    if (!host || (!everywhere && !site)) return;
+    await allowAtLevel(everywhere ? null : site, host);
+    levelAllowed = { ...levelAllowed, [host]: everywhere ? t('log_level_allowed_everywhere') : t('log_level_allowed_on', { site: site! }) };
+  }
   let scanning = $state(false);
   let scanned = $state(false);
 
@@ -382,6 +407,30 @@
                       </span>
                     {/if}
                   </div>
+                  {#if levelBlock(e)}
+                    {@const host = hostOf(e.url)}
+                    {@const site = hostOf(log?.pageUrl)}
+                    <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-[12px]">
+                      {#if host && levelAllowed[host]}
+                        <span class="flex items-center gap-1.5 text-ok"><Icon name="check" size={13} />{levelAllowed[host]}</span>
+                        <span class="text-muted">{t('log_level_reload')}</span>
+                      {:else if host}
+                        <span class="text-muted">{t('log_level_lift', { host })}</span>
+                        {#if site}
+                          <button
+                            type="button"
+                            onclick={() => allowLevel(e, false)}
+                            class="rounded-lg bg-surface-2 px-2 py-1 font-medium ring-1 ring-line ring-inset transition-colors hover:bg-surface-3"
+                          >{t('log_level_allow_on', { site })}</button>
+                        {/if}
+                        <button
+                          type="button"
+                          onclick={() => allowLevel(e, true)}
+                          class="rounded-lg bg-surface-2 px-2 py-1 font-medium ring-1 ring-line ring-inset transition-colors hover:bg-surface-3"
+                        >{t('log_level_allow_everywhere')}</button>
+                      {/if}
+                    </div>
+                  {/if}
                 </div>
               {/if}
               <dl class="grid grid-cols-[110px_minmax(0,1fr)] gap-x-3 gap-y-1">

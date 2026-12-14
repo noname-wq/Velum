@@ -98,6 +98,13 @@
           "autoReject": {
             "type": "boolean",
             "description": "Cookie-banner rejection on the site."
+          },
+          "levelAllow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Request hosts (subdomains included) whose frames, fonts and scripts the Strict and Lockdown levels do not block on the site. Added to the user's own."
           }
         }
       },
@@ -121,6 +128,13 @@
         "type": "string"
       },
       "description": "Filter lists (http or https addresses) subscribed to for every user; they cannot be removed."
+    },
+    "levelAllow": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Request hosts (subdomains included) whose frames, fonts and scripts the Strict and Lockdown levels never block. Added to the user's own."
     }
   }
 }

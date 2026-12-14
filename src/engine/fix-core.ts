@@ -13,17 +13,19 @@
  * This module is pure; `fix.ts` applies each test to the browser.
  */
 import type { LogEntry, RuleRef, TabLog } from './request-log-core';
-import { LOCKDOWN_RULE_ID, STRICT_RULE_ID } from './dnr';
+import { levelOfRule } from './levels-core';
 
 /** Pseudo ruleset ids for blocks by the Strict and Lockdown levels. */
 export const LEVEL_SOURCES: Record<string, string> = { 'level-strict': 'Strict level', 'level-lockdown': 'Lockdown level' };
 
 function sourceOf(rule: RuleRef): string | null {
   if (!rule.rulesetId.startsWith('_')) return rule.rulesetId;
-  if (rule.rulesetId === '_dynamic' && rule.ruleId === STRICT_RULE_ID) return 'level-strict';
-  if (rule.rulesetId === '_dynamic' && rule.ruleId === LOCKDOWN_RULE_ID) return 'level-lockdown';
-  return null;
+  const level = rule.rulesetId === '_dynamic' ? levelOfRule(rule.ruleId) : null;
+  return level ? `level-${level}` : null;
 }
+
+/** Whether a request suspect was blocked only by protection levels (kept as a level exception). */
+export const isLevelOnly = (s: { rulesets: string[] }) => s.rulesets.length > 0 && s.rulesets.every((r) => r in LEVEL_SOURCES);
 
 export type Suspect =
   | {

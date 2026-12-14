@@ -247,15 +247,16 @@ no explanation of *why* something was blocked, and dated UX.
   Remaining: the developer accounts and the first submission in Chrome Web Store and Microsoft Edge
   Add-ons (`store/README.md`)
 
+## v0.10: Fewer trade-offs
+- ✅ **Exceptions for local apps and trusted frames:** the Strict and Lockdown levels never block
+  frames, fonts or scripts between loopback origins (`localhost` and its subdomains, `127.0.0.1` to
+  `127.0.0.255`, `[::1]`), so a local app on `127.0.0.1` can frame `127.0.0.2`; local pages still get
+  level blocks for what leaves the machine. A frame, font or script host can be let through the level on
+  one site (and its subdomains) or everywhere without lowering the level, and filter lists still apply
+  to it. Offered from the popup (the hosts the level blocked on the page), from the request log on a
+  level block, and from “Fix this site” when only the level blocked the culprit; listed and undoable
+  under Sites, where hosts can also be added for every site. Carried by backups and sync, and set by
+  organisations through managed configuration (`levelAllow`, top level and per site), locked
+
 ## Later
-- **Exceptions for local apps and trusted frames:** Strict and Lockdown block every third-party
-  frame, font or script, which breaks local apps that embed one loopback origin in another: a page
-  on `127.0.0.1` that loads its content in a frame from `127.0.0.2` shows only a blank frame under
-  the Strict level's `sub_frame` block. Today the only way out is lowering
-  the whole site to Balanced. Needed: level blocks never apply between loopback and private-network
-  origins (`localhost`, `127.0.0.0/8`, `[::1]`, `*.localhost`) by default, plus a way to add
-  exceptions to level blocks: allow a given frame, font or script origin on a site, or everywhere,
-  without lowering its level. Offered from the popup and the request log when a level block is
-  named, from “Fix this site” when a level block is the culprit, listed and undoable under Sites,
-  and carried by backups, sync and managed configuration
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

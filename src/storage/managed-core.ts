@@ -18,6 +18,7 @@ import { CATALOG } from '../lists/catalog';
 import { MAX_SUBSCRIPTIONS, subscriptionUrl } from '../engine/subscription-url';
 import type { Subscription, UserFilterSettings } from '../engine/user-filters-core';
 import { isHostname } from './hostname';
+import { MAX_LEVEL_ALLOW } from '../engine/levels-core';
 import type { GlobalSettings, Profile, SiteSettings } from './settings';
 
 /** Global settings a policy may set (look and language stay the user's). */
@@ -49,6 +50,8 @@ export interface ManagedSite {
   cosmetics?: boolean;
   scriptlets?: boolean;
   autoReject?: boolean;
+  /** Request hosts the Strict and Lockdown levels do not block on the site, added to the user's. */
+  levelAllow?: string[];
 }
 
 export interface Policy {
@@ -65,6 +68,8 @@ export interface Policy {
   allowSync: boolean;
   /** Filter lists subscribed to for every user (addresses, normalised); compiled as untrusted. */
   subscriptions: string[];
+  /** Request hosts the Strict and Lockdown levels never block, added to the user's own. */
+  levelAllow: string[];
 }
 
 export const EMPTY_POLICY: Policy = {
@@ -75,6 +80,7 @@ export const EMPTY_POLICY: Policy = {
   allowCustomFilters: true,
   allowSync: true,
   subscriptions: [],
+  levelAllow: [],
 };
 
 export interface PolicyCheck {
@@ -90,7 +96,9 @@ const PROFILE_IDS: readonly string[] = ['relaxed', 'balanced', 'strict', 'lockdo
 const isProfile = (v: unknown): v is Profile => typeof v === 'string' && PROFILE_IDS.includes(v);
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const LIST_IDS = new Set(CATALOG.map((l) => l.id));
-const TOP_KEYS = ['settings', 'lists', 'sites', 'allowPause', 'allowCustomFilters', 'allowSync', 'subscriptions'];
+const TOP_KEYS = ['settings', 'lists', 'sites', 'allowPause', 'allowCustomFilters', 'allowSync', 'subscriptions', 'levelAllow'];
+const isHostList = (v: unknown): v is string[] => Array.isArray(v) && v.length <= MAX_LEVEL_ALLOW && v.every(isHostname);
+const union = (a: readonly string[] | undefined, b: readonly string[] | undefined) => [...new Set([...(a ?? []), ...(b ?? [])])].sort();
 /** Paths shown in problems are cut to this length (hostnames and ids come from the policy). */
 const shown = (s: string) => (s.length > 80 ? `${s.slice(0, 79)}…` : s);
 
@@ -101,6 +109,9 @@ function validateSite(raw: unknown): ManagedSite | null {
     if (key === 'profile') {
       if (!isProfile(v)) return null;
       site.profile = v;
+    } else if (key === 'levelAllow') {
+      if (!isHostList(v)) return null;
+      if (v.length) site.levelAllow = [...new Set(v)].sort();
     } else if ((MANAGED_SITE_FIELDS as readonly string[]).includes(key)) {
       if (typeof v !== 'boolean') return null;
       site[key as Exclude<ManagedSiteField, 'profile'>] = v;
@@ -117,7 +128,7 @@ function validateSite(raw: unknown): ManagedSite | null {
  * whole or ignored; nothing here throws.
  */
 export function validatePolicy(raw: unknown): PolicyCheck {
-  const policy: Policy = { ...EMPTY_POLICY, settings: {}, lists: {}, sites: {}, subscriptions: [] };
+  const policy: Policy = { ...EMPTY_POLICY, settings: {}, lists: {}, sites: {}, subscriptions: [], levelAllow: [] };
   const problems: string[] = [];
   if (!isRecord(raw)) return { policy, problems: raw === undefined || raw === null ? [] : ['(policy)'] };
 
@@ -180,6 +191,11 @@ export function validatePolicy(raw: unknown): PolicyCheck {
     }
   }
 
+  if (raw.levelAllow !== undefined) {
+    if (isHostList(raw.levelAllow)) policy.levelAllow = [...new Set(raw.levelAllow)].sort();
+    else problems.push('levelAllow');
+  }
+
   return { policy, problems };
 }
 
@@ -190,6 +206,7 @@ export function isManaged(p: Policy): boolean {
     Object.keys(p.lists).length > 0 ||
     Object.keys(p.sites).length > 0 ||
     p.subscriptions.length > 0 ||
+    p.levelAllow.length > 0 ||
     !p.allowPause ||
     !p.allowCustomFilters ||
     !p.allowSync
@@ -212,8 +229,13 @@ export function siteLocked(p: Policy, host: string, field: ManagedSiteField): bo
 // ── Merge ───────────────────────────────────────────────────────────────────
 
 export function effectiveSettings(stored: GlobalSettings, p: Policy): GlobalSettings {
-  return { ...stored, ...p.settings };
+  const out = { ...stored, ...p.settings };
+  return p.levelAllow.length ? { ...out, levelAllow: union(stored.levelAllow, p.levelAllow) } : out;
 }
+
+/** Whether a level exception (everywhere when `host` is null, else on that site) comes from the policy. */
+export const levelAllowLocked = (p: Policy, host: string | null, allowed: string): boolean =>
+  (host === null ? p.levelAllow : (p.sites[host]?.levelAllow ?? [])).includes(allowed);
 
 /** List overrides (`lists` in storage) with the managed switches laid over them. */
 export function effectiveLists(stored: Record<string, boolean>, p: Policy): Record<string, boolean> {
@@ -233,6 +255,7 @@ export function effectiveSites(stored: Record<string, SiteSettings>, p: Policy):
       if (m[key] === false) site[key] = false;
       else if (m[key] === true) delete site[key];
     }
+    if (m.levelAllow?.length) site.levelAllow = union(site.levelAllow, m.levelAllow);
     out[host] = site;
   }
   return out;

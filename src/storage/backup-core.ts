@@ -35,6 +35,7 @@ import {
   type Theme,
 } from './settings';
 import { isHostname } from './hostname';
+import { MAX_LEVEL_ALLOW } from '../engine/levels-core';
 
 export { isHostname };
 
@@ -87,6 +88,9 @@ function validateSettings(raw: unknown): GlobalSettings {
       if (!Array.isArray(v) || v.length > MAX_TWEAKS || !v.every((t) => typeof t === 'string')) fail('backup_err_tweaks');
       // Tweaks this version does not know (a newer Velum's) are left out.
       out.tweaks = (v as string[]).filter(isTweakId);
+    } else if (key === 'levelAllow') {
+      if (!Array.isArray(v) || v.length > MAX_LEVEL_ALLOW || !v.every(isHostname)) fail('backup_err_level_allow');
+      out.levelAllow = [...new Set(v as string[])].sort();
     } else {
       if (typeof v !== 'boolean') fail('backup_err_setting', { key });
       (out as unknown as Record<string, boolean>)[key] = v as boolean;
@@ -109,6 +113,12 @@ function validateSite(host: string, raw: unknown): SiteSettings {
       fail('backup_err_site_allow', { host });
     }
     if ((raw.allow as string[]).length) site.allow = [...new Set(raw.allow as string[])];
+  }
+  if (raw.levelAllow !== undefined) {
+    if (!Array.isArray(raw.levelAllow) || raw.levelAllow.length > MAX_LEVEL_ALLOW || !raw.levelAllow.every(isHostname)) {
+      fail('backup_err_site_level_allow', { host });
+    }
+    if ((raw.levelAllow as string[]).length) site.levelAllow = [...new Set(raw.levelAllow as string[])].sort();
   }
   for (const key of ['cosmetics', 'scriptlets', 'autoReject'] as const) {
     if (raw[key] === undefined || raw[key] === true) continue;

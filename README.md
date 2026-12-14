@@ -46,7 +46,10 @@ site in one click and choose how strict each site should be, without learning fi
 - **Protection levels.** Choose how strict Velum is, by default or per site: **Relaxed** blocks
   requests but never changes the page, **Balanced** also hides leftovers and runs scriptlets,
   **Strict** also blocks third-party fonts and frames, **Lockdown** also blocks third-party scripts.
-  Pause protection on any site from the popup.
+  A frame, font or script host the level should let through can be allowed on one site or everywhere,
+  from the popup, the request log, “Fix this site” or Sites, without lowering the level; filter lists
+  still apply to it. Local apps (`localhost`, `127.0.0.x`, `[::1]`) never get level blocks between
+  themselves. Pause protection on any site from the popup.
 - **Cookie banners answered with “reject all”.** On sites that use a known consent platform
   (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 1,800
   others), Velum clicks “reject all” or calls the platform’s own opt-out, then hides whatever is
@@ -192,7 +195,8 @@ carry the policy. Settings lists policy entries that were ignored because they a
 | --- | --- | --- |
 | `settings` | `defaultProfile` (`relaxed`, `balanced`, `strict`, `lockdown`) and the switches `autoReject`, `cleanLinks`, `unwrapLinks`, `gpc`, `uncloakCname` (Firefox), `blockPings`, `webrtcProxyOnly`, `filterUpdates`, `breakageHint`, `privacyReport`, `showBadgeCount` (`true` / `false`) | Each key given is set and locked |
 | `lists` | `{ "<list id>": true \| false }`, ids as in [`catalog.ts`](src/lists/catalog.ts) | Lists switched on or off and locked; other lists stay the user's |
-| `sites` | `{ "<host>": { "enabled", "profile", "cosmetics", "scriptlets", "autoReject" } }` (exact host) | Per-site settings set and locked; `enabled: false` pauses protection there |
+| `sites` | `{ "<host>": { "enabled", "profile", "cosmetics", "scriptlets", "autoReject", "levelAllow" } }` (exact host) | Per-site settings set and locked; `enabled: false` pauses protection there; `levelAllow` lists hosts the Strict and Lockdown levels let through on the site |
+| `levelAllow` | Up to 500 hosts | Frames, fonts and scripts from these hosts (subdomains included) are never blocked by the Strict and Lockdown levels; added to the user's own and locked |
 | `allowPause` | `false` | Protection cannot be paused on any site; pauses the user made are ignored |
 | `allowCustomFilters` | `false` | My filters and the user's own subscriptions are off and cannot be changed |
 | `subscriptions` | Up to 20 `http`/`https` addresses of filter lists | Subscribed for every user, always on, cannot be removed; scriptlets in them may not use `trusted-*` |
@@ -386,8 +390,9 @@ filter-list rule, including `$important` ones.
 for the whole browser, so a level cannot switch a list off for one site. Levels instead change what
 Velum adds on top: Relaxed leaves out element hiding and scriptlets (their content-script
 registrations exclude the site, or include only the stricter sites when Relaxed is the default);
-Strict and Lockdown add one dynamic third-party block rule each, scoped with `initiatorDomains` or
-`excludedInitiatorDomains`.
+Strict and Lockdown add dynamic third-party block rules, scoped with `initiatorDomains` or
+`excludedInitiatorDomains`; hosts the user lets through are `excludedRequestDomains` on them (a site with
+exceptions of its own gets its own rule), and a separate rule for loopback pages spares loopback requests.
 
 **How scriptlets run.** The compiler writes one self-contained script per list and scriptlet
 (sharded for large lists), each with its own table of sites and arguments. The background registers

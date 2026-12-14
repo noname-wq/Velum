@@ -2440,5 +2440,68 @@
   },
   "managed_subscription": {
     "message": "Додано вашою організацією"
+  },
+  "backup_err_level_allow": {
+    "message": "Хости, дозволені на всіх рівнях захисту, записано неправильно"
+  },
+  "backup_err_site_level_allow": {
+    "message": "Хости, дозволені на рівні захисту для {host}, записано неправильно"
+  },
+  "fix_allow_level_on": {
+    "message": "Пропускати попри рівень на {host}"
+  },
+  "popup_level_blocked": {
+    "message": "Заблоковано цим рівнем на сторінці"
+  },
+  "popup_level_allow": {
+    "message": "Дозволити"
+  },
+  "popup_level_allow_host": {
+    "message": "Пропускати {host} попри рівень на {site}"
+  },
+  "popup_level_allowed": {
+    "message": "Дозволено"
+  },
+  "log_level_lift": {
+    "message": "Пропускати {host} попри рівень:"
+  },
+  "log_level_allow_on": {
+    "message": "На {site}"
+  },
+  "log_level_allow_everywhere": {
+    "message": "Усюди"
+  },
+  "log_level_allowed_on": {
+    "message": "Дозволено на {site}"
+  },
+  "log_level_allowed_everywhere": {
+    "message": "Дозволено всюди"
+  },
+  "log_level_reload": {
+    "message": "Перезавантажте сторінку, щоб застосувати."
+  },
+  "sites_level_everywhere": {
+    "message": "Дозволено на всіх рівнях захисту"
+  },
+  "sites_level_everywhere_hint": {
+    "message": "Фрейми, шрифти й скрипти з цих хостів і їхніх піддоменів ніколи не блокуються рівнями «Суворий» і «Блокада». Списки фільтрів однаково діють. Локальні застосунки (localhost, 127.0.0.x, [::1]) завжди мають виняток між собою."
+  },
+  "sites_level_block_again_everywhere": {
+    "message": "Знову блокувати {allowed} на рівні"
+  },
+  "sites_level_add_label": {
+    "message": "Хост, який дозволити на всіх рівнях"
+  },
+  "sites_level_add": {
+    "message": "Дозволити"
+  },
+  "sites_level_add_invalid": {
+    "message": "Введіть ім'я хоста чи адресу, наприклад player.example.com."
+  },
+  "sites_level_allows": {
+    "message": "Рівень пропускає"
+  },
+  "sites_level_block_again": {
+    "message": "Знову блокувати {allowed} на рівні на {host}"
   }
 }

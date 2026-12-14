@@ -2,7 +2,7 @@
   import Icon from '@/src/ui/components/Icon.svelte';
   import { CATALOG, rulesetIdFor } from '@/src/lists/catalog';
   import { listName as catalogName } from '@/src/lists/texts';
-  import { isTesting, LEVEL_SOURCES, testsLeft, type FixState, type Suspect } from '@/src/engine/fix-core';
+  import { isLevelOnly, isTesting, testsLeft, type FixState, type Suspect } from '@/src/engine/fix-core';
   import { sendFix } from '@/src/engine/fix-client';
   import type { FixMessage } from '@/src/engine/fix';
   import { reportableList, reportRoute } from '@/src/engine/report-core';
@@ -57,7 +57,7 @@
 
   // The user's own filters are `user-mine` (“My filters”) and `user-<id>` (subscriptions).
   const listName = (rulesetId: string) =>
-    LEVEL_SOURCES[rulesetId] ??
+    (rulesetId === 'level-strict' ? t('log_rule_strict') : rulesetId === 'level-lockdown' ? t('log_rule_lockdown') : null) ??
     CATALOG.filter((l) => rulesetIdFor(l) === rulesetId).map(catalogName)[0] ??
     (rulesetId === 'user-mine' ? t('my_filters') : rulesetId.startsWith('user-') ? t('fix_subscribed_list') : rulesetId);
 
@@ -200,7 +200,9 @@
       disabled={busy}
       class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong disabled:opacity-60"
     >
-      <Icon name="check" size={15} />{culprit.kind === 'requests' ? t('fix_allow_on', { host: hostname }) : t('fix_turn_off_on', { host: hostname })}
+      <Icon name="check" size={15} />{culprit.kind === 'requests' && isLevelOnly(culprit)
+        ? t('fix_allow_level_on', { host: hostname })
+        : culprit.kind === 'requests' ? t('fix_allow_on', { host: hostname }) : t('fix_turn_off_on', { host: hostname })}
     </button>
     <button
       type="button"

@@ -2,11 +2,13 @@
   import { onMount, tick } from 'svelte';
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
-  import { getSites, hasExceptions, hasUserHiding, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
+  import { getSettings, getSites, hasExceptions, hasUserHiding, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
   import { kv } from '@/src/platform/ext';
   import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
   import { getPolicy } from '@/src/storage/managed';
-  import { EMPTY_POLICY, siteLocked } from '@/src/storage/managed-core';
+  import { EMPTY_POLICY, levelAllowLocked, siteLocked } from '@/src/storage/managed-core';
+  import { allowAtLevel, removeLevelAllow } from '@/src/engine/levels-client';
+  import { levelHost, MAX_LEVEL_ALLOW } from '@/src/engine/levels-core';
   import { t } from '@/src/i18n';
 
   /** A site to bring into view, from the command palette (`#/sites?host=…`). */
@@ -15,11 +17,25 @@
   let sites = $state<[string, SiteSettings][]>([]);
   /** The organisation's policy: sites it sets are marked, and what it sets cannot be removed here. */
   let policy = $state(EMPTY_POLICY);
+  /** Hosts the Strict and Lockdown levels never block (the user's and the policy's). */
+  let everywhere = $state<string[]>([]);
+  let newHost = $state('');
+  let hostError = $state(false);
 
   async function load() {
-    const [all, p] = await Promise.all([getSites(), getPolicy()]);
+    const [all, p, settings] = await Promise.all([getSites(), getPolicy(), getSettings()]);
     sites = Object.entries(all).sort(([a], [b]) => a.localeCompare(b));
     policy = p;
+    everywhere = settings.levelAllow;
+  }
+
+  async function addEverywhere(event: SubmitEvent) {
+    event.preventDefault();
+    const host = levelHost(newHost);
+    hostError = !host || everywhere.length >= MAX_LEVEL_ALLOW;
+    if (!host || hostError) return;
+    await allowAtLevel(null, host);
+    newHost = '';
   }
 
   const rowId = (host: string) => `site-${host}`;
@@ -40,6 +56,7 @@
       enabled: true,
       profile: undefined,
       allow: undefined,
+      levelAllow: undefined,
       cosmetics: undefined,
       scriptlets: undefined,
       autoReject: undefined,
@@ -64,6 +81,49 @@
 </script>
 
 <PageHeader title={t('nav_sites')} subtitle={t('sites_subtitle')} />
+
+<section class="mb-4 rounded-2xl bg-surface p-5 shadow-card ring-1 ring-line ring-inset" aria-labelledby="level-everywhere">
+  <h2 id="level-everywhere" class="text-[14px] font-semibold">{t('sites_level_everywhere')}</h2>
+  <p class="mt-1 text-[12.5px] text-muted">{t('sites_level_everywhere_hint')}</p>
+  {#if everywhere.length}
+    <div class="mt-3 flex flex-wrap items-center gap-1.5 text-[12px]">
+      {#each everywhere as allowed (allowed)}
+        {#if levelAllowLocked(policy, null, allowed)}
+          <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 ring-1 ring-line ring-inset" title={t('managed_note')}>
+            <span class="font-medium">{allowed}</span>
+            <Icon name="building" size={12} class="text-subtle" />
+          </span>
+        {:else}
+          <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 py-0.5 pr-0.5 pl-2 ring-1 ring-line ring-inset">
+            <span class="font-medium">{allowed}</span>
+            <button
+              type="button"
+              onclick={() => removeLevelAllow(null, allowed)}
+              class="grid size-5 place-items-center rounded-md text-subtle hover:bg-surface-3 hover:text-fg"
+              aria-label={t('sites_level_block_again_everywhere', { allowed })}
+              title={t('sites_remove_exception')}
+            ><Icon name="x" size={12} /></button>
+          </span>
+        {/if}
+      {/each}
+    </div>
+  {/if}
+  <form class="mt-3 flex flex-col gap-2 sm:flex-row" onsubmit={addEverywhere}>
+    <input
+      bind:value={newHost}
+      oninput={() => (hostError = false)}
+      placeholder="player.example.com"
+      aria-label={t('sites_level_add_label')}
+      aria-invalid={hostError}
+      class="min-w-0 flex-1 rounded-xl bg-surface-2 px-3 py-2 text-[13.5px] ring-1 ring-line ring-inset outline-none placeholder:text-subtle focus:shadow-ring"
+    />
+    <button
+      type="submit"
+      class="rounded-xl bg-brand px-4 py-2 text-[13px] font-medium text-on-brand transition-colors hover:bg-brand-strong"
+    >{t('sites_level_add')}</button>
+  </form>
+  {#if hostError}<p class="mt-1.5 text-[12px] text-off" role="alert">{t('sites_level_add_invalid')}</p>{/if}
+</section>
 
 {#if sites.length}
   <div class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
@@ -117,6 +177,25 @@
                 title={t('sites_remove_exception')}
               ><Icon name="x" size={12} /></button>
             </span>
+          {/each}
+          {#each s.levelAllow ?? [] as allowed (allowed)}
+            {#if levelAllowLocked(policy, host, allowed)}
+              <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 px-2 py-0.5 ring-1 ring-line ring-inset" title={t('managed_note')}>
+                <span class="text-muted">{t('sites_level_allows')}</span> <span class="font-medium">{allowed}</span>
+                <Icon name="building" size={12} class="text-subtle" />
+              </span>
+            {:else}
+              <span class="inline-flex items-center gap-1 rounded-lg bg-surface-2 py-0.5 pr-0.5 pl-2 ring-1 ring-line ring-inset">
+                <span class="text-muted">{t('sites_level_allows')}</span> <span class="font-medium">{allowed}</span>
+                <button
+                  type="button"
+                  onclick={() => removeLevelAllow(host, allowed)}
+                  class="grid size-5 place-items-center rounded-md text-subtle hover:bg-surface-3 hover:text-fg"
+                  aria-label={t('sites_level_block_again', { allowed, host })}
+                  title={t('sites_remove_exception')}
+                ><Icon name="x" size={12} /></button>
+              </span>
+            {/if}
           {/each}
           {#each SWITCHES as k (k.key)}
             {#if s[k.key] === false && siteLocked(policy, host, k.key)}
