@@ -60,6 +60,13 @@ describe('matchesCondition', () => {
     expect(matchesCondition(c, req('https://nottrack.com/p', 'image', 'news.co.uk'))).toBe(false);
   });
 
+  it('matches IPv6 hosts in brackets, as Chromium does', () => {
+    const c = { requestDomains: ['[2001:db8::1]'], initiatorDomains: ['[::1]'] };
+    expect(matchesCondition(c, req('http://[2001:db8::1]:8080/p', 'image', '[::1]'))).toBe(true);
+    expect(matchesCondition({ requestDomains: ['2001:db8::1'] }, req('http://[2001:db8::1]/p', 'image'))).toBe(false);
+    expect(matchesCondition({ initiatorDomains: ['::1'] }, req('https://a.com/p', 'image', '[::1]'))).toBe(false);
+  });
+
   it('decides first- and third-party by registrable domain', () => {
     const third = { urlFilter: '||cdn.com^', domainType: 'thirdParty' as const };
     expect(matchesCondition(third, req('https://cdn.com/a.js', 'script', 'site.org'))).toBe(true);

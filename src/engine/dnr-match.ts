@@ -160,7 +160,8 @@ export function matchesCondition(c: RuleCondition, req: MatchRequest): boolean {
   } catch {
     return false;
   }
-  const host = url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  // IPv6 keeps its brackets: Chromium matches domain conditions against `[::1]`.
+  const host = url.hostname.replace(/\.$/, '');
 
   // Resource types: with neither list, every type but main_frame matches.
   if (c.resourceTypes) {

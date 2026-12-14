@@ -127,10 +127,14 @@ function suffixes(host: string): string[] {
   return out;
 }
 
+/**
+ * A URL's host as DNR domain conditions see it: without a trailing dot, IPv6
+ * in brackets (Chromium matches `[::1]`, never `::1`).
+ */
 function hostOf(url: string | undefined): string | undefined {
   if (!url) return undefined;
   try {
-    const h = new URL(url).hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '');
+    const h = new URL(url).hostname.replace(/\.$/, '');
     return h || undefined;
   } catch {
     return undefined;
@@ -147,7 +151,7 @@ export function prepareRequest(d: RequestDetails): NetRequest | null {
   }
   const scheme = parsed.protocol.slice(0, -1);
   if (scheme !== 'http' && scheme !== 'https' && scheme !== 'ws' && scheme !== 'wss') return null;
-  const host = parsed.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '');
+  const host = parsed.hostname.replace(/\.$/, '');
   const hash = d.url.indexOf('#');
   const url = hash === -1 ? d.url : d.url.slice(0, hash);
   const lowerUrl = url.toLowerCase();

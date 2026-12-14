@@ -105,6 +105,15 @@ describe('prepareRequest', () => {
     expect(prepareRequest({ url: 'moz-extension://x/a.js', type: 'script' })).toBeNull();
     expect(prepareRequest({ url: 'data:text/plain,a', type: 'script' })).toBeNull();
   });
+
+  it('keeps IPv6 hosts in brackets, as Chromium’s domain conditions see them', () => {
+    const r = req({ url: 'http://[2001:db8::1]:8080/a.js', documentUrl: 'http://[::1]:8123/' });
+    expect(r.host).toBe('[2001:db8::1]');
+    expect(r.hostSuffixes).toEqual(['[2001:db8::1]']);
+    expect(r.initiatorHost).toBe('[::1]');
+    expect(r.thirdParty).toBe(true);
+    expect(req({ url: 'http://[::1]:9000/a.js', documentUrl: 'http://[::1]:8123/' }).thirdParty).toBe(false);
+  });
 });
 
 describe('decide', () => {
@@ -214,6 +223,28 @@ describe('decide', () => {
     expect(index.size).toBe(1);
     expect(outcome([index], { url: 'https://a.com/x' })).toBe('none');
     expect(outcome([index], { url: 'https://b.com/x' })).toBe('block:l:2');
+  });
+});
+
+describe('IPv6 hosts', () => {
+  // Chromium matches `[::1]` and never `::1` (checked with testMatchOutcome).
+  const rules = new RuleIndex('user-mine', [
+    block(1, { initiatorDomains: ['[::1]'], requestDomains: ['[2001:db8::1]'] }),
+    block(2, { initiatorDomains: ['::1'] }),
+    block(3, { requestDomains: ['2001:db8::1'] }),
+    allow(4, { requestDomains: ['[2001:db8::1]'], excludedInitiatorDomains: ['[::1]'] }),
+  ]);
+
+  it('matches request and initiator domains only in brackets', () => {
+    expect(outcome([rules], { url: 'http://[2001:db8::1]/a.js', documentUrl: 'http://[::1]:8123/' })).toBe('block:user-mine:1');
+    expect(outcome([rules], { url: 'http://[2001:db8::1]/a.js', documentUrl: 'https://site.com/' })).toBe('allow:user-mine:4');
+    expect(outcome([rules], { url: 'https://cdn.com/a.js', documentUrl: 'http://[::1]:8123/' })).toBe('none');
+  });
+
+  it('matches `||[::1]` URL filters', () => {
+    const index = new RuleIndex('user-mine', [block(1, { urlFilter: '||[::1]^' })]);
+    expect(outcome([index], { url: 'http://[::1]:3000/a.js' })).toBe('block:user-mine:1');
+    expect(outcome([index], { url: 'http://[::2]:3000/a.js' })).toBe('none');
   });
 });
 

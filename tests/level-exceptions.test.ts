@@ -39,6 +39,19 @@ describe('loopback origins', () => {
     for (const h of ['localhost.com', '128.0.0.1', 'example.com', '[::2]', '192.168.1.1']) expect(isLoopback(h)).toBe(false);
   });
 
+  it('lists IPv6 hosts in brackets only', () => {
+    const domains = levelRules(EVERYWHERE, { everywhere: ['[2001:db8::1]'], sites: { '[::1]': ['[2001:db8::2]'] } }).flatMap((r) => [
+      ...(r.condition.initiatorDomains ?? []),
+      ...(r.condition.excludedInitiatorDomains ?? []),
+      ...(r.condition.requestDomains ?? []),
+      ...(r.condition.excludedRequestDomains ?? []),
+    ]);
+    expect(domains).toContain('[::1]');
+    expect(domains).toContain('[2001:db8::1]');
+    expect(domains).toContain('[2001:db8::2]');
+    expect(domains.filter((d) => d.includes(':') && !d.startsWith('['))).toEqual([]);
+  });
+
   it('never blocks frames, fonts or scripts between local origins', () => {
     expect(verdict(EVERYWHERE, undefined, { url: 'http://127.0.0.2:8080/app', documentUrl: 'http://127.0.0.1:3000/' })).toBe('none');
     expect(verdict(EVERYWHERE, undefined, { url: 'http://api.localhost/x.js', type: 'script', documentUrl: 'http://app.localhost/' })).toBe(

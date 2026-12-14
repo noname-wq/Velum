@@ -62,15 +62,13 @@ export const LEVEL_RULE_IDS: readonly number[] = [
 ];
 
 /**
- * Loopback hosts as DNR domains. `localhost` covers its subdomains; IPv6 is
- * listed in both forms (`asDomains`). Domain
+ * Loopback hosts as DNR domains. `localhost` covers its subdomains. Domain
  * conditions match by suffix, so of `127.0.0.0/8` the addresses local apps
  * use, `127.0.0.1` to `127.0.0.255`, are listed one by one.
  */
 export const LOOPBACK_DOMAINS: readonly string[] = [
   'localhost',
   '[::1]',
-  '::1',
   ...Array.from({ length: 255 }, (_, i) => `127.0.0.${i + 1}`),
 ];
 
@@ -78,7 +76,7 @@ const IPV4_LOOPBACK = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
 /** Whether a hostname is a loopback address or name. */
 export function isLoopback(host: string): boolean {
-  return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || host === '::1' || IPV4_LOOPBACK.test(host);
+  return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || IPV4_LOOPBACK.test(host);
 }
 
 /** Whether `host` is `domain` or one of its subdomains. */
@@ -103,12 +101,11 @@ type Rule = Browser.declarativeNetRequest.Rule;
 type ResourceType = `${Browser.declarativeNetRequest.ResourceType}`;
 
 /**
- * A stored hostname as DNR domains. Chromium matches IPv6 hosts with their
- * brackets (`[::1]`), Velum's Firefox engine without (`dnr-match.ts`): an IPv6
- * address is given in both forms.
+ * Stored hostnames as DNR domains, sorted. They are taken as `URL.hostname`
+ * gives them: DNR (and Velum's Firefox engine) match IPv6 hosts with their
+ * brackets (`[::1]`).
  */
-const asDomains = (host: string) => (host.startsWith('[') ? [host, host.slice(1, -1)] : [host]);
-const sorted = (hosts: Iterable<string>) => [...new Set([...hosts].flatMap(asDomains))].sort();
+const sorted = (hosts: Iterable<string>) => [...new Set(hosts)].sort();
 
 /** Whether a page on `host` is in `scope` (hosts cover their subdomains). */
 const inScope = (host: string, scope: HostScope) => scope.hosts.some((h) => coveredBy(host, h)) !== scope.all;
@@ -171,7 +168,7 @@ function levelRulesFor(
     const inherited = own.filter((s) => coveredBy(site, s)).flatMap((s) => exceptions.sites[s] ?? []);
     rules.push(
       block(ids.sites + i, {
-        initiatorDomains: asDomains(site),
+        initiatorDomains: [site],
         // Subdomains with a scope or a rule of their own.
         excludedInitiatorDomains: sorted([...left, ...own].filter((h) => h !== site && coveredBy(h, site))),
         excludedRequestDomains: sorted([...everywhere, ...inherited, ...(isLoopback(site) ? LOOPBACK_DOMAINS : [])]),
