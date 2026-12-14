@@ -242,8 +242,20 @@ no explanation of *why* something was blocked, and dated UX.
   justifications and data disclosures, screenshots and promo tiles generated from the design preview
   (`npm run store:images`), notes for Firefox reviewers, and a reproducible Firefox
   build (the sources zip carries the release's list downloads and rebuilds the package file for
-  file, offline). A manual workflow submits a release's packages to all three stores. Remaining:
-  the developer accounts and the first submission in each store (`store/README.md`)
+  file, offline). A manual workflow submits a release's packages to all three stores. Firefox Add-ons
+  is live (0.9.0, desktop and Android) and its API credentials are checked by the workflow's dry run.
+  Remaining: the developer accounts and the first submission in Chrome Web Store and Microsoft Edge
+  Add-ons (`store/README.md`)
 
 ## Later
+- **Exceptions for local apps and trusted frames:** Strict and Lockdown block every third-party
+  frame, font or script, which breaks local apps that embed one loopback origin in another: a page
+  on `127.0.0.1` that loads its content in a frame from `127.0.0.2` shows only a blank frame under
+  the Strict level's `sub_frame` block. Today the only way out is lowering
+  the whole site to Balanced. Needed: level blocks never apply between loopback and private-network
+  origins (`localhost`, `127.0.0.0/8`, `[::1]`, `*.localhost`) by default, plus a way to add
+  exceptions to level blocks: allow a given frame, font or script origin on a site, or everywhere,
+  without lowering its level. Offered from the popup and the request log when a level block is
+  named, from “Fix this site” when a level block is the culprit, listed and undoable under Sites,
+  and carried by backups, sync and managed configuration
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account
