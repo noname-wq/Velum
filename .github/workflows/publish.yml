@@ -64,7 +64,8 @@ jobs:
           FIREFOX_EXTENSION_ID: velum@velum.dev
           FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
           FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
-          FIREFOX_COMPATIBILITY: firefox,android
+          # No FIREFOX_COMPATIBILITY: the manifest's `gecko_android` already makes each version
+          # compatible with Firefox for Android, and Firefox Add-ons refuses to override it.
         run: |
           set -euo pipefail
           want() { [ "$STORES" = all ] || [ "$STORES" = "$1" ]; }
