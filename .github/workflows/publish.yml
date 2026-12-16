@@ -43,10 +43,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download "${{ inputs.tag }}" --pattern '*.zip' --dir release
+      # No licence: Firefox Add-ons has no built-in "or later" GPL, so the listing uses a custom
+      # licence, and a new version without `license` inherits the previous version's.
       - name: Notes to Firefox reviewers
         run: |
           jq -n --rawfile notes store/firefox-review-notes.md \
-            '{ version: { approval_notes: $notes, license: "GPL-3.0-or-later" } }' > release/amo-metadata.json
+            '{ version: { approval_notes: $notes } }' > release/amo-metadata.json
       - name: Submit
         env:
           STORES: ${{ inputs.stores }}
