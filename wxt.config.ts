@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { CATALOG } from './src/lists/catalog';
+import { REPO_URL } from './src/links';
 import type { CompiledIndex } from './src/lists/compiled';
 import { adaptRulesForFirefox } from './scripts/lib/firefox';
 import type { DnrRule } from './scripts/lib/optimize';
@@ -87,6 +88,8 @@ export default defineConfig({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
+    // Shown as the add-on's homepage in the browser's extension list.
+    homepage_url: REPO_URL,
     permissions: [
       'storage',
       'tabs',

@@ -449,6 +449,24 @@
   "settings_language_text": {
     "message": "Velum використовує мову браузера, якщо ви не виберете іншу тут."
   },
+  "settings_about": {
+    "message": "Про Velum"
+  },
+  "settings_about_text": {
+    "message": "Velum — безкоштовне розширення з відкритим кодом за ліцензією GNU General Public License v3.0 або новішою."
+  },
+  "about_source": {
+    "message": "Вихідний код"
+  },
+  "about_issues": {
+    "message": "Повідомити про помилку або запропонувати ідею"
+  },
+  "about_privacy": {
+    "message": "Політика конфіденційності"
+  },
+  "about_license": {
+    "message": "Ліцензія"
+  },
   "settings_language_auto": {
     "message": "Як у браузері"
   },

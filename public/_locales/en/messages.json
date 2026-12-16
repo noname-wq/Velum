@@ -395,6 +395,24 @@
   "settings_language_text": {
     "message": "Velum follows your browser's language unless you choose one here."
   },
+  "settings_about": {
+    "message": "About Velum"
+  },
+  "settings_about_text": {
+    "message": "Velum is free and open source, under the GNU General Public License v3.0 or later."
+  },
+  "about_source": {
+    "message": "Source code"
+  },
+  "about_issues": {
+    "message": "Report a bug or suggest a feature"
+  },
+  "about_privacy": {
+    "message": "Privacy policy"
+  },
+  "about_license": {
+    "message": "Licence"
+  },
   "settings_language_auto": {
     "message": "Same as browser"
   },

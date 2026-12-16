@@ -22,7 +22,8 @@
   } from '@/src/storage/settings';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
   import { blockedLeakSettings, type LeakSetting, type LevelOfControl } from '@/src/engine/leaks';
-  import { isExtension, kv } from '@/src/platform/ext';
+  import { isExtension, kv, versionLabel } from '@/src/platform/ext';
+  import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '@/src/links';
 
   /** Part of the page to show, from `#/settings?section=…` (the command palette links here). */
   let { section = null }: { section?: string | null } = $props();
@@ -82,6 +83,13 @@
     { id: 'system', label: t('theme_system') },
     { id: 'light', label: t('theme_light') },
     { id: 'dark', label: t('theme_dark') },
+  ];
+
+  const ABOUT_LINKS: { href: string; label: MessageKey }[] = [
+    { href: REPO_URL, label: 'about_source' },
+    { href: ISSUES_URL, label: 'about_issues' },
+    { href: PRIVACY_URL, label: 'about_privacy' },
+    { href: LICENSE_URL, label: 'about_license' },
   ];
 </script>
 
@@ -284,5 +292,22 @@
       <!-- Velum's pages reload in the new language (App.svelte watches the setting). -->
       <Segmented label={t('settings_language')} options={LANGUAGES} bind:value={s.language} onchange={(v) => save({ language: v })} />
     </div>
+  </section>
+
+  <section class="rounded-2xl bg-surface p-6 shadow-card ring-1 ring-line ring-inset" id="about" aria-labelledby="about-title">
+    <div class="flex flex-wrap items-baseline gap-x-2">
+      <h2 class="text-[15px] font-semibold" id="about-title">{t('settings_about')}</h2>
+      <span class="text-[13px] text-subtle tabular-nums">{versionLabel()}</span>
+    </div>
+    <p class="mt-0.5 mb-4 text-[13px] text-muted">{t('settings_about_text')}</p>
+    <ul class="flex flex-col gap-2 text-[14px] sm:flex-row sm:flex-wrap sm:gap-x-5">
+      {#each ABOUT_LINKS as link (link.href)}
+        <li>
+          <a href={link.href} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 text-brand hover:underline">
+            {t(link.label)}<Icon name="external" size={13} />
+          </a>
+        </li>
+      {/each}
+    </ul>
   </section>
 </div>
