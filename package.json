@@ -2,7 +2,7 @@
   "name": "velum",
   "description": "Velum — a modern, privacy-first content blocker",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
