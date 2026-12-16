@@ -167,21 +167,25 @@ Lists are maintained by their respective authors and remain under their own lice
 
 ## Installation
 
-Velum is not yet published to extension stores; the submissions are prepared in [`store/`](store/README.md).
+**Firefox 128+ and Firefox for Android 128+:** install Velum from
+[Firefox Add-ons](https://addons.mozilla.org/firefox/addon/velum/). In Firefox, Velum filters requests
+itself with blocking `webRequest` instead of the browser's `declarativeNetRequest`: the same rules
+and features, with no limit on how many lists are on. On Android, the popup opens from the main
+menu under **Extensions › Velum**; the dashboard is under **Add-ons › Velum › Settings**.
+
+**Chrome, Edge and other Chromium browsers:** not yet in the Chrome Web Store or Microsoft Edge
+Add-ons (the submissions are prepared in [`store/`](store/README.md)). Until then, load it unpacked:
 
 1. Build it (see [Development](#development)).
 2. Open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select
    `.output/chrome-mv3`.
 
-**Firefox 128+:** build with `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`,
-click **Load Temporary Add-on…** and select `.output/firefox-mv2/manifest.json`. In Firefox, Velum
-filters requests itself with blocking `webRequest` instead of the browser's `declarativeNetRequest`:
-the same rules and features, with no limit on how many lists are on.
+### From source in Firefox
 
-**Firefox for Android 128+:** the same build. With a phone connected over USB debugging (and remote
-debugging on in Firefox's settings), run
-`npx web-ext run -t firefox-android -s .output/firefox-mv2 --adb-device <device id>`. The popup opens
-from the main menu under **Extensions › Velum**; the dashboard is under **Add-ons › Velum › Settings**.
+To run a local build, use `npm run build:firefox`, open `about:debugging#/runtime/this-firefox`,
+click **Load Temporary Add-on…** and select `.output/firefox-mv2/manifest.json`. On Firefox for
+Android, with a phone connected over USB debugging (and remote debugging on in Firefox's settings),
+run `npx web-ext run -t firefox-android -s .output/firefox-mv2 --adb-device <device id>`.
 
 ## For organisations
 
