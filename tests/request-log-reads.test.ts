@@ -150,6 +150,20 @@ describe('request log on Chromium', () => {
     expect((chrome.storage.session.data.matchReads as { times: number[] }).times.length).toBe(used + 1);
   });
 
+  it('names the blocks at once for “Fix this site”, whatever the pace', async () => {
+    for (let i = 0; i < 12; i++) {
+      visit(1, `https://site.test/${i}`);
+      await pass(3000);
+    }
+    visit(1, 'https://site.test/broken');
+    await pass(1000);
+    expect(blockOf(1)?.rule).toBeUndefined();
+    const { namedLog } = await import('@/src/engine/request-log');
+    const log = await namedLog(1);
+    expect(log?.entries.find((e) => e.outcome === 'blocked')?.rule?.rulesetId).toBe('trackers-easyprivacy');
+    expect(state.refused).toBe(0);
+  });
+
   it('waits and tries again when the browser refuses a read', async () => {
     state.calls = Array.from({ length: 20 }, () => Date.now() - 590_000);
     visit(1, 'https://site.test/');

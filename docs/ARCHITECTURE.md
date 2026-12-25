@@ -278,7 +278,8 @@ matcher `dnr-match.ts`). The dashboard and the DevTools panel share one view (`s
 Chromium allows 20 `getMatchedRules` calls in 10 minutes for the whole extension. `match-reads-core.ts` (pure)
 paces them: one call reads every tab, only while a block waits for its rule (or, sparingly, to name
 exceptions). Outcomes are logged at once; rule names follow with the next read, at most about a minute later
-when many pages load. Nothing else may call `getMatchedRules` on Chromium: the popup counters and the lifetime
+when many pages load. “Fix this site” cannot wait, since its first reload starts a new log: `namedLog` reads at
+once, with two calls kept for it. Nothing else may call `getMatchedRules` on Chromium: the popup counters and the lifetime
 `stats` count the log's blocks (`countBlocks`), and a page that is left waits in `logLeaving` until its
 blocks are named. Blocks no rule explains are another extension's (`LogEntry.foreign`) and are not counted.
 

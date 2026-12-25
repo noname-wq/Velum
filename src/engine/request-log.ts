@@ -40,7 +40,7 @@ import {
   type RuleMatch,
   type TabLog,
 } from './request-log-core';
-import { canSpare, NO_READS, READ_GAP_MS, readDelay, readStarted, type ReadState } from './match-reads-core';
+import { canReadNow, canSpare, NO_READS, READ_GAP_MS, readDelay, readStarted, type ReadState } from './match-reads-core';
 import { getStats, KEYS } from '../storage/settings';
 import { kv } from '../platform/ext';
 import { takeBlocks } from './insights-core';
@@ -173,6 +173,19 @@ async function flush() {
   if (!USES_WEBREQUEST) await nameRules();
 }
 
+/**
+ * A tab's log with its blocks named as far as the browser allows right now, for
+ * “Fix this site”: its first reload starts a new log, so later is too late.
+ */
+export async function namedLog(tabId: number): Promise<TabLog | null> {
+  run(async () => {
+    await flush();
+    if (!USES_WEBREQUEST) await nameRules(true);
+  });
+  await ops;
+  return (await logFor(tabId)) ?? null;
+}
+
 async function save(tabId: number, log: TabLog) {
   try {
     await browser.storage.session.set({ [logKey(tabId)]: log });
@@ -196,14 +209,17 @@ let reads: ReadState = NO_READS;
 let leaving: TabLog[] = [];
 let readTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Reads the matched rules when a request waits for them and the pace allows, or plans that read. */
-async function nameRules() {
+/**
+ * Reads the matched rules when a request waits for them and the pace allows, or
+ * plans that read. `urgent` skips the pace, not the browser's limit.
+ */
+async function nameRules(urgent = false) {
   const now = Date.now();
   await settleLeft(now);
   const open = [...logs.values()];
   const waiting = [...open, ...leaving].some((log) => log.entries.some((e) => awaitsRead(e, now)));
   if (!waiting && !(canSpare(reads, now) && open.some((log) => log.entries.some((e) => wantsRead(e, reads.covered, now))))) return;
-  const delay = readDelay(reads, now);
+  const delay = urgent && canReadNow(reads, now) ? 0 : readDelay(reads, now);
   if (delay > 0) {
     planRead(delay);
     return;
@@ -238,7 +254,7 @@ function planRead(delay: number) {
   if (readTimer) clearTimeout(readTimer);
   readTimer = setTimeout(() => {
     readTimer = null;
-    run(nameRules);
+    run(() => nameRules());
   }, delay);
   if (delay >= ALARM_FROM_MS) void browser.alarms.create(READ_ALARM, { when: Date.now() + Math.max(delay, 30_000) });
 }
@@ -374,7 +390,7 @@ export function startRequestLog(): void {
   });
   if (!USES_WEBREQUEST) {
     browser.alarms.onAlarm.addListener((alarm) => {
-      if (alarm.name === READ_ALARM) run(nameRules);
+      if (alarm.name === READ_ALARM) run(() => nameRules());
     });
   }
 

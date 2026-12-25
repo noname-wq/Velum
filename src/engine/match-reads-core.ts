@@ -9,6 +9,8 @@
 
 /** Calls Velum allows itself per window, below the browser's 20. */
 export const READ_LIMIT = 18;
+/** Including the reads kept for something the user just asked for. */
+const URGENT_LIMIT = 20;
 /** The browser's 10-minute window, with some slack. */
 export const READ_WINDOW_MS = 10 * 60_000 + 5000;
 /** Reads in a window that may follow each other closely. */
@@ -44,6 +46,9 @@ export function readDelay(s: ReadState, now: number): number {
 
 /** Whether a read may be spent on naming exceptions alone. */
 export const canSpare = (s: ReadState, now: number) => recent(s, now).length < SPARE_READS;
+
+/** Whether a read the user is waiting for may start now, whatever the pace. */
+export const canReadNow = (s: ReadState, now: number) => now >= s.retryAt && recent(s, now).length < URGENT_LIMIT;
 
 /** The state once a read starts at `now` (it counts whether or not it succeeds). */
 export const readStarted = (s: ReadState, now: number): ReadState => ({ ...s, times: [...recent(s, now), now] });

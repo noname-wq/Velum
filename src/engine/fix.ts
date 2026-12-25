@@ -10,7 +10,7 @@
 import { browser } from 'wxt/browser';
 import { setTestRules } from './dnr';
 import { answer, collectSuspects, FIX_TABS_KEY, fixKey, isLevelOnly, isTesting, startFix, testPlan, type FixState } from './fix-core';
-import { logKey, type TabLog } from './request-log-core';
+import type { TabLog } from './request-log-core';
 import { getSite, updateSite } from '../storage/settings';
 import { clearBreakage } from './breakage';
 
@@ -59,9 +59,10 @@ function hostnameOf(url: string | undefined): string | null {
 
 /**
  * Wires the message handlers. `syncContentScripts` must resolve once element
- * hiding and scriptlet registrations reflect `testExclusions()`.
+ * hiding and scriptlet registrations reflect `testExclusions()`. `namedLog` reads
+ * a tab's request log with its rules (passed in: pages import this module too).
  */
-export function startFixFlow(syncContentScripts: () => Promise<void>): void {
+export function startFixFlow(syncContentScripts: () => Promise<void>, namedLog: (tabId: number) => Promise<TabLog | null>): void {
   // Flows of several tabs share the list of running ones: save one at a time.
   let saves: Promise<void> = Promise.resolve();
   function save(state: FixState | null, tabId: number): Promise<void> {
@@ -95,9 +96,7 @@ export function startFixFlow(syncContentScripts: () => Promise<void>): void {
         const tab = await browser.tabs.get(tabId);
         const host = hostnameOf(tab.url);
         if (!host) return null;
-        const key = logKey(tabId);
-        const log = ((await browser.storage.session.get(key))[key] as TabLog | undefined) ?? null;
-        const state = startFix(tabId, host, collectSuspects(log));
+        const state = startFix(tabId, host, collectSuspects(await namedLog(tabId)));
         await apply(state, tabId, true);
         return state;
       }
