@@ -59,6 +59,7 @@ export default defineConfig({
       files.push(
         { absoluteSrc: rules, relativeDest: 'autoconsent/rules.json' },
         { absoluteSrc: path.join(path.dirname(rules), '../LICENSE'), relativeDest: 'autoconsent/LICENSE.txt' },
+        { absoluteSrc: path.resolve('node_modules/tldts/LICENSE'), relativeDest: 'tldts/LICENSE.txt' },
       );
     },
     // Firefox's webRequest engine knows no Chromium-only resource types; adapt the copies in its build.

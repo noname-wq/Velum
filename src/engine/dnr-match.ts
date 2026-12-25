@@ -88,12 +88,28 @@ const anyDomain = (host: string | undefined, domains: string[] | undefined) =>
 /** Second-level labels under which registrable domains take three labels (`example.co.uk`). */
 const SECOND_LEVEL = new Set(['co', 'com', 'net', 'org', 'gov', 'edu', 'ac', 'or', 'ne', 'go', 'gv', 'in', 'kiev', 'kharkov']);
 
+type DomainLookup = (host: string, sharedHosting: boolean) => string | null;
+let registrableDomain: DomainLookup | null = null;
+
+/** Makes `siteOf` and `domainOf` exact (called by `usePublicSuffixes`). */
+export function useRegistrableDomains(lookup: DomainLookup): void {
+  registrableDomain = lookup;
+}
+
 /**
- * Approximate registrable domain ("eTLD+1") without the Public Suffix List.
- * Good enough to decide first- vs third-party for attribution.
+ * Registrable domain ("eTLD+1") of a host; the host itself when it has none
+ * (an address, a public suffix). Customers of shared hosting (`github.io`)
+ * are separate sites. Exact once `usePublicSuffixes()` has run; otherwise an
+ * approximation without the Public Suffix List.
  */
-export function siteOf(host: string): string {
+export const siteOf = (host: string): string => registrable(host, true);
+
+/** As `siteOf`, but shared hosting counts as its owner's (`x.googleapis.com` → `googleapis.com`). */
+export const domainOf = (host: string): string => registrable(host, false);
+
+function registrable(host: string, sharedHosting: boolean): string {
   if (/^[\d.]+$/.test(host) || host.includes(':')) return host;
+  if (registrableDomain) return registrableDomain(host, sharedHosting) ?? host;
   const labels = host.split('.');
   if (labels.length <= 2) return host;
   const tld = labels[labels.length - 1]!;

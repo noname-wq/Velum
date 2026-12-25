@@ -25,6 +25,7 @@ import { startLogRelay } from '@/src/engine/request-log-relay';
 import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
+import { usePublicSuffixes } from '@/src/engine/public-suffixes';
 import { syncOnStart } from '@/src/engine/start';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
@@ -81,6 +82,7 @@ const siteAllowances = (sites: Record<string, SiteSettings>) =>
   Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.allow?.length ? [[host, s.allow]] : [])));
 
 export default defineBackground(() => {
+  usePublicSuffixes();
   // Firefox: Velum's own blocking `webRequest` engine applies the network rules.
   // Its listeners go first, so requests at browser start wait for the rules.
   if (USES_WEBREQUEST) startWebRequestEngine();

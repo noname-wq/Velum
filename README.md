@@ -288,6 +288,9 @@ The suite needs the network and live sites, so it is not part of `npm test` or `
 | `npx tsx scripts/updates.ts snapshot --out=<file>` | Snapshot of the compiled lists, published with each release |
 | `npx tsx scripts/updates.ts diff --baseline=<file> --out=<dir>` | Signed update for a release, from the lists compiled now |
 
+**Continuous integration.** `.github/workflows/ci.yml` runs the type check, the unit tests, both builds and
+the Chromium end-to-end tests on every push to `main` and every pull request.
+
 **Releases and filter updates.** Pushing a `v*` tag runs `.github/workflows/release.yml`, which
 compiles the lists once and publishes the Chrome and Firefox packages together with
 `baseline.json.gz`, the snapshot filter updates are diffed against. `.github/workflows/filter-updates.yml`
@@ -489,17 +492,13 @@ level, but not while Velum is paused on the site.
   calls; turn every scriptlet off on a site with `site#@#+js()`.
 - Subscribed lists refresh in the background on Chromium. In Firefox they refresh when you open the
   dashboard.
-- In Firefox, Velum matches requests itself (blocking `webRequest`) with Chromium's rule semantics.
-  Third-party checks in rules (`$third-party`) use the same approximation of registrable domains as
-  the request log, so subdomains of shared hosting such as `github.io` count as one site. Trackers
+- In Firefox, Velum matches requests itself (blocking `webRequest`) with Chromium's rule semantics. Trackers
   hidden behind CNAME records are uncloaked (by host, as in uBlock Origin), except for requests that go
   through a proxy; Chromium gives extensions no DNS API, so this is Firefox only.
 - Firefox for Android runs the Firefox build with the same engine and features, except the DevTools
   panel (Android has no developer tools for extensions) and sync, since Firefox for Android keeps
   extension sync storage on the device; move your choices with a backup file instead. The dashboard
   switches to a single column with a menu on narrow screens, and the element zapper picks with a tap.
-- The request log decides first- and third-party with a built-in approximation of registrable
-  domains instead of the full Public Suffix List; in rare cases a block is shown as a best match.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural
   `:remove()` filter already took out of the page are not counted. Scriptlets are listed when Velum
   runs them on the page; whether a scriptlet found anything to change is not known. Cookie
@@ -551,3 +550,6 @@ Cookie auto-reject bundles [DuckDuckGo Autoconsent](https://github.com/duckduckg
 [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/), which is compatible with the
 GPL-3.0. Its source is available from that repository and the `@duckduckgo/autoconsent` npm
 package, and the licence text ships in the package as `autoconsent/LICENSE.txt`.
+
+First- and third-party checks use the [Public Suffix List](https://publicsuffix.org) (MPL-2.0) bundled
+with [tldts](https://github.com/remusao/tldts) (MIT; `tldts/LICENSE.txt` in the package).

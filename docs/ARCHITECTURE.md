@@ -245,7 +245,7 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | Static lists | Within the static-rule budget (`planRulesets`) | Every list the user picks (`EngineStatus.unlimited`) |
 | Response-header rules (`$header=`) | Applied by the browser | Applied at `onHeadersReceived` |
 | Filter updates (`updateStaticRules`), the user's filters, pauses, exceptions, levels, privacy and warning rules, session rules | Browser | Engine, same ids and priorities |
-| `$third-party` (`domainType`) | Public Suffix List | `siteOf` approximation (as the request log) |
+| `$third-party` (`domainType`) | Public Suffix List | The same list, bundled (`siteOf` after `usePublicSuffixes()`) |
 | Request log attribution | Paced `getMatchedRules` reads paired by time and condition | The same pairing over the engine's own matches |
 | Trackers behind CNAME records | Not possible (no DNS API) | Uncloaked through the `dns` API |
 | DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |

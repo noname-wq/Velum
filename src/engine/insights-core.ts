@@ -13,7 +13,7 @@
  * own map (`src/lists/entities.ts`), so a better map also improves past weeks.
  */
 import { categorize } from './categories';
-import { hostMatches, siteOf } from './dnr-match';
+import { domainOf, hostMatches, siteOf } from './dnr-match';
 import type { LogEntry, TabLog } from './request-log-core';
 
 export const INSIGHTS_KEY = 'insights';
@@ -102,7 +102,7 @@ const SHARED_HOSTING = [
 
 /** The domain a blocked request is filed under: its registrable domain, or the whole host on shared hosting. */
 export function trackerKey(host: string): string {
-  return SHARED_HOSTING.some((d) => hostMatches(host, d)) ? host : siteOf(host);
+  return SHARED_HOSTING.some((d) => hostMatches(host, d)) ? host : domainOf(host);
 }
 
 /** Local calendar date of `t`, `YYYY-MM-DD`. */
