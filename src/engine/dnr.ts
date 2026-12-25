@@ -25,6 +25,7 @@
 import { browser } from 'wxt/browser';
 import { net } from './net';
 import { emptyCounts, tally, type MatchCounts } from './categories';
+import { isBlockingAction } from './match-action';
 import { isUpdateRule } from './updates-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRule, USER_RULES_KEY } from './user-filters-ids';
@@ -120,7 +121,7 @@ export async function setTestRules(tabId: number, test: { all: boolean; hosts: s
 
 export const isLevelRule = (rulesetId: string, ruleId: number) => rulesetId === '_dynamic' && levelOfRule(ruleId) !== null;
 
-/** Requests blocked in a tab since `since` (ms epoch). */
+/** Firefox: requests blocked in a tab since `since` (ms epoch), from the engine's matches. */
 export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {
   try {
     const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
@@ -136,6 +137,8 @@ export async function countMatched(tabId: number, since: number): Promise<MatchC
     };
     return tally(
       rulesMatchedInfo
+        // Exceptions and header rules match too, but block nothing.
+        .filter((m) => isBlockingAction((m as { action?: string }).action ?? 'block'))
         // Filter-update rules count for the list they came from, the user's rules for their source.
         .map((m) => ({ rulesetId: originOf(m.rule.rulesetId, m.rule.ruleId), ruleId: m.rule.ruleId }))
         // Velum's own allow rules (pause, exceptions, tests) are not blocks; its level rules are.

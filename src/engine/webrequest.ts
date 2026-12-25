@@ -172,12 +172,14 @@ function saveDynamic() {
   }, 300);
 }
 
+const matchOf = (e: Entry) => ({ rulesetId: e.rulesetId, ruleId: e.rule.id, action: e.rule.action.type });
+
 // ── Matches and the badge ───────────────────────────────────────────────────
-function note(tabId: number, e: { rulesetId: string; ruleId: number }, timeStamp: number, cname?: string) {
+function note(tabId: number, e: { rulesetId: string; ruleId: number; action: string }, timeStamp: number, cname?: string) {
   if (tabId < 0) return;
   let list = matched.get(tabId);
   if (!list) matched.set(tabId, (list = []));
-  noteMatch(list, { rulesetId: e.rulesetId, ruleId: e.ruleId, tabId, timeStamp, ...(cname ? { cname } : {}) });
+  noteMatch(list, { rulesetId: e.rulesetId, ruleId: e.ruleId, action: e.action, tabId, timeStamp, ...(cname ? { cname } : {}) });
 }
 
 // ── CNAME uncloaking ────────────────────────────────────────────────────────
@@ -298,8 +300,8 @@ function onRequest(d: Details): BlockingResponse | Promise<BlockingResponse> {
 
   const winner = decision.winner;
   const isDoc = req.type === 'main_frame' || req.type === 'sub_frame';
-  if (winner) note(d.tabId, { rulesetId: winner.rulesetId, ruleId: winner.rule.id }, d.timeStamp);
-  else if (decision.inherited && isDoc) note(d.tabId, decision.inherited, d.timeStamp);
+  if (winner) note(d.tabId, matchOf(winner), d.timeStamp);
+  else if (decision.inherited && isDoc) note(d.tabId, { ...decision.inherited, action: 'allowAllRequests' }, d.timeStamp);
 
   const type = winner?.rule.action.type;
   if (type === 'block') {
@@ -336,14 +338,14 @@ function uncloak(d: Details, req: NetRequest, inherited: AllowAllFrame | null, n
   if (!cname) return null;
   const block = uncloakedBlock(indexes, uncloakedRequest(req, cname), inherited);
   if (!block) return null;
-  note(d.tabId, { rulesetId: block.rulesetId, ruleId: block.rule.id }, d.timeStamp, cname);
+  note(d.tabId, matchOf(block), d.timeStamp, cname);
   countForBadge(d.tabId);
   return { cancel: true };
 }
 
 /** A request that goes ahead: its document's allowAllRequests, and the header stages it waits for. */
 function goAhead(d: Details, req: NetRequest, decision: Decision): BlockingResponse {
-  for (const h of decision.headers) note(d.tabId, { rulesetId: h.rulesetId, ruleId: h.rule.id }, d.timeStamp);
+  for (const h of decision.headers) note(d.tabId, matchOf(h), d.timeStamp);
   if ((req.type === 'main_frame' || req.type === 'sub_frame') && d.tabId >= 0) frames.set(d.tabId, d.frameId, decision.frameAllowAll);
   // Keep the request for the header stages only when a rule waits there.
   if (decision.headers.length || (hasResponseRules && indexes.some((i) => i.responseMatches(req).length))) {
@@ -371,7 +373,7 @@ function onHeaders(d: Details): { cancel?: boolean; responseHeaders?: HttpHeader
   if (hasResponseRules) {
     const block = decideResponse(indexes, p.req, p.allowPriority, d.responseHeaders ?? []);
     if (block) {
-      note(d.tabId, { rulesetId: block.rulesetId, ruleId: block.rule.id }, d.timeStamp);
+      note(d.tabId, matchOf(block), d.timeStamp);
       countForBadge(d.tabId);
       pending.delete(d.requestId);
       return { cancel: true };
@@ -409,7 +411,8 @@ export function startWebRequestEngine(): void {
 
   browser.tabs.onRemoved.addListener((tabId) => {
     frames.dropTab(tabId);
-    matched.delete(tabId);
+    // The background still counts the closed page's blocks (tab ids are not reused).
+    setTimeout(() => matched.delete(tabId), 10_000);
     badgeCounts.delete(tabId);
   });
 }
@@ -511,7 +514,8 @@ export const webRequestNet = {
             rule: { rulesetId: m.rulesetId, ruleId: m.ruleId },
             tabId: m.tabId,
             timeStamp: m.timeStamp,
-            // Velum's own field: the canonical name a CNAME-cloaked request was blocked under.
+            // Velum's own fields: what the rule did, and the canonical name a CNAME-cloaked request was blocked under.
+            action: m.action,
             ...(m.cname ? { cname: m.cname } : {}),
           })),
       ),

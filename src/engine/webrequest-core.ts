@@ -758,6 +758,8 @@ export interface MatchedRule {
   ruleId: number;
   tabId: number;
   timeStamp: number;
+  /** What the rule did: matches of exceptions and header rules are not blocks. */
+  action: string;
   /** Canonical name the request was blocked under (CNAME uncloaking). */
   cname?: string;
 }
