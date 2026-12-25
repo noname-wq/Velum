@@ -25,6 +25,7 @@ import { startLogRelay } from '@/src/engine/request-log-relay';
 import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
+import { syncOnStart } from '@/src/engine/start';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
@@ -158,7 +159,10 @@ export default defineBackground(() => {
       void browser.tabs.create({ url: browser.runtime.getURL('/dashboard.html#/welcome') });
     }
   });
-  browser.runtime.onStartup.addListener(() => enqueue('sync', syncEngine));
+  // Browser start, and the extension switched back on (which fires no event).
+  enqueue('start', () => syncOnStart(syncEngine));
+  // Wakes the background when the browser starts; the line above does the rest.
+  browser.runtime.onStartup.addListener(() => {});
 
   kv.watch((changes) => {
     // Settings hold the default protection level, which shapes rules and content scripts.
