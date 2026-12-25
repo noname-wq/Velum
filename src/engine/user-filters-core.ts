@@ -93,6 +93,12 @@ export interface Subscription {
   managed?: true;
 }
 
+/** A random id for a new subscription; also names its stored data. */
+export const newSubscriptionId = () => {
+  const bytes = crypto.getRandomValues(new Uint8Array(6));
+  return [...bytes].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 10);
+};
+
 export interface UserFilterSettings {
   /** Whether “My filters” apply. */
   enabled: boolean;

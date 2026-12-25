@@ -112,6 +112,9 @@ site in one click and choose how strict each site should be, without learning fi
 - **Set up in three steps.** On first run, pick a protection level, take the regional lists
   suggested from your browser's languages, and choose how cookie banners are handled. Run it
   again any time from Settings.
+- **Bring your setup from uBlock Origin.** Import its backup file in Settings: your filters, the lists
+  you use and your trusted sites are added to what you already have. You see what will be added, and
+  what Velum cannot take over (dynamic filtering rules, single trusted pages), before anything changes.
 - **Everything one keystroke away.** Press Ctrl+K (⌘K on macOS) in the dashboard to find any
   setting, filter list, site or open tab and switch it or jump to it without leaving the keyboard.
 - **Your setup, backed up and in sync.** Export everything you chose to a password-encrypted file

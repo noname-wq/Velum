@@ -2551,5 +2551,143 @@
   },
   "sites_level_block_again": {
     "message": "Знову блокувати {allowed} на рівні на {host}"
+  },
+  "ublock_title": {
+    "message": "Імпорт з uBlock Origin"
+  },
+  "ublock_text": {
+    "message": "Додає ваші фільтри, списки й довірені сайти з uBlock Origin. Нічого з того, що вже є у Velum, не видаляється. Щоб отримати файл, відкрийте налаштування uBlock Origin і створіть резервну копію у файл."
+  },
+  "ublock_file": {
+    "message": "Файл з uBlock Origin"
+  },
+  "ublock_contents": {
+    "message": "Що додасть імпорт"
+  },
+  "ublock_adds": {
+    "message": "Буде додано"
+  },
+  "ublock_nothing": {
+    "message": "У цьому файлі немає нічого нового"
+  },
+  "ublock_skipped": {
+    "message": "Не імпортується"
+  },
+  "ublock_filters_one": {
+    "message": "{count} фільтр до «Моїх фільтрів»"
+  },
+  "ublock_filters_few": {
+    "message": "{count} фільтри до «Моїх фільтрів»"
+  },
+  "ublock_filters_many": {
+    "message": "{count} фільтрів до «Моїх фільтрів»"
+  },
+  "ublock_filters_other": {
+    "message": "{count} фільтра до «Моїх фільтрів»"
+  },
+  "ublock_filters_off_one": {
+    "message": "{count} фільтр як коментар, бо uBlock Origin його не застосовував"
+  },
+  "ublock_filters_off_few": {
+    "message": "{count} фільтри як коментарі, бо uBlock Origin їх не застосовував"
+  },
+  "ublock_filters_off_many": {
+    "message": "{count} фільтрів як коментарі, бо uBlock Origin їх не застосовував"
+  },
+  "ublock_filters_off_other": {
+    "message": "{count} фільтра як коментарі, бо uBlock Origin їх не застосовував"
+  },
+  "ublock_lists": {
+    "message": "Списки, які буде ввімкнено: {names}"
+  },
+  "ublock_subscriptions_one": {
+    "message": "{count} підписка"
+  },
+  "ublock_subscriptions_few": {
+    "message": "{count} підписки"
+  },
+  "ublock_subscriptions_many": {
+    "message": "{count} підписок"
+  },
+  "ublock_subscriptions_other": {
+    "message": "{count} підписки"
+  },
+  "ublock_sites_one": {
+    "message": "{count} довірений сайт, у Velum він буде на паузі"
+  },
+  "ublock_sites_few": {
+    "message": "{count} довірені сайти, у Velum вони будуть на паузі"
+  },
+  "ublock_sites_many": {
+    "message": "{count} довірених сайтів, у Velum вони будуть на паузі"
+  },
+  "ublock_sites_other": {
+    "message": "{count} довіреного сайту, у Velum вони будуть на паузі"
+  },
+  "ublock_skip_lists": {
+    "message": "Списки, яких немає у Velum: {names}. На них можна підписатися за адресою в «Моїх фільтрах»."
+  },
+  "ublock_skip_patterns_one": {
+    "message": "{count} довірена сторінка чи шаблон: Velum призупиняє лише цілі сайти"
+  },
+  "ublock_skip_patterns_few": {
+    "message": "{count} довірені сторінки чи шаблони: Velum призупиняє лише цілі сайти"
+  },
+  "ublock_skip_patterns_many": {
+    "message": "{count} довірених сторінок чи шаблонів: Velum призупиняє лише цілі сайти"
+  },
+  "ublock_skip_patterns_other": {
+    "message": "{count} довіреної сторінки чи шаблону: Velum призупиняє лише цілі сайти"
+  },
+  "ublock_skip_rules_one": {
+    "message": "{count} правило динамічної фільтрації чи перемикач для сайту"
+  },
+  "ublock_skip_rules_few": {
+    "message": "{count} правила динамічної фільтрації чи перемикачі для сайтів"
+  },
+  "ublock_skip_rules_many": {
+    "message": "{count} правил динамічної фільтрації чи перемикачів для сайтів"
+  },
+  "ublock_skip_rules_other": {
+    "message": "{count} правила динамічної фільтрації чи перемикача для сайтів"
+  },
+  "ublock_skip_addresses_one": {
+    "message": "{count} адреса списку, яку Velum не може використати"
+  },
+  "ublock_skip_addresses_few": {
+    "message": "{count} адреси списків, які Velum не може використати"
+  },
+  "ublock_skip_addresses_many": {
+    "message": "{count} адрес списків, які Velum не може використати"
+  },
+  "ublock_skip_addresses_other": {
+    "message": "{count} адреси списку, які Velum не може використати"
+  },
+  "ublock_skip_over_one": {
+    "message": "{count} список понад ліміт у {max} підписок"
+  },
+  "ublock_skip_over_few": {
+    "message": "{count} списки понад ліміт у {max} підписок"
+  },
+  "ublock_skip_over_many": {
+    "message": "{count} списків понад ліміт у {max} підписок"
+  },
+  "ublock_skip_over_other": {
+    "message": "{count} списку понад ліміт у {max} підписок"
+  },
+  "ublock_add": {
+    "message": "Додати до Velum"
+  },
+  "ublock_adding": {
+    "message": "Додавання…"
+  },
+  "ublock_done": {
+    "message": "Додано"
+  },
+  "ublock_err_not_backup": {
+    "message": "Це не резервна копія uBlock Origin"
+  },
+  "ublock_err_too_large": {
+    "message": "Файл завеликий для резервної копії uBlock Origin"
   }
 }
