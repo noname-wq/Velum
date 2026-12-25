@@ -19,7 +19,7 @@ Loaded when working in this folder. Flows and extension points: `docs/ARCHITECTU
 - Generated files are fetched and cached per module (`Map<string, Promise<…>>`); caches built on the
   filter update must be cleared through `onUpdateChange`.
 - `user-filters-compile.ts` pulls in `@adguard/dnr-converter`: import it only from extension pages
-  (dashboard via dynamic import, offscreen document), never from the background or the popup.
+  (dashboard via dynamic import, the hidden page `entrypoints/offscreen`), never from the background or the popup.
 - Background syncs run through `enqueue` (DNR) or `scheduleContentScripts` (registrations); never call
   them concurrently from new code.
 

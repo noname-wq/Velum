@@ -27,7 +27,6 @@
     lint,
     readRulesStatus,
     readSource,
-    refreshIfStale,
     removeSubscription,
     saveMine,
     setMineEnabled,
@@ -219,7 +218,6 @@
       loaded = true;
       if (text && !draft) scheduleLint();
       await loadTabs();
-      if (await refreshIfStale()) await loadSources();
     })();
     const unwatch = kv.watch((changes) => {
       if (Object.keys(changes).some((k) => k === USER_FILTERS_KEY || k === USER_STATUS_KEY || isUserDataKey(k))) void loadSources();

@@ -1,7 +1,8 @@
 /**
- * Offscreen document (Chromium): compiles the user's filters for the
- * background, which cannot hold the DNR converter. Opened for one batch of
- * work and closed again (see `refreshUserFilters` in `src/engine/user-filters.ts`).
+ * Hidden page that compiles the user's filters for the background, which
+ * cannot hold the DNR converter: an offscreen document on Chromium, a frame of
+ * the background page on Firefox. Opened for one batch of work and closed
+ * again (see `refreshUserFilters` in `src/engine/user-filters.ts`).
  * Offscreen documents reach only `runtime` messaging: the results go back to
  * the background, which stores them.
  */

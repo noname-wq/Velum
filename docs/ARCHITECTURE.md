@@ -39,7 +39,7 @@ src/lists/tweaks.ts ──┘
 | DevTools | `entrypoints/devtools/`, `entrypoints/devtools-panel/` | Chromium and Firefox. The DevTools page adds the “Velum” panel; the panel shows the request log of `devtools.inspectedWindow.tabId` with the dashboard's view (`src/ui/request-log/RequestLogView.svelte`, `inspected` mode: no tab picker, “Reload page” while the tab has no log) and follows the DevTools theme. On Chromium it reads the same `storage.session` keys as the dashboard. Firefox gives DevTools pages only content-script APIs (no `tabs`, `storage.session` or `scripting`), so there the panel calls `useLogRelay()` and reads the open tabs, the log and page activity through the background (`log:*` messages, `request-log-relay.ts`) and hears about changes over the `velum:log-watch` port; rule details (`describeRule`) still come from `storage.local` and the bundled source files, which DevTools pages can read. Stores nothing. |
 | Content scripts | `generic.ts`, `procedural.ts`, `auto-reject.ts`, `zapper.ts`, `activity.ts`, `gpc.ts`, `breakage-probe.ts` + `breakage-relay.ts`, `autoplay.ts` | Registered or injected by the background. See `CLAUDE.md` for which runs when. |
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
-| Offscreen document | `entrypoints/offscreen/` | Chromium only: compiles subscriptions for the background, opened for one batch and closed. |
+| Offscreen document | `entrypoints/offscreen/` | Hidden page that compiles subscriptions for the background, opened for one batch and closed: an offscreen document on Chromium, a frame of the background page on Firefox. |
 
 **Interface language.** Texts are in `public/_locales/<locale>/messages.json` (also the manifest's
 `__MSG_extName__` / `__MSG_extDescription__`). `src/i18n` picks the locale (`settings.language`, else the
@@ -369,8 +369,10 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 
 1. **Compile** only in extension pages: `user-filters-compile.ts` runs `@adguard/dnr-converter` on top of the
    parser and lint in `user-filters-core.ts`. The dashboard compiles on save; subscriptions are refreshed
-   daily by the background through the offscreen document (`userFilters:compile`), or by the dashboard on
-   open where there is none (Firefox). The converter must never reach the background or popup bundle.
+   daily by the background through a hidden page (`userFilters:compile`): an offscreen document on Chromium, a
+   frame of the background page on Firefox. That frame shares the thread that answers requests, so compiling a
+   list holds them up (about 0.1 s for a small list, 1.5 s for one the size of EasyList). The converter must
+   never reach the background or popup bundle.
 2. **Store** each source compiled under `userFilterData:<sourceId>`.
 3. **Apply**: `syncUserFilterRules` plans network rules per source, all or nothing, within `USER_CAPS` and ids
    10000..29999, re-checking regexes with `isRegexSupported`. Element hiding and scriptlets are read through
@@ -408,7 +410,7 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | `threat:lookup`, `threat:proceed` | warning page → background | `threats.ts` |
 | `unwrap:proceed` | unwrap page → background | `privacy.ts` |
 | `updates:check` | dashboard → background | `updates.ts` (extension pages only) |
-| `userFilters:compile` | background → offscreen document | `entrypoints/offscreen/main.ts` |
+| `userFilters:compile` | background → hidden page | `entrypoints/offscreen/main.ts` |
 | `sync:enable`, `sync:disable`, `sync:now` | dashboard → background | `sync.ts` (extension pages only) |
 | `breakage:errors` | `breakage-relay.js` (top frame) → background | `breakage.ts` |
 | `breakage:clear` | popup → background | `breakage.ts` (extension pages only) |
