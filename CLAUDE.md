@@ -197,6 +197,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   pages, with selectors that pass `isSafeSelector`; the page address comes from `sender.url`.
 - The request log is session-only (`storage.session`, `log:<tabId>`) and observe-only
   (`webRequest` without blocking). Never persist it to `storage.local` or send it anywhere.
+  On Chromium `getMatchedRules` is limited to 20 calls in 10 minutes: only the recorder calls it, paced by
+  `match-reads-core.ts`; counters come from the log (`countBlocks`).
   Firefox's DevTools panel (only content-script APIs) reads it through the background: `log:*` messages and
   the `velum:log-watch` port, accepted only from extension pages (`fromExtensionPage`), read-only.
 - Page activity (“On this page” in the request log) is computed on demand from the dashboard and

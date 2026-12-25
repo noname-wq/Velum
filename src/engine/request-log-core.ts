@@ -6,6 +6,7 @@
  * the browser reports (`getMatchedRules`). The log lives only in
  * `storage.session`: it never touches disk and is gone when the tab closes.
  */
+import { emptyCounts, tally, type MatchCounts } from './categories';
 import { matchedRequestDomain, matchesCondition, type MatchRequest, type ResourceType, type Rule } from './dnr-match';
 
 export type Outcome =
@@ -58,7 +59,10 @@ export interface LogEntry {
   initiator?: string;
   outcome: Outcome;
   /** Rule that blocked or redirected the request, or the exception that let it through. */
-  rule?: RuleRef;  /** Already counted in the privacy report (`takeBlocks` in `insights-core.ts`). */
+  rule?: RuleRef;
+  /** Chromium: blocked, but by no rule of Velum's (another extension did it). */
+  foreign?: true;
+  /** Already counted in the privacy report (`takeBlocks` in `insights-core.ts`). */
   inReport?: true;
 }
 
@@ -71,12 +75,16 @@ export interface TabLog {
   entries: LogEntry[];
   /** Older entries dropped to stay within `MAX_ENTRIES`. */
   dropped: number;
+  /** Velum's blocks among the dropped entries. */
+  droppedCounts?: MatchCounts;
 }
 
 export interface RuleMatch {
   rulesetId: string;
   ruleId: number;
   timeStamp: number;
+  /** Tab of the request; -1 once its page was left. */
+  tabId?: number;
   /** See `RuleRef.update`. */
   update?: true;
   /** See `RuleRef.user`. */
@@ -93,6 +101,11 @@ export const MAX_URL_LENGTH = 1024;
 export const MATCH_WINDOW_MS = 5000;
 /** Entries still unexplained after this long are no longer retried. */
 export const ATTRIBUTION_TTL_MS = 30_000;
+/**
+ * Chromium keeps the matches of pages that were left for five minutes; its
+ * blocks and redirects wait for their rule about as long.
+ */
+export const READ_TTL_MS = 4.5 * 60_000;
 
 export const logKey = (tabId: number) => `log:${tabId}`;
 export const isLogKey = (key: string) => key.startsWith('log:');
@@ -124,10 +137,44 @@ export function upsertEntry(log: TabLog, entry: LogEntry): void {
   }
   log.entries.push(entry);
   if (log.entries.length > MAX_ENTRIES) {
-    const over = log.entries.length - MAX_ENTRIES;
-    log.entries.splice(0, over);
-    log.dropped += over;
+    dropOldest(log, log.entries.length - MAX_ENTRIES);
   }
+}
+
+/** Drops the oldest `n` entries, keeping count of Velum's blocks among them. */
+export function dropOldest(log: TabLog, n: number): void {
+  const gone = log.entries.splice(0, n);
+  log.dropped += gone.length;
+  log.droppedCounts = countBlocks({ entries: gone, droppedCounts: log.droppedCounts });
+}
+
+/** Whether Velum blocked the request or answered it with a bundled resource. */
+export const isOwnBlock = (e: LogEntry) => FINAL.has(e.outcome) && !e.foreign;
+
+/** Requests of a page blocked by Velum, by category (`other` while the rule is not known). */
+export function countBlocks(log: Pick<TabLog, 'entries' | 'droppedCounts'>): MatchCounts {
+  const counts = tally(log.entries.filter(isOwnBlock).map((e) => ({ rulesetId: e.rule?.rulesetId ?? '' })));
+  const gone = log.droppedCounts ?? emptyCounts();
+  for (const k of Object.keys(counts) as (keyof MatchCounts)[]) counts[k] += gone[k];
+  return counts;
+}
+
+/** Chromium: whether a block or redirect still waits for a read of the matched rules. */
+export const awaitsRead = (e: LogEntry, now: number) => isOwnBlock(e) && !e.rule && e.t > now - READ_TTL_MS;
+
+/** Chromium: whether naming an exception could use a read started after `covered`. */
+export const wantsRead = (e: LogEntry, covered: number, now: number) =>
+  e.outcome === 'allowed' && !e.rule && e.t > covered && e.t > now - READ_TTL_MS;
+
+/** Matches are recorded as requests start; leave some room around the start of a read. */
+const READ_SLACK_MS = 250;
+
+/**
+ * After a read that started at `readAt`: blocks it should have explained but
+ * did not are another extension's (Chromium reports the same error for them).
+ */
+export function markForeign(log: TabLog, readAt: number): void {
+  for (const e of log.entries) if (awaitsRead(e, readAt) && e.t < readAt - READ_SLACK_MS) e.foreign = true;
 }
 
 /** Which rule actions explain an outcome. */
@@ -150,7 +197,7 @@ function compatible(outcome: Outcome, entry: LogEntry, action: string): boolean 
  * exception may explain, and failures that may turn out to be blocks.
  */
 export function needsRule(e: LogEntry): boolean {
-  return !e.rule && e.outcome !== 'pending';
+  return !e.rule && !e.foreign && e.outcome !== 'pending';
 }
 
 /**
