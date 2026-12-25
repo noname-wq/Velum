@@ -3,6 +3,7 @@
   import PageHeader from './PageHeader.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
   import { getSettings, getSites, hasExceptions, hasUserHiding, PROFILES, updateSite, type SiteSettings } from '@/src/storage/settings';
+  import { getPauses, type Pauses } from '@/src/storage/pauses';
   import { kv } from '@/src/platform/ext';
   import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
   import { getPolicy } from '@/src/storage/managed';
@@ -19,11 +20,19 @@
   let policy = $state(EMPTY_POLICY);
   /** Hosts the Strict and Lockdown levels never block (the user's and the policy's). */
   let everywhere = $state<string[]>([]);
+  let pauses = $state.raw<Pauses>({});
+  const pausedLabel = (host: string) => {
+    const pause = pauses[host];
+    if (!pause) return t('site_paused');
+    if (pause.until === undefined) return t('site_paused_tab');
+    return t('site_paused_until', { time: new Date(pause.until).toLocaleTimeString(document.documentElement.lang, { hour: 'numeric', minute: '2-digit' }) });
+  };
   let newHost = $state('');
   let hostError = $state(false);
 
   async function load() {
-    const [all, p, settings] = await Promise.all([getSites(), getPolicy(), getSettings()]);
+    const [all, p, settings, temporary] = await Promise.all([getSites(), getPolicy(), getSettings(), getPauses()]);
+    pauses = temporary;
     sites = Object.entries(all).sort(([a], [b]) => a.localeCompare(b));
     policy = p;
     everywhere = settings.levelAllow;
@@ -149,7 +158,7 @@
           {#if s.enabled}
             <span class="inline-flex items-center gap-1.5 text-ok"><span class="size-1.5 rounded-full bg-ok"></span>{t('sites_on')}</span>
           {:else}
-            <span class="inline-flex items-center gap-1.5 text-off"><span class="size-1.5 rounded-full bg-off"></span>{t('site_paused')}</span>
+            <span class="inline-flex max-w-[140px] items-center gap-1.5 pr-2 text-off"><span class="size-1.5 shrink-0 rounded-full bg-off"></span>{pausedLabel(host)}</span>
           {/if}
         </span>
         <span class="hidden text-muted sm:block">{profileLabel(s)}</span>

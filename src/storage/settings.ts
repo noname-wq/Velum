@@ -2,6 +2,7 @@ import { kv } from '../platform/ext';
 import { t, type LanguagePref } from '../i18n';
 import { getPolicy } from './managed';
 import { effectiveSettings, effectiveSites } from './managed-core';
+import { getPauses, getStoredPauses, newPause, savePauses, withPauses, type PauseKind } from './pauses';
 
 export type Profile = 'relaxed' | 'balanced' | 'strict' | 'lockdown';
 export type Theme = 'system' | 'light' | 'dark';
@@ -179,10 +180,10 @@ export async function updateSettings(patch: Partial<GlobalSettings>): Promise<Gl
   return effectiveSettings(next, await getPolicy());
 }
 
-/** Per-site settings in effect (the user's, with the policy's sites and pause rule laid over them). */
+/** Per-site settings in effect (the user's, with temporary pauses, then the policy's sites and pause rule laid over them). */
 export async function getSites(): Promise<Record<string, SiteSettings>> {
-  const [stored, policy] = await Promise.all([getStoredSites(), getPolicy()]);
-  return effectiveSites(stored, policy);
+  const [stored, pauses, policy] = await Promise.all([getStoredSites(), getPauses(), getPolicy()]);
+  return effectiveSites(withPauses(stored, pauses), policy);
 }
 
 /** The user's own per-site settings as stored: for writes, backups and sync. */
@@ -194,7 +195,22 @@ export async function getSite(hostname: string): Promise<SiteSettings> {
   return (await getSites())[hostname] ?? { enabled: true };
 }
 
+/** Changes the user's own settings of a site. Pausing or resuming it also ends a temporary pause. */
 export async function updateSite(hostname: string, patch: Partial<SiteSettings>): Promise<void> {
+  await writeSite(hostname, patch);
+  if (patch.enabled === undefined) return;
+  const { [hostname]: ended, ...pauses } = await getStoredPauses();
+  if (ended) await savePauses(pauses);
+}
+
+/** Pauses a site for a while or until `tabId` closes, in place of any other pause. */
+export async function pauseSite(hostname: string, kind: PauseKind, tabId: number): Promise<void> {
+  // The new pause first, so protection does not come back in between.
+  await savePauses({ ...(await getPauses()), [hostname]: newPause(kind, tabId) });
+  if ((await getStoredSites())[hostname]?.enabled === false) await writeSite(hostname, { enabled: true });
+}
+
+async function writeSite(hostname: string, patch: Partial<SiteSettings>): Promise<void> {
   const sites = await getStoredSites();
   const next: SiteSettings = { enabled: true, ...sites[hostname], ...patch };
   // Keep storage lean: drop empty and default-valued fields, then default entries.

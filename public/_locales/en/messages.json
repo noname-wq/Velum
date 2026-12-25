@@ -95,6 +95,30 @@
   "popup_paused_body": {
     "message": "Velum isn’t blocking anything on {host}. Turn it back on any time."
   },
+  "pause_length": {
+    "message": "Pause for"
+  },
+  "pause_10min": {
+    "message": "10 min"
+  },
+  "pause_hour": {
+    "message": "1 hour"
+  },
+  "pause_tab": {
+    "message": "This tab"
+  },
+  "pause_always": {
+    "message": "Always"
+  },
+  "pause_ends_at": {
+    "message": "Protection comes back at {time}, or when you quit the browser."
+  },
+  "pause_ends_tab": {
+    "message": "Protection comes back when you close this tab."
+  },
+  "pause_ends_never": {
+    "message": "Stays paused until you turn protection back on."
+  },
   "popup_reload_apply": {
     "message": "Reload to apply"
   },
@@ -472,6 +496,12 @@
   },
   "site_default_level": {
     "message": "Default level"
+  },
+  "site_paused_until": {
+    "message": "Paused until {time}"
+  },
+  "site_paused_tab": {
+    "message": "Paused until its tab closes"
   },
   "site_paused": {
     "message": "Paused"

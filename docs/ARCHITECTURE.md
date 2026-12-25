@@ -103,7 +103,7 @@ into `storage.local`; section 4 explains how it is laid over the user's choices.
 `nav:<tabId>` (Firefox: per-page counter window), `logLeaving` (Chromium: blocks of pages just left that wait for
 their rule), `matchReads` (Chromium: recent `getMatchedRules` calls), `engineStarted` (the engine was synced since
 the extension started), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
-error counts, dismissal), `webRequestSession` (Firefox only: the session rules).
+error counts, dismissal), `pauses` (temporary pauses per host: kind, end time or tab), `webRequestSession` (Firefox only: the session rules).
 
 ## 4. Background flows
 
@@ -128,6 +128,12 @@ selectors. Cookie-notice lists are held back until `autoReject:settled`.
 ### Lazy generic hiding
 `generic.js` sends `generic:keys` batches (classes and ids seen); the background answers with `insertCSS`
 of the selectors filed under those keys (`lazyGenericSelectors`).
+
+### Temporary pauses (`src/storage/pauses.ts`, `src/engine/pauses.ts`)
+`pauseSite` writes `pauses` (`storage.session`), and `getSites` lays them over the stored sites as `enabled: false`,
+below the policy. Nothing is written to `sites`, so sync and backups never carry them. `kv.watch` reports a change
+of `pauses` as a change of `sites`, which syncs the engine. The background ends them: timed ones with the alarm
+`velum-pause-end`, the others when their tab closes. Pausing or resuming a site with `updateSite` ends its temporary pause.
 
 ### Scopes (`src/engine/scopes.ts`)
 `pageScopes(sites, settings)` returns `HostScope`s for cosmetics, scriptlets and auto-reject: above Relaxed,

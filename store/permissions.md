@@ -25,7 +25,7 @@ The Chromium build (`.output/chrome-mv3`) asks for these permissions. The Firefo
 | `tabs` | Shows the current site and its counters in the popup, reloads a tab when settings change or “Fix this site” tests it, and lists open tabs in the request log. |
 | `webNavigation` | Applies site-specific hiding, scriptlets and cookie-banner rejection as soon as a page or frame starts loading. |
 | `storage` | Saves settings, per-site choices and the user's own filters on the device, and in the browser account's sync storage only if the user turns sync on. |
-| `alarms` | Checks once a day for signed filter-list updates (only while that setting is on) and refreshes the filter lists the user subscribed to. |
+| `alarms` | Checks once a day for signed filter-list updates (only while that setting is on), refreshes the filter lists the user subscribed to, and turns protection back on when a temporary pause ends. |
 | `privacy` | Turns off hyperlink auditing (`<a ping>`) and, if the user chooses, keeps WebRTC behind the user's proxy. Settings are released, not reversed, when switched off. |
 | `offscreen` | Compiles filter lists the user subscribed to in a short-lived offscreen document, because the service worker cannot hold the filter converter. |
 | Host permission `<all_urls>` | A content blocker must act on every site the user visits: hide elements, run scriptlets, reject cookie banners, and apply blocking and redirect rules to requests to any host. |

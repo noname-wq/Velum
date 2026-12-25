@@ -113,6 +113,30 @@
   "popup_paused_body": {
     "message": "Velum нічого не блокує на {host}. Увімкніть захист знову будь-коли."
   },
+  "pause_length": {
+    "message": "Призупинити на"
+  },
+  "pause_10min": {
+    "message": "10 хв"
+  },
+  "pause_hour": {
+    "message": "1 годину"
+  },
+  "pause_tab": {
+    "message": "Вкладку"
+  },
+  "pause_always": {
+    "message": "Завжди"
+  },
+  "pause_ends_at": {
+    "message": "Захист повернеться о {time} або коли ви закриєте браузер."
+  },
+  "pause_ends_tab": {
+    "message": "Захист повернеться, коли ви закриєте цю вкладку."
+  },
+  "pause_ends_never": {
+    "message": "Пауза діятиме, доки ви не ввімкнете захист."
+  },
   "popup_reload_apply": {
     "message": "Перезавантажити, щоб застосувати"
   },
@@ -526,6 +550,12 @@
   },
   "site_default_level": {
     "message": "Типовий рівень"
+  },
+  "site_paused_until": {
+    "message": "Пауза до {time}"
+  },
+  "site_paused_tab": {
+    "message": "Пауза до закриття вкладки"
   },
   "site_paused": {
     "message": "Призупинено"

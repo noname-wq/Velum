@@ -21,6 +21,7 @@ Velum stores the following in your browser’s local extension storage so it can
 | --- | --- |
 | Your settings (theme, default protection level, badge preference, cookie auto-reject) | Remember your choices |
 | Sites you paused or customised, exceptions made with “Fix this site” (including sites where cookie auto-reject is off), and the selectors of elements you hid with the element zapper | Apply per-site behaviour |
+| Temporary pauses: the site and when the pause ends. In memory only: never backed up or synced, gone when you quit the browser | Turn protection back on by itself |
 | Enabled filter lists | Decide which rules are active |
 | The filter update in effect and the time of the last check | Apply list changes published since the release |
 | Your own filters (“My filters”), the addresses of lists you subscribed to, and both in compiled form | Apply your filters |
@@ -195,7 +196,7 @@ you open. The issue is published only if you submit it there, under your own acc
 | `webRequest` | Observe requests to build the request log described above (in Firefox, also to apply the rules, see `webRequestBlocking`) |
 | `tabs` | Show the current site in the popup and reload it when you change settings |
 | `storage` | Save the settings listed above, and keep them in your browser account's sync storage if you turn sync on |
-| `alarms` | Check for filter updates once a day (only while filter updates are on) and refresh subscribed lists |
+| `alarms` | Check for filter updates once a day (only while filter updates are on), refresh subscribed lists and end temporary pauses |
 | `offscreen` (Chromium) | Compile the lists you subscribed to in a short-lived background page, since the service worker cannot hold the filter converter |
 
 Velum never reads page content for any purpose other than applying filters (for example,
