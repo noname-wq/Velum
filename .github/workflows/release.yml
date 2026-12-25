@@ -23,6 +23,9 @@ jobs:
       - run: npm ci
       - name: Compile filter lists
         run: npm run lists:refresh
+      # A release that fails its checks is not published.
+      - run: npm run check
+      - run: npm test
       - name: Snapshot the compiled lists
         run: npx tsx scripts/updates.ts snapshot --out=release/baseline.json.gz
       - name: Build the packages (from the lists compiled above)
