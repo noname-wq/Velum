@@ -24,6 +24,7 @@
  */
 import { browser } from 'wxt/browser';
 import { net } from './net';
+import { ALL_RESOURCE_TYPES } from './privacy';
 import { emptyCounts, tally, type MatchCounts } from './categories';
 import { isBlockingAction } from './match-action';
 import { isUpdateRule } from './updates-core';
@@ -96,7 +97,9 @@ export async function syncSiteExceptions(allow: SiteAllowances): Promise<void> {
 
 /**
  * Temporary exceptions for a “Fix this site” test in one tab: everything
- * (`all`), or requests to the given hosts.
+ * (`all`), or requests to the given hosts. Not `allowAllRequests` for
+ * everything: Chromium applies it to a page a moment after the page starts, so
+ * its first requests can still be blocked and the test would blame the site.
  */
 export async function setTestRules(tabId: number, test: { all: boolean; hosts: string[] } | null): Promise<void> {
   const rule: Browser.declarativeNetRequest.Rule | null = !test
@@ -105,8 +108,9 @@ export async function setTestRules(tabId: number, test: { all: boolean; hosts: s
       ? {
           id: tabId,
           priority: USER_PRIORITY,
-          action: { type: 'allowAllRequests' },
-          condition: { tabIds: [tabId], resourceTypes: ['main_frame', 'sub_frame'] },
+          action: { type: 'allow' },
+          // Without `resourceTypes` a rule skips `main_frame`.
+          condition: { tabIds: [tabId], resourceTypes: ALL_RESOURCE_TYPES },
         }
       : test.hosts.length
         ? {
