@@ -261,9 +261,12 @@ no explanation of *why* something was blocked, and dated UX.
   issues, privacy policy and licence text; the manifest's `homepage_url` points browsers' extension
   lists to the repository
 
-## v0.11
+## v0.11: Pauses that end by themselves
 - ✅ **Temporary pause:** pause a site for 10 minutes, an hour or until its tab closes; protection comes back
   by itself, at the latest when the browser quits. Not part of backups and sync
+- ✅ **Reliability:** a failed or incomplete sync no longer loses settings; a paused site's first requests
+  are never blocked; sites under shared suffixes (`kyiv.ua`, `github.io`) are told apart; the request log
+  stays within Chromium's rule-match quota; Firefox counters show every block and nothing else
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account
