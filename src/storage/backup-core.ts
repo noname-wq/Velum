@@ -508,12 +508,22 @@ export interface SyncState {
   localHash?: string;
   /** `SyncMeta.hash` last written or applied; a different one is pulled. */
   remoteHash?: string;
+  /** Hashes of a push in flight; they become `localHash` / `remoteHash` once the account holds it. */
+  pending?: { local: string; remote: string };
+  /** Synced data whose chunks have not all arrived: its `SyncMeta.hash`, and since when (ms). */
+  waiting?: { hash: string; since: number };
   /** When this browser last wrote or applied synced data (ms). */
   syncedAt?: number;
   error?: string;
   /** `error` by key, shown in the interface language. */
   errorText?: Text;
 }
+
+/**
+ * How long incomplete synced data may keep arriving. Until then it is never
+ * overwritten; after that it counts as damaged (two browsers wrote at once).
+ */
+export const SYNC_ARRIVAL_MS = 24 * 60 * 60_000;
 
 export const DEFAULT_SYNC_STATE: SyncState = { enabled: false };
 
