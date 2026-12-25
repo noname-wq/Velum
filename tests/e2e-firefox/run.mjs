@@ -20,6 +20,12 @@ if (!existsSync(path.join(EXT, 'manifest.json'))) {
 const THREAT_HOST = JSON.parse(readFileSync(path.join(EXT, 'threats/security-urlhaus.json'), 'utf8'))[0];
 const UUID = '6f0f9d39-0d3b-4c39-9f5e-5d3d2f1c9a11';
 const EXT_ORIGIN = `moz-extension://${UUID}`;
+// A list exception for a script, which must not count as a block.
+const EXCEPTION = JSON.parse(readFileSync(path.join(EXT, 'rulesets/ads-easylist.json'), 'utf8'))
+  .filter((r) => r.action.type === 'allow' && Object.keys(r.condition).every((k) => k === 'urlFilter' || k === 'resourceTypes') && (r.condition.resourceTypes ?? ['script']).includes('script'))
+  .map((r) => /^\|\|([a-z0-9.-]+\.[a-z]+)(\/[\w./-]*)?\^?$/.exec(r.condition.urlFilter ?? ''))
+  .find(Boolean);
+const EXCEPTED = `http://${EXCEPTION[1]}${EXCEPTION[2] ?? '/x.js'}`;
 const seen = [];
 const PAGE = `<!doctype html><title>t</title>
 <script src="http://000491b06a.com/ad.js"></script>
@@ -87,6 +93,8 @@ const proxy = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
   if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
+  // A page of scripts from the given addresses, on any host.
+  if (u.pathname === '/scripts.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>s</title>${u.searchParams.getAll('src').map((x) => `<script src="${x}"></script>`).join('')}`);
   if (u.hostname === 'frame.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(FRAME);
   const type = u.pathname.endsWith('.js') || u.hostname === 'www.velum-pop.com' ? 'text/javascript' : u.pathname.endsWith('.png') ? 'image/png' : 'text/plain';
   // A uBlock filter blocks these scripts by a response header (`$header=popads-node`).
@@ -283,6 +291,69 @@ try {
   check('turning EasyList off lifts its rules', urls.some((u) => u.includes('000491b06a.com/ad.js')));
   const eng2 = JSON.parse((await ext(`return JSON.stringify((await browser.storage.local.get('engine')).engine);`)).value);
   check('engine status follows the list switch', !eng2.enabled.includes('ads-easylist'));
+
+  await ext(`await browser.storage.local.set({ lists: {} });`);
+  await sleep(2000);
+
+  // Counters: blocks and replacements only, all of the page's, and the last page of a closed tab.
+  const AD = 'http://000491b06a.com/ad.js';
+  const scripts = (host, ...src) => `http://${host}/scripts.html?${src.map((x) => `src=${encodeURIComponent(x)}`).join('&')}`;
+  const pageCounts = async (id) => JSON.parse((await ext(`return JSON.stringify(await browser.runtime.sendMessage({ type: 'page:counts', tabId: ${id} }));`)).value).total;
+  const logged = async (id) => JSON.parse((await ext(`const k = 'log:${id}'; return JSON.stringify((await browser.storage.session.get(k))[k] ?? { entries: [] });`)).value).entries;
+  const lifetime = async () => (await ext(`return (await browser.storage.local.get('stats')).stats?.lifetimeBlocked ?? 0;`)).value;
+  urls = await load(scripts('count.velum', AD, EXCEPTED));
+  await sleep(700);
+  const excepted = (await logged(tabId.value)).find((e) => e.url === EXCEPTED);
+  check('an exception from a list is logged', urls.includes(EXCEPTED) && excepted?.outcome === 'allowed' && !!excepted.rule, `${EXCEPTED} ${JSON.stringify(excepted?.rule)}`);
+  // Firefox may ask for a blocked script twice (speculatively, then for the page): the log says how often.
+  const blocksOf = async (id) => (await logged(id)).filter((e) => e.outcome === 'blocked' || e.outcome === 'redirected').length;
+  const only = [await pageCounts(tabId.value), await blocksOf(tabId.value)];
+  check('the popup counter leaves exceptions out', only[0] > 0 && only[0] === only[1], only.join(' of '));
+  const short = [];
+  for (let i = 0; i < 6; i++) {
+    await load('http://test.velum/page.html');
+    const inLog = await blocksOf(tabId.value);
+    const counted = await pageCounts(tabId.value);
+    if (counted !== inLog) short.push(`${counted} of ${inLog}`);
+  }
+  check('the popup counter has every block of the page', !short.length, short.join(', '));
+  await load('about:blank');
+  const before = await lifetime();
+  const other = (await ext(`return (await browser.tabs.create({ url: ${JSON.stringify(scripts('close.velum', AD))}, active: false })).id;`)).value;
+  await sleep(2000);
+  const blocks = await blocksOf(other);
+  await ext(`await browser.tabs.remove(${other});`);
+  await sleep(1500);
+  check('lifetime statistics include the last page of a closed tab', blocks > 0 && (await lifetime()) === before + blocks, `${before} + ${blocks} → ${await lifetime()}`);
+
+  // Sites under shared suffixes are different sites (Public Suffix List): Lockdown blocks third-party scripts.
+  await ext(`await browser.storage.local.set({ sites: { 'news.kyiv.ua': { enabled: true, profile: 'lockdown' }, 'alice.github.io': { enabled: true, profile: 'lockdown' } } });`);
+  await sleep(1500);
+  urls = await load(scripts('news.kyiv.ua', 'http://shop.kyiv.ua/a.js', 'http://cdn.news.kyiv.ua/b.js'));
+  check('kyiv.ua: another site is third-party, a subdomain is not', !urls.includes('http://shop.kyiv.ua/a.js') && urls.includes('http://cdn.news.kyiv.ua/b.js'));
+  urls = await load(scripts('alice.github.io', 'http://bob.github.io/a.js', 'http://alice.github.io/b.js'));
+  check('github.io: another user\'s page is third-party', !urls.includes('http://bob.github.io/a.js') && urls.includes('http://alice.github.io/b.js'));
+
+  // Temporary pauses: over on time, or with their tab, and never among the stored sites.
+  await ext(`await browser.storage.local.set({ sites: {} });`);
+  const pause = (p) => ext(`await browser.storage.session.set({ pauses: { 'pause.velum': ${JSON.stringify(p)} } });`);
+  const pauses = async () => (await ext(`return JSON.stringify((await browser.storage.session.get('pauses')).pauses ?? {});`)).value;
+  const adLoads = async () => (await load(scripts('pause.velum', AD))).includes(AD);
+  check('temporary pause: the site is protected before it', !(await adLoads()));
+  await pause({ kind: '10min', until: Date.now() + 9000 });
+  await sleep(1500);
+  check('temporary pause: everything goes through', await adLoads());
+  await sleep(9000);
+  check('temporary pause: it ends by itself', !(await adLoads()) && (await pauses()) === '{}', await pauses());
+  const owner = (await ext(`return (await browser.tabs.create({ url: 'http://pause.velum/', active: false })).id;`)).value;
+  await pause({ kind: 'tab', tab: owner });
+  await sleep(1500);
+  check('pause until a tab closes: everything goes through', await adLoads());
+  await ext(`await browser.tabs.remove(${owner});`);
+  await sleep(1500);
+  check('pause until a tab closes: it ends with the tab', !(await adLoads()) && (await pauses()) === '{}', await pauses());
+  const kept = (await ext(`return JSON.stringify((await browser.storage.local.get('sites')).sites);`)).value;
+  check('temporary pauses are not written to the sites', kept === '{}', kept);
 
   // Malicious-site warning: a security-list host is sent to warning.html before any request.
   seen.length = 0;
