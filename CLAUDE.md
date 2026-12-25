@@ -129,7 +129,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
-- Dynamic rule ids: 1 = paused sites, 2/3 = Strict/Lockdown levels, 5/6 = their rules for loopback pages,
+- Dynamic rule ids: 1/7 = paused sites (7 allows their pages' requests one by one: Chromium applies
+  `allowAllRequests` too late for a page's first requests), 2/3 = Strict/Lockdown levels, 5/6 = their rules for loopback pages,
   4 = Global Privacy Control header,
   10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
   (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
