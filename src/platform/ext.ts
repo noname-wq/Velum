@@ -22,6 +22,9 @@ export function markMobile(): void {
   if (isAndroid) document.documentElement.dataset.mobile = '';
 }
 
+/** `storage.session`: temporary pauses (`src/storage/pauses.ts`). */
+export const PAUSES_KEY = 'pauses';
+
 type Listener = (changes: Record<string, unknown>) => void;
 
 /**
@@ -60,6 +63,8 @@ export const kv = {
           fn(Object.fromEntries(MANAGED_KEYS.map((k) => [k, undefined])));
           return;
         }
+        // Temporary pauses are laid over the sites when they are read.
+        if (area === 'session' && PAUSES_KEY in changes) fn({ sites: undefined });
         if (area !== 'local') return;
         const flat: Record<string, unknown> = {};
         for (const [k, v] of Object.entries(changes)) flat[k] = v.newValue;

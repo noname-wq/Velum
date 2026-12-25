@@ -18,6 +18,7 @@
     getSettings,
     getSite,
     getStats,
+    pauseSite,
     atLeast,
     PROFILES,
     updateSettings,
@@ -26,6 +27,7 @@
     DEFAULT_STATS,
     type Profile,
   } from '@/src/storage/settings';
+  import { getPauses, type Pause, type PauseKind } from '@/src/storage/pauses';
   import { versionLabel, getActiveTab, isExtension, openDashboard, reloadTab, type ActiveTab } from '@/src/platform/ext';
   import { getPageCounts } from '@/src/engine/page-stats';
   import { emptyCounts } from '@/src/engine/categories';
@@ -41,6 +43,21 @@
 
   let tab = $state<ActiveTab>({ id: null, url: null, hostname: null, favIconUrl: null });
   let enabled = $state(true);
+  /** The site's temporary pause; null while protected or paused until turned back on. */
+  let pause = $state<Pause | null>(null);
+  const PAUSE_OPTIONS: { id: PauseKind | 'always'; label: string }[] = [
+    { id: '10min', label: t('pause_10min') },
+    { id: 'hour', label: t('pause_hour') },
+    { id: 'tab', label: t('pause_tab') },
+    { id: 'always', label: t('pause_always') },
+  ];
+  const pauseEnds = $derived(
+    pause?.until !== undefined
+      ? t('pause_ends_at', { time: new Date(pause.until).toLocaleTimeString(document.documentElement.lang, { hour: 'numeric', minute: '2-digit' }) })
+      : pause
+        ? t('pause_ends_tab')
+        : t('pause_ends_never'),
+  );
   let profile = $state<Profile>('balanced');
   let settings = $state({ ...DEFAULT_SETTINGS });
   let stats = $state({ ...DEFAULT_STATS });
@@ -92,6 +109,7 @@
     if (t.hostname) {
       const site = await getSite(t.hostname);
       enabled = site.enabled;
+      pause = enabled ? null : ((await getPauses())[t.hostname] ?? null);
       profile = site.profile ?? s.defaultProfile;
       counts = await getPageCounts(t.id);
       if (site.enabled && atLeast(profile, 'strict')) levelBlocked = await pageLevelBlocks(t.id);
@@ -112,8 +130,16 @@
   async function onToggle(value: boolean) {
     if (!tab.hostname) return;
     hint = null;
+    pause = null;
     await updateSite(tab.hostname, { enabled: value });
     needsReload = true;
+  }
+
+  async function onPauseLength(kind: PauseKind | 'always') {
+    if (!tab.hostname || tab.id === null) return;
+    if (kind === 'always') await updateSite(tab.hostname, { enabled: false });
+    else await pauseSite(tab.hostname, kind, tab.id);
+    pause = (await getPauses())[tab.hostname] ?? null;
   }
 
   async function onProfile(value: Profile) {
@@ -313,6 +339,11 @@
         <p class="mt-3 text-[12.5px] leading-relaxed text-muted">
           {#each tParts('popup_paused_body') as part, i (i)}{#if i % 2}<span class="font-medium text-fg">{tab.hostname}</span>{:else}{part}{/if}{/each}
         </p>
+        {#if !pauseLocked}
+          <h3 class="mt-3 mb-1.5 text-[12px] font-medium text-muted">{t('pause_length')}</h3>
+          <Segmented label={t('pause_length')} options={PAUSE_OPTIONS} value={pause?.kind ?? 'always'} onchange={onPauseLength} />
+          <p class="mt-1.5 text-[12px] text-muted" aria-live="polite">{pauseEnds}</p>
+        {/if}
       {/if}
 
       {#if needsReload}

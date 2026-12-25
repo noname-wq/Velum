@@ -26,6 +26,7 @@ import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webreque
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { usePublicSuffixes } from '@/src/engine/public-suffixes';
+import { startPauses } from '@/src/engine/pauses';
 import { syncOnStart } from '@/src/engine/start';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
@@ -176,6 +177,8 @@ export default defineBackground(() => {
     // A subscription added or switched on is compiled at once (where the background can).
     if (USER_FILTERS_KEY in changes) void refreshUserFilters();
   });
+
+  startPauses();
 
   // ── The user's own filters (“My filters”, subscriptions) ──────────────────
   void startUserFilters();

@@ -50,7 +50,7 @@ FAST BY DESIGN
 
 PROTECTION THAT FITS EACH SITE
 • Four levels, by default or per site: Relaxed only blocks requests; Balanced also hides leftovers; Strict also blocks third-party fonts and frames; Lockdown also blocks third-party scripts.
-• Pause any site from the popup in one click.
+• Pause any site from the popup in one click, for good or just for a while.
 
 WHEN A SITE BREAKS
 • “Fix this site” reloads the page with parts of the protection switched off, asks you whether it works, and narrows the cause down to one blocked address or feature. The fix applies to that site only and can be undone at any time.

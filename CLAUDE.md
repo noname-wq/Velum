@@ -80,7 +80,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `src/lists/` — filter-list catalogue, download, cache; `entities.ts` (Velum's own company map for the privacy report); site tweaks catalogue (`tweaks.ts`, compiled by
   `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
   (line shapes, site-exception options), shared by the list compiler and the user's filters
-- `src/storage/` — typed settings (`settings.ts`); managed configuration (`managed-core.ts` policy validator,
+- `src/storage/` — typed settings (`settings.ts`); temporary pauses (`pauses.ts`, ended by `src/engine/pauses.ts`); managed configuration (`managed-core.ts` policy validator,
   locks and read-time merge; `managed.ts` reads `storage.managed`; schema in `public/managed-schema.json`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
   `sync.ts` (background)
@@ -171,6 +171,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - Leak hardening uses browser-wide `privacy` settings, so it also applies on paused sites. A switch
   that is off releases the setting (`clear`), never forces the opposite value; settings controlled by
   a policy or another extension are left alone and flagged in Settings (`blockedLeakSettings`).
+- Temporary pauses (`pauses` in `storage.session`) are laid over the sites in `getSites`; never write them into
+  `sites`. Read whether a site is paused with `getSites` / `getSite`, never `getStoredSites`.
 - Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
   sites, paused sites, per-site switches and running “Fix this site” tests all narrow it.
 - Cookie auto-reject uses `@duckduckgo/autoconsent` (MPL-2.0). Its `compact-rules.json` and licence
