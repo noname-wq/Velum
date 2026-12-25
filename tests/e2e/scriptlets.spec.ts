@@ -78,3 +78,21 @@ test('injects entity scriptlets (name.*) on navigation', async ({ context, sw })
   await page.goto(url);
   await expect.poll(() => read(page, prop)).toBe(value);
 });
+
+test('scriptlets come back when the extension is switched off and on again', async ({ context, sw }) => {
+  const id = new URL(sw.url()).host;
+  const count = (worker: typeof sw) =>
+    worker.evaluate(async () => (await chrome.scripting.getRegisteredContentScripts()).filter((s) => s.world === 'MAIN' && !s.persistAcrossSessions).length);
+  await expect.poll(() => count(sw), { timeout: 20_000 }).toBeGreaterThan(0);
+  const before = await count(sw);
+
+  const extensions = await context.newPage();
+  await extensions.goto('chrome://extensions');
+  const restarted = context.waitForEvent('serviceworker', { predicate: (w) => new URL(w.url()).host === id });
+  await extensions.evaluate(async (ext) => {
+    await chrome.management.setEnabled(ext, false);
+    await chrome.management.setEnabled(ext, true);
+  }, id);
+  const worker = await restarted;
+  await expect.poll(() => count(worker), { timeout: 20_000 }).toBe(before);
+});
