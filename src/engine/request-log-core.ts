@@ -91,6 +91,8 @@ export interface RuleMatch {
   user?: true;
   /** See `RuleRef.cname`. */
   cname?: string;
+  /** Not known to be this page's: explains a request only when the rule fits it. */
+  unsure?: true;
 }
 
 /** Most entries kept per tab; older ones are dropped first. */
@@ -177,6 +179,17 @@ export function markForeign(log: TabLog, readAt: number): void {
   for (const e of log.entries) if (awaitsRead(e, readAt) && e.t < readAt - READ_SLACK_MS) e.foreign = true;
 }
 
+/**
+ * The matches that can belong to an open page. Chromium files a page's first
+ * requests under the page before it when they overtake the navigation, and
+ * matches of pages that were left lose their tab (`tabId` -1).
+ */
+export function matchesOfPage(log: Pick<TabLog, 'tabId' | 'startedAt'>, matches: RuleMatch[]): RuleMatch[] {
+  return matches.flatMap((m): RuleMatch[] =>
+    m.tabId === log.tabId ? [m] : m.tabId === -1 && m.timeStamp >= log.startedAt ? [{ ...m, unsure: true }] : [],
+  );
+}
+
 /** Which rule actions explain an outcome. */
 function compatible(outcome: Outcome, entry: LogEntry, action: string): boolean {
   switch (outcome) {
@@ -241,7 +254,7 @@ export function attribute(
       // A CNAME block matched the canonical name, checked as its origin only.
       const at = m.cname ? { ...req, url: uncloakedUrl(entry.url, m.cname) } : req;
       const exact = matchesCondition(rule.condition, at) || rule.action.type === 'allowAllRequests';
-      if (!exact && entry.outcome !== 'blocked' && entry.outcome !== 'redirected') continue;
+      if (!exact && (m.unsure || (entry.outcome !== 'blocked' && entry.outcome !== 'redirected'))) continue;
       if (!best || (exact && !best.exact) || (exact === best.exact && dt < best.dt)) best = { m, rule, exact, dt };
     }
     if (!best) continue;

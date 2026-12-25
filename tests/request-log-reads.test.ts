@@ -29,7 +29,7 @@ const fake = vi.hoisted(() => {
     };
     return a;
   };
-  const state = { matches: [] as Match[], calls: [] as number[], refused: 0, tabs: [1, 2] };
+  const state = { dynamic: [] as unknown[], matches: [] as Match[], calls: [] as number[], refused: 0, tabs: [1, 2] };
   const chrome = {
     runtime: { id: 'velum', getURL: (p: string) => p, onMessage: event() },
     storage: { local: area(), session: area(), managed: area(), onChanged: event() },
@@ -37,7 +37,7 @@ const fake = vi.hoisted(() => {
     tabs: { onRemoved: event(), query: async () => state.tabs.map((id) => ({ id })) },
     alarms: { onAlarm: event(), create: async () => {} },
     declarativeNetRequest: {
-      getDynamicRules: async () => [],
+      getDynamicRules: async () => structuredClone(state.dynamic),
       getSessionRules: async () => [],
       async getMatchedRules() {
         const now = Date.now();
@@ -57,7 +57,7 @@ vi.mock('wxt/browser', () => ({ browser: fake.chrome }));
 // The Chromium build, whatever the test environment sets.
 vi.mock('@/src/engine/net', () => ({ USES_WEBREQUEST: false, net: () => fake.chrome.declarativeNetRequest }));
 vi.stubGlobal('fetch', async () => ({
-  json: async () => [{ id: 1, action: { type: 'block' }, condition: { urlFilter: '||tracker.test^' } }],
+  json: async () => [{ id: 1, action: { type: 'block' }, condition: { urlFilter: '||tracker.test^' } }, { id: 2, action: { type: 'block' }, condition: { urlFilter: '||ads.test^' } }],
 }));
 
 const { chrome, state } = fake;
@@ -93,7 +93,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_800_000_000_000 });
   chrome.storage.local.data = {};
   chrome.storage.session.data = {};
-  Object.assign(state, { matches: [], calls: [], refused: 0 });
+  Object.assign(state, { dynamic: [], matches: [], calls: [], refused: 0 });
   await startBackground();
 });
 
@@ -124,6 +124,36 @@ describe('request log on Chromium', () => {
     await pass(100);
     expect(lifetime()?.lifetimeBlocked).toBe(1);
     expect(chrome.storage.session.data['log:1']).toBeUndefined();
+  });
+
+  it('names a block whose match the browser filed under the page before', async () => {
+    visit(1, 'https://site.test/');
+    state.matches.at(-1)!.tabId = -1;
+    await pass(3000);
+    expect(blockOf(1)?.rule?.rulesetId).toBe('trackers-easyprivacy');
+    expect(blockOf(1)?.foreign).toBeUndefined();
+  });
+
+  it('does not explain another extension’s block with a stray match that does not fit', async () => {
+    visit(1, 'https://site.test/', 'other');
+    state.matches.push({ rule: { rulesetId: 'ads-easylist', ruleId: 2 }, tabId: -1, timeStamp: Date.now() });
+    await pass(3000);
+    expect(blockOf(1)?.rule).toBeUndefined();
+    expect(blockOf(1)?.foreign).toBe(true);
+  });
+
+  it('knows a rule added just after an earlier read', async () => {
+    const rule = (id: number, urlFilter: string) => ({ id, action: { type: 'block' }, condition: { urlFilter } });
+    const dynamic = () => Object.assign(state.matches.at(-1)!, { rule: { rulesetId: '_dynamic', ruleId: 1000 + state.dynamic.length - 1 } });
+    state.dynamic = [rule(1000, '||tracker.test^')];
+    visit(1, 'https://site.test/');
+    dynamic();
+    await pass(1000);
+    state.dynamic.push(rule(1001, '||tracker.test^'));
+    visit(1, 'https://site.test/next');
+    dynamic();
+    await pass(2500);
+    expect(blockOf(1)?.rule?.ruleId).toBe(1001);
   });
 
   it('does not count what another extension blocked', async () => {

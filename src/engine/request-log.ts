@@ -29,6 +29,7 @@ import {
   isOwnBlock,
   logKey,
   markForeign,
+  matchesOfPage,
   MATCH_WINDOW_MS,
   needsRule,
   newTabLog,
@@ -73,8 +74,12 @@ function loadRuleset(rulesetId: string): Promise<Map<number, Rule>> {
   return p;
 }
 
+/**
+ * Chromium's reads are few and final (`markForeign`), so they never use an old
+ * copy: a rule added since would look like another extension's block.
+ */
 function loadDynamic(): Promise<Map<number, Rule>> {
-  if (!dynamicRules || Date.now() - dynamicRules.at > 5000) {
+  if (!USES_WEBREQUEST || !dynamicRules || Date.now() - dynamicRules.at > 5000) {
     const rules = Promise.all([
       net().getDynamicRules(),
       net().getSessionRules(),
@@ -238,7 +243,7 @@ async function nameRules(urgent = false) {
     };
     for (const [tabId, log] of logs) {
       if (!log.entries.some((e) => awaitsRead(e, now) || wantsRead(e, 0, now))) continue;
-      name(log, matches.filter((m) => m.tabId === tabId));
+      name(log, matchesOfPage(log, matches));
       await save(tabId, log);
     }
     // The matches of a page that was left no longer name its tab.

@@ -281,7 +281,7 @@ exceptions). Outcomes are logged at once; rule names follow with the next read, 
 when many pages load. “Fix this site” cannot wait, since its first reload starts a new log: `namedLog` reads at
 once, with two calls kept for it. Nothing else may call `getMatchedRules` on Chromium: the popup counters and the lifetime
 `stats` count the log's blocks (`countBlocks`), and a page that is left waits in `logLeaving` until its
-blocks are named. Blocks no rule explains are another extension's (`LogEntry.foreign`) and are not counted.
+blocks are named. A page's first matches can come without their tab (`matchesOfPage`). Blocks no rule explains are another extension's (`LogEntry.foreign`) and are not counted.
 
 “On this page” (`page-activity.ts`) recomputes hiding and scriptlet activity on demand with the same
 scopes and lookups as injection. In Firefox's DevTools panel (`logRelay()`), the read side asks the
