@@ -136,8 +136,8 @@ export async function setTestRules(tabId: number, test: { all: boolean; hosts: s
 
 export const isLevelRule = (rulesetId: string, ruleId: number) => rulesetId === '_dynamic' && levelOfRule(ruleId) !== null;
 
-/** Firefox: requests blocked in a tab since `since` (ms epoch), from the engine's matches. */
-export async function countMatched(tabId: number, since: number): Promise<MatchCounts> {
+/** Firefox: requests blocked in a tab from `since` until before `until` (ms epoch), from the engine's matches. */
+export async function countMatched(tabId: number, since: number, until = Infinity): Promise<MatchCounts> {
   try {
     const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
       net().getMatchedRules({ tabId, minTimeStamp: since }),
@@ -152,6 +152,7 @@ export async function countMatched(tabId: number, since: number): Promise<MatchC
     };
     return tally(
       rulesMatchedInfo
+        .filter((m) => m.timeStamp < until)
         // Exceptions and header rules match too, but block nothing.
         .filter((m) => isBlockingAction((m as { action?: string }).action ?? 'block'))
         // Filter-update rules count for the list they came from, the user's rules for their source.

@@ -296,11 +296,21 @@ export default defineBackground(() => {
   // lifetime stats, then start a new per-page window for the popup counter.
   // Firefox only: on Chromium both come from the request log (`request-log.ts`).
   if (USES_WEBREQUEST) {
-    const countLeft = async (tabId: number) => {
+    // A page's first requests can come before the tab reports the new page, so its
+    // window starts with the request for the page itself.
+    const requested = new Map<number, number>();
+    browser.webRequest.onBeforeRequest.addListener(
+      (d) => {
+        if (d.tabId >= 0) requested.set(d.tabId, d.timeStamp);
+        return undefined;
+      },
+      { urls: ['<all_urls>'], types: ['main_frame'] },
+    );
+    const countLeft = async (tabId: number, until?: number) => {
       const key = navKey(tabId);
       const since = (await browser.storage.session.get(key))[key] as number | undefined;
       if (since === undefined) return;
-      const counts = await countMatched(tabId, since);
+      const counts = await countMatched(tabId, since, until);
       if (counts.total === 0) return;
       const stats = await getStats();
       await kv.set(KEYS.stats, {
@@ -312,12 +322,16 @@ export default defineBackground(() => {
     };
     browser.tabs.onUpdated.addListener((tabId, info) => {
       if (info.status !== 'loading' || !info.url) return;
+      // Pages without a request of their own (from the back-forward cache) start now.
+      const start = requested.get(tabId) ?? Date.now();
+      requested.delete(tabId);
       enqueue('stats', async () => {
-        await countLeft(tabId);
-        await browser.storage.session.set({ [navKey(tabId)]: Date.now() });
+        await countLeft(tabId, start);
+        await browser.storage.session.set({ [navKey(tabId)]: start });
       });
     });
     browser.tabs.onRemoved.addListener((tabId) => {
+      requested.delete(tabId);
       enqueue('stats', async () => {
         await countLeft(tabId);
         await browser.storage.session.remove(navKey(tabId));
