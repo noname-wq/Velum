@@ -24,7 +24,7 @@ import {
   uncloakedBlock,
   uncloakedRequest,
 } from '../src/engine/webrequest-core';
-import { levelRules, siteExceptionRules, USER_PRIORITY } from '../src/engine/dnr';
+import { levelRules, pausedSiteRules, siteExceptionRules, USER_PRIORITY } from '../src/engine/dnr';
 import { cleanUrl, privacyRules } from '../src/engine/privacy';
 
 const UNWRAP_PAGE = 'moz-extension://uuid/unwrap.html';
@@ -164,17 +164,14 @@ describe('decide', () => {
   });
 
   it('carries a paused site’s allowAllRequests to its frames and subresources', () => {
-    const paused = new RuleIndex('_dynamic', [
-      { id: 1, priority: USER_PRIORITY, action: { type: 'allowAllRequests' }, condition: { requestDomains: ['site.com'], resourceTypes: ['main_frame', 'sub_frame'] } },
-    ]);
+    const paused = new RuleIndex('_dynamic', pausedSiteRules(['site.com']) as NetRule[]);
     const frames = new FrameAllowances();
     const page = decide([paused, easylist], req({ url: 'https://site.com/', type: 'main_frame', documentUrl: undefined }), null);
     expect(page.winner?.rule.action.type).toBe('allowAllRequests');
     frames.set(1, 0, page.frameAllowAll);
     // A frame of the page inherits it, and so do the frame's requests.
     const frame = decide([paused, easylist], req({ url: 'https://ads.example.com/f.html', type: 'sub_frame' }), frames.get(1, 0));
-    expect(frame.winner).toBeNull();
-    expect(frame.inherited?.ruleId).toBe(1);
+    expect(frame.winner?.rule.id).toBe(7);
     frames.set(1, 7, frame.frameAllowAll);
     const sub = decide([paused, easylist], req({ url: 'https://ads.example.com/x.js', documentUrl: 'https://ads.example.com/f.html' }), frames.get(1, 7, [0]));
     expect(sub.winner).toBeNull();
@@ -182,7 +179,15 @@ describe('decide', () => {
     // A new page in the tab starts without it.
     frames.set(1, 0, null);
     expect(frames.get(1, 7)).toBeNull();
-    expect(outcome([paused, easylist], { url: 'https://ads.example.com/x.js' }, frames.get(1, 0))).toBe('block:ads-easylist:1');
+    expect(outcome([paused, easylist], { url: 'https://ads.example.com/x.js', documentUrl: 'https://b.com/' }, frames.get(1, 0))).toBe('block:ads-easylist:1');
+  });
+
+  it('lets a paused site’s requests through before allowAllRequests is in place', () => {
+    const paused = new RuleIndex('_dynamic', pausedSiteRules(['site.com']) as NetRule[]);
+    expect(outcome([paused, easylist], { url: 'https://ads.example.com/x.js' })).toBe('allow:_dynamic:7');
+    // Pages it links to are not covered.
+    expect(outcome([paused, easylist], { url: 'https://popular.com/', type: 'main_frame' })).toBe('block:ads-easylist:5');
+    expect(pausedSiteRules([])).toEqual([]);
   });
 
   it('does not let a list allowAllRequests outrank a higher block', () => {

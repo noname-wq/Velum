@@ -4,7 +4,8 @@
  * (`webrequest.ts`), which keeps these ids and priorities.
  *
  * Dynamic rule id space (Chromium allows 30k dynamic rules):
- *   1              — allowAllRequests for sites where the user paused protection
+ *   1, 7           — sites where the user paused protection: allowAllRequests, and allow for
+ *                    the requests their pages make
  *   2, 3, 5, 6     — Strict and Lockdown protection levels (third-party fonts and
  *                    frames; third-party scripts): default and loopback-page rules
  *   100..999       — level rules of sites with level exceptions of their own (`levels-core.ts`)
@@ -41,6 +42,7 @@ export {
   type LevelScopes,
 } from './levels-core';
 export const PAUSED_SITES_RULE_ID = 1;
+export const PAUSED_REQUESTS_RULE_ID = 7;
 export const SITE_EXCEPTION_RULE_BASE = 100_000;
 
 export async function syncLevels(scopes: LevelScopes, exceptions: LevelExceptions): Promise<void> {
@@ -52,20 +54,29 @@ export async function syncLevels(scopes: LevelScopes, exceptions: LevelException
   await net().updateDynamicRules({ removeRuleIds: [...LEVEL_RULE_IDS], addRules: next });
 }
 
+/**
+ * Rules for paused sites. `allowAllRequests` covers the pages with all their
+ * frames, but Chromium applies it a moment after a page starts; the second rule
+ * lets the first requests through too. It names no resource types, so it skips
+ * pages: a link on a paused site to a dangerous one still gets the warning.
+ */
+export function pausedSiteRules(hosts: string[]): Browser.declarativeNetRequest.Rule[] {
+  if (!hosts.length) return [];
+  return [
+    {
+      id: PAUSED_SITES_RULE_ID,
+      priority: USER_PRIORITY,
+      action: { type: 'allowAllRequests' },
+      condition: { requestDomains: hosts, resourceTypes: ['main_frame', 'sub_frame'] },
+    },
+    { id: PAUSED_REQUESTS_RULE_ID, priority: USER_PRIORITY, action: { type: 'allow' }, condition: { initiatorDomains: hosts } },
+  ];
+}
+
 export async function syncPausedSites(hosts: string[]): Promise<void> {
-  const dnr = net();
-  await dnr.updateDynamicRules({
-    removeRuleIds: [PAUSED_SITES_RULE_ID],
-    addRules: hosts.length
-      ? [
-          {
-            id: PAUSED_SITES_RULE_ID,
-            priority: USER_PRIORITY,
-            action: { type: 'allowAllRequests' },
-            condition: { requestDomains: hosts, resourceTypes: ['main_frame', 'sub_frame'] },
-          },
-        ]
-      : [],
+  await net().updateDynamicRules({
+    removeRuleIds: [PAUSED_SITES_RULE_ID, PAUSED_REQUESTS_RULE_ID],
+    addRules: pausedSiteRules(hosts),
   });
 }
 

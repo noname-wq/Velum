@@ -10,7 +10,7 @@ import { isExtension } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
 import { listName, tweakTitle } from '../lists/texts';
 import { t } from '../i18n';
-import { PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE } from './dnr';
+import { PAUSED_REQUESTS_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE } from './dnr';
 import { levelOfRule } from './levels-core';
 import { GPC_RULE_ID, isCleanLinksRule, isUnwrapBypassRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
@@ -178,7 +178,7 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
         : { list: t('log_rule_fix_test'), category: 'velum' };
   if (rule.rulesetId === '_dynamic') {
     const list =
-      rule.ruleId === PAUSED_SITES_RULE_ID
+      rule.ruleId === PAUSED_SITES_RULE_ID || rule.ruleId === PAUSED_REQUESTS_RULE_ID
         ? t('log_rule_paused')
         : levelOfRule(rule.ruleId) === 'strict'
           ? t('log_rule_strict')
