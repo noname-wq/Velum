@@ -271,6 +271,8 @@ no explanation of *why* something was blocked, and dated UX.
 ## v0.12
 - ✅ **Import from uBlock Origin:** its backup file adds the user's filters, lists and trusted sites to
   Velum, with a preview of what is added and what is left out (dynamic filtering, single trusted pages)
+- ✅ **Subscriptions refresh in the background on Firefox:** once a day, as on Chromium, instead of only when
+  My filters is opened
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

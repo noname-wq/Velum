@@ -27,6 +27,8 @@ const EXCEPTION = JSON.parse(readFileSync(path.join(EXT, 'rulesets/ads-easylist.
   .find(Boolean);
 const EXCEPTED = `http://${EXCEPTION[1]}${EXCEPTION[2] ?? '/x.js'}`;
 const seen = [];
+// The list served at list.velum-test.org.
+let listBody = '||fromlist.velum-test.org^\n';
 const PAGE = `<!doctype html><title>t</title>
 <script src="http://000491b06a.com/ad.js"></script>
 <script src="http://pcoptimizedsettings.com/wp-content/plugins/koko-analytics/a.js"></script>
@@ -93,7 +95,7 @@ const proxy = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
   if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
-  if (u.hostname === 'list.velum-test.org') return res.writeHead(200, { 'content-type': 'text/plain' }).end('||fromlist.velum-test.org^\n');
+  if (u.hostname === 'list.velum-test.org') return res.writeHead(200, { 'content-type': 'text/plain' }).end(listBody);
   // A page of scripts from the given addresses, on any host.
   if (u.pathname === '/scripts.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>s</title>${u.searchParams.getAll('src').map((x) => `<script src="${x}"></script>`).join('')}`);
   if (u.hostname === 'frame.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(FRAME);
@@ -356,7 +358,7 @@ try {
   const kept = (await ext(`return JSON.stringify((await browser.storage.local.get('sites')).sites);`)).value;
   check('temporary pauses are not written to the sites', kept === '{}', kept);
 
-  // Import from uBlock Origin: the file is read, previewed and added; the dashboard downloads the list.
+  // Import from uBlock Origin: the file is read, previewed and added; the background downloads the list.
   const ubo = JSON.stringify({
     userSettings: { importedLists: ['http://list.velum-test.org/ubo.txt'] },
     selectedFilterLists: ['user-filters', 'easylist', 'http://list.velum-test.org/ubo.txt'],
@@ -378,8 +380,35 @@ try {
   await sleep(3000);
   const imported = JSON.parse((await ext(`const s = await browser.storage.local.get(null); const sub = s.userFilters.subscriptions[0]; return JSON.stringify({ sites: s.sites, text: s.userFilters.text, url: sub?.url, filters: s['userFilterData:' + sub?.id]?.data?.filters });`)).value);
   check('uBlock Origin import: filters, subscription and trusted site are added', imported.sites['trusted.velum']?.enabled === false && imported.text.includes('||imported.velum-test.org^') && imported.filters === 1, JSON.stringify(imported));
-  urls = await load(scripts('test.velum', 'http://imported.velum-test.org/a.js', 'http://fromlist.velum-test.org/a.js', 'http://cdn.velum-test.org/app.js'));
+  urls = await load(scripts('lists.velum', 'http://imported.velum-test.org/a.js', 'http://fromlist.velum-test.org/a.js', 'http://cdn.velum-test.org/app.js'));
   check('uBlock Origin import: the filters and the list apply', urls.includes('http://cdn.velum-test.org/app.js') && !urls.some((u) => /\/\/(imported|fromlist)\./.test(u)), urls.join(', '));
+
+  // Subscriptions: a list last downloaded two days ago is refreshed by the background, in a hidden frame.
+  const refresh = async () => {
+    await ext(`
+      const { userFilters } = await browser.storage.local.get('userFilters');
+      const key = 'userFilterData:' + userFilters.subscriptions[0].id;
+      const stored = (await browser.storage.local.get(key))[key];
+      await browser.storage.local.set({ [key]: { ...stored, checkedAt: Date.now() - 2 * 86_400_000 } });
+      await browser.alarms.create('velum-user-filters', { when: Date.now() });
+    `);
+    await sleep(3000);
+    return JSON.parse((await ext(`
+      const { userFilters } = await browser.storage.local.get('userFilters');
+      const key = 'userFilterData:' + userFilters.subscriptions[0].id;
+      const { data, error, checkedAt } = (await browser.storage.local.get(key))[key];
+      const page = await browser.runtime.getBackgroundPage();
+      return JSON.stringify({ sources: data.network.map((n) => n.source), error, fresh: Date.now() - checkedAt < 60_000, frames: page.document.querySelectorAll('iframe').length });
+    `)).value);
+  };
+  listBody = '||newer.velum-test.org^\n';
+  const refreshed = await refresh();
+  check('subscriptions: the background refreshes a stale list and closes its page', refreshed.sources.join() === '||newer.velum-test.org^' && refreshed.fresh && !refreshed.error && refreshed.frames === 0, JSON.stringify(refreshed));
+  urls = await load(scripts('lists.velum', 'http://fromlist.velum-test.org/a.js', 'http://newer.velum-test.org/a.js'));
+  check('subscriptions: the refreshed list applies', urls.includes('http://fromlist.velum-test.org/a.js') && !urls.includes('http://newer.velum-test.org/a.js'));
+  listBody = '<!doctype html><title>Gone</title>';
+  const failed = await refresh();
+  check('subscriptions: a failed download keeps the list', failed.sources.join() === '||newer.velum-test.org^' && failed.fresh && !!failed.error && failed.frames === 0, JSON.stringify(failed));
 
   // Malicious-site warning: a security-list host is sent to warning.html before any request.
   seen.length = 0;

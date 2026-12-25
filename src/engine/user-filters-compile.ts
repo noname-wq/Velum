@@ -25,6 +25,9 @@ import { applyConditionals, resolveIncludes } from '../lists/preprocess';
 /** Where `$redirect` resources are served from (`scripts/lib/redirects.ts`). */
 const REDIRECTS_PATH = '/redirects';
 
+/** Longest wait for one file of a list, so a server that never answers cannot hold up the other lists. */
+const DOWNLOAD_MS = 60_000;
+
 /** Whether the page's CSS engine parses a selector list. */
 function parses(selector: string): boolean {
   try {
@@ -105,7 +108,7 @@ export async function downloadList(address: string): Promise<string> {
   const url = subscriptionUrl(address);
   if (!url) throw new TextError('filters_err_not_web_address');
   const get = async (href: string) => {
-    const res = await fetch(href, { credentials: 'omit', cache: 'no-cache', referrerPolicy: 'no-referrer', redirect: 'follow' });
+    const res = await fetch(href, { credentials: 'omit', cache: 'no-cache', referrerPolicy: 'no-referrer', redirect: 'follow', signal: AbortSignal.timeout(DOWNLOAD_MS) });
     if (!res.ok) throw new TextError('filters_err_status', { status: String(res.status) });
     const text = await res.text();
     if (text.length > MAX_LIST_BYTES) throw new TextError('filters_err_list_too_large');

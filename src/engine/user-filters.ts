@@ -8,10 +8,9 @@
  * - Element hiding and scriptlets are applied on navigation by the cosmetic and
  *   scriptlet engines, which read the compiled sources (`user-filters-data.ts`).
  * - Subscriptions are downloaded again once a day. The background cannot
- *   compile (the converter is too large for it), so on Chromium it hands the
- *   work to an offscreen document for the time it takes. Where there is no
- *   offscreen document (Firefox), the dashboard refreshes stale lists when it
- *   opens.
+ *   compile (the converter is too large for it), so it hands the work to a
+ *   hidden page (`entrypoints/offscreen`) for the time it takes: an offscreen
+ *   document on Chromium, a frame of the background page on Firefox.
  */
 import { browser } from 'wxt/browser';
 import { net } from './net';
@@ -143,13 +142,11 @@ interface OffscreenApi {
 
 const offscreenApi = () => (globalThis as { chrome?: { offscreen?: OffscreenApi } }).chrome?.offscreen;
 
-/** Whether this browser can compile filters without an open dashboard. */
-export const canCompileInBackground = () => !!offscreenApi();
+/** Longest wait for the hidden page to load. */
+const FRAME_LOAD_MS = 30_000;
 
-/** Compiles sources in an offscreen document; null where there is none. */
-async function compileOffscreen(jobs: CompileJob[]): Promise<CompileResult[] | null> {
-  const offscreen = offscreenApi();
-  if (!offscreen) return null;
+/** Chromium: opens the offscreen document. Returns what closes it. */
+async function openOffscreen(offscreen: OffscreenApi): Promise<() => Promise<void>> {
   const contexts = await browser.runtime
     .getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT' as Browser.runtime.ContextType] })
     .catch(() => []);
@@ -160,26 +157,63 @@ async function compileOffscreen(jobs: CompileJob[]): Promise<CompileResult[] | n
       justification: 'Compile the filter lists the user subscribed to and their own filters into browser rules',
     });
   }
+  return () => offscreen.closeDocument().catch(() => {});
+}
+
+/** Firefox: opens the same page as a frame of the background page. Returns what removes it. */
+async function openFrame(): Promise<() => Promise<void>> {
+  const frame = document.createElement('iframe');
+  const close = async () => frame.remove();
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('The compiling page did not load')), FRAME_LOAD_MS);
+      // Fires once the page's script has run, so it is listening by then.
+      frame.addEventListener('load', () => {
+        clearTimeout(timer);
+        resolve();
+      });
+      frame.src = browser.runtime.getURL(`/${OFFSCREEN_URL}`);
+      document.documentElement.append(frame);
+    });
+  } catch (err) {
+    await close();
+    throw err;
+  }
+  return close;
+}
+
+/** Compiles sources in a hidden page with the converter, open only for this batch. */
+async function compileHidden(jobs: CompileJob[]): Promise<CompileResult[]> {
+  const offscreen = offscreenApi();
+  const close = await (offscreen ? openOffscreen(offscreen) : openFrame());
   try {
     const res = (await browser.runtime.sendMessage({ type: 'userFilters:compile', target: 'offscreen', jobs } satisfies CompileMessage)) as
       | { results: CompileResult[] }
       | undefined;
     return res?.results ?? [];
   } finally {
-    await offscreen.closeDocument().catch(() => {});
+    await close();
   }
 }
 
 let refreshing: Promise<void> | null = null;
+/** Something changed during a refresh: look once more when it ends. */
+let again = false;
 
-/** Compiles what is stale in the offscreen document (Chromium). */
+/** Compiles what is stale in a hidden page. */
 export function refreshUserFilters(): Promise<void> {
-  refreshing ??= (async () => {
+  if (refreshing) {
+    again = true;
+    return refreshing;
+  }
+  refreshing = (async () => {
     try {
-      const jobs = await staleJobs();
-      if (!jobs.length) return;
-      const results = await compileOffscreen(jobs);
-      for (const r of results ?? []) await storeResult(r);
+      do {
+        again = false;
+        const jobs = await staleJobs();
+        if (!jobs.length) continue;
+        for (const r of await compileHidden(jobs)) await storeResult(r);
+      } while (again);
     } catch (err) {
       console.error('[velum] user filters', err);
     } finally {
@@ -210,6 +244,5 @@ export async function startUserFilters(): Promise<void> {
     if (area === 'managed') void pruneManagedSources().catch((err) => console.error('[velum] managed sources', err));
   });
   void pruneManagedSources().catch((err) => console.error('[velum] managed sources', err));
-  if (!canCompileInBackground()) return;
   if (!(await browser.alarms.get(ALARM))) await browser.alarms.create(ALARM, { delayInMinutes: 2, periodInMinutes: 60 });
 }

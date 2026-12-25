@@ -52,7 +52,7 @@ export { openBackup };
 
 /**
  * Replaces this profile's choices with a backup's. My filters are compiled
- * here first, so they apply at once; subscriptions download again.
+ * here first, so they apply at once; the background downloads subscriptions again.
  */
 export async function importSnapshot(snapshot: Snapshot): Promise<void> {
   let compiled;
@@ -61,11 +61,6 @@ export async function importSnapshot(snapshot: Snapshot): Promise<void> {
     compiled = await compileFilters(snapshot.userFilters.text, { trusted: true });
   }
   await applySnapshot(snapshot, compiled);
-  if (isExtension) {
-    // Where the background cannot compile (Firefox), download subscriptions from here.
-    const { refreshIfStale } = await import('../engine/user-filters-client');
-    void refreshIfStale();
-  }
 }
 
 // ── Import from uBlock Origin ───────────────────────────────────────────────

@@ -343,7 +343,7 @@ entrypoints/activity.ts    page activity probe for the request log, injected onl
 entrypoints/breakage-*.ts  breakage hint: counts the top frame's script errors (main world) and
                            relays the counts (isolated world); not on paused sites
 entrypoints/devtools*      DevTools page and “Velum” panel: the inspected tab's request log
-entrypoints/offscreen      compiles subscribed lists for the background (Chromium, opened briefly)
+entrypoints/offscreen      compiles subscribed lists for the background (hidden page, opened briefly)
 entrypoints/popup          per-site controls, live counters, “Fix this site”, element zapper
 entrypoints/dashboard      overview, privacy report, filter lists, site tweaks, sites, my filters,
                            request log, settings, command palette
@@ -450,8 +450,8 @@ updates are switched off or the browser rejects a rule.
 
 **How your own filters work.** “My filters” and subscribed lists are compiled in an extension
 page, never in the background: the dashboard compiles as you type (which is also how it finds the
-lines it cannot apply) and when you save, and on Chromium a short-lived offscreen document
-recompiles subscriptions once a day. Network filters go through the same DNR converter as the
+lines it cannot apply) and when you save, and a short-lived hidden page recompiles
+subscriptions once a day. Network filters go through the same DNR converter as the
 bundled lists and become dynamic rules (ids 10,000–29,999), at most 20,000 of them with 800
 regular expressions and 3,500 redirect or header rules; each source is applied all or nothing,
 My filters first, and a regular expression Chromium cannot run is left out. Element hiding,

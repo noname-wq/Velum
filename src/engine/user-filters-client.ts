@@ -32,7 +32,7 @@ import {
   type UserFilterSettings,
   type UserRulesStatus,
 } from './user-filters-core';
-import { getStoredUserFilters, getUserFilters, readSource, staleJobs, storeResult } from './user-filters-data';
+import { getStoredUserFilters, getUserFilters, readSource, storeResult } from './user-filters-data';
 
 export { getUserFilters, readSource, USER_FILTERS_KEY, USER_STATUS_KEY };
 
@@ -112,26 +112,6 @@ export async function updateSubscriptions(id?: string): Promise<void> {
       }
     }),
   );
-}
-
-/**
- * Where the background cannot compile (no offscreen document: Firefox), the
- * dashboard brings stale sources up to date when it opens.
- */
-export async function refreshIfStale(): Promise<boolean> {
-  if (!isExtension || (globalThis as { chrome?: { offscreen?: unknown } }).chrome?.offscreen) return false;
-  const jobs = await staleJobs();
-  if (!jobs.length) return false;
-  const { compileFilters, compileSubscription } = await compiler();
-  for (const job of jobs) {
-    try {
-      const data = job.url ? await compileSubscription(job.url) : await compileFilters(job.text ?? '', { trusted: job.trusted });
-      await storeResult({ id: job.id, data });
-    } catch (err) {
-      await storeResult({ id: job.id, error: (err as Error).message, errorText: textOf(err) });
-    }
-  }
-  return true;
 }
 
 export const readRulesStatus = () => kv.get<UserRulesStatus | null>(USER_STATUS_KEY, null);

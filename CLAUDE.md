@@ -49,8 +49,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   breakage hint: main-world error counter and its isolated-world relay), `gpc.ts` (unlisted main-world script exposing `navigator.globalPrivacyControl`,
   registered on every site except paused ones), `unwrap/` (the link-unwrapping page tracking-redirector
   navigations are sent to; decodes the destination and replaces itself with it), `devtools/` + `devtools-panel/` (the DevTools page and its “Velum” panel, the request log
-  of the inspected tab; in Firefox it reads through the background), `offscreen/` (Chromium only:
-  compiles the user's filters for the background, opened for one batch and closed)
+  of the inspected tab; in Firefox it reads through the background), `offscreen/` (hidden page that
+  compiles the user's filters for the background, opened for one batch and closed: an offscreen document on
+  Chromium, a frame of the background page on Firefox)
 - `src/ui/` — design system (tokens in `src/ui/tokens.css`, shared Svelte components), the request log view
   shared by the dashboard and the DevTools panel (`request-log/RequestLogView.svelte`), command palette search
   (`palette.ts`; the dashboard's commands are in `entrypoints/dashboard/commands.ts`)
@@ -233,7 +234,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   not serialise into extension storage (arrays become `{}`): hand storage plain objects (`$state.raw`).
 - Import from uBlock Origin (`ublock-import-core.ts`) only adds to the current snapshot and must stay idempotent;
   the file is untrusted, and the merged snapshot passes `validateSnapshot`. New catalogue lists go into `LIST_KEYS`.
-- The user's filters (“My filters”, subscriptions) compile only in extension pages (dashboard, offscreen document):
+- The user's filters (“My filters”, subscriptions) compile only in extension pages (dashboard, the hidden page `offscreen/`):
   `@adguard/dnr-converter` must never reach the background or the popup bundle (the dashboard loads
   `user-filters-compile.ts` with a dynamic import). Each source is stored compiled under `userFilterData:<id>`
   (settings in `userFilters`); write the data and the settings in one `storage.local.set`. Network rules are planned
