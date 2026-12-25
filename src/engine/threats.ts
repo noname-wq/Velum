@@ -4,7 +4,7 @@
  * - Warning rules: dynamic `redirect` rules, one per chunk of hosts from the
  *   enabled security lists, that send a top-level navigation to such a host
  *   to `warning.html#<url>`. They sit at `USER_PRIORITY - 1`, so a paused site
- *   and a running “Fix this site” test (`allowAllRequests` at
+ *   and a running “Fix this site” test (`allow` rules at
  *   `USER_PRIORITY`) are left alone, like the privacy rules.
  * - “Continue anyway”: a session `allow` rule for that host in that tab only,
  *   at `USER_PRIORITY`, which also lets the page load its own resources (the
