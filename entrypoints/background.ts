@@ -290,15 +290,12 @@ export default defineBackground(() => {
   // On each top-level navigation: fold the previous page's blocked count into
   // lifetime stats, then start a new per-page window for the popup counter.
   // Firefox only: on Chromium both come from the request log (`request-log.ts`).
-  browser.tabs.onUpdated.addListener((tabId, info) => {
-    if (!USES_WEBREQUEST) return;
-    if (info.status !== 'loading' || !info.url) return;
-    enqueue('stats', async () => {
+  if (USES_WEBREQUEST) {
+    const countLeft = async (tabId: number) => {
       const key = navKey(tabId);
-      const prev = (await browser.storage.session.get(key))[key] as number | undefined;
-      await browser.storage.session.set({ [key]: Date.now() });
-      if (prev === undefined) return;
-      const counts = await countMatched(tabId, prev);
+      const since = (await browser.storage.session.get(key))[key] as number | undefined;
+      if (since === undefined) return;
+      const counts = await countMatched(tabId, since);
       if (counts.total === 0) return;
       const stats = await getStats();
       await kv.set(KEYS.stats, {
@@ -307,12 +304,21 @@ export default defineBackground(() => {
         lifetimeAds: stats.lifetimeAds + counts.ads,
         lifetimeTrackers: stats.lifetimeTrackers + counts.trackers,
       });
+    };
+    browser.tabs.onUpdated.addListener((tabId, info) => {
+      if (info.status !== 'loading' || !info.url) return;
+      enqueue('stats', async () => {
+        await countLeft(tabId);
+        await browser.storage.session.set({ [navKey(tabId)]: Date.now() });
+      });
     });
-  });
-
-  browser.tabs.onRemoved.addListener((tabId) => {
-    void browser.storage.session.remove(navKey(tabId));
-  });
+    browser.tabs.onRemoved.addListener((tabId) => {
+      enqueue('stats', async () => {
+        await countLeft(tabId);
+        await browser.storage.session.remove(navKey(tabId));
+      });
+    });
+  }
 
   // Firefox: the popup's counters come from the webRequest engine, which lives here.
   if (USES_WEBREQUEST) {

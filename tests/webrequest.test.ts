@@ -345,7 +345,7 @@ describe('rule updates', () => {
 
   it('caps matched rules per tab', () => {
     const list: MatchedRule[] = [];
-    for (let i = 0; i < MATCHES_PER_TAB + 10; i++) noteMatch(list, { rulesetId: 'l', ruleId: i, tabId: 1, timeStamp: i });
+    for (let i = 0; i < MATCHES_PER_TAB + 10; i++) noteMatch(list, { rulesetId: 'l', ruleId: i, action: 'block', tabId: 1, timeStamp: i });
     expect(list).toHaveLength(MATCHES_PER_TAB);
     expect(list[0]!.ruleId).toBe(10);
   });
