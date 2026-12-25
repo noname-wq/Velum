@@ -101,3 +101,24 @@ test('the dashboard shows the tab timeline with the blocking filter', async ({ c
   await expect(row.locator('code')).toHaveText(source);
   await expect(dash.locator('[data-outcome="allowed"]')).toHaveCount(0);
 });
+
+test('blocks are still counted and named after many pages', async ({ context, sw }) => {
+  test.setTimeout(150_000);
+  const page = await context.newPage();
+  // More pages than the browser allows reads of the matched rules in 10 minutes.
+  const PAGES = 25;
+  for (let i = 0; i < PAGES; i++) {
+    const url = `${SITE}?page=${i}`;
+    await page.unroute('**/*');
+    await serve(page, url, PAGE);
+    await page.goto(url);
+    await page.waitForTimeout(200);
+  }
+  await expect
+    .poll(async () => (await readLog(sw))?.entries.find((e) => e.url.includes('doubleclick.net'))?.rule?.rulesetId ?? null, { timeout: 75_000 })
+    .not.toBeNull();
+  // Two on every page that was left: doubleclick blocked, gtag.js replaced.
+  await expect
+    .poll(() => sw.evaluate(async () => ((await chrome.storage.local.get('stats')).stats as { lifetimeBlocked: number }).lifetimeBlocked), { timeout: 10_000 })
+    .toBe((PAGES - 1) * 2);
+});

@@ -10,7 +10,8 @@ Loaded when working in this folder. Flows and extension points: `docs/ARCHITECTU
 ## Before changing
 - Anything injected into pages: follow `pageScopes` (`scopes.ts`) and keep `page-activity.ts` in step.
 - Anything that adds DNR rules: reserve an id range in `dnr.ts` (header comment) and in the root
-  `CLAUDE.md`, name the rules in `describeRule`, and decide whether `countMatched` counts them.
+  `CLAUDE.md`, name the rules in `describeRule`, and decide whether `countMatched` (Firefox) and
+  `countBlocks` (Chromium) count them.
   Apply them through `net()` (`net.ts`), never `browser.declarativeNetRequest`, so Firefox's
   `webRequest` engine (`webrequest.ts`) gets them too; only the background may call `net()`.
 - A new rule shape (action, condition key) must also work in `webrequest-core.ts`; add a case to

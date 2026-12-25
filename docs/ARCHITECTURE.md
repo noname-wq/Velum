@@ -100,12 +100,18 @@ into `storage.local`; section 4 explains how it is laid over the user's choices.
 `velum:<n>`, the gzip + base64 chunks of the snapshot's canonical JSON. Written only by the background.
 
 **`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state),
-`nav:<tabId>` (per-page counter window), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
+`nav:<tabId>` (Firefox: per-page counter window), `logLeaving` (Chromium: blocks of pages just left that wait for
+their rule), `matchReads` (Chromium: recent `getMatchedRules` calls), `engineStarted` (the engine was synced since
+the extension started), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
 error counts, dismissal), `webRequestSession` (Firefox only: the session rules).
 
 ## 4. Background flows
 
 ### Engine sync (`syncEngine`, serialised by `enqueue`)
+Runs on install and update, when settings change, and once per start of the extension (`syncOnStart` in
+`start.ts`): switching the extension back on fires no event, yet drops the session-scoped scriptlet
+registrations.
+
 1. `syncRulesets()` enables static rulesets within the rule budget and writes `engine`.
 2. `currentUpdate()` loads the filter update for this build (or drops it).
 3. In parallel: update rules, user-filter rules, threat rules, paused sites, per-site exceptions, levels,
@@ -140,8 +146,10 @@ subscriptions follow the usual stale-jobs path).
   header as associated data) and reads it back (`readBackupFile`, `openBackup`).
 - **Sync:** `startSync` in the background pushes a few seconds after a change to the four keys and
   pulls on `storage.onChanged` (area `sync`). `syncState` records the local and remote hashes last
-  synced, so a pull is never pushed back and a push is never pulled. An incomplete set of chunks (sync
-  delivers items one by one) is ignored until the rest arrives. Both run in the engine queue. Add a
+  synced, so a pull is never pushed back and a push is never pulled; a push is recorded only once the account
+  holds it (`pending` until then), so a failed one is retried. An incomplete set of chunks (sync delivers
+  items one by one) is neither applied nor overwritten until the rest arrives, or until it has been
+  incomplete for `SYNC_ARRIVAL_MS` (`waiting`). Both run in the engine queue. Add a
   synced setting by extending `GlobalSettings` (it is covered) or `Snapshot` and `validateSnapshot`.
 
 ### Managed configuration (`src/storage/managed*.ts`)
@@ -238,7 +246,7 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | Response-header rules (`$header=`) | Applied by the browser | Applied at `onHeadersReceived` |
 | Filter updates (`updateStaticRules`), the user's filters, pauses, exceptions, levels, privacy and warning rules, session rules | Browser | Engine, same ids and priorities |
 | `$third-party` (`domainType`) | Public Suffix List | `siteOf` approximation (as the request log) |
-| Request log attribution | `getMatchedRules` paired by time and condition | The same pairing over the engine's own matches |
+| Request log attribution | Paced `getMatchedRules` reads paired by time and condition | The same pairing over the engine's own matches |
 | Trackers behind CNAME records | Not possible (no DNS API) | Uncloaked through the `dns` API |
 | DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |
 
@@ -266,6 +274,14 @@ checks the log, live updates, “On this page”, “Open in dashboard” and th
 exceptions with `getMatchedRules` results (`attribute` in `request-log-core.ts`, checked by the local
 matcher `dnr-match.ts`). The dashboard and the DevTools panel share one view (`src/ui/request-log/RequestLogView.svelte`) and resolve a `RuleRef` to its filter text and list through
 `describeRule` (static: `public/sources/<rulesetId>.json`; filter updates: `filterUpdateRules`).
+
+Chromium allows 20 `getMatchedRules` calls in 10 minutes for the whole extension. `match-reads-core.ts` (pure)
+paces them: one call reads every tab, only while a block waits for its rule (or, sparingly, to name
+exceptions). Outcomes are logged at once; rule names follow with the next read, at most about a minute later
+when many pages load. Nothing else may call `getMatchedRules` on Chromium: the popup counters and the lifetime
+`stats` count the log's blocks (`countBlocks`), and a page that is left waits in `logLeaving` until its
+blocks are named. Blocks no rule explains are another extension's (`LogEntry.foreign`) and are not counted.
+
 “On this page” (`page-activity.ts`) recomputes hiding and scriptlet activity on demand with the same
 scopes and lookups as injection. In Firefox's DevTools panel (`logRelay()`), the read side asks the
 background instead (`request-log-relay-core.ts` messages, section 10), which runs the same functions.

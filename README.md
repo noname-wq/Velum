@@ -369,7 +369,9 @@ non-blocking `webRequest` events, then checks the reported rules against each bl
 excepted request with a local DNR condition matcher and pairs them. The compiler keeps the source
 filter of every rule (`public/sources/`), so the log shows the filter as written in the list, even
 for rules merged from thousands of `||host^` filters. When a match cannot be confirmed against the
-URL, the log pairs it by time and marks it as a best match. In Firefox, Velum's own engine reports
+URL, the log pairs it by time and marks it as a best match. Chromium limits these reads to 20 in ten
+minutes, so Velum paces them: when many pages load in a row, a block may show up to about a minute
+before the filter behind it. In Firefox, Velum's own engine reports
 the matches the same way, so the log works identically.
 
 **How the request log shows page activity.** “On this page” is computed when you open it (or

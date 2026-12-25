@@ -6,27 +6,43 @@
  * then pairs blocks, redirects and exceptions with the matches the browser
  * reports through `declarativeNetRequest.getMatchedRules`.
  *
+ * Chromium limits those reads to 20 in 10 minutes, so one read covers every
+ * tab and they are paced (`match-reads-core.ts`): a block is logged at once and
+ * its rule named with the next read. Pages left before that wait in `logLeaving`
+ * (blocks only). Once a page is left and its blocks are named, they are added
+ * to the lifetime counters. Firefox's engine has no limit and is read per tab.
+ *
  * Logs are kept per tab in `storage.session` (`log:<tabId>`): memory only,
  * never written to disk, cleared when the tab closes or the browser quits.
  */
 import { browser } from 'wxt/browser';
-import { net } from './net';
+import { net, USES_WEBREQUEST } from './net';
 import { toResourceType, type Rule } from './dnr-match';
 import {
   attribute,
   ATTRIBUTION_TTL_MS,
+  awaitsRead,
   clipUrl,
+  countBlocks,
+  dropOldest,
   isLogKey,
+  isOwnBlock,
   logKey,
+  markForeign,
   MATCH_WINDOW_MS,
   needsRule,
   newTabLog,
+  READ_TTL_MS,
   upsertEntry,
+  wantsRead,
   type LogEntry,
   type Outcome,
   type RuleMatch,
   type TabLog,
 } from './request-log-core';
+import { canSpare, NO_READS, READ_GAP_MS, readDelay, readStarted, type ReadState } from './match-reads-core';
+import { getStats, KEYS } from '../storage/settings';
+import { kv } from '../platform/ext';
 import { takeBlocks } from './insights-core';
 import { noteBlocks } from './insights';
 import { isUpdateRule } from './updates-core';
@@ -81,10 +97,11 @@ async function resolveRules(matches: RuleMatch[]): Promise<(m: RuleMatch) => Rul
   return (m) => tables.get(dynamic(m) ? '_dynamic' : m.rulesetId)?.get(m.ruleId);
 }
 
-async function matchedRules(tabId: number, since: number): Promise<RuleMatch[]> {
+/** Matched rules since `since`, of one tab or of all; null when the browser refuses. */
+async function matchedRules(since: number, tabId?: number): Promise<RuleMatch[] | null> {
   try {
     const [{ rulesMatchedInfo }, origins, userOrigins] = await Promise.all([
-      net().getMatchedRules({ tabId, minTimeStamp: since }),
+      net().getMatchedRules({ ...(tabId === undefined ? {} : { tabId }), minTimeStamp: since }),
       updateRuleOrigins(),
       userRuleOrigins(),
     ]);
@@ -99,12 +116,13 @@ async function matchedRules(tabId: number, since: number): Promise<RuleMatch[]> 
         rulesetId: origin ?? user ?? m.rule.rulesetId,
         ruleId: m.rule.ruleId,
         timeStamp: m.timeStamp,
+        tabId: m.tabId,
         ...(origin ? { update: true as const } : user ? { user: true as const } : {}),
         ...(cname ? { cname } : {}),
       };
     });
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -141,23 +159,129 @@ async function flush() {
   for (const tabId of tabs) {
     const log = logs.get(tabId);
     if (!log) continue;
-    const notBefore = Date.now() - ATTRIBUTION_TTL_MS;
-    if (log.entries.some((e) => needsRule(e) && e.t >= notBefore)) {
-      const matches = await matchedRules(tabId, Math.max(log.startedAt, notBefore) - MATCH_WINDOW_MS);
-      if (matches.length) attribute(log, matches, await resolveRules(matches), notBefore);
+    if (USES_WEBREQUEST) {
+      const notBefore = Date.now() - ATTRIBUTION_TTL_MS;
+      if (log.entries.some((e) => needsRule(e) && e.t >= notBefore)) {
+        const matches = await matchedRules(Math.max(log.startedAt, notBefore) - MATCH_WINDOW_MS, tabId);
+        if (matches?.length) attribute(log, matches, await resolveRules(matches), notBefore);
+      }
+      // Blocks attributed to an ad or tracker list go to the privacy report once.
+      noteBlocks(takeBlocks(log));
     }
-    // Blocks attributed to an ad or tracker list go to the privacy report once.
-    noteBlocks(takeBlocks(log));
-    try {
-      await browser.storage.session.set({ [logKey(tabId)]: log });
-    } catch {
-      // Over the session-storage quota: keep the newest half and retry once.
-      const over = Math.ceil(log.entries.length / 2);
-      log.entries.splice(0, over);
-      log.dropped += over;
-      await browser.storage.session.set({ [logKey(tabId)]: log }).catch(() => {});
-    }
+    await save(tabId, log);
   }
+  if (!USES_WEBREQUEST) await nameRules();
+}
+
+async function save(tabId: number, log: TabLog) {
+  try {
+    await browser.storage.session.set({ [logKey(tabId)]: log });
+  } catch {
+    // Over the session-storage quota: keep the newest half and retry once.
+    dropOldest(log, Math.ceil(log.entries.length / 2));
+    await browser.storage.session.set({ [logKey(tabId)]: log }).catch(() => {});
+  }
+}
+
+// ── Chromium: paced reads of the matched rules ──────────────────────────────
+const READS_KEY = 'matchReads';
+const LEAVING_KEY = 'logLeaving';
+const READ_ALARM = 'velum-match-read';
+/** The background may stop after 30 idle seconds; longer waits also get an alarm. */
+const ALARM_FROM_MS = 20_000;
+/** Pages left with blocks still unnamed; the oldest are settled as they are beyond this. */
+const MAX_LEAVING = 50;
+
+let reads: ReadState = NO_READS;
+let leaving: TabLog[] = [];
+let readTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Reads the matched rules when a request waits for them and the pace allows, or plans that read. */
+async function nameRules() {
+  const now = Date.now();
+  await settleLeft(now);
+  const open = [...logs.values()];
+  const waiting = [...open, ...leaving].some((log) => log.entries.some((e) => awaitsRead(e, now)));
+  if (!waiting && !(canSpare(reads, now) && open.some((log) => log.entries.some((e) => wantsRead(e, reads.covered, now))))) return;
+  const delay = readDelay(reads, now);
+  if (delay > 0) {
+    planRead(delay);
+    return;
+  }
+  reads = readStarted(reads, now);
+  await browser.storage.session.set({ [READS_KEY]: reads });
+  const matches = await matchedRules(now - READ_TTL_MS - MATCH_WINDOW_MS);
+  reads = matches ? { ...reads, covered: now } : { ...reads, retryAt: now + READ_GAP_MS };
+  await browser.storage.session.set({ [READS_KEY]: reads });
+  if (matches) {
+    const ruleOf = await resolveRules(matches);
+    const name = (log: TabLog, own: RuleMatch[]) => {
+      attribute(log, own, ruleOf, now - READ_TTL_MS);
+      markForeign(log, now);
+      noteBlocks(takeBlocks(log));
+    };
+    for (const [tabId, log] of logs) {
+      if (!log.entries.some((e) => awaitsRead(e, now) || wantsRead(e, 0, now))) continue;
+      name(log, matches.filter((m) => m.tabId === tabId));
+      await save(tabId, log);
+    }
+    // The matches of a page that was left no longer name its tab.
+    for (const log of leaving) name(log, matches.filter((m) => m.tabId === log.tabId || m.tabId === -1));
+    await settleLeft(now);
+  }
+  // Requests made during the read, or the retry.
+  const after = Date.now();
+  if ([...logs.values(), ...leaving].some((log) => log.entries.some((e) => awaitsRead(e, after)))) planRead(readDelay(reads, after));
+}
+
+function planRead(delay: number) {
+  if (readTimer) clearTimeout(readTimer);
+  readTimer = setTimeout(() => {
+    readTimer = null;
+    run(nameRules);
+  }, delay);
+  if (delay >= ALARM_FROM_MS) void browser.alarms.create(READ_ALARM, { when: Date.now() + Math.max(delay, 30_000) });
+}
+
+/** A page was left: its blocks count towards the lifetime counters once their rules are known. */
+async function leavePage(log: TabLog) {
+  if (USES_WEBREQUEST) return;
+  const entries = log.entries.filter(isOwnBlock);
+  if (!entries.length && !log.droppedCounts?.total) return;
+  leaving.push({ ...log, entries });
+  await browser.storage.session.set({ [LEAVING_KEY]: leaving }).catch(() => {});
+}
+
+/** Counts the pages in `leaving` that wait for no rule any more. */
+async function settleLeft(now: number) {
+  const over = leaving.length - MAX_LEAVING;
+  const done = leaving.filter((log, i) => i < over || !log.entries.some((e) => awaitsRead(e, now)));
+  if (!done.length) return;
+  leaving = leaving.filter((log) => !done.includes(log));
+  await browser.storage.session.set({ [LEAVING_KEY]: leaving });
+  const counts = done.map(countBlocks);
+  const sum = (k: 'total' | 'ads' | 'trackers') => counts.reduce((n, c) => n + c[k], 0);
+  if (!sum('total')) return;
+  const stats = await getStats();
+  await kv.set(KEYS.stats, {
+    ...stats,
+    lifetimeBlocked: stats.lifetimeBlocked + sum('total'),
+    lifetimeAds: stats.lifetimeAds + sum('ads'),
+    lifetimeTrackers: stats.lifetimeTrackers + sum('trackers'),
+  });
+}
+
+/** Picks up where a stopped background left off. */
+async function restore(all: Record<string, unknown>, open: Set<number | undefined>) {
+  reads = (all[READS_KEY] as ReadState | undefined) ?? NO_READS;
+  leaving = [...((all[LEAVING_KEY] as TabLog[] | undefined) ?? []), ...leaving];
+  for (const [key, value] of Object.entries(all)) {
+    if (!isLogKey(key)) continue;
+    const tabId = Number(key.slice(4));
+    if (!open.has(tabId)) await leavePage(value as TabLog);
+    else if (!logs.has(tabId)) logs.set(tabId, value as TabLog);
+  }
+  await nameRules();
 }
 
 interface RequestDetails {
@@ -191,6 +315,7 @@ function record(d: RequestDetails, outcome: Outcome) {
     let log = await logFor(d.tabId);
     if (type === 'main_frame' && outcome === 'pending') {
       // A new top-level page starts a new log.
+      if (log) await leavePage(log);
       log = newTabLog(d.tabId, d.url, d.timeStamp);
       logs.set(d.tabId, log);
     }
@@ -239,16 +364,25 @@ export function startRequestLog(): void {
 
   browser.tabs.onRemoved.addListener((tabId) => {
     run(async () => {
+      const log = await logFor(tabId);
+      if (log) await leavePage(log);
       logs.delete(tabId);
       dirty.delete(tabId);
       await browser.storage.session.remove(logKey(tabId));
+      if (!USES_WEBREQUEST) await nameRules();
     });
   });
+  if (!USES_WEBREQUEST) {
+    browser.alarms.onAlarm.addListener((alarm) => {
+      if (alarm.name === READ_ALARM) run(nameRules);
+    });
+  }
 
   // Drop logs of tabs that no longer exist (e.g. after the browser restored a session).
   run(async () => {
     const [all, tabs] = await Promise.all([browser.storage.session.get(null), browser.tabs.query({})]);
     const open = new Set(tabs.map((t) => t.id));
+    if (!USES_WEBREQUEST) await restore(all, open);
     const stale = Object.keys(all).filter((k) => isLogKey(k) && !open.has(Number(k.slice(4))));
     if (stale.length) await browser.storage.session.remove(stale);
   });

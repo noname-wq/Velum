@@ -47,7 +47,9 @@ of backups or sync.
 To show what a page loaded and which filter blocked what, Velum keeps a log of each tab’s
 requests (address, type, time and outcome) for the page currently open in that tab. The log is
 held in the browser’s **session storage**: it is kept in memory only, never written to disk, and
-is deleted when you close the tab, navigate to another page, or quit the browser. It is never sent
+is deleted when you close the tab, navigate to another page, or quit the browser. In Chromium
+browsers, the addresses Velum blocked on a page you just left stay in session storage for up to a few
+minutes more, until the filters that blocked them are known and counted. The log is never sent
 anywhere. The “Velum” panel in the browser’s developer tools shows the same log for the inspected
 tab; it reads the log only while it is open and keeps nothing of its own.
 

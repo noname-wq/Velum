@@ -289,7 +289,9 @@ export default defineBackground(() => {
   // ── Per-page counters & lifetime stats ────────────────────────────────────
   // On each top-level navigation: fold the previous page's blocked count into
   // lifetime stats, then start a new per-page window for the popup counter.
+  // Firefox only: on Chromium both come from the request log (`request-log.ts`).
   browser.tabs.onUpdated.addListener((tabId, info) => {
+    if (!USES_WEBREQUEST) return;
     if (info.status !== 'loading' || !info.url) return;
     enqueue('stats', async () => {
       const key = navKey(tabId);
