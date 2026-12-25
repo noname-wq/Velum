@@ -162,7 +162,7 @@ export function buildCommands(data: PaletteData, act: PaletteActions): Command[]
       icon: 'archive',
       title: t('cmd_backup'),
       hint: t('cmd_backup_hint'),
-      keywords: ['export', 'import', 'backup file', 'restore', 'migrate'],
+      keywords: ['export', 'import', 'backup file', 'restore', 'migrate', 'ublock origin', 'ubo'],
       boost: 5,
       run: () => act.go('settings?section=backup'),
     },

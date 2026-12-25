@@ -268,5 +268,9 @@ no explanation of *why* something was blocked, and dated UX.
   are never blocked; sites under shared suffixes (`kyiv.ua`, `github.io`) are told apart; the request log
   stays within Chromium's rule-match quota; Firefox counters show every block and nothing else
 
+## v0.12
+- ✅ **Import from uBlock Origin:** its backup file adds the user's filters, lists and trusted sites to
+  Velum, with a preview of what is added and what is left out (dynamic filtering, single trusted pages)
+
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

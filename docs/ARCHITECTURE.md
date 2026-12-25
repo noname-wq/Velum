@@ -150,6 +150,11 @@ subscriptions follow the usual stale-jobs path).
 
 - **Backup:** the dashboard builds the file (`createBackup`: plain, or AES-GCM with a PBKDF2 key and the
   header as associated data) and reads it back (`readBackupFile`, `openBackup`).
+- **Import from uBlock Origin** (`ublock-import-core.ts`, `UblockImport.svelte`): `readUblockBackup` checks the
+  file and takes what Velum can use; `planUblockImport` merges it into the current snapshot and lists what is
+  new for the preview. It only adds, and the same file adds nothing twice. The plan is made anew when the user
+  confirms, then applied like a backup (`importSnapshot`). `LIST_KEYS` maps uBlock Origin's list keys to the
+  catalogue. Filters it did not apply (own filters off, untrusted `trusted-*` scriptlets) come in as comments.
 - **Sync:** `startSync` in the background pushes a few seconds after a change to the four keys and
   pulls on `storage.onChanged` (area `sync`). `syncState` records the local and remote hashes last
   synced, so a pull is never pushed back and a push is never pulled; a push is recorded only once the account

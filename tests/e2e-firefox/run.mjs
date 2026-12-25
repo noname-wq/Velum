@@ -93,6 +93,7 @@ const proxy = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
   if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
+  if (u.hostname === 'list.velum-test.org') return res.writeHead(200, { 'content-type': 'text/plain' }).end('||fromlist.velum-test.org^\n');
   // A page of scripts from the given addresses, on any host.
   if (u.pathname === '/scripts.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>s</title>${u.searchParams.getAll('src').map((x) => `<script src="${x}"></script>`).join('')}`);
   if (u.hostname === 'frame.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(FRAME);
@@ -354,6 +355,31 @@ try {
   check('pause until a tab closes: it ends with the tab', !(await adLoads()) && (await pauses()) === '{}', await pauses());
   const kept = (await ext(`return JSON.stringify((await browser.storage.local.get('sites')).sites);`)).value;
   check('temporary pauses are not written to the sites', kept === '{}', kept);
+
+  // Import from uBlock Origin: the file is read, previewed and added; the dashboard downloads the list.
+  const ubo = JSON.stringify({
+    userSettings: { importedLists: ['http://list.velum-test.org/ubo.txt'] },
+    selectedFilterLists: ['user-filters', 'easylist', 'http://list.velum-test.org/ubo.txt'],
+    whitelist: ['moz-extension-scheme', 'trusted.velum'],
+    userFilters: '||imported.velum-test.org^',
+  });
+  await send('browsingContext.navigate', { context: extTab, url: `${EXT_ORIGIN}/dashboard.html#/settings?section=backup`, wait: 'complete' });
+  await sleep(1500);
+  // WebDriver cannot pick files on extension pages: hand the input one from the page.
+  await ext(`
+    const input = document.querySelector('input[aria-label="File from uBlock Origin"]');
+    const files = new DataTransfer();
+    files.items.add(new File([${JSON.stringify(ubo)}], 'my-ublock-backup.txt', { type: 'text/plain' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  `);
+  await sleep(1000);
+  await ext(`[...document.querySelectorAll('button')].find((b) => b.textContent === 'Add to Velum').click();`);
+  await sleep(3000);
+  const imported = JSON.parse((await ext(`const s = await browser.storage.local.get(null); const sub = s.userFilters.subscriptions[0]; return JSON.stringify({ sites: s.sites, text: s.userFilters.text, url: sub?.url, filters: s['userFilterData:' + sub?.id]?.data?.filters });`)).value);
+  check('uBlock Origin import: filters, subscription and trusted site are added', imported.sites['trusted.velum']?.enabled === false && imported.text.includes('||imported.velum-test.org^') && imported.filters === 1, JSON.stringify(imported));
+  urls = await load(scripts('test.velum', 'http://imported.velum-test.org/a.js', 'http://fromlist.velum-test.org/a.js', 'http://cdn.velum-test.org/app.js'));
+  check('uBlock Origin import: the filters and the list apply', urls.includes('http://cdn.velum-test.org/app.js') && !urls.some((u) => /\/\/(imported|fromlist)\./.test(u)), urls.join(', '));
 
   // Malicious-site warning: a security-list host is sent to warning.html before any request.
   seen.length = 0;

@@ -127,6 +127,10 @@ you pick (AES-256-GCM with a PBKDF2-SHA-256 key); Velum does not keep the passwo
 it. Counters, the request log and filter updates are not included. Restoring a backup checks every
 field of the file before anything is stored.
 
+**Import from uBlock Origin** reads the backup file you choose on your device and adds its filters, lists
+and trusted sites to your own. The file itself is not kept or sent anywhere. Lists you had added in uBlock
+Origin by address become subscriptions, so Velum downloads them from those addresses.
+
 **Sync across browsers** is off by default. When you turn it on, the same data as in a backup is kept
 in your browser's extension sync storage, so every browser signed in to your browser account (for
 example a Google account in Chrome, or Firefox Sync) uses the same settings. Firefox for Android

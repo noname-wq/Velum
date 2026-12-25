@@ -83,6 +83,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `src/storage/` — typed settings (`settings.ts`); temporary pauses (`pauses.ts`, ended by `src/engine/pauses.ts`); managed configuration (`managed-core.ts` policy validator,
   locks and read-time merge; `managed.ts` reads `storage.managed`; schema in `public/managed-schema.json`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
+  `ublock-import-core.ts` (uBlock Origin backup reader and merge),
   `sync.ts` (background)
 - `store/` — store submissions: listing text (English only), permission and privacy answers, Firefox review notes,
   generated images; `.github/workflows/publish.yml` submits a release's packages
@@ -230,6 +231,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   within the 8 KB item / 100 KB total quotas, last writer wins, hashes in `syncState` stop echoes, no
   device identifiers; turning it off removes Velum's data from the account. Svelte `$state` proxies do
   not serialise into extension storage (arrays become `{}`): hand storage plain objects (`$state.raw`).
+- Import from uBlock Origin (`ublock-import-core.ts`) only adds to the current snapshot and must stay idempotent;
+  the file is untrusted, and the merged snapshot passes `validateSnapshot`. New catalogue lists go into `LIST_KEYS`.
 - The user's filters (“My filters”, subscriptions) compile only in extension pages (dashboard, offscreen document):
   `@adguard/dnr-converter` must never reach the background or the popup bundle (the dashboard loads
   `user-filters-compile.ts` with a dynamic import). Each source is stored compiled under `userFilterData:<id>`

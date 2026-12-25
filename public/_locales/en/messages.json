@@ -2317,5 +2317,95 @@
   },
   "sites_level_block_again": {
     "message": "Block {allowed} at the level on {host} again"
+  },
+  "ublock_title": {
+    "message": "Import from uBlock Origin"
+  },
+  "ublock_text": {
+    "message": "Adds your filters, lists and trusted sites from uBlock Origin. Nothing you already have in Velum is removed. To get the file, open uBlock Origin’s Settings and choose “Back up to file…”."
+  },
+  "ublock_file": {
+    "message": "File from uBlock Origin"
+  },
+  "ublock_contents": {
+    "message": "What the import adds"
+  },
+  "ublock_adds": {
+    "message": "This will be added"
+  },
+  "ublock_nothing": {
+    "message": "There is nothing new to add from this file"
+  },
+  "ublock_skipped": {
+    "message": "Not imported"
+  },
+  "ublock_filters_one": {
+    "message": "{count} filter to My filters"
+  },
+  "ublock_filters_other": {
+    "message": "{count} filters to My filters"
+  },
+  "ublock_filters_off_one": {
+    "message": "{count} filter as a comment, because uBlock Origin did not apply it"
+  },
+  "ublock_filters_off_other": {
+    "message": "{count} filters as comments, because uBlock Origin did not apply them"
+  },
+  "ublock_lists": {
+    "message": "Lists to switch on: {names}"
+  },
+  "ublock_subscriptions_one": {
+    "message": "{count} subscription"
+  },
+  "ublock_subscriptions_other": {
+    "message": "{count} subscriptions"
+  },
+  "ublock_sites_one": {
+    "message": "{count} trusted site, paused in Velum"
+  },
+  "ublock_sites_other": {
+    "message": "{count} trusted sites, paused in Velum"
+  },
+  "ublock_skip_lists": {
+    "message": "Lists Velum does not include: {names}. You can subscribe to them by address in My filters."
+  },
+  "ublock_skip_patterns_one": {
+    "message": "{count} trusted page or pattern: Velum pauses whole sites only"
+  },
+  "ublock_skip_patterns_other": {
+    "message": "{count} trusted pages or patterns: Velum pauses whole sites only"
+  },
+  "ublock_skip_rules_one": {
+    "message": "{count} dynamic filtering rule or per-site switch"
+  },
+  "ublock_skip_rules_other": {
+    "message": "{count} dynamic filtering rules or per-site switches"
+  },
+  "ublock_skip_addresses_one": {
+    "message": "{count} list address Velum cannot use"
+  },
+  "ublock_skip_addresses_other": {
+    "message": "{count} list addresses Velum cannot use"
+  },
+  "ublock_skip_over_one": {
+    "message": "{count} list over the limit of {max} subscriptions"
+  },
+  "ublock_skip_over_other": {
+    "message": "{count} lists over the limit of {max} subscriptions"
+  },
+  "ublock_add": {
+    "message": "Add to Velum"
+  },
+  "ublock_adding": {
+    "message": "Adding…"
+  },
+  "ublock_done": {
+    "message": "Added"
+  },
+  "ublock_err_not_backup": {
+    "message": "Not a uBlock Origin backup"
+  },
+  "ublock_err_too_large": {
+    "message": "The file is too large to be a uBlock Origin backup"
   }
 }

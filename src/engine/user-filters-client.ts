@@ -16,6 +16,7 @@ import {
   MAX_MINE_BYTES,
   MAX_SUBSCRIPTIONS,
   MINE,
+  newSubscriptionId,
   subscriptionUrl,
   USER_FILTERS_KEY,
   USER_STATUS_KEY,
@@ -63,11 +64,6 @@ async function setMany(items: Record<string, unknown>): Promise<void> {
   else for (const [k, v] of Object.entries(items)) await kv.set(k, v);
 }
 
-const newId = () => {
-  const bytes = crypto.getRandomValues(new Uint8Array(6));
-  return [...bytes].map((b) => b.toString(36).padStart(2, '0')).join('').slice(0, 10);
-};
-
 /** Downloads, compiles and adds a subscription. Nothing is added if the list cannot be used. */
 export async function addSubscription(address: string): Promise<Subscription> {
   const url = subscriptionUrl(address);
@@ -79,7 +75,7 @@ export async function addSubscription(address: string): Promise<Subscription> {
   if (!isExtension) throw new TextError('filters_err_preview');
   const data = await (await compiler()).compileSubscription(url.href);
   if (!data.filters) throw new TextError('filters_err_empty');
-  const sub: Subscription = { id: newId(), url: url.href, title: data.title ?? url.hostname, enabled: true, addedAt: Date.now() };
+  const sub: Subscription = { id: newSubscriptionId(), url: url.href, title: data.title ?? url.hostname, enabled: true, addedAt: Date.now() };
   const now = Date.now();
   await setMany({
     [userDataKey(sub.id)]: { data, fetchedAt: now, checkedAt: now } satisfies StoredSource,

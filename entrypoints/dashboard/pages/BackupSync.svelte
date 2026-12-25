@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import Toggle from '@/src/ui/components/Toggle.svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
+  import UblockImport from './UblockImport.svelte';
   import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
   import { getPolicy } from '@/src/storage/managed';
   import { ago } from '@/src/ui/format';
@@ -247,6 +248,8 @@
     {/if}
     {#if importError}<p class="text-[12.5px] text-off" role="alert">{importError}</p>{/if}
   </div>
+
+  <UblockImport {primary} {secondary} />
 </section>
 
 <section id="sync" class="scroll-mt-6 rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">

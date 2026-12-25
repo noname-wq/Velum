@@ -21,6 +21,9 @@ import {
   type SyncMeta,
   type SyncState,
 } from './backup-core';
+import { newSubscriptionId } from '../engine/user-filters-core';
+import { getUserFilters } from '../engine/user-filters-data';
+import { planUblockImport, readUblockBackup, type UblockBackup, type UblockPlan } from './ublock-import-core';
 
 export { SYNC_STATE_KEY };
 
@@ -63,6 +66,26 @@ export async function importSnapshot(snapshot: Snapshot): Promise<void> {
     const { refreshIfStale } = await import('../engine/user-filters-client');
     void refreshIfStale();
   }
+}
+
+// ── Import from uBlock Origin ───────────────────────────────────────────────
+
+export const readUblock = async (file: File): Promise<UblockBackup> => readUblockBackup(await file.text());
+
+/** What a uBlock Origin backup would add to this profile as it is now. */
+export async function planUblock(backup: UblockBackup): Promise<UblockPlan> {
+  const [current, filters] = await Promise.all([readSnapshot(), getUserFilters()]);
+  return planUblockImport(backup, current, {
+    now: Date.now(),
+    newId: newSubscriptionId,
+    // Managed subscriptions count as present too.
+    subscribed: new Set(filters.subscriptions.map((s) => s.url)),
+  });
+}
+
+/** Adds a uBlock Origin backup, planned anew: something may have changed since the preview. */
+export async function importUblock(backup: UblockBackup): Promise<void> {
+  await importSnapshot((await planUblock(backup)).snapshot);
 }
 
 // ── Sync ────────────────────────────────────────────────────────────────────
