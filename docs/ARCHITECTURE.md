@@ -99,7 +99,7 @@ into `storage.local`; section 4 explains how it is laid over the user's choices.
 **`storage.sync`** (only while sync is on): `velum:meta` (`SyncMeta`: hash, chunk count, time) and
 `velum:<n>`, the gzip + base64 chunks of the snapshot's canonical JSON. Written only by the background.
 
-**`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state),
+**`storage.session`** (memory only): `log:<tabId>` (request log), `fix:<tabId>` (Fix this site state), `fixTabs` (tabs where it runs),
 `nav:<tabId>` (Firefox: per-page counter window), `logLeaving` (Chromium: blocks of pages just left that wait for
 their rule), `matchReads` (Chromium: recent `getMatchedRules` calls), `engineStarted` (the engine was synced since
 the extension started), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
