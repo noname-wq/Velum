@@ -18,7 +18,7 @@ import { syncTweakScripts } from '@/src/engine/tweaks';
 import { isUserDataKey, USER_FILTERS_KEY } from '@/src/engine/user-filters-core';
 import { currentUpdate, scheduleUpdateChecks, startFilterUpdates, syncUpdateRules } from '@/src/engine/updates';
 import { UPDATE_KEY } from '@/src/engine/updates-data';
-import { startRequestLog } from '@/src/engine/request-log';
+import { namedLog, startRequestLog } from '@/src/engine/request-log';
 import { USES_WEBREQUEST } from '@/src/engine/net';
 import { countPage, isPageCountsMessage } from '@/src/engine/page-stats';
 import { startLogRelay } from '@/src/engine/request-log-relay';
@@ -194,7 +194,7 @@ export default defineBackground(() => {
   startRequestLog();
 
   // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
-  startFixFlow(scheduleContentScripts);
+  startFixFlow(scheduleContentScripts, namedLog);
 
   // ── Breakage hint (reloads and script errors, session storage only) ───────
   startBreakageHints();
