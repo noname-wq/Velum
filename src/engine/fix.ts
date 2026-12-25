@@ -9,7 +9,7 @@
  */
 import { browser } from 'wxt/browser';
 import { setTestRules } from './dnr';
-import { answer, collectSuspects, fixKey, isFixKey, isLevelOnly, isTesting, startFix, testPlan, type FixState } from './fix-core';
+import { answer, collectSuspects, FIX_TABS_KEY, fixKey, isLevelOnly, isTesting, startFix, testPlan, type FixState } from './fix-core';
 import { logKey, type TabLog } from './request-log-core';
 import { getSite, updateSite } from '../storage/settings';
 import { clearBreakage } from './breakage';
@@ -26,14 +26,21 @@ export async function getFix(tabId: number): Promise<FixState | null> {
   return ((await browser.storage.session.get(key))[key] as FixState | undefined) ?? null;
 }
 
-/** Sites whose element hiding, scriptlets or auto-reject are off for a running test. */
+const runningFixes = async () => ((await browser.storage.session.get(FIX_TABS_KEY))[FIX_TABS_KEY] as number[] | undefined) ?? [];
+
+/**
+ * Sites whose element hiding, scriptlets or auto-reject are off for a running
+ * test. Runs for every frame that loads: it must not read the whole
+ * `storage.session`, which holds the request log of every tab.
+ */
 export async function testExclusions(): Promise<{ cosmetics: string[]; scriptlets: string[]; autoReject: string[] }> {
-  const all = await browser.storage.session.get(null);
   const out = { cosmetics: [] as string[], scriptlets: [] as string[], autoReject: [] as string[] };
-  for (const [key, value] of Object.entries(all)) {
-    if (!isFixKey(key)) continue;
-    const plan = testPlan(value as FixState);
-    const host = (value as FixState).host;
+  const tabs = await runningFixes();
+  if (!tabs.length) return out;
+  const states = Object.values(await browser.storage.session.get(tabs.map(fixKey))) as FixState[];
+  for (const state of states) {
+    const plan = testPlan(state);
+    const { host } = state;
     if (plan.cosmetics) out.cosmetics.push(host);
     if (plan.scriptlets) out.scriptlets.push(host);
     if (plan.autoReject) out.autoReject.push(host);
@@ -55,9 +62,19 @@ function hostnameOf(url: string | undefined): string | null {
  * hiding and scriptlet registrations reflect `testExclusions()`.
  */
 export function startFixFlow(syncContentScripts: () => Promise<void>): void {
-  async function save(state: FixState | null, tabId: number) {
-    if (state) await browser.storage.session.set({ [fixKey(tabId)]: state });
-    else await browser.storage.session.remove(fixKey(tabId));
+  // Flows of several tabs share the list of running ones: save one at a time.
+  let saves: Promise<void> = Promise.resolve();
+  function save(state: FixState | null, tabId: number): Promise<void> {
+    const job = saves.then(async () => {
+      const others = (await runningFixes()).filter((id) => id !== tabId);
+      if (state) await browser.storage.session.set({ [fixKey(tabId)]: state, [FIX_TABS_KEY]: [...others, tabId] });
+      else {
+        await browser.storage.session.set({ [FIX_TABS_KEY]: others });
+        await browser.storage.session.remove(fixKey(tabId));
+      }
+    });
+    saves = job.catch(() => {});
+    return job;
   }
 
   /** Applies the state's test to the browser, then reloads the tab when asked. */

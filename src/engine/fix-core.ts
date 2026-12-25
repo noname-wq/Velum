@@ -90,7 +90,8 @@ export interface TestPlan {
 }
 
 export const fixKey = (tabId: number) => `fix:${tabId}`;
-export const isFixKey = (key: string) => key.startsWith('fix:');
+/** `storage.session`: ids of the tabs with a running flow, so that navigations need not read the whole storage. */
+export const FIX_TABS_KEY = 'fixTabs';
 
 /** List rules kept per request suspect. */
 export const MAX_SUSPECT_RULES = 8;

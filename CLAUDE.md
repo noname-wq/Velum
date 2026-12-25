@@ -123,6 +123,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `mobile:` variant via `markMobile()`). Layouts must fit 360 px: use `sm:`/`md:`/`lg:` breakpoints, no fixed
   multi-column grids or widths without a narrow fallback.
 - Popup must open fast: keep its bundle small, no heavy deps in `entrypoints/popup`.
+- `storage.session` holds every tab's request log: never read it whole (`get(null)`) per navigation or message.
 - Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
   evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
