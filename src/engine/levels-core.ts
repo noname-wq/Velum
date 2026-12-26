@@ -10,6 +10,8 @@
  *   everywhere (`GlobalSettings.levelAllow`) or on one site
  *   (`SiteSettings.levelAllow`, inherited by its subdomains), without lowering
  *   the level. Exceptions lift only the level block: list rules still apply.
+ * - Hosts of checks that stand in front of whole sites (`CHECK_DOMAINS`) are
+ *   such an exception for everyone.
  *
  * Exceptions are `excludedRequestDomains` on the block rules, so per level
  * there is a default rule, a rule for loopback pages and one rule per site
@@ -71,6 +73,14 @@ export const LOOPBACK_DOMAINS: readonly string[] = [
   '[::1]',
   ...Array.from({ length: 255 }, (_, i) => `127.0.0.${i + 1}`),
 ];
+
+/**
+ * Cloudflare's check (“Just a moment…”, Turnstile) runs in a third-party frame
+ * and script. Blocked, it can never be passed, and the site behind it never
+ * opens. Only checks that guard whole sites belong here: captchas on single
+ * forms (reCAPTCHA, hCaptcha) are left to the user's exceptions.
+ */
+export const CHECK_DOMAINS: readonly string[] = ['challenges.cloudflare.com'];
 
 const IPV4_LOOPBACK = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
@@ -135,7 +145,7 @@ function levelRulesFor(
     .map(([site]) => site)
     .sort()
     .slice(0, MAX_LEVEL_EXCEPTION_SITES);
-  const everywhere = exceptions.everywhere;
+  const everywhere = [...CHECK_DOMAINS, ...exceptions.everywhere];
   // Sites the scope leaves out (`all`), and the sites with their own rule, are not the default rule's.
   const left = scope.all ? scope.hosts : [];
   const rules: Rule[] = [];

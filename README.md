@@ -49,7 +49,8 @@ site in one click and choose how strict each site should be, without learning fi
   A frame, font or script host the level should let through can be allowed on one site or everywhere,
   from the popup, the request log, “Fix this site” or Sites, without lowering the level; filter lists
   still apply to it. Local apps (`localhost`, `127.0.0.x`, `[::1]`) never get level blocks between
-  themselves. Pause protection on any site from the popup: for 10 minutes, an hour, until the tab
+  themselves, and Cloudflare’s check (`challenges.cloudflare.com`, the “Just a moment…” page) is
+  always let through, because sites behind it would never open. Pause protection on any site from the popup: for 10 minutes, an hour, until the tab
   closes, or until you turn it back on.
 - **Cookie banners answered with “reject all”.** On sites that use a known consent platform
   (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 1,800
@@ -407,6 +408,7 @@ registrations exclude the site, or include only the stricter sites when Relaxed 
 Strict and Lockdown add dynamic third-party block rules, scoped with `initiatorDomains` or
 `excludedInitiatorDomains`; hosts the user lets through are `excludedRequestDomains` on them (a site with
 exceptions of its own gets its own rule), and a separate rule for loopback pages spares loopback requests.
+Cloudflare’s check host is excluded from all of them (`CHECK_DOMAINS` in `levels-core.ts`).
 
 **How scriptlets run.** The compiler writes one self-contained script per list and scriptlet
 (sharded for large lists), each with its own table of sites and arguments. The background registers

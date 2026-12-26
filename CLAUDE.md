@@ -143,8 +143,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   “Continue anyway” on the warning page, and from 2_099_999_999 down for “Continue anyway” on the unwrap page
   (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
   so the paused-site `allowAllRequests` rule turns them off. Level exceptions (`levelAllow`, everywhere and per
-  site) and the loopback exemption are `excluded*Domains` on the level block rules, never `allow` rules, so
-  list blocks still apply. A DNR rule without `resourceTypes`
+  site), the loopback exemption and `CHECK_DOMAINS` (Cloudflare's check, which guards whole sites) are
+  `excluded*Domains` on the level block rules, never `allow` rules, so list blocks still apply. A DNR rule without `resourceTypes`
   skips `main_frame`; list every type when a rule must apply to pages too. User overrides use
   `USER_PRIORITY` (above `$important` list rules); level blocks use `USER_PRIORITY - 1`.
 - Link unwrapping: each redirector pattern must require an http(s) destination, so a matched

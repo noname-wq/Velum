@@ -41,6 +41,9 @@ const PAGE = `<!doctype html><title>t</title>
 // A OneTrust-style banner, answered by cookie auto-reject.
 const BANNER = `<!doctype html><title>b</title><div id="onetrust-consent-sdk"><div id="onetrust-banner-sdk" style="position:fixed;bottom:0;padding:24px">We use cookies.
 <button id="onetrust-accept-btn-handler">Accept all</button><button id="onetrust-reject-all-handler" onclick="document.getElementById('onetrust-banner-sdk').remove()">Reject all</button></div></div>`;
+// Cloudflare's check, exempt from the levels, beside a frame that is not.
+const CHECK_URLS = ['http://challenges.cloudflare.com/turnstile/v0/api.js', 'http://challenges.cloudflare.com/cdn-cgi/challenge-platform/x'];
+const CHECK = `<!doctype html><title>k</title><script src="${CHECK_URLS[0]}"></script><iframe src="${CHECK_URLS[1]}"></iframe><iframe src="http://frame.velum-test.org/f.html"></iframe>`;
 const FRAME = `<!doctype html><script src="http://000491b06a.com/in-frame.js"></script>`;
 
 // Runs in the browser chrome: the toolbox, and the Velum panel's text read through
@@ -98,6 +101,7 @@ const proxy = http.createServer((req, res) => {
   seen.push({ url: req.url.startsWith('/') ? `http://${req.headers.host}${req.url}` : req.url, gpc: req.headers['sec-gpc'] });
   const u = new URL(req.url, 'http://x');
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
+  if (u.hostname === 'test.velum' && u.pathname === '/check.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(CHECK);
   if (u.hostname === 'test.velum' && u.pathname === '/banner.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(BANNER);
   if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
   if (u.hostname === 'list.velum-test.org') return res.writeHead(200, { 'content-type': 'text/plain' }).end(listBody);
@@ -136,6 +140,8 @@ const prefs = {
   'network.proxy.http_port': port,
   'network.proxy.no_proxies_on': Object.keys(DIRECT).join(', '),
   'network.proxy.allow_hijacking_localhost': true,
+  // Preloaded hosts (`challenges.cloudflare.com`) stay on http, so the proxy answers for them too.
+  'network.stricttransportsecurity.preloadlist': false,
   'extensions.webextensions.uuids': JSON.stringify({ 'velum@velum.dev': UUID }),
   'browser.shell.checkDefaultBrowser': false,
   'datareporting.policy.dataSubmissionEnabled': false,
@@ -298,6 +304,8 @@ try {
   await sleep(1500);
   urls = await load('http://test.velum/page.html');
   check('Lockdown blocks third-party scripts', !urls.includes('http://cdn.velum-test.org/app.js') && urls.includes('http://cdn.velum-test.org/pic.png'));
+  urls = await load('http://test.velum/check.html');
+  check('Lockdown lets Cloudflare’s check through, not other frames', CHECK_URLS.every((x) => urls.includes(x)) && !urls.some((x) => x.includes('frame.velum-test.org')), urls.join(', '));
   // Lists off: the engine follows ruleset changes.
   await ext(`const s = (await browser.storage.local.get('sites')).sites; delete s['test.velum']; await browser.storage.local.set({ sites: s, lists: { easylist: false } });`);
   await sleep(2000);

@@ -201,7 +201,9 @@ at start-up. `readPolicy` (`managed.ts`) reads it once per context, checks it wi
   for loopback pages (`localhost`, `127.0.0.1`..`127.0.0.255`, `[::1]`) that spares loopback requests, and
   one block per site with level exceptions of its own (`SiteSettings.levelAllow`, inherited by subdomain
   sites; ids 100..999). Exceptions are `excludedRequestDomains` (everywhere: `GlobalSettings.levelAllow`),
-  never `allow` rules, so they lift only the level block and the lists still apply. `levelOfRule` names the
+  never `allow` rules, so they lift only the level block and the lists still apply. `CHECK_DOMAINS`
+  (`challenges.cloudflare.com`) is such an exception on every level rule: Cloudflare's check runs in a
+  third-party frame and script, and a site behind it never opens without them. `levelOfRule` names the
   level of any of these ids (request log, Fix this site, counters). The popup lists the page's level blocks
   (`pageLevelBlocks`, from the request log); the popup, the request log and Sites write exceptions through
   `levels-client.ts`. A policy's `levelAllow` (top level and per site) is added to the user's and locked

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { atLeast, profileScope, withoutHosts, type SiteSettings } from '../src/storage/settings';
 import { levelRules, LOCKDOWN_RULE_ID, STRICT_RULE_ID, USER_PRIORITY } from '../src/engine/dnr';
-import { LOOPBACK_DOMAINS, STRICT_LOOPBACK_RULE_ID } from '../src/engine/levels-core';
+import { CHECK_DOMAINS, LOOPBACK_DOMAINS, STRICT_LOOPBACK_RULE_ID } from '../src/engine/levels-core';
 import { inScope } from '../src/engine/cosmetic';
 import { overlapHosts } from '../src/engine/scriptlets';
 
@@ -47,14 +47,20 @@ describe('protection levels', () => {
       domainType: 'thirdParty',
       resourceTypes: ['font', 'sub_frame'],
       excludedInitiatorDomains: [...LOOPBACK_DOMAINS, 'relaxed.com'].sort(),
+      excludedRequestDomains: [...CHECK_DOMAINS],
     });
     expect(rules[1]!.condition).toEqual({
       domainType: 'thirdParty',
       resourceTypes: ['font', 'sub_frame'],
       initiatorDomains: [...LOOPBACK_DOMAINS].sort(),
-      excludedRequestDomains: [...LOOPBACK_DOMAINS].sort(),
+      excludedRequestDomains: [...CHECK_DOMAINS, ...LOOPBACK_DOMAINS].sort(),
     });
-    expect(rules[2]!.condition).toEqual({ domainType: 'thirdParty', resourceTypes: ['script'], initiatorDomains: ['locked.org'] });
+    expect(rules[2]!.condition).toEqual({
+      domainType: 'thirdParty',
+      resourceTypes: ['script'],
+      initiatorDomains: ['locked.org'],
+      excludedRequestDomains: [...CHECK_DOMAINS],
+    });
     expect(levelRules({ strict: { all: false, hosts: [] }, lockdown: { all: false, hosts: [] } })).toEqual([]);
   });
 
