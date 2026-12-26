@@ -268,7 +268,7 @@ no explanation of *why* something was blocked, and dated UX.
   are never blocked; sites under shared suffixes (`kyiv.ua`, `github.io`) are told apart; the request log
   stays within Chromium's rule-match quota; Firefox counters show every block and nothing else
 
-## v0.12
+## v0.12: Easier to move in, clearer about banners
 - ✅ **Import from uBlock Origin:** its backup file adds the user's filters, lists and trusted sites to
   Velum, with a preview of what is added and what is left out (dynamic filtering, single trusted pages)
 - ✅ **Subscriptions refresh in the background on Firefox:** once a day, as on Chromium, instead of only when
