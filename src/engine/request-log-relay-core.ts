@@ -9,6 +9,7 @@
  * details (`describeRule`) still come from `storage.local` and the bundled
  * source files, which DevTools pages can read.
  */
+import { isConsentKey } from './consent-log-core';
 import { isLogKey } from './request-log-core';
 
 /** Port the panel opens to hear which tabs' logs changed (the background posts `number[]`). */
@@ -18,9 +19,10 @@ export type LogRelayMessage =
   | { type: 'log:tabs' }
   | { type: 'log:read'; tabId: number }
   | { type: 'log:activity'; tabId: number }
+  | { type: 'log:consent'; tabId: number }
   | { type: 'log:dashboard'; tabId: number };
 
-const WITH_TAB = new Set(['log:read', 'log:activity', 'log:dashboard']);
+const WITH_TAB = new Set(['log:read', 'log:activity', 'log:consent', 'log:dashboard']);
 
 export function isLogRelayMessage(msg: unknown): msg is LogRelayMessage {
   if (typeof msg !== 'object' || msg === null) return false;
@@ -34,9 +36,10 @@ export function fromExtensionPage(sender: { id?: string; url?: string } | undefi
   return !!sender && sender.id === runtimeId && typeof sender.url === 'string' && sender.url.startsWith(baseUrl);
 }
 
-/** Tab ids whose log changed, from a `storage.session` change set. */
+/** Tab ids whose log or cookie banners changed, from a `storage.session` change set. */
 export function changedLogTabs(changes: Record<string, unknown>): number[] {
-  return Object.keys(changes).filter(isLogKey).map((k) => Number(k.slice(4)));
+  const keys = Object.keys(changes).filter((k) => isLogKey(k) || isConsentKey(k));
+  return [...new Set(keys.map((k) => Number(k.slice(k.indexOf(':') + 1))))];
 }
 
 let relay = false;

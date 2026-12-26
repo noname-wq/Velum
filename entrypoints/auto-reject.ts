@@ -6,6 +6,7 @@
  */
 import { defineUnlistedScript } from 'wxt/utils/define-unlisted-script';
 import { browser } from 'wxt/browser';
+import { consentEvent } from '@/src/engine/consent-log-core';
 import AutoConsent, { type Config, type ContentScriptMessage, type CompactCMPRuleset, type ConsentState } from '@duckduckgo/autoconsent';
 
 type Lifecycle = ConsentState['lifecycle'];
@@ -44,6 +45,12 @@ export default defineUnlistedScript(() => {
     settleIn(SETTLE_IDLE_MS);
 
     const send = async (msg: ContentScriptMessage): Promise<void> => {
+      // What happened to a banner, for the request log.
+      const event = consentEvent(msg);
+      if (event) {
+        void browser.runtime.sendMessage(event).catch(() => {});
+        return;
+      }
       switch (msg.type) {
         // The library asks for its config once constructed (passing it to the
         // constructor would prehide before the instance is ready).

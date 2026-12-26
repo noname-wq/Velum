@@ -7,11 +7,12 @@
  * the background uses to inject, which hiding rules apply and which scriptlet
  * calls run. A small probe (`entrypoints/activity.ts`) reports the classes and
  * ids each frame uses and counts the elements each hiding rule matches. The
- * result is shown and dropped: it is never stored or sent anywhere.
+ * result is shown and dropped: it is never stored or sent anywhere. Cookie
+ * banners come from the session record of auto-reject (`consent-log.ts`).
  */
 import { browser } from 'wxt/browser';
 import { isExtension, kv } from '../platform/ext';
-import { getSettings, getSites, userHidingFor } from '../storage/settings';
+import { getSettings, getSites, userHidingFor, type HostScope } from '../storage/settings';
 import { ENGINE_KEY, type EngineStatus } from './rulesets';
 import {
   inScope,
@@ -27,6 +28,7 @@ import { userScriptletCalls } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
 import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
 import { pageScopes, webHostname } from './scopes';
+import { consentKey, type ConsentState, type PageConsent } from './consent-log-core';
 import { logRelay } from './request-log-relay-core';
 import {
   addHidingHit,
@@ -123,6 +125,24 @@ async function frameScriptlets(host: string, enabled: string[]) {
   return out;
 }
 
+/** Cookie banners recorded for a tab, and whether auto-reject runs on `topHost`. */
+async function consentOf(tabId: number, topHost: string, autoReject: HostScope): Promise<PageConsent> {
+  const key = consentKey(tabId);
+  const state = (await browser.storage.session.get(key))[key] as ConsentState | undefined;
+  return { on: inScope(topHost, autoReject), hits: state?.hits ?? [] };
+}
+
+/** The cookie banners of the page in a tab now, without scanning it; null when the tab shows no web page. */
+export async function readPageConsent(tabId: number): Promise<PageConsent | null> {
+  if (!isExtension) return demoActivity().consent;
+  if (logRelay()) return browser.runtime.sendMessage({ type: 'log:consent', tabId }).then((r) => (r ?? null) as PageConsent | null, () => null);
+  const top = await browser.webNavigation.getFrame({ tabId, frameId: 0 }).catch(() => null);
+  const host = webHostname(top?.url);
+  if (!host) return null;
+  const [sites, settings] = await Promise.all([getSites(), getSettings()]);
+  return consentOf(tabId, host, (await pageScopes(sites, settings)).autoReject);
+}
+
 /** What Velum hides and runs on the page in a tab now, or null when the tab shows no web page. */
 export async function readPageActivity(tabId: number): Promise<PageActivity | null> {
   if (!isExtension) return demoActivity();
@@ -189,6 +209,7 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
     framesSkipped: web.length - scanned.length,
     hiding: sortHiding(hiding.values()),
     scriptlets: [...scriptlets.values()],
+    consent: await consentOf(tabId, topHost, scope.autoReject),
     checked,
   };
 }
@@ -202,6 +223,7 @@ function demoActivity(): PageActivity {
     frames: [{ frameId: 0, host, cosmetics: true, scriptlets: true }],
     framesSkipped: 0,
     checked: 1342,
+    consent: { on: true, hits: [{ cmp: 'Onetrust', outcome: 'rejected', frameId: 0, host }] },
     hiding: [
       { kind: 'user', selector: 'aside.newsletter', filter: `${host}##aside.newsletter`, count: 1, hosts: [host] },
       { kind: 'specific', rulesetId: 'ads-easylist', selector: '.article-sponsor', filter: 'example.com##.article-sponsor', count: 2, hosts: [host] },

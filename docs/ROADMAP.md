@@ -273,6 +273,9 @@ no explanation of *why* something was blocked, and dated UX.
   Velum, with a preview of what is added and what is left out (dynamic filtering, single trusted pages)
 - ✅ **Subscriptions refresh in the background on Firefox:** once a day, as on Chromium, instead of only when
   My filters is opened
+- ✅ **Cookie banners in the request log:** “On this page” says what happened to the page's banner and in which
+  consent platform: rejected, only hidden, not rejected, or no banner shown. Automatic rejection can be switched
+  off for the site from there. Kept in session memory for the open page only
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

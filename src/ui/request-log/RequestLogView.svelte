@@ -1,11 +1,12 @@
 <script lang="ts">
   /**
    * The request log: a tab's requests with the filter behind each block, and
-   * what Velum hides and runs on the page. Shown by the dashboard (with a tab
+   * what Velum hides and runs on the page, cookie banners included. Shown by the dashboard (with a tab
    * picker) and by the DevTools panel (fixed to the inspected tab).
    */
   import { onMount } from 'svelte';
   import Icon from '@/src/ui/components/Icon.svelte';
+  import ManagedNote from '@/src/ui/components/ManagedNote.svelte';
   import Segmented from '@/src/ui/components/Segmented.svelte';
   import {
     describeList,
@@ -18,11 +19,15 @@
     type RuleInfo,
   } from '@/src/engine/request-log-client';
   import { summarize, type LogEntry, type RuleRef, type TabLog } from '@/src/engine/request-log-core';
-  import { readPageActivity } from '@/src/engine/page-activity';
+  import { readPageActivity, readPageConsent } from '@/src/engine/page-activity';
+  import { consentSource, shownConsent, type ConsentHit, type ConsentOutcome } from '@/src/engine/consent-log-core';
   import { levelOfRule } from '@/src/engine/levels-core';
   import { allowAtLevel } from '@/src/engine/levels-client';
   import { logRelay } from '@/src/engine/request-log-relay-core';
   import type { HidingHit, HidingKind, PageActivity } from '@/src/engine/page-activity-core';
+  import { getPolicy } from '@/src/storage/managed';
+  import { EMPTY_POLICY, siteLocked } from '@/src/storage/managed-core';
+  import { updateSite } from '@/src/storage/settings';
   import { fmt, locale, t, tp } from '@/src/i18n';
 
   let {
@@ -100,6 +105,27 @@
     }
   }
 
+  /** Banners are answered while the view is open: re-read them without scanning the page again. */
+  let consentReads = 0;
+  async function refreshConsent() {
+    const tab = selected;
+    const pageUrl = activity?.pageUrl;
+    if (tab === null || !pageUrl) return;
+    const read = ++consentReads;
+    const consent = await readPageConsent(tab);
+    // Reads can overlap: only the latest one counts.
+    if (consent && read === consentReads && selected === tab && activity?.pageUrl === pageUrl) activity = { ...activity, consent };
+  }
+
+  let policy = $state(EMPTY_POLICY);
+  /** Site whose automatic rejection was switched off from here. */
+  let rejectOff = $state<string | null>(null);
+  async function setAutoReject(host: string, on: boolean) {
+    await updateSite(host, { autoReject: on ? undefined : false });
+    rejectOff = on ? null : host;
+    await refreshConsent();
+  }
+
   const ruleKey = (r: RuleRef) => `${r.rulesetId}:${r.ruleId}:${r.domain ?? ''}`;
 
   async function loadTabs() {
@@ -125,6 +151,7 @@
   onMount(() => {
     // Subscriptions are named in the log; their names come from storage.
     void loadSourceNames().then(loadTabs).then(loadLog);
+    void getPolicy().then((p) => (policy = p));
     let pending: ReturnType<typeof setTimeout> | null = null;
     const stop = watchLogs((ids) => {
       if (pending) return;
@@ -135,7 +162,8 @@
           if (selected === null || (ids.length > 0 && !ids.includes(selected))) return;
           return loadLog().then(() => {
             // The tab moved to another page: what was found no longer applies.
-            if (view === 'page' && activity && log && log.pageUrl !== activity.pageUrl && !scanning) void loadActivity();
+            if (view !== 'page' || !activity || !log || scanning) return;
+            void (log.pageUrl !== activity.pageUrl ? loadActivity() : refreshConsent());
           });
         });
       }, 250);
@@ -150,6 +178,7 @@
     selected = id;
     open = null;
     activity = null;
+    rejectOff = null;
     void loadLog();
     if (view === 'page') void loadActivity();
   }
@@ -172,6 +201,7 @@
   const scriptletHits = $derived(
     (activity?.scriptlets ?? []).filter((c) => matchesQuery(`${c.filter} ${hitList(c).list} ${c.hosts.join(' ')}`)),
   );
+  const consentHits = $derived(shownConsent(activity?.consent.hits ?? []));
   const topFrame = $derived(activity?.frames.find((f) => f.frameId === 0) ?? null);
   const otherHosts = (h: { hosts: string[] }) => h.hosts.filter((x) => x !== topFrame?.host);
   const hiddenElements = $derived((activity?.hiding ?? []).reduce((n, h: HidingHit) => n + h.count, 0));
@@ -216,6 +246,19 @@
     pending: { label: t('log_loading'), dot: 'bg-surface-3', text: 'text-subtle' },
     failed: { label: t('log_failed'), dot: 'bg-line-strong', text: 'text-subtle' },
   } as const;
+
+  const CONSENT: Record<ConsentOutcome, { label: string; hint: string; dot: string; text: string }> = {
+    present: { label: t('log_consent_present'), hint: t('log_consent_present_hint'), dot: 'bg-line-strong', text: 'text-subtle' },
+    answering: { label: t('log_consent_answering'), hint: t('log_consent_answering_hint'), dot: 'bg-surface-3', text: 'text-subtle' },
+    passed: { label: t('log_consent_passed'), hint: t('log_consent_passed_hint'), dot: 'bg-warn', text: 'text-warn' },
+    rejected: { label: t('log_consent_rejected'), hint: t('log_consent_rejected_hint'), dot: 'bg-ok', text: 'text-ok' },
+    hidden: { label: t('log_consent_hidden'), hint: t('log_consent_hidden_hint'), dot: 'bg-warn', text: 'text-warn' },
+    failed: { label: t('log_consent_failed'), hint: t('log_consent_failed_hint'), dot: 'bg-off', text: 'text-off' },
+  };
+  const consentName = (h: ConsentHit) => {
+    const source = consentSource(h.cmp);
+    return source.kind === 'named' ? source.name : t(source.kind === 'site' ? 'log_consent_by_site' : 'log_consent_by_text');
+  };
 
   const CATEGORY_DOT: Record<RuleInfo['category'], string> = {
     ads: 'bg-cat-ads',
@@ -453,7 +496,7 @@
       {/each}
     </section>
     {:else}
-    <!-- On this page: element hiding and scriptlets -->
+    <!-- On this page: element hiding, cookie banners and scriptlets -->
     {#if !activity}
       <div class="rounded-2xl bg-surface px-6 py-12 text-center text-[13px] text-muted shadow-card ring-1 ring-line ring-inset">
         {scanning || !scanned ? t('log_scanning_page') : t('log_no_page')}
@@ -471,8 +514,10 @@
         <div class="flex items-start gap-2 rounded-xl bg-surface-2 px-3.5 py-2.5 text-[12.5px] text-muted ring-1 ring-line ring-inset">
           <Icon name="info" size={15} class="mt-px shrink-0" />
           <span>
-            {#if !topFrame.cosmetics && !topFrame.scriptlets}
+            {#if !topFrame.cosmetics && !topFrame.scriptlets && !activity.consent.on}
               {t('log_unchanged')}
+            {:else if !topFrame.cosmetics && !topFrame.scriptlets}
+              {t('log_hiding_off')} {t('log_scriptlets_off')}
             {:else if !topFrame.cosmetics}
               {t('log_hiding_off')}
             {:else}
@@ -481,6 +526,52 @@
           </span>
         </div>
       {/if}
+
+      <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_consent')}>
+        <div class="border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">{t('log_consent')}</div>
+        {#each consentHits as h (`${h.frameId}:${h.host}:${h.cmp}`)}
+          {@const o = CONSENT[h.outcome]}
+          <div class="grid gap-x-3 gap-y-0.5 border-b border-line px-4 py-2 text-[12.5px] last:border-b-0 sm:grid-cols-[minmax(0,200px)_minmax(0,1fr)]" data-consent={h.outcome}>
+            <span class={['flex items-center gap-1.5 font-medium', o.text]}>
+              <span class={['size-1.5 shrink-0 rounded-full', o.dot]}></span>{o.label}
+            </span>
+            <span class="min-w-0">
+              <span class="font-medium" title={h.cmp}>{consentName(h)}</span>
+              {#if h.host !== topFrame?.host}<span class="text-[11.5px] text-subtle">{t('log_in_host', { host: h.host })}</span>{/if}
+              <span class="block text-muted">{o.hint}</span>
+            </span>
+          </div>
+        {:else}
+          {#if activity.consent.on}
+            <div class="px-4 py-6 text-center text-[13px] text-muted">{t('log_consent_none')}</div>
+          {/if}
+        {/each}
+        {#if topFrame && (!activity.consent.on || (consentHits.length > 0 && !logRelay()))}
+          {@const site = topFrame.host}
+          <div class="flex flex-wrap items-center gap-2 px-4 py-2.5 text-[12px] text-muted">
+            {#if rejectOff === site}
+              <span class="flex items-center gap-1.5 text-ok"><Icon name="check" size={13} />{t('log_consent_turned_off', { site })}</span>
+              <span>{t('log_level_reload')}</span>
+              <button
+                type="button"
+                onclick={() => setAutoReject(site, true)}
+                class="rounded-lg bg-surface-2 px-2 py-1 font-medium text-fg ring-1 ring-line ring-inset transition-colors hover:bg-surface-3"
+              >{t('log_consent_turn_on')}</button>
+            {:else if !activity.consent.on}
+              <span>{t('log_consent_off')}</span>
+            {:else if siteLocked(policy, site, 'autoReject')}
+              <ManagedNote />
+            {:else}
+              <span>{t('log_consent_trouble')}</span>
+              <button
+                type="button"
+                onclick={() => setAutoReject(site, false)}
+                class="rounded-lg bg-surface-2 px-2 py-1 font-medium text-fg ring-1 ring-line ring-inset transition-colors hover:bg-surface-3"
+              >{t('log_consent_turn_off', { site })}</button>
+            {/if}
+          </div>
+        {/if}
+      </section>
 
       <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_hidden_elements')}>
         <div class="grid grid-cols-[minmax(0,1fr)_56px] sm:grid-cols-[96px_minmax(0,1fr)_minmax(0,200px)_72px] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">

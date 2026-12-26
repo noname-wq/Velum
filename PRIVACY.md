@@ -57,7 +57,10 @@ tab; it reads the log only while it is open and keeps nothing of its own.
 The log’s “On this page” view shows which hiding rules match elements on the page and which
 scriptlets run there. It is computed only when you open that view, by a small script that counts
 matching elements in the tab’s frames without changing them; the result is shown in the dashboard
-and not stored at all.
+and not stored at all. The view also says what happened to the page’s cookie banners. This cannot be
+worked out later, so Velum notes it when it answers a banner: the consent platform, the host of the
+frame and the result. The note is kept in session storage only and deleted when you leave the page or
+close the tab.
 
 “Fix this site” keeps its progress (which tests ran and your answers) in session storage in the
 same way, and deletes it when the test ends or the tab closes.

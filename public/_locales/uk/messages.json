@@ -2012,6 +2012,69 @@
   "log_no_hiding": {
     "message": "Зараз жодне правило приховування нічого не знаходить на цій сторінці."
   },
+  "log_consent": {
+    "message": "Cookie-банери"
+  },
+  "log_consent_rejected": {
+    "message": "Відхилено"
+  },
+  "log_consent_rejected_hint": {
+    "message": "Velum відповів «відхилити все» замість вас."
+  },
+  "log_consent_hidden": {
+    "message": "Лише приховано"
+  },
+  "log_consent_hidden_hint": {
+    "message": "Velum прибрав цей банер без «відхилити все». Сайт не отримав жодної відповіді."
+  },
+  "log_consent_failed": {
+    "message": "Не відхилено"
+  },
+  "log_consent_failed_hint": {
+    "message": "Velum не зміг відповісти на цей банер. Можливо, він досі на сторінці або його приховав список фільтрів."
+  },
+  "log_consent_passed": {
+    "message": "Відповідь неповна"
+  },
+  "log_consent_passed_hint": {
+    "message": "Velum відповів на один крок, але банер не підтвердив відмову."
+  },
+  "log_consent_answering": {
+    "message": "Відповідає"
+  },
+  "log_consent_answering_hint": {
+    "message": "Velum відхиляє cookie в цьому банері."
+  },
+  "log_consent_present": {
+    "message": "Банер не з’явився"
+  },
+  "log_consent_present_hint": {
+    "message": "Сторінка використовує цю платформу згоди, але банера не показала: наприклад, вибір уже зроблено раніше."
+  },
+  "log_consent_by_site": {
+    "message": "Правило для цього сайту"
+  },
+  "log_consent_by_text": {
+    "message": "Розпізнано за текстом"
+  },
+  "log_consent_none": {
+    "message": "Cookie-банера поки не знайдено. Можливо, його приховали списки фільтрів."
+  },
+  "log_consent_off": {
+    "message": "Автовідхилення тут не працює: його вимкнено, сайт призупинено або він має рівень «Легкий»."
+  },
+  "log_consent_trouble": {
+    "message": "Зі сторінкою щось не так?"
+  },
+  "log_consent_turn_off": {
+    "message": "Не відхиляти на {site}"
+  },
+  "log_consent_turn_on": {
+    "message": "Увімкнути знову"
+  },
+  "log_consent_turned_off": {
+    "message": "Автовідхилення на {site} вимкнено"
+  },
   "log_scriptlets": {
     "message": "Скриптлети"
   },

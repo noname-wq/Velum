@@ -103,7 +103,7 @@ into `storage.local`; section 4 explains how it is laid over the user's choices.
 `nav:<tabId>` (Firefox: per-page counter window), `logLeaving` (Chromium: blocks of pages just left that wait for
 their rule), `matchReads` (Chromium: recent `getMatchedRules` calls), `engineStarted` (the engine was synced since
 the extension started), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
-error counts, dismissal), `pauses` (temporary pauses per host: kind, end time or tab), `webRequestSession` (Firefox only: the session rules).
+error counts, dismissal), `consent:<tabId>` (cookie banners of the page: rule, outcome, frame), `pauses` (temporary pauses per host: kind, end time or tab), `webRequestSession` (Firefox only: the session rules).
 
 ## 4. Background flows
 
@@ -298,6 +298,12 @@ blocks are named. A page's first matches can come without their tab (`matchesOfP
 scopes and lookups as injection. In Firefox's DevTools panel (`logRelay()`), the read side asks the
 background instead (`request-log-relay-core.ts` messages, section 10), which runs the same functions.
 
+Cookie banners in that view are recorded, not recomputed: `auto-reject.js` turns the library's messages into
+`autoReject:banner` (`consentEvent`), and `consent-log.ts` keeps the outcome per frame in `consent:<tabId>` until
+the main frame commits another page or the tab closes. An outcome only moves forward (`recordConsent`): platform
+found → answering → one step answered → rejected, only hidden or failed. `readPageConsent` re-reads it without a
+new scan when the key changes.
+
 ## 7. Fix this site
 
 `fix-core.ts` (pure) builds suspects from the request log (blocked hosts) plus `cosmetics`, `scriptlets`,
@@ -405,6 +411,7 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | --- | --- | --- |
 | `generic:keys` | `generic.js` → background | `background.ts` |
 | `autoReject:eval`, `autoReject:settled` | `auto-reject.js` → background | `auto-reject.ts` |
+| `autoReject:banner` | `auto-reject.js` → background | `consent-log.ts` |
 | `zap:add`, `zap:remove` | zapper (top frame only) → background | `zapper.ts` |
 | `fix:start`, `fix:answer`, `fix:keep`, `fix:cancel` | popup → background | `fix.ts` |
 | `threat:lookup`, `threat:proceed` | warning page → background | `threats.ts` |
@@ -417,8 +424,8 @@ saves `settings.tweaks` through `withTweak`. Backups keep known tweak ids only.
 | `report:open` | zapper (top frame only) → background | `report.ts` |
 | `insights:clear` | dashboard → background | `insights.ts` (extension pages only) |
 | `page:counts` | popup → background (Firefox only) | `background.ts` with `countPage` (`page-stats.ts`; extension pages only) |
-| `log:tabs`, `log:read`, `log:activity`, `log:dashboard` | DevTools panel → background (Firefox only) | `request-log-relay.ts` (extension pages only; read side, `log:dashboard` opens the dashboard's log of that tab) |
-| port `velum:log-watch` | DevTools panel ↔ background (Firefox only) | `request-log-relay.ts` posts the tab ids whose `log:<tabId>` changed (extension pages only) |
+| `log:tabs`, `log:read`, `log:activity`, `log:consent`, `log:dashboard` | DevTools panel → background (Firefox only) | `request-log-relay.ts` (extension pages only; read side, `log:dashboard` opens the dashboard's log of that tab) |
+| port `velum:log-watch` | DevTools panel ↔ background (Firefox only) | `request-log-relay.ts` posts the tab ids whose `log:<tabId>` or `consent:<tabId>` changed (extension pages only) |
 
 Handlers check `sender` (extension page, top frame) before acting; keep doing so for new messages.
 
