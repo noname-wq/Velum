@@ -256,7 +256,9 @@ no explanation of *why* something was blocked, and dated UX.
   to it. Offered from the popup (the hosts the level blocked on the page), from the request log on a
   level block, and from “Fix this site” when only the level blocked the culprit; listed and undoable
   under Sites, where hosts can also be added for every site. Carried by backups and sync, and set by
-  organisations through managed configuration (`levelAllow`, top level and per site), locked
+  organisations through managed configuration (`levelAllow`, top level and per site), locked.
+  Cloudflare's check (`challenges.cloudflare.com`) is always let through, as sites behind it would
+  never open
 - ✅ **About Velum:** the end of Settings shows the version and licence with links to the source,
   issues, privacy policy and licence text; the manifest's `homepage_url` points browsers' extension
   lists to the repository

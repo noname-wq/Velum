@@ -135,6 +135,23 @@ test('level exceptions let a host through on one site or everywhere, and lists s
   await setSite(sw, { enabled: true, profile: 'lockdown' }, { levelAllow: ['cdn.velum-lib.test'] });
   await expect
     .poll(() => sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).find((r) => r.id === 3)?.condition.excludedRequestDomains ?? []))
-    .toEqual(['cdn.velum-lib.test']);
+    .toEqual(['cdn.velum-lib.test', 'challenges.cloudflare.com']);
   expect(await load(page)).toEqual({ font: false, frame: false, lib: true, own: true, ad: false, hidden: true });
+});
+
+test('Cloudflare’s check loads at Lockdown, other third-party frames and scripts do not', async ({ context, sw }) => {
+  const check = ['https://challenges.cloudflare.com/turnstile/v0/api.js', 'https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/x'];
+  await setSite(sw, { enabled: true, profile: 'lockdown' });
+  await expect.poll(() => levelRuleIds(sw)).toEqual([2, 3]);
+  const page = await context.newPage();
+  const hits = new Set<string>();
+  await page.route('**/*', (route) => {
+    const url = route.request().url();
+    hits.add(url);
+    const body = url === SITE ? `<script src="${check[0]}"></script><iframe src="${check[1]}"></iframe><script src="${LIB}"></script><iframe src="${FRAME}"></iframe>` : '';
+    return route.fulfill({ contentType: url === check[0] || url === LIB ? 'text/javascript' : 'text/html', body });
+  });
+  await page.goto(SITE);
+  await page.waitForLoadState('load');
+  expect([...check, LIB, FRAME].map((u) => hits.has(u))).toEqual([true, true, false, false]);
 });

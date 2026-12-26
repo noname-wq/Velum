@@ -80,6 +80,28 @@ describe('loopback origins', () => {
   });
 });
 
+describe('Cloudflare’s check', () => {
+  const frame = 'https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/g/turnstile/f/av0/rch/x';
+  const script = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+
+  it('gets no level blocks on any page: other sites, sites with their own exceptions, local apps', () => {
+    const ex = { everywhere: [], sites: { 'news.example': ['player.example'] } };
+    for (const documentUrl of ['https://shop.example/', 'https://news.example/', 'http://127.0.0.1:3000/']) {
+      expect(verdict(EVERYWHERE, ex, { url: frame, documentUrl })).toBe('none');
+      expect(verdict(EVERYWHERE, ex, { url: script, type: 'script', documentUrl })).toBe('none');
+    }
+  });
+
+  it('is the only exemption: other Cloudflare hosts and captchas stay blocked, and lists still apply', () => {
+    const documentUrl = 'https://shop.example/';
+    for (const url of ['https://www.cloudflare.com/', 'https://challenges.cloudflare.com.evil.example/', 'https://www.google.com/recaptcha/api2/anchor', 'https://newassets.hcaptcha.com/captcha/v1/x']) {
+      expect(verdict(EVERYWHERE, undefined, { url, documentUrl })).toBe(`block:_dynamic:${STRICT_RULE_ID}`);
+    }
+    const list: NetRule = { id: 9, priority: 1, action: { type: 'block' }, condition: { requestDomains: ['challenges.cloudflare.com'] } };
+    expect(verdict(EVERYWHERE, undefined, { url: frame, documentUrl }, [list])).toBe('block:list:9');
+  });
+});
+
 describe('level exceptions', () => {
   const listBlock: NetRule = { id: 9, priority: 1, action: { type: 'block' }, condition: { requestDomains: ['tracker.example'] } };
 

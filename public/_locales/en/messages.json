@@ -2361,7 +2361,7 @@
     "message": "Allowed at every protection level"
   },
   "sites_level_everywhere_hint": {
-    "message": "Frames, fonts and scripts from these hosts and their subdomains are never blocked by the Strict and Lockdown levels. Filter lists still apply. Local apps (localhost, 127.0.0.x, [::1]) are always exempt between themselves."
+    "message": "Frames, fonts and scripts from these hosts and their subdomains are never blocked by the Strict and Lockdown levels. Filter lists still apply. Local apps (localhost, 127.0.0.x, [::1]) are always exempt between themselves. Cloudflare’s check (challenges.cloudflare.com) is always let through, because sites behind it would not open."
   },
   "sites_level_block_again_everywhere": {
     "message": "Block {allowed} at the level again"
