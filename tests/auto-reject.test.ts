@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
-import type { IndexedCMPRuleset } from '@duckduckgo/autoconsent';
+import { filterCompactRules, type IndexedCMPRuleset } from '@duckduckgo/autoconsent';
 import { AUTO_REJECT_CONFIG, isSnippetId, rulesForFrame } from '../src/engine/auto-reject';
 import { autoRejectScope, type SiteSettings } from '../src/storage/settings';
 import { inScope } from '../src/engine/cosmetic';
@@ -35,7 +35,9 @@ describe('cookie auto-reject rules', () => {
 
   it('runs in a subframe only when a frame rule matches it', () => {
     expect(rulesForFrame(RULES, 'https://ads.example/frame.html', false)).toBeNull();
-    expect(names(rulesForFrame(RULES, 'https://consent.pdf24.org/banner', false)!)).toEqual(['pdf24']);
+    expect(names(rulesForFrame(RULES, 'https://consent.pdf24.org/banner', false)!)).toContain('pdf24');
+    // The library has a frame rule for any address; alone it starts nothing.
+    expect(names(filterCompactRules(RULES, { url: 'https://ads.example/frame.html', mainFrame: false }))).toEqual(['consentmanager-ncmp']);
     // Sourcepoint frames are handled by a rule written in code.
     expect(rulesForFrame(RULES, 'https://cdn.privacy-mgmt.com/index.html?message_id=1', false)).not.toBeNull();
   });
