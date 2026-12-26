@@ -28,8 +28,8 @@ export function compileTweaks(
   for (const t of tweaks) {
     if (!t.filters) continue;
     const parsed = parseFilters(t.filters, { ...options, trusted: true });
-    for (const l of parsed.networkLines) problems.push(`${t.id}: network filters are not supported in tweaks: ${l.source}`);
-    const compiled = compiledFrom({ ...parsed, networkLines: [] }, { rules: [], errors: [] }, 0);
+    for (const l of [...parsed.networkLines, ...parsed.popupLines]) problems.push(`${t.id}: network filters are not supported in tweaks: ${l.source}`);
+    const compiled = compiledFrom({ ...parsed, networkLines: [], popupLines: [] }, { rules: [], errors: [] }, 0);
     for (const p of compiled.problems) problems.push(`${t.id}: ${p.filter}: ${p.message}`);
     data[t.id] = compiled;
   }

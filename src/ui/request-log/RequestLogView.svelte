@@ -213,7 +213,7 @@
       if (show === 'allowed' && e.outcome !== 'allowed') return false;
       if (!q) return true;
       const info = e.rule ? rules[ruleKey(e.rule)] : undefined;
-      return `${e.url} ${e.type} ${info?.filter ?? ''} ${info?.list ?? ''}`.toLowerCase().includes(q);
+      return `${e.url} ${e.type} ${typeLabel(e)} ${info?.filter ?? ''} ${info?.list ?? ''}`.toLowerCase().includes(q);
     });
   });
   const summary = $derived(summarize(log?.entries ?? []));
@@ -237,7 +237,7 @@
     stylesheet: 'css',
     csp_report: 'csp',
   };
-  const typeLabel = (type: string) => TYPE_LABELS[type] ?? type;
+  const typeLabel = (e: LogEntry) => (e.rule?.popup !== undefined ? 'popup' : (TYPE_LABELS[e.type] ?? e.type));
 
   const OUTCOME = {
     blocked: { label: t('log_blocked'), dot: 'bg-off', text: 'text-off' },
@@ -400,7 +400,7 @@
             <span class={['flex items-center gap-1.5 font-medium', o.text]}>
               <span class={['size-1.5 shrink-0 rounded-full', o.dot]}></span>{o.label}
             </span>
-            <span class="hidden text-muted sm:inline">{typeLabel(e.type)}</span>
+            <span class="hidden text-muted sm:inline">{typeLabel(e)}</span>
             <span class="truncate" title={e.url}>
               <span class="font-medium">{u.host}</span><span class="text-muted">{u.rest}</span>
             </span>
@@ -486,7 +486,7 @@
                 <dt class="text-muted">{t('log_requested_by')}</dt>
                 <dd>{e.initiator ?? '—'}{e.frameId > 0 ? ` ${t('log_in_frame')}` : ''}</dd>
                 <dt class="text-muted">{t('log_method_type')}</dt>
-                <dd>{e.method} · {typeLabel(e.type)}</dd>
+                <dd>{e.method} · {typeLabel(e)}</dd>
               </dl>
             </div>
           {/if}

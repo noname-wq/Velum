@@ -26,6 +26,7 @@ import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webreque
 import { startFixFlow } from '@/src/engine/fix';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { usePublicSuffixes } from '@/src/engine/public-suffixes';
+import { startPopupFilters } from '@/src/engine/popups';
 import { startPauses } from '@/src/engine/pauses';
 import { syncOnStart } from '@/src/engine/start';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
@@ -196,6 +197,9 @@ export default defineBackground(() => {
 
   // ── Request log (per-tab timeline, session storage only) ──────────────────
   startRequestLog();
+
+  // ── Tabs that pages open (`$popup` filters) ───────────────────────────────
+  startPopupFilters();
 
   // ── Fix this site (bisection with temporary, tab-scoped exceptions) ───────
   startFixFlow(scheduleContentScripts, namedLog);

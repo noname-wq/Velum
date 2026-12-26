@@ -7,7 +7,7 @@ Keep it current with each milestone, like the other docs.
 ## 1. Two halves: build time and runtime
 
 ```
-src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,tweaks}/
+src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,tweaks}/
 src/lists/tweaks.ts ──┘
                               │                     src/lists/generated/index.json (CompiledIndex, buildId)
                               ▼
@@ -128,6 +128,21 @@ selectors. Cookie-notice lists are held back until `autoReject:settled`.
 ### Lazy generic hiding
 `generic.js` sends `generic:keys` batches (classes and ids seen); the background answers with `insertCSS`
 of the selectors filed under those keys (`lazyGenericSelectors`).
+
+### Tabs that pages open (`popups-core.ts`, `popups.ts`)
+`$popup` filters are never DNR rules, because a rule cannot tell a new tab from a link followed in place. Both
+compilers take them out of the network filters (`splitPopup`; the other types of a mixed filter stay), convert
+them on their own as frame filters and keep them in `public/popups/<rulesetId>.json` or `CompiledFilters.popups`.
+Page exceptions (`@@||site^$document`) join them.
+
+The background watches a tab from `webNavigation.onCreatedNavigationTarget` for up to 10 seconds. Until a page has
+loaded in it, every address it requests is checked (`webRequest.onBeforeRequest`; the two events come in either
+order); after that, only where the page goes before the user has touched it (`navigator.userActivation`). `matchPopup`
+decides across lists as DNR would, for the opener's page and the frame that opened the tab. The tab stays when
+`keptByUser` says so (paused opener or target, `SiteSettings.allow`, a “Fix this site” test in the opener's tab) or
+when it is a link the user clicked (the opener's focused or hovered link, asked only after a match). Otherwise it is
+closed; its first request may already have left. `logPopup` writes it into the opener's log with `RuleRef.popup`, so
+“Fix this site” suspects its host. Nothing is stored. It applies at every level.
 
 ### Temporary pauses (`src/storage/pauses.ts`, `src/engine/pauses.ts`)
 `pauseSite` writes `pauses` (`storage.session`), and `getSites` lays them over the stored sites as `enabled: false`,
@@ -370,7 +385,8 @@ sends `insights:clear`, handled in the recorder's queue so a flush in flight can
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
 (`updates-core.ts`), then stores it. `syncEngine` applies it: network changes as dynamic rules 1000..9999
 plus `updateStaticRules`; selector and scriptlet patches are read by `cosmetic.ts` and `scriptlets.ts`
-through `updates-data.ts`. Any failure rolls back completely.
+through `updates-data.ts`. Any failure rolls back completely. `$popup` filters are not part of updates yet: they
+change with the next release.
 
 ## 9. The user's filters
 
@@ -387,7 +403,8 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 3. **Apply**: `syncUserFilterRules` plans network rules per source, all or nothing, within `USER_CAPS` and ids
    10000..29999, re-checking regexes with `isRegexSupported`. Element hiding and scriptlets are read through
    `user-filters-data.ts` (`activeUserView`) and follow `pageScopes`; scriptlets run through the bundled
-   runners. User exceptions also narrow the bundled lists.
+   runners. User exceptions also narrow the bundled lists. `$popup` filters are matched by `popups.ts` (section 4)
+   and use no rule budget.
 4. **Test on a page** (dashboard) checks unsaved filters against a tab's request log and elements without
    changing the page.
 

@@ -43,6 +43,9 @@ site in one click and choose how strict each site should be, without learning fi
 - **Scriptlets and redirects.** The lists’ ≈39,000 site scriptlets (`+js(…)`) defuse video ads,
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
   that pages depend on are answered with harmless stand-ins (`$redirect`) instead of failing.
+- **Ad tabs closed.** A tab that a page opens to an address on a pop-up filter (`$popup`) is closed,
+  even when it starts blank or passes through a redirect first. Links you click yourself are never
+  closed. The page’s request log shows what was closed and by which filter.
 - **Protection levels.** Choose how strict Velum is, by default or per site: **Relaxed** blocks
   requests but never changes the page, **Balanced** also hides leftovers and runs scriptlets,
   **Strict** also blocks third-party fonts and frames, **Lockdown** also blocks third-party scripts.
@@ -360,6 +363,7 @@ src/engine                 network rules (DNR on Chromium, Velum's blocking webR
                            privacy report (blocked trackers by day, domain and hashed site),
                            privacy rules (clean links, link unwrapping, Global Privacy Control),
                            leak hardening (hyperlink auditing, WebRTC through the privacy API),
+                           pop-up filters (tabs that pages open to ads),
                            malicious-site warning (security-list hosts → warning page),
                            filter updates (signature check, validation, rule budget, rollback),
                            the user's filters (parser and lint, compiler, rule budget, lookups),
@@ -510,6 +514,10 @@ level, but not while Velum is paused on the site.
   `:remove()` filter already took out of the page are not counted. Scriptlets are listed when Velum
   runs them on the page; whether a scriptlet found anything to change is not known. A
   cookie banner answered just before the site reloads itself leaves no record on the new page.
+- Browsers do not let extensions stop a tab from opening, so an ad tab is closed as soon as its address is
+  known and may flash; on Chromium its first request may already have been sent. `$popunder` filters, for ads
+  that take over the page you came from, are not supported. Firefox for Android reports only tabs opened by a
+  script, so there an ad behind a plain link is not closed.
 - Cookie auto-reject handles the consent platforms its rules know; other banners are only hidden.
   Choices already stored by a site are left as they are. A site’s own consent pop-up that appears
   later than about ten seconds after a consent platform is detected may be hidden instead of
@@ -529,7 +537,7 @@ level, but not while Velum is paused on the site.
   and day.
 - Filter updates leave some changes for the next release: generic selectors removed from the
   static stylesheet, scriptlets on `name.*` sites or on every site, and list-wide `$generichide` /
-  `$elemhide` sites. On a site whose scriptlets an update changed, that list's scriptlets are
+  `$elemhide` sites, and `$popup` filters. On a site whose scriptlets an update changed, that list's scriptlets are
   injected when the navigation commits instead of being registered for `document_start`.
 
 See the [roadmap](docs/ROADMAP.md) for what comes next.

@@ -158,6 +158,10 @@ export async function loadSourceNames(): Promise<void> {
 }
 
 export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
+  if (rule.popup !== undefined) {
+    if (isUserRuleset(rule.rulesetId)) await loadSourceNames();
+    return { ...(rule.popup ? { filter: rule.popup } : {}), ...describeList(rule.rulesetId) };
+  }
   if (rule.user) {
     await loadSourceNames();
     const [, source] = (isExtension ? await userRuleOrigins() : {})[rule.ruleId] ?? [];

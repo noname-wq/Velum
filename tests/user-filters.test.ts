@@ -37,10 +37,8 @@ beforeAll(async () => {
   mod.re2Validator.setValidator(async () => true);
 });
 
-/** The page-side compile step, with the converter run in Node. */
-async function compile(text: string, trusted = true): Promise<CompiledFilters> {
-  const parsed = parseFilters(text, options(trusted));
-  const filters = parsed.networkLines.map((l) => l.filter);
+/** The converter, run in Node. */
+async function convert(filters: string[]): Promise<Conversion> {
   const conversion: Conversion = { rules: [], errors: [] };
   if (filters.length) {
     const [result] = await new FilterConverter().convert([new Filter(1, filters.join('\n'))], { resourcesPath: '/redirects', withSourceMap: true });
@@ -53,10 +51,36 @@ async function compile(text: string, trusted = true): Promise<CompiledFilters> {
       if (filter) conversion.errors.push({ filter, message: e.message });
     }
   }
-  return compiledFrom(parsed, conversion, 1);
+  return conversion;
+}
+
+/** The page-side compile step, with the converter run in Node. */
+async function compile(text: string, trusted = true): Promise<CompiledFilters> {
+  const parsed = parseFilters(text, options(trusted));
+  const conversion = await convert(parsed.networkLines.map((l) => l.filter));
+  return compiledFrom(parsed, conversion, 1, undefined, await convert(parsed.popupLines.map((l) => l.filter)));
 }
 
 describe('parsing the user’s filters', () => {
+  it('compiles `$popup` filters apart from the network rules', async () => {
+    const data = await compile(['||pop.example^$popup,3p', '||mixed.example^$script,popup', '@@||shop.example^$document'].join('\n'));
+    expect(data.problems).toEqual([]);
+    expect(data.popups!.map((p) => [p.source, p.rule.action.type]).sort()).toEqual([
+      ['@@||shop.example^$document', 'allow'],
+      ['||mixed.example^$script,popup', 'block'],
+      ['||pop.example^$popup,3p', 'block'],
+    ]);
+    expect(data.popups!.every((p) => (p.rule.condition.resourceTypes as string[]).join() === 'main_frame')).toBe(true);
+    expect(data.network.map((n) => n.source).sort()).toEqual(['@@||shop.example^$document', '||mixed.example^$script,popup']);
+    expect(data.network.find((n) => n.source.startsWith('||'))!.rule.condition.resourceTypes).toEqual(['script']);
+  });
+
+  it('reports a `$popup` filter it cannot use on its line', async () => {
+    const data = await compile('||ok.example^$popup\n||bad.example^$popup,nosuchoption');
+    expect(data.popups).toHaveLength(1);
+    expect(data.problems.map((p) => p.line)).toEqual([2]);
+  });
+
   it('sorts lines into network, hiding, procedural and scriptlet filters', async () => {
     const data = await compile(
       [

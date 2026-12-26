@@ -144,12 +144,15 @@ export async function storeResult(result: CompileResult, now = Date.now()): Prom
   await kv.set(userDataKey(result.id), next);
 }
 
-/** Sources that need compiling: stale or unformatted subscriptions, and My filters in an old format. */
+/**
+ * Sources that need compiling: stale or unformatted subscriptions, and My filters in an old format or
+ * from before `$popup` filters were applied (subscriptions get theirs with the daily download).
+ */
 export async function staleJobs(force = false, now = Date.now()): Promise<CompileJob[]> {
   const settings = await getUserFilters();
   const jobs: CompileJob[] = [];
   const mine = await readSource(MINE);
-  if (settings.text.trim() && mine.data?.format !== USER_FORMAT) jobs.push({ id: MINE, text: settings.text, trusted: true });
+  if (settings.text.trim() && (mine.data?.format !== USER_FORMAT || !mine.data.popups)) jobs.push({ id: MINE, text: settings.text, trusted: true });
   for (const sub of settings.subscriptions) {
     if (!sub.enabled) continue;
     const stored = await readSource(sub.id);
