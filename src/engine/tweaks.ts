@@ -7,7 +7,7 @@
 import { browser } from 'wxt/browser';
 import { activeTweaks, type TweakScript } from '../lists/tweaks';
 import type { HostScope } from '../storage/settings';
-import { excludePatterns, hostMatchPatterns } from './cosmetic';
+import { excludePatterns, hostMatchPatterns } from './host-patterns';
 
 const scriptId = (script: TweakScript) => `velum-tweak-${script}`;
 

@@ -5,7 +5,7 @@
  */
 import { browser } from 'wxt/browser';
 import { isExtension, kv } from '../platform/ext';
-import { COMPILED } from '../lists/compiled';
+import { BUILD_ID } from '../lists/build-id';
 import type { ListPatch, UpdatePayload } from './updates-core';
 
 /** `storage.local`: the update in effect (`StoredUpdate`). */
@@ -38,7 +38,7 @@ if (isExtension) {
 export function activeUpdate(): Promise<UpdatePayload | null> {
   current ??= kv
     .get<StoredUpdate | null>(UPDATE_KEY, null)
-    .then((s) => (s && s.payload.buildId === COMPILED.buildId ? s.payload : null))
+    .then((s) => (s && s.payload.buildId === BUILD_ID ? s.payload : null))
     .catch(() => null);
   return current;
 }

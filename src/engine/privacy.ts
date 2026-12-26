@@ -21,7 +21,7 @@
 import { browser } from 'wxt/browser';
 import { net } from './net';
 import { USER_PRIORITY } from './dnr';
-import { excludePatterns } from './cosmetic';
+import { excludePatterns } from './host-patterns';
 import { AMP_REWRITES, isUnwrapMessage, REDIRECTORS, UNWRAP_PAGE } from './unwrap';
 
 export const GPC_RULE_ID = 4;

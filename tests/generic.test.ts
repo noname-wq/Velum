@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ANY_KEY, genericKey, lazySelectors, type LazyGeneric } from '../src/engine/generic';
-import { hostCandidates } from '../src/engine/cosmetic';
+import { hostCandidates } from '../src/engine/host-patterns';
 
 describe('genericKey', () => {
   it('files a selector under the class or id it starts with', () => {

@@ -12,10 +12,11 @@ import type { DnrRule } from './scripts/lib/optimize';
 const require = createRequire(import.meta.url);
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
 
+const compiledIndex = () => JSON.parse(readFileSync('src/lists/generated/index.json', 'utf8')) as CompiledIndex;
+
 // Static rulesets compiled by `npm run lists` (scripts/build-lists.ts).
 function ruleResources() {
-  const index = JSON.parse(readFileSync('src/lists/generated/index.json', 'utf8')) as CompiledIndex;
-  return index.lists.map((l) => ({
+  return compiledIndex().lists.map((l) => ({
     id: l.rulesetId,
     enabled: CATALOG.find((c) => c.id === l.id)?.defaultEnabled ?? false,
     path: `rulesets/${l.rulesetId}.json`,
@@ -80,6 +81,8 @@ export default defineConfig({
     plugins: [tailwindcss()],
     define: {
       __VELUM_VERSION__: JSON.stringify(pkg.version),
+      // `src/lists/build-id.ts`
+      __VELUM_BUILD_ID__: JSON.stringify(compiledIndex().buildId ?? ''),
       __VELUM_UPDATE_URL__: JSON.stringify(UPDATE_URL),
       __VELUM_UPDATE_KEY__: JSON.stringify(UPDATE_PUBLIC_KEY),
     },

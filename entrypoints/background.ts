@@ -7,10 +7,10 @@ import {
   injectProcedural,
   injectSpecific,
   injectUserCosmetics,
-  inScope,
   isGenericMessage,
   syncGenericCosmetics,
 } from '@/src/engine/cosmetic';
+import { inScope } from '@/src/engine/host-patterns';
 import { injectEntityScriptlets, injectUpdatedScriptlets, injectUserScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
 import { refreshUserFilters, startUserFilters, syncUserFilterRules } from '@/src/engine/user-filters';
 import { activeUserView } from '@/src/engine/user-filters-data';

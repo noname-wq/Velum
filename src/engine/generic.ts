@@ -45,7 +45,7 @@ export function genericKey(selector: string): string | null {
 
 /**
  * Selectors filed under `keys` that are not lifted on any of the site's host
- * candidates (see `hostCandidates` in `cosmetic.ts`).
+ * candidates (see `hostCandidates` in `host-patterns.ts`).
  */
 export function lazySelectors(data: LazyGeneric, keys: Iterable<string>, candidates: string[]): string[] {
   const lifted = new Set<string>();

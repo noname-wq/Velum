@@ -17,6 +17,7 @@ import { browser } from 'wxt/browser';
 import { net } from './net';
 import { kv } from '../platform/ext';
 import { CATALOG, rulesetIdFor } from '../lists/catalog';
+import { BUILD_ID } from '../lists/build-id';
 import { COMPILED } from '../lists/compiled';
 import { getSettings } from '../storage/settings';
 import { loadRunnerIndex } from './scriptlets';
@@ -91,7 +92,7 @@ async function setStatus(patch: Partial<UpdateStatus>, replace = false): Promise
 }
 
 /** Whether this build can receive updates at all. */
-export const updatesAvailable = () => !!(UPDATE_URL && UPDATE_PUBLIC_KEY && COMPILED.buildId);
+export const updatesAvailable = () => !!(UPDATE_URL && UPDATE_PUBLIC_KEY && BUILD_ID);
 
 /**
  * Downloads, verifies and stores the update for this build. Nothing is stored
@@ -102,7 +103,7 @@ export async function checkForUpdates(): Promise<UpdateStatus> {
   if (!(await getSettings()).filterUpdates) return setStatus({ checkedAt, outcome: undefined, error: undefined });
   if (!updatesAvailable()) return setStatus({ checkedAt, outcome: 'unavailable', error: undefined });
   try {
-    const res = await fetch(`${UPDATE_URL}${COMPILED.buildId}.json`, {
+    const res = await fetch(`${UPDATE_URL}${BUILD_ID}.json`, {
       credentials: 'omit',
       cache: 'no-cache',
       referrerPolicy: 'no-referrer',
@@ -110,13 +111,13 @@ export async function checkForUpdates(): Promise<UpdateStatus> {
     if (res.status === 404) return setStatus({ checkedAt, outcome: 'unavailable', error: undefined });
     if (!res.ok) throw new Error(`The update server answered ${res.status}`);
     const payload = validateUpdate(await verifySignedUpdate(await res.text(), UPDATE_PUBLIC_KEY), {
-      buildId: COMPILED.buildId!,
+      buildId: BUILD_ID,
       rulesets: RULESETS,
       trusted: TRUSTED,
       scriptletNames: new Set(Object.keys(await loadRunnerIndex())),
     });
     const stored = await kv.get<StoredUpdate | null>(UPDATE_KEY, null);
-    const held = stored && stored.payload.buildId === COMPILED.buildId ? stored.payload : null;
+    const held = stored && stored.payload.buildId === BUILD_ID ? stored.payload : null;
     if (held && payload.createdAt <= held.createdAt) {
       // Never go back to an older file (a replayed or stale copy).
       return setStatus({ checkedAt, outcome: 'current', error: undefined });
@@ -138,7 +139,7 @@ export async function checkForUpdates(): Promise<UpdateStatus> {
 export async function currentUpdate(enabled: boolean): Promise<UpdatePayload | null> {
   const stored = await kv.get<StoredUpdate | null>(UPDATE_KEY, null);
   if (!stored) return null;
-  if (enabled && stored.payload.buildId === COMPILED.buildId) return stored.payload;
+  if (enabled && stored.payload.buildId === BUILD_ID) return stored.payload;
   await browser.storage.local.remove(UPDATE_KEY);
   return null;
 }

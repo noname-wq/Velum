@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { atLeast, profileScope, withoutHosts, type SiteSettings } from '../src/storage/settings';
 import { levelRules, LOCKDOWN_RULE_ID, STRICT_RULE_ID, USER_PRIORITY } from '../src/engine/dnr';
 import { CHECK_DOMAINS, LOOPBACK_DOMAINS, STRICT_LOOPBACK_RULE_ID } from '../src/engine/levels-core';
-import { inScope } from '../src/engine/cosmetic';
+import { inScope } from '../src/engine/host-patterns';
 import { overlapHosts } from '../src/engine/scriptlets';
 
 const SITES: Record<string, SiteSettings> = {

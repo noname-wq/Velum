@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { filterCompactRules, type IndexedCMPRuleset } from '@duckduckgo/autoconsent';
 import { AUTO_REJECT_CONFIG, isSnippetId, rulesForFrame } from '../src/engine/auto-reject';
 import { autoRejectScope, type SiteSettings } from '../src/storage/settings';
-import { inScope } from '../src/engine/cosmetic';
+import { inScope } from '../src/engine/host-patterns';
 
 const require = createRequire(import.meta.url);
 const RULES = JSON.parse(
