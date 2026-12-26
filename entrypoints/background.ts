@@ -29,6 +29,7 @@ import { usePublicSuffixes } from '@/src/engine/public-suffixes';
 import { startPauses } from '@/src/engine/pauses';
 import { syncOnStart } from '@/src/engine/start';
 import { pageScopes, webHostname } from '@/src/engine/scopes';
+import { startConsentLog } from '@/src/engine/consent-log';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { startReports } from '@/src/engine/report';
@@ -213,6 +214,7 @@ export default defineBackground(() => {
 
   // ── Cookie banners: automatic “reject all”, then hide ─────────────────────
   // Once auto-reject is done with a frame, apply the cookie-notice hiding held back for it.
+  startConsentLog();
   startAutoReject((frame, url) => {
     void (async () => {
       const hostname = webHostname(url);

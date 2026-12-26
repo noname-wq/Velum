@@ -62,7 +62,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
   `request-log-relay-core.ts` / `request-log-relay.ts` Firefox DevTools panel's reads through the background,
   `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI,
-  `page-activity-core.ts` / `page-activity.ts` hiding and scriptlet activity per page),
+  `page-activity-core.ts` / `page-activity.ts` hiding and scriptlet activity per page,
+  `consent-log-core.ts` / `consent-log.ts` what auto-reject did with a page's cookie banners),
   page scopes (`scopes.ts`: where hiding, scriptlets and auto-reject run; shared by background and UI),
   “Fix this site” (`fix-core.ts` pure bisection, `fix.ts` background driver, `fix-client.ts` popup),
   breakage hint (`breakage-core.ts` signals and decision, `breakage.ts` background, `breakage-client.ts` popup),
@@ -209,7 +210,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `match-reads-core.ts`; counters come from the log (`countBlocks`).
   Firefox's DevTools panel (only content-script APIs) reads it through the background: `log:*` messages and
   the `velum:log-watch` port, accepted only from extension pages (`fromExtensionPage`), read-only.
-- Page activity (“On this page” in the request log) is computed on demand from the dashboard and
+- Cookie banners in “On this page” are recorded as they are answered (`consent-log-core.ts` / `consent-log.ts`,
+  `consent:<tabId>` in `storage.session`), dropped when the tab moves on; never persist or send them. “Rejected” comes only
+  from the library's `autoconsentDone` (`optOutResult` may be one step, a cosmetic rule only hides).
+- Page activity (“On this page” in the request log) is otherwise computed on demand from the dashboard and
   never stored. It must use the same scopes and selector lookups as injection (`pageScopes`,
   the `*Selectors` functions in `cosmetic.ts`, `scriptletFilesFor`); scriptlet tables are read from
   the generated files' JSON data lines (`parseScriptletTable`), never by running them.

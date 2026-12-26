@@ -238,6 +238,7 @@ describe('request log relay (Firefox DevTools panel)', () => {
 
   it('picks the tabs whose log changed', () => {
     expect(changedLogTabs({ 'log:4': {}, 'nav:4': 1, 'log:12': undefined, 'hint:4': {} })).toEqual([4, 12]);
+    expect(changedLogTabs({ 'log:4': {}, 'consent:4': {}, 'consent:7': {} })).toEqual([4, 7]);
     expect(changedLogTabs({ 'nav:4': 1 })).toEqual([]);
   });
 });

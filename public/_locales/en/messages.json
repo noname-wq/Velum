@@ -1784,6 +1784,69 @@
   "log_no_hiding": {
     "message": "No hiding rule matches anything on this page right now."
   },
+  "log_consent": {
+    "message": "Cookie banners"
+  },
+  "log_consent_rejected": {
+    "message": "Rejected"
+  },
+  "log_consent_rejected_hint": {
+    "message": "Velum answered “reject all” for you."
+  },
+  "log_consent_hidden": {
+    "message": "Only hidden"
+  },
+  "log_consent_hidden_hint": {
+    "message": "Velum put this banner away without a “reject all”. The site was given no answer."
+  },
+  "log_consent_failed": {
+    "message": "Not rejected"
+  },
+  "log_consent_failed_hint": {
+    "message": "Velum could not answer this banner. It may still be on the page, or hidden by a filter list."
+  },
+  "log_consent_passed": {
+    "message": "Partly answered"
+  },
+  "log_consent_passed_hint": {
+    "message": "Velum answered one step; the banner has not confirmed the rejection."
+  },
+  "log_consent_answering": {
+    "message": "Answering"
+  },
+  "log_consent_answering_hint": {
+    "message": "Velum is rejecting cookies in this banner."
+  },
+  "log_consent_present": {
+    "message": "No banner shown"
+  },
+  "log_consent_present_hint": {
+    "message": "The page uses this consent platform but has not shown a banner, for example because a choice was made earlier."
+  },
+  "log_consent_by_site": {
+    "message": "Rule for this site"
+  },
+  "log_consent_by_text": {
+    "message": "Recognised by its text"
+  },
+  "log_consent_none": {
+    "message": "No cookie banner found so far. Filter lists may have hidden one."
+  },
+  "log_consent_off": {
+    "message": "Automatic rejection does not run here: it is switched off, the site is paused or uses the Relaxed level."
+  },
+  "log_consent_trouble": {
+    "message": "Something wrong with the page?"
+  },
+  "log_consent_turn_off": {
+    "message": "Stop rejecting on {site}"
+  },
+  "log_consent_turn_on": {
+    "message": "Turn on again"
+  },
+  "log_consent_turned_off": {
+    "message": "Automatic rejection is off on {site}"
+  },
   "log_scriptlets": {
     "message": "Scriptlets"
   },

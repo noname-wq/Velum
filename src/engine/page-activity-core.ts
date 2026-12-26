@@ -4,9 +4,11 @@
  * files, resolving them for a host the way the generated script does, and
  * merging per-frame results.
  *
- * Nothing here is stored: page activity is computed when the dashboard asks
- * for it and shown there only.
+ * Hiding and scriptlets are computed when the dashboard asks for them and shown
+ * there only, never stored. Cookie banners are the exception: they are recorded
+ * for the session as they are answered (`consent-log-core.ts`).
  */
+import type { PageConsent } from './consent-log-core';
 
 export type HidingKind = 'specific' | 'generic' | 'procedural' | 'user';
 
@@ -53,6 +55,8 @@ export interface PageActivity {
   framesSkipped: number;
   hiding: HidingHit[];
   scriptlets: ScriptletHit[];
+  /** Cookie banners and what auto-reject did with them. */
+  consent: PageConsent;
   /** Hiding rules checked against the page. */
   checked: number;
 }

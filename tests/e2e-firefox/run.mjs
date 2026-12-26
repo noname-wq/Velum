@@ -37,6 +37,9 @@ const PAGE = `<!doctype html><title>t</title>
 <iframe src="http://frame.velum-test.org/f.html"></iframe>
 <script src="http://www.velum-pop.com/a.css" onload="document.title += ' a:loaded'" onerror="document.title += ' a:blocked'"></script>
 <script src="http://www.velum-pop.com/b.css" onload="document.title += ' b:loaded'" onerror="document.title += ' b:blocked'"></script>`;
+// A OneTrust-style banner, answered by cookie auto-reject.
+const BANNER = `<!doctype html><title>b</title><div id="onetrust-consent-sdk"><div id="onetrust-banner-sdk" style="position:fixed;bottom:0;padding:24px">We use cookies.
+<button id="onetrust-accept-btn-handler">Accept all</button><button id="onetrust-reject-all-handler" onclick="document.getElementById('onetrust-banner-sdk').remove()">Reject all</button></div></div>`;
 const FRAME = `<!doctype html><script src="http://000491b06a.com/in-frame.js"></script>`;
 
 // Runs in the browser chrome: the toolbox, and the Velum panel's text read through
@@ -94,6 +97,7 @@ const proxy = http.createServer((req, res) => {
   seen.push({ url: req.url.startsWith('/') ? `http://${req.headers.host}${req.url}` : req.url, gpc: req.headers['sec-gpc'] });
   const u = new URL(req.url, 'http://x');
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
+  if (u.hostname === 'test.velum' && u.pathname === '/banner.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(BANNER);
   if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
   if (u.hostname === 'list.velum-test.org') return res.writeHead(200, { 'content-type': 'text/plain' }).end(listBody);
   // A page of scripts from the given addresses, on any host.
@@ -266,6 +270,10 @@ try {
   const page = await chrome(`press('On this page'); return JSON.stringify(await panelText(8000, 'rules checked in 2 frames'));`);
   const summary = page.find((t) => t.includes('rules checked')) ?? '';
   check('DevTools panel scans the page (log:activity)', /[1-9][\d,]* rules checked in 2 frames/.test(summary), summary);
+  await send('browsingContext.navigate', { context: tab, url: 'http://test.velum/banner.html', wait: 'complete' });
+  const banner = await chrome(`return JSON.stringify(await panelText(15000, 'OneTrust', (text) => text.includes('Rejected')));`);
+  check('DevTools panel shows a rejected cookie banner, live (log:consent)', banner.includes('OneTrust') && banner.includes('Rejected'), banner.slice(-12).join(' | '));
+  check('DevTools panel does not offer to change the site', !banner.some((x) => x.includes('Stop rejecting')));
   await chrome(`press('Open in dashboard'); return 'null';`);
   await sleep(1500);
   const { contexts: afterOpen } = await send('browsingContext.getTree', {});

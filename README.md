@@ -382,7 +382,7 @@ before the filter behind it. In Firefox, Velum's own engine reports
 the matches the same way, so the log works identically.
 
 **How the request log shows page activity.** “On this page” is computed when you open it (or
-scan again), never in the background. For each frame of the tab, Velum works out the hiding rules
+scan again), never in the background; only cookie banners are noted as they are answered, in memory for the open page. For each frame of the tab, Velum works out the hiding rules
 and scriptlets that apply with the same scopes and lookups it uses to inject them: site-specific,
 procedural, static and lazy generic selectors, your own hidden elements, and the scriptlet calls in
 the generated files registered for the frame’s host (read from their data lines, not run). A small
@@ -505,8 +505,8 @@ level, but not while Velum is paused on the site.
   switches to a single column with a menu on narrow screens, and the element zapper picks with a tap.
 - Page activity counts what hiding rules match when you scan, so elements that a procedural
   `:remove()` filter already took out of the page are not counted. Scriptlets are listed when Velum
-  runs them on the page; whether a scriptlet found anything to change is not known. Cookie
-  auto-reject is not part of the request log yet.
+  runs them on the page; whether a scriptlet found anything to change is not known. A
+  cookie banner answered just before the site reloads itself leaves no record on the new page.
 - Cookie auto-reject handles the consent platforms its rules know; other banners are only hidden.
   Choices already stored by a site are left as they are. A site’s own consent pop-up that appears
   later than about ten seconds after a consent platform is detected may be hidden instead of

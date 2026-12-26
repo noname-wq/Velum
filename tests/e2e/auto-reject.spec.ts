@@ -1,5 +1,5 @@
 /// <reference types="chrome" />
-import type { Page, Worker } from '@playwright/test';
+import type { BrowserContext, Page, Worker } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { readJson } from './helpers';
 import { CONSENT_RULESETS } from '../../src/lists/catalog';
@@ -168,5 +168,54 @@ test('rejects first, then applies the cookie-notice hiding held back for the sit
   await page.goto(otUrl);
   await expect(page.locator('#onetrust-banner-sdk')).toBeHidden();
   await page.waitForTimeout(3_000);
+  expect(await choice(page)).toBeNull();
+});
+
+/** Opens “On this page” of the request log for the tab at `url`. */
+async function openPageView(context: BrowserContext, sw: Worker, url: string): Promise<Page> {
+  const tabId = await sw.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}*` }))[0]!.id!, url);
+  const dash = await context.newPage();
+  await dash.goto(`chrome-extension://${new URL(sw.url()).host}/dashboard.html#/logger?tab=${tabId}`);
+  await dash.getByRole('radio', { name: 'On this page' }).click();
+  return dash;
+}
+
+test('the request log says what happened to the banner, live, and can turn rejection off for the site', async ({ context, sw }) => {
+  const url = 'https://log.velum-consent.test/';
+  const page = await context.newPage();
+  // First a page without a banner.
+  await serve(page, { [url]: '<!doctype html><h1>Plain</h1>', [`${url}banner`]: ONETRUST });
+  await page.goto(url);
+  const dash = await openPageView(context, sw, url);
+  const banners = dash.getByRole('region', { name: 'Cookie banners' });
+  await expect(banners).toContainText('No cookie banner found so far');
+
+  // The open view follows the tab without a new scan.
+  await page.goto(`${url}banner`);
+  await expect(banners.locator('[data-consent="rejected"]')).toContainText('OneTrust', { timeout: 15_000 });
+  expect(await choice(page)).toBe('rejected');
+
+  await banners.getByRole('button', { name: 'Stop rejecting on log.velum-consent.test' }).click();
+  await expect(banners).toContainText('Automatic rejection is off on log.velum-consent.test');
+  const stored = () => sw.evaluate(async () => (await chrome.storage.local.get('sites')).sites);
+  expect(await stored()).toEqual({ 'log.velum-consent.test': { enabled: true, autoReject: false } });
+
+  // The record goes with the page.
+  await page.goto(url);
+  await expect(banners.locator('[data-consent]')).toHaveCount(0);
+  await banners.getByRole('button', { name: 'Turn on again' }).click();
+  await expect(banners).toContainText('No cookie banner found so far');
+  expect(await stored()).toEqual({});
+});
+
+test('the request log tells a platform without a banner from a rejection', async ({ context, sw }) => {
+  const url = 'https://quiet.velum-consent.test/';
+  const page = await context.newPage();
+  await serve(page, { [url]: ONETRUST.replace('position:fixed;', 'display:none;position:fixed;') });
+  await page.goto(url);
+  const dash = await openPageView(context, sw, url);
+  const row = dash.getByRole('region', { name: 'Cookie banners' }).locator('[data-consent]');
+  await expect(row).toHaveAttribute('data-consent', 'present', { timeout: 15_000 });
+  await expect(row).toContainText('No banner shown');
   expect(await choice(page)).toBeNull();
 });

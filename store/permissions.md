@@ -47,7 +47,7 @@ the data types and tick all three certifications:
 
 Notes for reviewers who ask, consistent with [`PRIVACY.md`](../PRIVACY.md):
 
-- The request log and the breakage hint live in session storage and are cleared with the tab.
+- The request log, the record of answered cookie banners and the breakage hint live in session storage and are cleared with the tab.
 - The privacy report keeps blocked third-party domains with counts and salted hashes of the sites
   visited (never their names) on the device for five weeks; it is never sent anywhere.
 - Sync, when the user turns it on, uses the browser's own `storage.sync`; Velum has no server.
