@@ -26,8 +26,8 @@
     "store:images": "tsx scripts/store-images.ts"
   },
   "devDependencies": {
-    "@adguard/dnr-converter": "^2.1.1",
-    "@adguard/re2-wasm": "^1.2.0",
+    "@adguard/dnr-converter": "^3.0.1",
+    "@adguard/re2-wasm": "^1.3.0",
     "@adguard/scriptlets": "^3.0.1",
     "@duckduckgo/autoconsent": "^19.6.0",
     "@playwright/test": "^1.65.2",
