@@ -253,7 +253,7 @@ Firefox for Android has no enterprise policies, so Velum there is never managed.
 
 ## Development
 
-**Requirements:** Node.js 20+ and npm. Chromium for end-to-end tests is installed by Playwright.
+**Requirements:** Node.js 24.22.1+ (or 26.12.1+) and npm. Chromium for end-to-end tests is installed by Playwright.
 
 ```bash
 npm install

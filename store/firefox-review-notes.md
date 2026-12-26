@@ -1,6 +1,6 @@
 Velum is an open-source content blocker (GPL-3.0-or-later): https://github.com/noname-wq/Velum (architecture: docs/ARCHITECTURE.md)
 
-BUILD FROM THE SOURCES ZIP (Linux or macOS, Node.js 24 LTS, npm 11)
+BUILD FROM THE SOURCES ZIP (Linux or macOS, Node.js 24 LTS (24.22.1 or later), npm 11)
 1. Unpack velum-<version>-sources.zip into an empty directory.
 2. npm ci
 3. npm run build:firefox:offline
