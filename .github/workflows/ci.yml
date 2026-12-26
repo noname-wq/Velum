@@ -1,5 +1,6 @@
 # Checks every push to main and every pull request: types, unit tests, both
-# builds, and the end-to-end tests in Chromium.
+# builds, and the end-to-end tests in Chromium and Firefox. The breakage suite
+# needs live sites and runs on its own schedule (`breakage.yml`).
 name: CI
 
 on:
@@ -48,3 +49,35 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
+
+  e2e-firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Mozilla's own build of the current release, the one users run, rather than
+      # whatever version the runner image carries.
+      - name: Install Firefox
+        run: |
+          curl --fail --silent --show-error --location --retry 3 --output "$RUNNER_TEMP/firefox.tar.xz" \
+            'https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US'
+          tar -xJf "$RUNNER_TEMP/firefox.tar.xz" -C "$RUNNER_TEMP"
+          "$RUNNER_TEMP/firefox/firefox" --version
+          echo "FIREFOX=$RUNNER_TEMP/firefox/firefox" >> "$GITHUB_ENV"
+      # The policy checks run Firefox in a user and mount namespace with an overlay on
+      # `/etc`. Ubuntu's AppArmor denies that to unprivileged processes by default; lift
+      # it, and prove the overlay mounts before the tests rely on it.
+      - name: Allow unprivileged user namespaces
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          dir=$(mktemp -d)
+          mkdir "$dir/upper" "$dir/work"
+          unshare --user --map-root-user --mount -- \
+            mount -t overlay overlay -o "lowerdir=/etc,upperdir=$dir/upper,workdir=$dir/work" /etc
+      - run: npm run build:firefox
+      - run: npm run test:e2e:firefox

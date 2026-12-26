@@ -27,11 +27,14 @@ See the [README](README.md#development) for all scripts.
 npm run check      # types
 npm test           # unit tests
 npm run build && npm run test:e2e   # end-to-end, in real Chromium
+npm run build:firefox && npm run test:e2e:firefox   # end-to-end, in your installed Firefox
 ```
 
-All three must pass. The managed-configuration tests (Chromium and `npm run test:e2e:firefox`) give
+All four must pass; CI runs them on every pull request, with the current Firefox release (set `FIREFOX`
+to use another binary). The managed-configuration tests in both browsers give
 the browser a real policy file by running it in a user and mount namespace (`unshare`); where
-unprivileged user namespaces are disabled they are skipped.
+unprivileged user namespaces are disabled they are skipped, except that the Firefox run fails in CI
+rather than skip them.
 
 For changes that can break sites (default lists, levels, cosmetic filtering, scriptlets, cookie-banner
 rejection), also run the breakage regression suite against live sites:
@@ -43,9 +46,11 @@ npm run build && npm run test:breakage -- --strict
 It loads the sites in `tests/breakage/sites.json` with and without Velum and writes
 `breakage-report/report.html`. Mention new findings in the pull request; if one is expected (a site
 that only works without a tracker Velum must block), accept it with `--update-baseline` and commit
-the changed `tests/breakage/baseline.json`. To add a site, append it to `sites.json` with a stable `id`,
-a public page that needs no sign-in, its category and, where useful, key `selectors` and the other
-domains it serves its own files from (`firstParty`).
+the changed `tests/breakage/baseline.json`. CI does not run this suite on pull requests: the
+*Breakage suite* workflow runs it once a week on `main`, with `--strict`, and can be started by hand.
+To add a site, append it to `sites.json` with a stable `id`, a public page that needs no sign-in, its
+category and, where useful, key `selectors` and the other domains it serves its own files from
+(`firstParty`).
 
 ## Guidelines
 

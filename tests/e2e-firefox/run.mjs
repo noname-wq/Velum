@@ -5,7 +5,8 @@
 // A local HTTP proxy stands in for every host, so the test sees exactly which
 // requests left the browser. The DevTools panel is opened in the real toolbox
 // from the browser chrome (system access). Environment: FIREFOX (binary, default `firefox`),
-// VELUM_FIREFOX_PORT (BiDi port, default 9339).
+// VELUM_FIREFOX_PORT (BiDi port, default 9339), CI (set by CI hosts: a check that cannot
+// run is a failure, not a skip).
 import http from 'node:http';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -116,8 +117,8 @@ const profile = mkdtempSync(path.join(tmpdir(), 'velum-ff-'));
 // builds read policies only from system places (`/etc/firefox/policies/policies.json` on
 // Linux), so Firefox runs in its own user and mount namespace with an overlay on `/etc`
 // that holds the test's file. Where unprivileged namespaces are not allowed, the policy
-// checks are skipped. The policy touches only its own site, so the other checks run as
-// without one.
+// checks are skipped, except in CI, where that fails the run. The policy touches only its
+// own site, so the other checks run as without one.
 const POLICY = { sites: { 'managed.velum': { enabled: false } }, allowSync: false, lists: { 'no-such-list': true } };
 const etc = mkdtempSync(path.join(tmpdir(), 'velum-ff-etc-'));
 mkdirSync(path.join(etc, 'upper/firefox/policies'), { recursive: true });
@@ -201,7 +202,9 @@ try {
 
   // Managed configuration: the policy reaches Velum, applies, and is shown locked.
   let urls;
-  if (!namespaces) console.log('SKIP policy checks — unprivileged user namespaces are not available');
+  const noNamespaces = 'unprivileged user namespaces are not available';
+  if (!namespaces && process.env.CI) check('policy checks can run', false, noNamespaces);
+  else if (!namespaces) console.log(`SKIP policy checks — ${noNamespaces}`);
   else {
     const managed = await ext(`try { return JSON.stringify(await browser.storage.managed.get()); } catch (e) { return String(e); }`);
     check('policy reaches storage.managed', managed.value === JSON.stringify(POLICY), managed.value);
