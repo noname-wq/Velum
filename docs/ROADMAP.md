@@ -279,13 +279,14 @@ no explanation of *why* something was blocked, and dated UX.
   consent platform: rejected, only hidden, not rejected, or no banner shown. Automatic rejection can be switched
   off for the site from there. Kept in session memory for the open page only
 
-## Next release
+## v0.13: Ad tabs close by themselves
 - ✅ **Ad tabs:** `$popup` filters of the bundled lists, My filters and subscriptions apply. A tab that a page opens
   to a listed address is closed, also when it starts blank or reaches the ad through a redirect; links the user
   clicked, paused sites and allowed hosts are left alone. The request log of the page names the filter, and “Fix
   this site” can let the host through
 - ✅ **Ad tabs in filter updates:** the daily signed update carries `$popup` filters too, so tabs of new ad domains are
   closed without waiting for a release
+- ✅ **Lighter popup:** it loads a quarter less script
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account
