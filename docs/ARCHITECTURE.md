@@ -457,9 +457,9 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
   `helpers.ts` picks real filters from the compiled assets, so tests survive upstream list changes.
 - Firefox end-to-end check (`tests/e2e-firefox/run.mjs`, `npm run test:e2e:firefox`): see section 5a.
 - `.github/workflows/ci.yml` runs all of the above on every push to `main` and every pull request. Its
-  Firefox job downloads the current release from Mozilla and lifts Ubuntu's AppArmor restriction on
-  unprivileged user namespaces, which the policy checks need. The Chromium jobs do not lift it, so
-  `managed.spec.ts` is skipped there.
+  Firefox job downloads the current release from Mozilla. Both browsers' jobs lift Ubuntu's AppArmor
+  restriction on unprivileged user namespaces, which the managed-policy tests need; without it those tests
+  fail in CI instead of being skipped.
 - Breakage regression suite (`tests/breakage/`, `npm run test:breakage`, live sites, weekly in CI and on demand):
   `run.ts` launches three persistent Chromium contexts (plain, Velum Balanced, Velum Strict with
   `--strict`, set through `settings.defaultProfile` and confirmed by dynamic rule 2) and loads each site of

@@ -47,6 +47,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The managed-policy test needs a user and mount namespace, as in `e2e-firefox`.
+      - name: Allow unprivileged user namespaces
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: npm run build
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/2
 
