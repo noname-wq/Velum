@@ -275,8 +275,9 @@ report (`breakage-report/report.html` and `report.md`, with screenshots of every
 git-ignored. Options: `--strict` (also the Strict level), `--sites bbc,youtube`, `--category news`,
 `--attempts 3`, `--concurrency 4`, `--headed`, and `--update-baseline` to accept the current findings.
 The suite needs the network and live sites, so it is not part of `npm test` or `npm run test:e2e`
-(which run an offline self-check of it); in CI, start the *Breakage suite* workflow by hand
-(`.github/workflows/breakage.yml`), which uploads the report as an artifact.
+(which run an offline self-check of it); in CI, the *Breakage suite* workflow
+(`.github/workflows/breakage.yml`) runs it once a week with `--strict`, or when started by hand, and
+uploads the report as an artifact.
 
 | Script | Purpose |
 | --- | --- |
@@ -293,7 +294,7 @@ The suite needs the network and live sites, so it is not part of `npm test` or `
 | `npx tsx scripts/updates.ts diff --baseline=<file> --out=<dir>` | Signed update for a release, from the lists compiled now |
 
 **Continuous integration.** `.github/workflows/ci.yml` runs the type check, the unit tests, both builds and
-the Chromium end-to-end tests on every push to `main` and every pull request.
+the end-to-end tests in Chromium and Firefox on every push to `main` and every pull request.
 
 **Releases and filter updates.** Pushing a `v*` tag runs `.github/workflows/release.yml`, which
 compiles the lists once and publishes the Chrome and Firefox packages together with

@@ -235,8 +235,8 @@ no explanation of *why* something was blocked, and dated UX.
   elements, new script errors, and first-party resources blocked or failing. Findings must reproduce
   in every attempt, a site that does not load even without Velum is reported as unavailable rather
   than broken, and known issues are kept in a reviewed baseline, so only new breakage fails the run.
-  The report shows every load side by side with screenshots. Runs on demand, locally or as a manual
-  CI workflow, never in the regular test run
+  The report shows every load side by side with screenshots. Runs on demand, and once a week as
+  its own CI workflow, never in the regular test run
 - **Store listings:** Chrome Web Store, Microsoft Edge Add-ons, Firefox Add-ons (desktop and
   Android). Prepared: the English listing, single-purpose statement, permission
   justifications and data disclosures, screenshots and promo tiles generated from the design preview

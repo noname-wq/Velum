@@ -1,11 +1,15 @@
 # Breakage regression suite (`tests/breakage/`): loads the sites of
 # `sites.json` without and with Velum and compares them with the baseline.
-# Needs the network and live sites, so it runs only when started by hand
-# (Actions → Breakage suite → Run workflow). The report is uploaded as the
-# `breakage-report` artifact; the job fails when a site is newly broken.
+# Needs the network and live sites, so it never runs on pushes or pull requests:
+# only once a week, on the default branch (every site, Balanced and Strict), and
+# when started by hand (Actions → Breakage suite → Run workflow). The report is
+# uploaded as the `breakage-report` artifact; the job fails when a site is newly
+# broken.
 name: Breakage suite
 
 on:
+  schedule:
+    - cron: '43 5 * * 1'
   workflow_dispatch:
     inputs:
       strict:
@@ -34,9 +38,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: Run the suite
+        # Inputs are empty on scheduled runs: those take every site, Strict included.
         env:
-          STRICT: ${{ inputs.strict && '--strict' || '' }}
-          SITES: ${{ inputs.sites }}
+          STRICT: ${{ (github.event_name == 'schedule' || inputs.strict) && '--strict' || '' }}
+          SITES: ${{ inputs.sites || '' }}
         run: npm run test:breakage -- $STRICT ${SITES:+--sites "$SITES"}
       - uses: actions/upload-artifact@v7
         if: always()

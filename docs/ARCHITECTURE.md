@@ -278,6 +278,8 @@ warning page, counters and the request log. CNAME uncloaking is checked with hos
 and get their addresses and canonical names from Firefox's DNS override (`nsINativeDNSResolverOverride`). It also opens the real DevTools toolbox from the browser
 chrome (system access, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS`), reads the Velum panel through accessibility and
 checks the log, live updates, “On this page”, “Open in dashboard” and that content scripts are refused.
+The managed-policy checks need unprivileged user namespaces (an overlay on `/etc`): without them they are
+skipped locally and fail the run in CI.
 
 ## 6. Request log and attribution
 
@@ -454,7 +456,11 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
   first. `tests/e2e/fixtures.ts` launches Chromium with the build and exposes the service worker (`sw`);
   `helpers.ts` picks real filters from the compiled assets, so tests survive upstream list changes.
 - Firefox end-to-end check (`tests/e2e-firefox/run.mjs`, `npm run test:e2e:firefox`): see section 5a.
-- Breakage regression suite (`tests/breakage/`, `npm run test:breakage`, live sites, on demand only):
+- `.github/workflows/ci.yml` runs all of the above on every push to `main` and every pull request. Its
+  Firefox job downloads the current release from Mozilla and lifts Ubuntu's AppArmor restriction on
+  unprivileged user namespaces, which the policy checks need. The Chromium jobs do not lift it, so
+  `managed.spec.ts` is skipped there.
+- Breakage regression suite (`tests/breakage/`, `npm run test:breakage`, live sites, weekly in CI and on demand):
   `run.ts` launches three persistent Chromium contexts (plain, Velum Balanced, Velum Strict with
   `--strict`, set through `settings.defaultProfile` and confirmed by dynamic rule 2) and loads each site of
   `sites.json` in all of them at once. `collect.ts` records `LoadSignals` per load (status, navigation
@@ -469,4 +475,5 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
   (`report.html`, `report.md`, `results.json`, `screenshots/`) go to the git-ignored `breakage-report/`.
   `tests/breakage-suite.test.ts` covers the core, and `tests/e2e/breakage-suite.spec.ts` runs
   `collect.ts` and `compareLoads` offline against routed fixture pages. `.github/workflows/breakage.yml`
-  runs the suite in CI when started by hand.
+  runs the suite in CI once a week (every site, with `--strict`) and when started by hand, never on pushes
+  or pull requests.
