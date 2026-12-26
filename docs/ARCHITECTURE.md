@@ -133,6 +133,7 @@ of the selectors filed under those keys (`lazyGenericSelectors`).
 `$popup` filters are never DNR rules, because a rule cannot tell a new tab from a link followed in place. Both
 compilers take them out of the network filters (`splitPopup`; the other types of a mixed filter stay), convert
 them on their own as frame filters and keep them in `public/popups/<rulesetId>.json` or `CompiledFilters.popups`.
+Filter updates change them between releases (section 8).
 Page exceptions (`@@||site^$document`) join them.
 
 The background watches a tab from `webNavigation.onCreatedNavigationTarget` for up to 10 seconds. Until a page has
@@ -385,8 +386,11 @@ sends `insights:clear`, handled in the recorder's queue so a flush in flight can
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
 (`updates-core.ts`), then stores it. `syncEngine` applies it: network changes as dynamic rules 1000..9999
 plus `updateStaticRules`; selector and scriptlet patches are read by `cosmetic.ts` and `scriptlets.ts`
-through `updates-data.ts`. Any failure rolls back completely. `$popup` filters are not part of updates yet: they
-change with the next release.
+through `updates-data.ts`. `$popup` filters travel as `ListPatch.popups`, in the shape of network changes (places in
+`popups/<rulesetId>.json` to leave out, filters to add); `popups.ts` lays them over the bundled file. They use no
+browser rules, so the rule budget does not apply, and since no browser checks them either, `validatePopupRule` takes
+only conditions `matchesCondition` knows and rejects a block that would close every tab. Any failure rolls back
+completely.
 
 ## 9. The user's filters
 

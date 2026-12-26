@@ -11,6 +11,7 @@ import path from 'node:path';
 import type { Page, Worker } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { DEFAULT_RULESETS } from './helpers';
+import { matchPopup } from '../../src/engine/popups-core';
 import { currentSnapshot, rawPublicKey, signPayload } from '../../scripts/updates';
 import { diffSnapshots, type Snapshot } from '../../scripts/lib/update-diff';
 import type { UpdatePayload } from '../../src/engine/updates-core';
@@ -19,6 +20,8 @@ const OUT_DIR = path.resolve('.output/e2e-updates');
 const EXTENSION = path.join(OUT_DIR, 'chrome-mv3');
 const PAGE_HOST = 'page.velum-local.test';
 const BLOCKED_HOST = 'update-blocked.velum-local.test';
+/** A host whose tabs only the update closes. */
+const POPUP_HOST = 'update-popup.velum-local.test';
 
 const { privateKey, publicKey } = generateKeyPairSync('ed25519');
 let server: Server;
@@ -31,6 +34,8 @@ let older = '';
 /** A bundled merged rule the update takes a domain out of. */
 let merged: { rulesetId: string; ruleId: number; removed: string; kept: string };
 let added = 0;
+/** A host whose tabs the bundled lists close and the update does not. */
+let popupRemoved = '';
 
 /** A merged `requestDomains` block rule of a default list, and a domain no other default list mentions. */
 function pickMergedRule(base: Snapshot) {
@@ -44,6 +49,26 @@ function pickMergedRule(base: Snapshot) {
     }
   }
   throw new Error('no merged rule found');
+}
+
+/** Takes a host only EasyList closes tabs of out of its pop-up filters, and returns it. */
+function dropPopupHost(snap: Snapshot): string {
+  const pageBlocks = new Set(
+    DEFAULT_RULESETS.flatMap((id) => snap.lists[id]?.rules ?? []).flatMap((r) =>
+      (r.condition.resourceTypes as string[] | undefined)?.includes('main_frame') ? (r.condition.requestDomains ?? []) : [],
+    ),
+  );
+  const sources = DEFAULT_RULESETS.map((rulesetId) => ({ rulesetId, rules: snap.lists[rulesetId]?.popups ?? [] }));
+  for (const { rule } of snap.lists['ads-easylist']!.popups!) {
+    const domains = rule.condition.requestDomains as string[] | undefined;
+    if (rule.action.type !== 'block' || !domains || domains.length < 3) continue;
+    for (const host of domains) {
+      rule.condition.requestDomains = domains.filter((d) => d !== host);
+      if (!pageBlocks.has(host) && !matchPopup(`https://${host}/land`, [PAGE_HOST], sources)) return host;
+    }
+    rule.condition.requestDomains = domains;
+  }
+  throw new Error('no pop-up host found');
 }
 
 test.beforeAll(async () => {
@@ -78,6 +103,12 @@ test.beforeAll(async () => {
   cur.lists['ads-ubo-filters']!.scriptlets[PAGE_HOST] = [JSON.stringify(['set-constant', 'velumUpdated', 'true'])];
   const rule = cur.lists[merged.rulesetId]!.rules.find((r) => r.id === merged.ruleId)!;
   rule.condition.requestDomains = rule.condition.requestDomains!.filter((d) => d !== merged.removed);
+
+  easylist.popups!.push({
+    rule: { priority: 101, action: { type: 'block' }, condition: { urlFilter: `||${POPUP_HOST}^`, resourceTypes: ['main_frame'] } },
+    source: `||${POPUP_HOST}^$popup`,
+  });
+  popupRemoved = dropPopupHost(cur);
 
   const { payload } = diffSnapshots(base, cur);
   added = Object.values(payload.lists).reduce((n, l) => n + (l.network?.add.length ?? 0), 0);
@@ -191,4 +222,55 @@ test('a signed update is verified, applied and rolled back; a tampered one chang
   await page.reload();
   await expect.poll(() => hidden(page)).toBe(false);
   expect(await constant(page)).toBeNull();
+});
+
+test('an update changes which tabs are closed, until it is rolled back', async ({ context, sw }) => {
+  await context.route(/^https:/, (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: `<!doctype html><title>p</title>
+<button id="new" onclick="window.open('https://${POPUP_HOST}/land')">new</button>
+<button id="dropped" onclick="window.open('https://${popupRemoved}/land')">dropped</button>`,
+    }),
+  );
+  const page = await context.newPage();
+  await page.goto(`https://${PAGE_HOST}/`);
+  /** Whether the tab a button opens is still there after a moment. */
+  const stays = async (selector: string) => {
+    const had = new Set(context.pages());
+    await page.click(selector);
+    await page.waitForTimeout(2000);
+    const left = context.pages().filter((p) => !had.has(p));
+    await Promise.all(left.map((p) => p.close()));
+    await page.bringToFront();
+    return left.length > 0;
+  };
+  expect(await stays('#new')).toBe(true);
+  expect(await stays('#dropped')).toBe(false);
+
+  const dash = await context.newPage();
+  const base = `chrome-extension://${new URL(sw.url()).host}/dashboard.html`;
+  body = valid;
+  await dash.goto(`${base}#/lists`);
+  await checkNow(dash);
+  await expect(dash.locator('#update-summary')).toContainText('Lists updated');
+  await page.bringToFront();
+  expect(await stays('#new')).toBe(false);
+  expect(await stays('#dropped')).toBe(true);
+
+  // The opener's log names the filter and the list it came with.
+  const rule = await sw.evaluate(async (url) => {
+    const [tab] = await chrome.tabs.query({ url });
+    const key = `log:${tab!.id}`;
+    const log = (await chrome.storage.session.get(key))[key] as { entries: { url: string; rule?: object }[] };
+    return log.entries.findLast((e) => e.rule && 'popup' in e.rule)?.rule;
+  }, `https://${PAGE_HOST}/*`);
+  expect(rule).toMatchObject({ rulesetId: 'ads-easylist', popup: `||${POPUP_HOST}^$popup` });
+
+  await dash.goto(`${base}#/settings`);
+  await dash.getByRole('switch', { name: 'Update filters between releases' }).click();
+  await expect.poll(() => stored(sw)).toBeNull();
+  await page.bringToFront();
+  expect(await stays('#new')).toBe(true);
+  expect(await stays('#dropped')).toBe(false);
 });

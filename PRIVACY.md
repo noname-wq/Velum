@@ -166,7 +166,7 @@ once a day (and when you click “Check now” under Filter lists) from
 
 The file is signed. Velum checks the signature with a public key bundled in the extension and
 validates its contents before applying anything; a file that fails either check is ignored. Updates
-contain filter rules and element-hiding and scriptlet data only, never program code. Turn
+contain filter rules, pop-up filters, and element-hiding and scriptlet data only, never program code. Turn
 **Update filters between releases** off in Settings to stop the downloads; the update in effect is
 then removed and the lists bundled with the release are used.
 

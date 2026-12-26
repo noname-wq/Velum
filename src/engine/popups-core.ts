@@ -25,6 +25,8 @@ export interface PopupRule {
 export interface SourcedPopupRule {
   rule: PopupRule;
   source: string;
+  /** Its number in the list (`PopupMatch.ruleId`) when that is not its place: set where a filter update changed the list. */
+  id?: number;
 }
 
 /** Where a list's compiled pop-up filters are served from (`SourcedPopupRule[]`). */
@@ -105,7 +107,7 @@ export interface PopupSource {
 
 export interface PopupMatch {
   rulesetId: string;
-  /** 1-based place of the filter in its source. */
+  /** Number of the filter in its source: its 1-based place in the compiled list, those of an update after it. */
   ruleId: number;
   action: 'block' | 'allow';
   /** The filter, with the matched domain filled in. */
@@ -132,7 +134,7 @@ export function matchPopup(url: string, openers: readonly string[], sources: rea
   if (!best) return null;
   const { rule, source } = best.entry;
   const domain = matchedRequestDomain(rule.condition as RuleCondition, new URL(url).hostname);
-  const ref = { rulesetId: best.rulesetId, ruleId: best.index + 1, at: 0, ...(domain ? { domain } : {}) };
+  const ref = { rulesetId: best.rulesetId, ruleId: best.entry.id ?? best.index + 1, at: 0, ...(domain ? { domain } : {}) };
   return {
     rulesetId: best.rulesetId,
     ruleId: ref.ruleId,

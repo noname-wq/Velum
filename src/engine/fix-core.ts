@@ -116,7 +116,7 @@ export function collectSuspects(log: TabLog | null): Suspect[] {
     // Rules of lists (static rulesets, filter updates, the user's sources); not Velum's own dynamic rules.
     if (e.rule && !e.rule.rulesetId.startsWith('_') && s.rules.size < MAX_SUSPECT_RULES) {
       const r = e.rule;
-      const key = `${r.rulesetId}:${r.ruleId}:${r.update ? 'u' : ''}${r.user ? 'm' : ''}`;
+      const key = `${r.rulesetId}:${r.ruleId}:${r.update ? 'u' : ''}${r.user ? 'm' : ''}${r.popup !== undefined ? 'p' : ''}`;
       if (!s.rules.has(key)) s.rules.set(key, r);
     }
     byHost.set(host, s);

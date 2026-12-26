@@ -8,6 +8,7 @@ import {
   patchedHostFor,
   patchedHostsFor,
   patchedScriptletCalls,
+  patchPopups,
   patchSelectors,
   planNetwork,
   UPDATE_CAPS,
@@ -23,12 +24,14 @@ import {
   canonical,
   diffGeneric,
   diffNetwork,
+  diffPopups,
   diffScriptlets,
   diffSelectors,
   diffSnapshots,
   type ListSnapshot,
   type Snapshot,
 } from '../scripts/lib/update-diff';
+import { matchPopup, type SourcedPopupRule } from '../src/engine/popups-core';
 import { rawPublicKey, signPayload } from '../scripts/updates';
 import type { ScriptletTable } from '../src/engine/page-activity-core';
 import type { DnrRule } from '../scripts/lib/optimize';
@@ -54,6 +57,11 @@ const payload = (lists: UpdatePayload['lists'] = {}, extra: Partial<UpdatePayloa
 
 const block = (condition: Record<string, unknown>, extra: Partial<DnrRule> = {}): AddedRule => ({
   rule: { action: { type: 'block' }, condition, ...extra },
+});
+
+const popup = (condition: Record<string, unknown>, source = '', type = 'block'): SourcedPopupRule => ({
+  rule: { priority: 101, action: { type }, condition: { ...condition, resourceTypes: ['main_frame'] } },
+  source,
 });
 
 // ── Signature ───────────────────────────────────────────────────────────────
@@ -113,6 +121,7 @@ describe('update validation', () => {
         generic: { '.banner': { add: ['.banner > img'] }, '*': { add: ['[data-ad]'] } },
         genericExcept: { 'c.com': { add: ['.banner > img'] } },
         scriptlets: { 'd.com': { add: [['set-constant', 'ads', 'false']] } },
+        popups: { disable: [2], add: [popup({ requestDomains: ['pop.example'], domainType: 'thirdParty' }, '||pop.example^$popup,3p')] },
       },
     });
     expect(Object.keys(p.lists)).toEqual(['ads-easylist']);
@@ -142,6 +151,28 @@ describe('update validation', () => {
     expect(() =>
       validateUpdate(JSON.stringify(payload({ 'ads-easylist': { network: { disable: [], add: [{ rule: { id: 5, action: { type: 'block' }, condition: {} } as never }] } } })), CTX),
     ).toThrow(/own id/);
+  });
+
+  it('rejects pop-up filters Velum could not match as written, or that close every tab', () => {
+    const add = (...rules: unknown[]) => ({ 'ads-easylist': { popups: { disable: [], add: rules.map((rule) => ({ rule })) as AddedRule[] } } });
+    const ok = popup({ urlFilter: '||pop.example^' }).rule;
+    expect(() => valid(add(ok, popup({ regexFilter: '^https:\\/\\/pop\\d+\\.' }).rule, popup({ initiatorDomains: ['a.com'] }).rule))).not.toThrow();
+    // An exception may let a site's pages open anything; a block may not take every tab.
+    expect(() => valid(add(popup({ domainType: 'firstParty' }, '', 'allow').rule))).not.toThrow();
+    invalid(add(popup({}).rule)).toThrow(/every tab/);
+    invalid(add(popup({ domainType: 'thirdParty', excludedInitiatorDomains: ['a.com'] }).rule)).toThrow(/every tab/);
+    for (const action of [{ type: 'redirect', redirect: { extensionPath: '/redirects/noop.js' } }, { type: 'allowAllRequests' }, { type: 'block', url: 'x' }]) {
+      invalid(add({ ...ok, action })).toThrow(/block or allow/);
+    }
+    for (const bad of [{ requestDomains: 'a.com' }, { requestDomains: [] }, { initiatorDomains: [1] }, { regexFilter: '(' }, { urlFilter: '' }, { domainType: 'any' }, { requestMethods: ['get'] }, { constructor: 'x' }]) {
+      invalid(add({ ...ok, condition: { ...ok.condition, ...bad } })).toThrow(/pop-up condition/);
+    }
+    invalid(add({ ...ok, condition: { urlFilter: '||pop.example^' } })).toThrow(/resource type/);
+    invalid(add({ ...ok, condition: { ...ok.condition, resourceTypes: ['script'] } })).toThrow(/pop-up condition/);
+    invalid(add({ ...ok, condition: { ...ok.condition, tabIds: [1] } })).toThrow(/tabs/);
+    invalid(add({ ...ok, id: 3 })).toThrow(/own id/);
+    invalid({ 'ads-easylist': { popups: { disable: [0], add: [] } } }).toThrow(/rule id/);
+    invalid({ 'ads-easylist': { popups: [] as never } }).toThrow(/pop-up changes/);
   });
 
   it('rejects selectors that could inject other CSS', () => {
@@ -363,6 +394,62 @@ describe('cosmetic and scriptlet diffs', () => {
       specific: { 'a.com': { add: ['.y'] } },
       scriptlets: { 'a.com': { add: [['set-constant', 'x', '1']] } },
     });
+  });
+});
+
+describe('pop-up filter updates', () => {
+  const base = [
+    popup({ requestDomains: ['a.example', 'b.example'] }, '||{host}^$popup'),
+    popup({ urlFilter: '/old-ad?' }, '/old-ad?$popup'),
+    popup({ urlFilter: '/ad?', initiatorDomains: ['site.example'] }, '/ad?$popup,domain=site.example'),
+  ];
+  const cur = [
+    popup({ requestDomains: ['b.example', 'c.example'] }, '||{host}^$popup'),
+    base[2]!,
+    popup({ urlFilter: '||ok.example^' }, '@@||ok.example^$popup', 'allow'),
+  ];
+  const decide = (rules: SourcedPopupRule[], url: string) => matchPopup(url, ['site.example'], [{ rulesetId: 'ads-easylist', rules }]);
+
+  it('brings the bundled filters to the current list', () => {
+    const stats = { deferred: 0 };
+    const patch = diffPopups(base, cur, stats);
+    expect(patch.disable).toEqual([1, 2]);
+    expect(stats.deferred).toBe(0);
+    validateUpdate(JSON.stringify(payload({ 'ads-easylist': { popups: patch } })), CTX);
+
+    const patched = patchPopups(base, patch);
+    for (const url of ['https://a.example/', 'https://b.example/', 'https://c.example/', 'https://x.example/old-ad?1', 'https://x.example/ad?1', 'https://ok.example/']) {
+      const [want, got] = [decide(cur, url), decide(patched, url)];
+      expect([got?.action, got?.filter], url).toEqual([want?.action, want?.filter]);
+    }
+    expect(decide(patched, 'https://a.example/')).toBeNull();
+    expect(decide(patched, 'https://c.example/')?.filter).toBe('||c.example^$popup');
+  });
+
+  it('keeps the number of every filter, so the log never mixes two up', () => {
+    const patched = patchPopups(base, diffPopups(base, cur, { deferred: 0 }));
+    expect(decide(base, 'https://x.example/ad?1')?.ruleId).toBe(3);
+    expect(decide(patched, 'https://x.example/ad?1')?.ruleId).toBe(3);
+    expect(new Set(patched.map((p) => p.id)).size).toBe(patched.length);
+    expect(patched.filter((p) => p.id! > base.length)).toHaveLength(patched.length - 1);
+  });
+
+  it('starts a list that had no pop-up filters, and changes nothing without a patch', () => {
+    expect(patchPopups([], diffPopups([], cur, { deferred: 0 }))).toHaveLength(cur.length);
+    expect(patchPopups(base, undefined)).toBe(base);
+    expect(diffPopups(base, structuredClone(base), { deferred: 0 })).toEqual({ disable: [], add: [] });
+  });
+
+  it('leaves filters an update may not carry for the next release', () => {
+    const stats = { deferred: 0 };
+    expect(diffPopups([], [popup({}, '*$popup'), popup({ urlFilter: '/x', requestMethods: ['post'] })], stats).add).toEqual([]);
+    expect(stats.deferred).toBe(2);
+  });
+
+  it('skips releases whose snapshot has no pop-up filters', () => {
+    const snap = (over: Partial<ListSnapshot>): Snapshot => ({ format: 1, buildId: 'b1', builtAt: 0, lists: { 'ads-easylist': list(over) }, redirects: [], scriptletNames: [] });
+    expect(diffSnapshots(snap({}), snap({ popups: cur }), 5).payload.lists).toEqual({});
+    expect(diffSnapshots(snap({ popups: [] }), snap({ popups: cur }), 5).payload.lists['ads-easylist']!.popups!.add).toHaveLength(3);
   });
 });
 

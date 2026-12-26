@@ -104,6 +104,7 @@ async function diff(args: string[]) {
     `Update for build ${base.buildId}: ${n.length} lists changed, ` +
       `${n.reduce((s, l) => s + (l.network?.add.length ?? 0), 0)} rules added, ` +
       `${n.reduce((s, l) => s + (l.network?.disable.length ?? 0), 0)} switched off, ` +
+      `${n.reduce((s, l) => s + (l.popups?.add.length ?? 0) + (l.popups?.disable.length ?? 0), 0)} pop-up changes, ` +
       `${stats.deferred} changes wait for the next release → ${path.relative(process.cwd(), file)} ` +
       `(${(Buffer.byteLength(signed.payload) / 1024).toFixed(0)} kB)`,
   );

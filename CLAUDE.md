@@ -170,7 +170,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `$popup` filters never become DNR rules (a rule cannot tell a new tab from a link followed in place): never put
   them in `public/rulesets/`. `splitPopup` takes them out for both compilers; `popups.ts` matches the tabs pages
   open and closes them. Never close a link the user clicked or a tab `keptByUser` covers. Closed tabs go to the
-  opener's request log with `RuleRef.popup`; keep the watch list in memory only.
+  opener's request log with `RuleRef.popup`; keep the watch list in memory only. Filter updates change them as
+  `ListPatch.popups`; a new condition key must be added to `POPUP_CONDITIONS` (`updates-core.ts`), or updates leave it out.
 - CNAME uncloaking (Firefox only, `dns` permission, `settings.uncloakCname`): a request that goes ahead
   without an exception is checked again as `scheme://<canonical name>/`, and only a `block` counts. Never
   look up requests that go through a proxy (the lookup would bypass it), pages, or canonical names of the
