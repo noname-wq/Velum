@@ -279,5 +279,12 @@ no explanation of *why* something was blocked, and dated UX.
   consent platform: rejected, only hidden, not rejected, or no banner shown. Automatic rejection can be switched
   off for the site from there. Kept in session memory for the open page only
 
+## Next release
+- ✅ **Ad tabs:** `$popup` filters of the bundled lists, My filters and subscriptions apply. A tab that a page opens
+  to a listed address is closed, also when it starts blank or reaches the ad through a redirect; links the user
+  clicked, paused sites and allowed hosts are left alone. The request log of the page names the filter, and “Fix
+  this site” can let the host through
+- `$popup` filters in filter updates, so new ad domains do not wait for a release
+
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

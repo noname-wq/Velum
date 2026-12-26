@@ -44,6 +44,11 @@ export interface RuleRef {
    * rule matched that host, not the one in the address.
    */
   cname?: string;
+  /**
+   * A tab the page opened, closed by this `$popup` filter (`popups.ts`). Such filters are
+   * no network rules: `ruleId` is the filter's place in its source.
+   */
+  popup?: string;
 }
 
 export interface LogEntry {

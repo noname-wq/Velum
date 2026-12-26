@@ -97,7 +97,8 @@ export interface CompileOptions {
 export async function compileFilters(text: string, options: CompileOptions): Promise<CompiledFilters> {
   const parsed = parseFilters(text, { trusted: options.trusted, checks, scriptletNames: await scriptletNames() });
   const conversion = await convert(parsed.networkLines.map((l) => l.filter));
-  return compiledFrom(parsed, conversion, Date.now(), options.title);
+  const popups = await convert(parsed.popupLines.map((l) => l.filter));
+  return compiledFrom(parsed, conversion, Date.now(), options.title, popups);
 }
 
 /**

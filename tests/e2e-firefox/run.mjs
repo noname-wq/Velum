@@ -9,7 +9,7 @@
 // run is a failure, not a skip).
 import http from 'node:http';
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -27,6 +27,13 @@ const EXCEPTION = JSON.parse(readFileSync(path.join(EXT, 'rulesets/ads-easylist.
   .map((r) => /^\|\|([a-z0-9.-]+\.[a-z]+)(\/[\w./-]*)?\^?$/.exec(r.condition.urlFilter ?? ''))
   .find(Boolean);
 const EXCEPTED = `http://${EXCEPTION[1]}${EXCEPTION[2] ?? '/x.js'}`;
+// A host whose tabs EasyList closes wherever they come from (`||host^$popup`), and that no list blocks as a page
+// (`$document,popup`): where Velum lets the tab be, it must load.
+const PAGE_BLOCKS = new Set(readdirSync(path.join(EXT, 'rulesets')).flatMap((f) => JSON.parse(readFileSync(path.join(EXT, 'rulesets', f), 'utf8')))
+  .filter((r) => r.condition.resourceTypes?.includes('main_frame')).flatMap((r) => r.condition.requestDomains ?? []));
+const POPUP_HOST = JSON.parse(readFileSync(path.join(EXT, 'popups/ads-easylist.json'), 'utf8'))
+  .filter(({ rule }) => rule.action.type === 'block' && Object.keys(rule.condition).sort().join() === 'requestDomains,resourceTypes')
+  .flatMap(({ rule }) => rule.condition.requestDomains).find((h) => !PAGE_BLOCKS.has(h));
 const seen = [];
 // The list served at list.velum-test.org.
 let listBody = '||fromlist.velum-test.org^\n';
@@ -44,6 +51,18 @@ const BANNER = `<!doctype html><title>b</title><div id="onetrust-consent-sdk"><d
 // Cloudflare's check, exempt from the levels, beside a frame that is not.
 const CHECK_URLS = ['http://challenges.cloudflare.com/turnstile/v0/api.js', 'http://challenges.cloudflare.com/cdn-cgi/challenge-platform/x'];
 const CHECK = `<!doctype html><title>k</title><script src="${CHECK_URLS[0]}"></script><iframe src="${CHECK_URLS[1]}"></iframe><iframe src="http://frame.velum-test.org/f.html"></iframe>`;
+// Every way a page opens a tab; each button and link is clicked for real.
+const POPUP_AD = `http://${POPUP_HOST}/land`;
+const OPENER = `<!doctype html><title>o</title><style>button, a { display: block; height: 30px; width: 200px; margin: 4px }</style>
+<button id="ad" onclick="window.open('${POPUP_AD}')">ad</button>
+<button id="blank" onclick="const w = window.open('about:blank'); setTimeout(() => { w.location = '${POPUP_AD}'; }, 300)">blank, then ad</button>
+<button id="redirect" onclick="window.open('http://hop.velum-test.org/redirect')">redirect to ad</button>
+<button id="script" onclick="window.open('http://hop.velum-test.org/script.html')">page that goes to an ad</button>
+<button id="inline" onclick="window.open('http://hop.velum-test.org/inline.html')">page that goes to an ad while loading</button>
+<button id="fine" onclick="window.open('http://fine.velum-test.org/')">ordinary tab</button>
+<button id="listed" onclick="window.open('http://popped.velum-test.org/')">on the subscribed list</button>
+<a id="link" href="${POPUP_AD}" target="_blank">link to the ad</a>
+<a id="other" href="http://fine.velum-test.org/" target="_blank" onclick="window.open('${POPUP_AD}')">link that also opens an ad</a>`;
 const FRAME = `<!doctype html><script src="http://000491b06a.com/in-frame.js"></script>`;
 
 // Runs in the browser chrome: the toolbox, and the Velum panel's text read through
@@ -103,6 +122,13 @@ const proxy = http.createServer((req, res) => {
   if (u.hostname === 'test.velum' && u.pathname === '/cname.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(cnamePage(port));
   if (u.hostname === 'test.velum' && u.pathname === '/check.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(CHECK);
   if (u.hostname === 'test.velum' && u.pathname === '/banner.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(BANNER);
+  // Never finishes in time: pages with it are still loading when they are used.
+  if (u.pathname === '/hang.js') return void setTimeout(() => res.writeHead(200, { 'content-type': 'text/javascript' }).end(''), 8000).unref();
+  if (u.hostname === 'opener.velum' && u.pathname === '/loading.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(`${OPENER}<script src="/hang.js"></script>`);
+  if (u.hostname === 'hop.velum-test.org' && u.pathname === '/inline.html') return res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>h</title><script>location.href = '${POPUP_AD}'</script><script src="/hang.js"></script>`);
+  if (u.hostname === 'opener.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(OPENER);
+  if (u.hostname === 'hop.velum-test.org' && u.pathname === '/redirect') return res.writeHead(302, { location: POPUP_AD }).end();
+  if (u.hostname === 'hop.velum-test.org') return res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>h</title><script>setTimeout(() => { location.href = '${POPUP_AD}'; }, 500)</script>`);
   if (u.hostname === 'test.velum' || u.hostname === 'managed.velum') return res.writeHead(200, { 'content-type': 'text/html' }).end(PAGE);
   if (u.hostname === 'list.velum-test.org') return res.writeHead(200, { 'content-type': 'text/plain' }).end(listBody);
   // A page of scripts from the given addresses, on any host.
@@ -150,6 +176,8 @@ const prefs = {
   'network.captive-portal-service.enabled': false,
   'network.connectivity-service.enabled': false,
   'extensions.autoDisableScopes': 0,
+  // The proxy speaks plain HTTP only: do not try tabs that pages open over HTTPS first.
+  'dom.security.https_first': false,
 };
 writeFileSync(path.join(profile, 'user.js'), Object.entries(prefs).map(([k, v]) => `user_pref(${JSON.stringify(k)}, ${JSON.stringify(v)});`).join('\n'));
 
@@ -428,6 +456,57 @@ try {
   listBody = '<!doctype html><title>Gone</title>';
   const failed = await refresh();
   check('subscriptions: a failed download keeps the list', failed.sources.join() === '||newer.velum-test.org^' && failed.fresh && !!failed.error && failed.frames === 0, JSON.stringify(failed));
+
+  // `$popup` filters: tabs that pages open to listed addresses are closed.
+  listBody = '||newer.velum-test.org^\n||popped.velum-test.org^$popup\n';
+  await refresh();
+  const openerId = (await (async () => { await load('http://opener.velum/'); return ext(`return (await browser.tabs.query({ url: 'http://opener.velum/*' }))[0].id;`); })()).value;
+  /** Clicks an element of the opener; the addresses of the tabs left open by it (closed again). */
+  const opens = async (id, want = [], fresh = true, button = 0) => {
+    if (fresh) await load('http://opener.velum/');
+    await send('browsingContext.activate', { context: tab });
+    const had = new Set((await send('browsingContext.getTree', {})).contexts.map((c) => c.context));
+    const box = JSON.parse((await send('script.evaluate', { expression: `(() => { const b = document.getElementById('${id}').getBoundingClientRect(); return JSON.stringify([Math.round(b.x + 20), Math.round(b.y + 10)]); })()`, target: { context: tab }, awaitPromise: false })).result.value);
+    await send('input.performActions', { context: tab, actions: [{ type: 'pointer', id: 'mouse', actions: [{ type: 'pointerMove', x: box[0], y: box[1] }, { type: 'pointerDown', button }, { type: 'pointerUp', button }] }] });
+    let left;
+    // Long enough for the slowest of them to reach the ad, then until the tabs are as wanted.
+    for (let t = 0; t < 12; t++) {
+      await sleep(t ? 250 : 1200);
+      left = (await send('browsingContext.getTree', {})).contexts.filter((c) => !had.has(c.context));
+      if (left.map((c) => c.url).join() === want.join()) break;
+    }
+    for (const c of left) await send('browsingContext.close', { context: c.context });
+    return left.map((c) => c.url);
+  };
+  const popupChecks = async (name, id, want) => { const left = await opens(id, want); check(`pop-ups: ${name}`, left.join() === want.join(), left.join(', ') || 'no tab'); };
+  await popupChecks('an ad is closed', 'ad', []);
+  const popupEntry = (await logged(openerId)).find((e) => e.rule?.popup);
+  check('pop-ups: the opener\'s log names the filter', popupEntry?.url === POPUP_AD && popupEntry.outcome === 'blocked' && popupEntry.rule.rulesetId === 'ads-easylist' && popupEntry.rule.popup === `||${POPUP_HOST}^$popup`, JSON.stringify(popupEntry));
+  check('pop-ups: the counter includes it', (await pageCounts(openerId)) === 1, String(await pageCounts(openerId)));
+  await popupChecks('a blank tab sent to an ad is closed', 'blank', []);
+  await popupChecks('a redirect to an ad is closed', 'redirect', []);
+  await popupChecks('a page that goes to an ad by itself is closed', 'script', []);
+  await popupChecks('a page that goes to an ad while it loads is closed', 'inline', []);
+  await popupChecks('an ordinary tab stays', 'fine', ['http://fine.velum-test.org/']);
+  await popupChecks('a subscribed list\'s filter applies', 'listed', []);
+  await popupChecks('a link the user clicked stays', 'link', [POPUP_AD]);
+  check('pop-ups: a link opened with the middle button stays', (await opens('link', [POPUP_AD], true, 1)).join() === POPUP_AD);
+  await send('browsingContext.navigate', { context: tab, url: 'http://opener.velum/loading.html', wait: 'none' });
+  await sleep(1000);
+  check('pop-ups: a link clicked while the page still loads stays', (await opens('link', [POPUP_AD], false)).join() === POPUP_AD);
+  await popupChecks('an ad opened along with a clicked link is closed', 'other', ['http://fine.velum-test.org/']);
+  await opens('ad');
+  const fixState = JSON.parse((await ext(`return JSON.stringify(await browser.runtime.sendMessage({ type: 'fix:start', tabId: ${openerId} }));`)).value).state;
+  await sleep(1500);
+  check('pop-ups: “Fix this site” suspects the host and lets it through while testing', fixState.suspects.some((s) => s.host === POPUP_HOST) && (await opens('ad', [POPUP_AD], false)).join() === POPUP_AD);
+  await ext(`await browser.runtime.sendMessage({ type: 'fix:cancel', tabId: ${openerId} });`);
+  const setSite = async (site) => { await ext(`await browser.storage.local.set({ sites: ${JSON.stringify(site)} });`); await sleep(1500); };
+  await setSite({ 'opener.velum': { enabled: true, allow: [POPUP_HOST] } });
+  await popupChecks('a host allowed on the site stays', 'ad', [POPUP_AD]);
+  await setSite({ 'opener.velum': { enabled: false } });
+  await popupChecks('a paused site opens what it likes', 'ad', [POPUP_AD]);
+  await setSite({});
+  await popupChecks('protection back on closes ads again', 'ad', []);
 
   // Malicious-site warning: a security-list host is sent to warning.html before any request.
   seen.length = 0;

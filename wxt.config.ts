@@ -45,7 +45,7 @@ export default defineConfig({
       'breakage-report/**',
       'test-results/**',
       'playwright-report/**',
-      'public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,tweaks}/**',
+      'public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,tweaks}/**',
       'src/lists/generated/**',
       'docs/screenshots/**',
       'store/images/**',

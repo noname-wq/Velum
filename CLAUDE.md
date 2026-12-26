@@ -73,7 +73,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `#/report` route; `report.ts` background for the zapper), privacy report (`insights-core.ts` model and weekly summary,
   `insights.ts` background recorder, `insights-client.ts` dashboard), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
   `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `threats-core.ts` / `threats.ts`:
-  malicious-site warning; `leaks.ts`: hyperlink auditing
+  malicious-site warning; `popups-core.ts` / `popups.ts`: `$popup` filters, closing ad tabs; `leaks.ts`: hyperlink auditing
   and WebRTC IP handling through the `privacy` API), the user's filters (`user-filters-core.ts` parser, lint, rule
   budget and lookups; `user-filters-compile.ts` page-side compiler with the DNR converter; `user-filters-data.ts`
   read side and store helpers; `user-filters.ts` background; `user-filters-client.ts` dashboard;
@@ -94,7 +94,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   redirects, firefox, update-diff), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
-  `public/redirects/`, `public/threats/` (security-list hosts), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
+  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
 ## Working efficiently
@@ -167,6 +167,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   writes the hosts they block outright to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
   background builds `main_frame` redirect rules from the enabled ones. “Continue anyway” is a session
   `allow` rule (every resource type) for the listed host in that tab, removed when the tab closes.
+- `$popup` filters never become DNR rules (a rule cannot tell a new tab from a link followed in place): never put
+  them in `public/rulesets/`. `splitPopup` takes them out for both compilers; `popups.ts` matches the tabs pages
+  open and closes them. Never close a link the user clicked or a tab `keptByUser` covers. Closed tabs go to the
+  opener's request log with `RuleRef.popup`; keep the watch list in memory only.
 - CNAME uncloaking (Firefox only, `dns` permission, `settings.uncloakCname`): a request that goes ahead
   without an exception is checked again as `scheme://<canonical name>/`, and only a `block` counts. Never
   look up requests that go through a proxy (the lookup would bypass it), pages, or canonical names of the

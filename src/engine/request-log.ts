@@ -363,6 +363,16 @@ function record(d: RequestDetails, outcome: Outcome) {
   });
 }
 
+/** Adds a tab that a `$popup` filter closed to the log of the page that opened it. */
+export function logPopup(openerTabId: number, popup: Pick<LogEntry, 'id' | 't' | 'url' | 'initiator' | 'frameId' | 'rule'>): void {
+  run(async () => {
+    const log = await logFor(openerTabId);
+    if (!log) return;
+    upsertEntry(log, { ...popup, url: clipUrl(popup.url), type: 'main_frame', method: 'GET', outcome: 'blocked' });
+    markDirty(openerTabId);
+  });
+}
+
 const FILTER = { urls: ['<all_urls>'] };
 const OWN_REDIRECT = /^(?:chrome|moz)-extension:\/\/[^/]+\/redirects\//;
 

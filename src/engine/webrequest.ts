@@ -182,6 +182,12 @@ function note(tabId: number, e: { rulesetId: string; ruleId: number; action: str
   noteMatch(list, { rulesetId: e.rulesetId, ruleId: e.ruleId, action: e.action, tabId, timeStamp, ...(cname ? { cname } : {}) });
 }
 
+/** Counts a tab that a `$popup` filter closed (`popups.ts`) for the page that opened it. No rule has id 0. */
+export function notePopup(openerTabId: number, rulesetId: string, timeStamp: number): void {
+  note(openerTabId, { rulesetId, ruleId: 0, action: 'block' }, timeStamp);
+  countForBadge(openerTabId);
+}
+
 // ── CNAME uncloaking ────────────────────────────────────────────────────────
 let uncloakOn = true;
 /** host → canonical name (null: none or unknown), until a time. */

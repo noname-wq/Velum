@@ -11,6 +11,7 @@
  *
  * - network filters as dynamic rules (ids `USER_RULE_BASE`…), within
  *   `USER_CAPS`; a source's rules are all-or-nothing, My filters first;
+ * - `$popup` filters by the background itself when a page opens a tab (`popups.ts`);
  * - element hiding (site-specific, procedural and generic, the latter lazily by
  *   class and id like the bundled lists) with user-origin `insertCSS`;
  * - scriptlets through the bundled code-only runners (`scriptlets/lib/`);
@@ -28,6 +29,7 @@ import { scriptletHostKeys } from './page-activity-core';
 import { splitAdgArgs, splitUboArgs } from './scriptlet-args';
 import { EXTENDED_SYNTAX, type SelectorChecks } from './selectors';
 import { isPlainSelector, validateRule, type DynamicRule, type NetRule } from './updates-core';
+import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from './popups-core';
 import { evalCondition } from '../lists/preprocess';
 import { t, type MessageKey, type Text } from '../i18n';
 import {
@@ -135,6 +137,8 @@ export interface CompiledFilters {
   filters: number;
   /** Network filters converted to DNR rules (without ids). */
   network: { rule: NetRule; source: string }[];
+  /** `$popup` filters (`popups-core.ts`); absent in data compiled before Velum applied them. */
+  popups?: SourcedPopupRule[];
   /** host (or `entity.*`) → hiding selectors. */
   specific: Record<string, string[]>;
   /** host (or `entity.*`) → procedural selectors. */
@@ -196,8 +200,10 @@ export interface NetworkLine {
   source: string;
 }
 
-export interface ParsedFilters extends Omit<CompiledFilters, 'format' | 'compiledAt' | 'network' | 'problems' | 'problemCount'> {
+export interface ParsedFilters extends Omit<CompiledFilters, 'format' | 'compiledAt' | 'network' | 'popups' | 'problems' | 'problemCount'> {
   networkLines: NetworkLine[];
+  /** `$popup` filters, as the converter takes them (`splitPopup`). */
+  popupLines: NetworkLine[];
   problems: Problem[];
 }
 
@@ -228,6 +234,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
   const out: ParsedFilters = {
     filters: 0,
     networkLines: [],
+    popupLines: [],
     specific: {},
     procedural: {},
     generic: {},
@@ -389,7 +396,9 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
       if (opts.some((o) => NO_SCRIPTLET_OPTIONS.includes(o))) sites.noScriptlets.add(host);
       if (opts.every((o) => COSMETIC_ONLY_OPTIONS.includes(o))) continue;
     }
-    out.networkLines.push({ line: n, filter: line, source: line });
+    const { popup, rest } = splitPopup(line);
+    if (popup) out.popupLines.push({ line: n, filter: popup, source: line });
+    if (rest) out.networkLines.push({ line: n, filter: rest, source: line });
   }
 
   // A domain-less `#@#sel` lifts the selector everywhere: drop it from this source.
@@ -472,21 +481,38 @@ export function applyConversion(parsed: ParsedFilters, conversion: Conversion): 
   return { network, problems };
 }
 
-/** Puts a parsed source and its converted network filters together. */
+/** The pop-up rules of a source: its converted `$popup` filters and the sites its page exceptions name. */
+function applyPopups(parsed: ParsedFilters, conversion: Conversion): { popups: SourcedPopupRule[]; problems: Problem[] } {
+  const { network, problems } = applyConversion({ ...parsed, networkLines: parsed.popupLines }, conversion);
+  const popups = network.flatMap(({ rule, source }) => {
+    const popup = popupRuleOf(rule);
+    return popup ? [{ rule: popup, source }] : [];
+  });
+  for (const { source } of parsed.networkLines) {
+    const host = pageExceptionHost(source);
+    if (host) popups.push({ rule: pageExceptionRule(host), source });
+  }
+  return { popups, problems };
+}
+
+/** Puts a parsed source and its converted network and pop-up filters together. */
 export function compiledFrom(
   parsed: ParsedFilters,
   conversion: Conversion,
   now = Date.now(),
   title?: string,
+  popupConversion: Conversion = { rules: [], errors: [] },
 ): CompiledFilters {
   const { network, problems } = applyConversion(parsed, conversion);
-  const all = [...parsed.problems, ...problems].sort((a, b) => a.line - b.line);
-  const { networkLines: _, problems: __, ...rest } = parsed;
+  const { popups, problems: popupProblems } = applyPopups(parsed, popupConversion);
+  const all = [...parsed.problems, ...problems, ...popupProblems].sort((a, b) => a.line - b.line);
+  const { networkLines: _, popupLines: __, problems: ___, ...rest } = parsed;
   return {
     format: USER_FORMAT,
     compiledAt: now,
     ...rest,
     network,
+    popups,
     problems: all.slice(0, MAX_PROBLEMS),
     problemCount: all.length,
     ...(title ? { title } : {}),
@@ -696,7 +722,7 @@ export function userScriptletCalls(view: UserView, hostname: string): { rulesetI
 export function compiledCounts(data: CompiledFilters) {
   const size = (m: Record<string, unknown[]>) => Object.values(m).reduce((n, l) => n + l.length, 0);
   return {
-    network: data.network.length,
+    network: data.network.length + (data.popups?.length ?? 0),
     hiding: size(data.specific) + size(data.procedural) + size(data.generic),
     scriptlets: size(data.scriptlets),
   };

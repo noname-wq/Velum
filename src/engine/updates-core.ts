@@ -19,7 +19,7 @@
  *
  * Changes that cannot be expressed this way (generic selectors removed from the
  * static stylesheet, scriptlets on `entity.*` hosts or on every site, list-wide
- * `$generichide` / `$elemhide` sites) wait for the next release.
+ * `$generichide` / `$elemhide` sites, `$popup` filters) wait for the next release.
  */
 import { scriptletCallsFor, scriptletHostKeys, type ScriptletCall, type ScriptletTable } from './page-activity-core';
 

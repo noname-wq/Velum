@@ -197,11 +197,11 @@ you open. The issue is published only if you submit it there, under your own acc
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` (Chromium) | Block requests natively, remove tracking parameters from addresses, skip tracking redirects, send the Global Privacy Control header, and count what was blocked on the current page |
 | `webRequestBlocking` (Firefox) | The same in Firefox, where Velum applies its rules itself: block or replace requests, remove tracking parameters, skip tracking redirects, send the Global Privacy Control header and count what was blocked. Requests are checked in memory and never recorded beyond the session-only request log |
 | `dns` (Firefox) | Look up the real host behind a site's subdomain (its CNAME record), so trackers disguised as part of the site are blocked too. Lookups go through Firefox's own resolver, as loading the request would; requests that go through a proxy are never looked up, and the answers are kept in memory for a few minutes only. Turn it off in Settings, “Uncover hidden trackers” |
-| `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code) and reject cookie banners on the pages you visit |
+| `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code), reject cookie banners on the pages you visit, and tell links you clicked from ad tabs a page opened |
 | `privacy` | Turn off hyperlink auditing (link-click pings) and, if you choose, keep WebRTC behind your proxy |
-| `webNavigation` | Apply site-specific rules as soon as a page starts loading |
+| `webNavigation` | Apply site-specific rules as soon as a page starts loading, and notice tabs that pages open, to close ad pop-ups |
 | `webRequest` | Observe requests to build the request log described above (in Firefox, also to apply the rules, see `webRequestBlocking`) |
-| `tabs` | Show the current site in the popup and reload it when you change settings |
+| `tabs` | Show the current site in the popup, reload it when you change settings, and close tabs that pages open to ads |
 | `storage` | Save the settings listed above, and keep them in your browser account's sync storage if you turn sync on |
 | `alarms` | Check for filter updates once a day (only while filter updates are on), refresh subscribed lists and end temporary pauses |
 | `offscreen` (Chromium) | Compile the lists you subscribed to in a short-lived background page, since the service worker cannot hold the filter converter |
