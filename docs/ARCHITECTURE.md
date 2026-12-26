@@ -476,4 +476,5 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
   `tests/breakage-suite.test.ts` covers the core, and `tests/e2e/breakage-suite.spec.ts` runs
   `collect.ts` and `compareLoads` offline against routed fixture pages. `.github/workflows/breakage.yml`
   runs the suite in CI once a week (every site, with `--strict`) and when started by hand, never on pushes
-  or pull requests.
+  or pull requests. It makes up to three attempts instead of the default two, so passing trouble on a site
+  does not fail the run.
