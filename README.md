@@ -276,8 +276,8 @@ git-ignored. Options: `--strict` (also the Strict level), `--sites bbc,youtube`,
 `--attempts 3`, `--concurrency 4`, `--headed`, and `--update-baseline` to accept the current findings.
 The suite needs the network and live sites, so it is not part of `npm test` or `npm run test:e2e`
 (which run an offline self-check of it); in CI, the *Breakage suite* workflow
-(`.github/workflows/breakage.yml`) runs it once a week with `--strict`, or when started by hand, and
-uploads the report as an artifact.
+(`.github/workflows/breakage.yml`) runs it once a week with `--strict`, or when started by hand, with
+up to three attempts per site, and uploads the report as an artifact.
 
 | Script | Purpose |
 | --- | --- |
