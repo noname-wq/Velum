@@ -9,7 +9,10 @@ Step 3 compiles the filter lists kept in .cache/lists/ (the copies downloaded fo
 
 GENERATED FILES: rulesets/, sources/ (network rules from the lists, via @adguard/dnr-converter), cosmetic/ (hiding selectors), scriptlets/ (@adguard/scriptlets code embedded verbatim, arguments as JSON), redirects/ (stand-in resources from @adguard/scriptlets), threats/ (malware and phishing hosts), autoconsent/ (@duckduckgo/autoconsent rules, copied unchanged).
 
-REMOTE CODE: NONE. The only own request is an optional daily filter update: data only, Ed25519-signed, verified with the bundled public key and validated before use. Scriptlets always run from bundled code.
+REMOTE CODE: NONE. Velum makes two kinds of requests of its own, both for data only:
+- An optional daily filter update: Ed25519-signed, verified with the bundled public key and validated before use.
+- Filter lists the user subscribes to (none by default): downloaded from the addresses the user entered, about once a day in the background, and parsed on the device. They cannot use trusted-* scriptlets.
+Scriptlets always run from bundled code.
 
 LINTER WARNINGS (0 errors)
 - DANGEROUS_EVAL in scriptlets/**, redirects/noeval.js, prevent-bab.js: scriptlets that replace or wrap the page's own eval/Function to disarm ad scripts; they never evaluate strings of their own.
