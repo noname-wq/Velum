@@ -125,7 +125,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - Firefox for Android runs the Firefox build: `isAndroid` (`src/platform/ext.ts`) is the only switch (sync off,
   `mobile:` variant via `markMobile()`). Layouts must fit 360 px: use `sm:`/`md:`/`lg:` breakpoints, no fixed
   multi-column grids or widths without a narrow fallback.
-- Popup must open fast: keep its bundle small, no heavy deps in `entrypoints/popup`.
+- Popup must open fast: keep its bundle small, no heavy deps in `entrypoints/popup`. Shared modules it reaches must not
+  import `src/lists/compiled.ts` (the list index; `BUILD_ID` is in `build-id.ts`) or `cosmetic.ts` (host patterns are in
+  `host-patterns.ts`); `tests/e2e/popup-bundle.spec.ts` checks the build.
 - `siteOf` (`dnr-match.ts`) uses the Public Suffix List only where `usePublicSuffixes()` was called (background,
   dashboard); never import `public-suffixes.ts` (`tldts`) from code the popup bundles.
 - `storage.session` holds every tab's request log: never read it whole (`get(null)`) per navigation or message.

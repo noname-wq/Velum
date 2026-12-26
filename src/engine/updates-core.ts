@@ -91,7 +91,7 @@ export interface ListPatch {
 
 export interface UpdatePayload {
   format: typeof UPDATE_FORMAT;
-  /** Build the update applies to (`COMPILED.buildId`). */
+  /** Build the update applies to (`BUILD_ID`). */
   buildId: string;
   /** When the update was compiled (ms epoch); a client never goes back to an older one. */
   createdAt: number;

@@ -11,7 +11,7 @@
  */
 import { browser } from 'wxt/browser';
 import { commitPage, hintKey, isHintKey, recordErrors, type BreakageState } from './breakage-core';
-import { excludePatterns } from './cosmetic';
+import { excludePatterns } from './host-patterns';
 import { webHostname } from './scopes';
 import { getSettings } from '../storage/settings';
 

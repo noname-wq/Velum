@@ -4,7 +4,7 @@ import { pausedHosts } from '../src/storage/settings';
 import { isEnabled } from '../src/lists/state';
 import { CATALOG, rulesetIdFor, suggestedLists } from '../src/lists/catalog';
 import { planRulesets } from '../src/engine/rulesets';
-import { excludePatterns, hostCandidates, matchesAny } from '../src/engine/cosmetic';
+import { excludePatterns, hostCandidates, matchesAny } from '../src/engine/host-patterns';
 import type { CompiledList } from '../src/lists/compiled';
 
 describe('categorize', () => {

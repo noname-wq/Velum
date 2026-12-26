@@ -15,7 +15,6 @@ import { isExtension, kv } from '../platform/ext';
 import { getSettings, getSites, userHidingFor, type HostScope } from '../storage/settings';
 import { ENGINE_KEY, type EngineStatus } from './rulesets';
 import {
-  inScope,
   lazyGenericSelectors,
   sourcedProceduralSelectors,
   specificSelectors,
@@ -24,6 +23,7 @@ import {
   userSpecificSelectors,
   type SourcedSelector,
 } from './cosmetic';
+import { inScope } from './host-patterns';
 import { userScriptletCalls } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
 import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
