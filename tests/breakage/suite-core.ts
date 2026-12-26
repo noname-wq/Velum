@@ -72,7 +72,7 @@ export interface LoadSignals {
   loadMs: number;
   /** Length of the page's visible text (`document.body.innerText`). */
   textLength: number;
-  /** Height of the laid-out document in CSS pixels. */
+  /** Height of the laid-out page in CSS pixels: the document's, or that of the element the page scrolls in. */
   height: number;
   /** Whether each of the site's key selectors matched a visible element. */
   selectors: Record<string, boolean>;

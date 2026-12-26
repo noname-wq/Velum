@@ -487,7 +487,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
   `run.ts` launches three persistent Chromium contexts (plain, Velum Balanced, Velum Strict with
   `--strict`, set through `settings.defaultProfile` and confirmed by dynamic rule 2) and loads each site of
   `sites.json` in all of them at once. `collect.ts` records `LoadSignals` per load (status, navigation
-  error, visible text length, document height, key selectors, uncaught errors, failed requests; a block is
+  error, visible text length, page height (also when it scrolls in an element of its own), key selectors, uncaught errors, failed requests; a block is
   `net::ERR_BLOCKED_BY_CLIENT`) and a screenshot. `suite-core.ts` is the pure part: `compareLoads` turns a
   reference/Velum pair into findings (`broken`: load failed, content missing, key element gone; `suspect`:
   collapsed layout, missing-script errors per `isMissingScriptError` from `breakage-core.ts`, other new

@@ -92,6 +92,10 @@ export interface LoadOptions {
 /**
  * Reads the page's text length, height and key selectors. Kept as source text:
  * `tsx` would wrap named functions in a helper the page does not have.
+ *
+ * Some layouts keep the document as tall as the window and scroll the page in
+ * an element of their own; the height is then that element's. It has to cover
+ * most of the window, so a side panel never stands in for a collapsed page.
  */
 const READ_PAGE = `(selectors) => {
   function visible(sel) {
@@ -101,9 +105,19 @@ const READ_PAGE = `(selectors) => {
     const style = getComputedStyle(el);
     return style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0;
   }
+  function pageHeight() {
+    let height = Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    if (height > innerHeight + 1) return height;
+    for (const el of document.querySelectorAll('body, body *')) {
+      if (el.scrollHeight <= height || el.clientWidth < innerWidth / 2 || el.clientHeight < innerHeight / 2) continue;
+      const style = getComputedStyle(el);
+      if (/auto|scroll/.test(style.overflowY) && style.visibility !== 'hidden') height = el.scrollHeight;
+    }
+    return height;
+  }
   return {
     textLength: document.body ? document.body.innerText.length : 0,
-    height: Math.max(document.documentElement.scrollHeight, document.body ? document.body.scrollHeight : 0),
+    height: pageHeight(),
     selectors: Object.fromEntries(selectors.map((s) => [s, visible(s)])),
   };
 }`;
