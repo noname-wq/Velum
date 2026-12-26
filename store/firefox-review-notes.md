@@ -7,7 +7,7 @@ BUILD FROM THE SOURCES ZIP (Linux or macOS, Node.js 24 LTS (24.22.1 or later), n
 4. .output/firefox-mv2/ is identical, file for file, to the submitted package.
 Step 3 compiles the filter lists kept in .cache/lists/ (the copies downloaded for this release) with scripts/build-lists.ts, then builds with WXT and Vite. No network is needed after npm ci.
 
-GENERATED FILES: rulesets/, sources/ (network rules from the lists, via @adguard/dnr-converter), cosmetic/ (hiding selectors), scriptlets/ (@adguard/scriptlets code embedded verbatim, arguments as JSON), redirects/ (stand-in resources from @adguard/scriptlets), threats/ (malware and phishing hosts), autoconsent/ (@duckduckgo/autoconsent rules, copied unchanged).
+GENERATED FILES: rulesets/, sources/ (network rules from the lists, via @adguard/dnr-converter), cosmetic/ (hiding selectors), scriptlets/ (@adguard/scriptlets code embedded verbatim, arguments as JSON), redirects/ (stand-in resources from @adguard/scriptlets), threats/ (malware and phishing hosts), popups/ (filters for ad tabs), autoconsent/ (@duckduckgo/autoconsent rules, copied unchanged).
 
 REMOTE CODE: NONE. Velum makes two kinds of requests of its own, both for data only:
 - An optional daily filter update: Ed25519-signed, verified with the bundled public key and validated before use.

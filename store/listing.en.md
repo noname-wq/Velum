@@ -47,6 +47,7 @@ FAST BY DESIGN
 • Filter lists (EasyList, EasyPrivacy, uBlock filters, AdGuard lists and more) are compiled into the browser's own blocking rules, so the browser matches requests itself.
 • Element hiding is lazy: only the hiding rules a page can use are applied, which keeps pages light.
 • Small scripts from the filter lists defuse video ads, anti-adblock walls and trackers before the page's own scripts run.
+• Tabs that pages open to known ad addresses are closed by themselves. Links you click stay open.
 
 PROTECTION THAT FITS EACH SITE
 • Four levels, by default or per site: Relaxed only blocks requests; Balanced also hides leftovers; Strict also blocks third-party fonts and frames; Lockdown also blocks third-party scripts.
