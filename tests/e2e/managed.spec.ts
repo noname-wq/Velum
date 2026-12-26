@@ -7,7 +7,7 @@
 // a test cannot write to. So Chromium is started through a small wrapper that
 // runs it in its own user and mount namespace, with a temporary overlay on
 // `/etc` holding the test's policy file. Where unprivileged namespaces are not
-// allowed (some CI hosts), the test is skipped.
+// allowed, the test is skipped, except in CI, where it fails.
 import { chromium, type BrowserContext } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -56,7 +56,11 @@ const test = base.extend<{ listUrl: string; policy: Record<string, unknown> }>({
     });
   },
   context: async ({ extensionPath, policy }, use, testInfo) => {
-    testInfo.skip(!namespacesWork(), 'unprivileged user namespaces are not available');
+    if (!namespacesWork()) {
+      const why = 'unprivileged user namespaces are not available';
+      if (process.env.CI) throw new Error(why);
+      testInfo.skip(true, why);
+    }
     const dir = mkdtempSync(path.join(tmpdir(), 'velum-policy-'));
     const upper = path.join(dir, 'upper');
     const work = path.join(dir, 'work');

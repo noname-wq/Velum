@@ -33,8 +33,7 @@ npm run build:firefox && npm run test:e2e:firefox   # end-to-end, in your instal
 All four must pass; CI runs them on every pull request, with the current Firefox release (set `FIREFOX`
 to use another binary). The managed-configuration tests in both browsers give
 the browser a real policy file by running it in a user and mount namespace (`unshare`); where
-unprivileged user namespaces are disabled they are skipped, except that the Firefox run fails in CI
-rather than skip them.
+unprivileged user namespaces are disabled they are skipped, or fail in CI.
 
 For changes that can break sites (default lists, levels, cosmetic filtering, scriptlets, cookie-banner
 rejection), also run the breakage regression suite against live sites:
