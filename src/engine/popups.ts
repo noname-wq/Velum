@@ -22,6 +22,8 @@ import { testPlan } from './fix-core';
 import { USES_WEBREQUEST, net } from './net';
 import { keptByUser, matchPopup, popupFile, sameAddress, type PopupSource, type SourcedPopupRule } from './popups-core';
 import { logPopup } from './request-log';
+import { patchPopups } from './updates-core';
+import { listPatch, onUpdateChange } from './updates-data';
 import { ENGINE_KEY, type EngineStatus } from './rulesets';
 import { webHostname } from './scopes';
 import { activeUserView } from './user-filters-data';
@@ -52,16 +54,18 @@ const opened = new Map<number, OpenedTab>();
 const early = new Map<number, string[]>();
 
 // ── Filters ─────────────────────────────────────────────────────────────────
-const files = new Map<string, Promise<SourcedPopupRule[]>>();
+const lists = new Map<string, Promise<SourcedPopupRule[]>>();
+onUpdateChange(() => lists.clear());
 
-/** The pop-up filters of a list (`popups/<rulesetId>.json`), or none when it has no such file. */
+/** The pop-up filters of a list: `popups/<rulesetId>.json`, if it has any, with the filter update in effect applied. */
 function popupsOf(rulesetId: string): Promise<SourcedPopupRule[]> {
-  let p = files.get(rulesetId);
+  let p = lists.get(rulesetId);
   if (!p) {
     p = fetch(browser.runtime.getURL(popupFile(rulesetId) as '/'))
       .then((r) => (r.ok ? (r.json() as Promise<SourcedPopupRule[]>) : []))
-      .catch(() => []);
-    files.set(rulesetId, p);
+      .catch((): SourcedPopupRule[] => [])
+      .then(async (bundled) => patchPopups(bundled, (await listPatch(rulesetId))?.popups));
+    lists.set(rulesetId, p);
   }
   return p;
 }
@@ -69,8 +73,8 @@ function popupsOf(rulesetId: string): Promise<SourcedPopupRule[]> {
 /** Pop-up filters in effect: the user's sources and the enabled lists. */
 async function popupSources(): Promise<PopupSource[]> {
   const [engine, user] = await Promise.all([kv.get<EngineStatus | null>(ENGINE_KEY, null), activeUserView()]);
-  const lists = await Promise.all((engine?.enabled ?? []).map(async (rulesetId) => ({ rulesetId, rules: await popupsOf(rulesetId) })));
-  return [...user.sources.map(({ rulesetId, data }) => ({ rulesetId, rules: data.popups ?? [] })), ...lists].filter((s) => s.rules.length);
+  const enabled = await Promise.all((engine?.enabled ?? []).map(async (rulesetId) => ({ rulesetId, rules: await popupsOf(rulesetId) })));
+  return [...user.sources.map(({ rulesetId, data }) => ({ rulesetId, rules: data.popups ?? [] })), ...enabled].filter((s) => s.rules.length);
 }
 
 // ── The opener ──────────────────────────────────────────────────────────────

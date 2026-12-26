@@ -448,7 +448,8 @@ regex and 1,000 redirect or header rules) and 4,000 bundled rules switched off, 
 rest of Chromium's limits for Velum's own rules and the user's filters. Bundled rules that changed
 are switched off with `updateStaticRules` and their replacements added as dynamic rules; a merged
 `requestDomains` rule that only gains domains stays on, and just the new domains are added.
-Element-hiding changes patch the site-specific, procedural and lazy generic selectors. Scriptlet
+Element-hiding changes patch the site-specific, procedural and lazy generic selectors, and changes to
+pop-up filters decide at once which tabs are closed. Scriptlet
 changes are data: on a site whose calls changed, the list's registered scripts leave the site out
 and the background injects the calls through code-only runners bundled with the package. Updated
 security-list hosts also update the dangerous-site warning. An older file is never applied over a
@@ -537,7 +538,7 @@ level, but not while Velum is paused on the site.
   and day.
 - Filter updates leave some changes for the next release: generic selectors removed from the
   static stylesheet, scriptlets on `name.*` sites or on every site, and list-wide `$generichide` /
-  `$elemhide` sites, and `$popup` filters. On a site whose scriptlets an update changed, that list's scriptlets are
+  `$elemhide` sites. On a site whose scriptlets an update changed, that list's scriptlets are
   injected when the navigation commits instead of being registered for `document_start`.
 
 See the [roadmap](docs/ROADMAP.md) for what comes next.

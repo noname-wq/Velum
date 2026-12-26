@@ -3,8 +3,8 @@
  * between two of them (see `src/engine/updates-core.ts` for the format).
  *
  * A snapshot holds everything an update can change, read back from the
- * generated files in `public/`: DNR rules with their source filters,
- * element-hiding selectors and the scriptlet call tables. A release publishes
+ * generated files in `public/`: DNR rules with their source filters, pop-up
+ * filters, element-hiding selectors and the scriptlet call tables. A release publishes
  * the snapshot of its own build; the scheduled job compiles the current lists,
  * snapshots them and diffs the two.
  */
@@ -12,6 +12,7 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { CompiledIndex, ScriptletRegistration } from '../../src/lists/compiled';
+import { popupFile, type SourcedPopupRule } from '../../src/engine/popups-core';
 import { ANY_KEY, genericKey, type LazyGeneric } from '../../src/engine/generic';
 import { parseScriptletTable, type ScriptletCall } from '../../src/engine/page-activity-core';
 import {
@@ -19,6 +20,7 @@ import {
   networkCost,
   UPDATE_CAPS,
   UPDATE_FORMAT,
+  validatePopupRule,
   type AddedRule,
   type ListPatch,
   type NetRule,
@@ -43,6 +45,8 @@ export interface ListSnapshot {
   lazy: LazyGeneric;
   /** host or `entity.*` → call keys (`JSON.stringify(call)`); `''` for calls on every site. */
   scriptlets: Record<string, string[]>;
+  /** Pop-up filters; absent in snapshots of releases whose updates cannot change them. */
+  popups?: SourcedPopupRule[];
 }
 
 export interface Snapshot {
@@ -95,6 +99,7 @@ export async function readSnapshot(publicDir: string, index: CompiledIndex & { b
         : [],
       lazy: await readJson<LazyGeneric>(path.join(publicDir, `cosmetic/${id}.generic.json`), { keyed: {}, except: {} }),
       scriptlets: Object.fromEntries([...scriptlets].sort(([a], [b]) => a.localeCompare(b)).map(([h, s]) => [h, [...s].sort()])),
+      popups: await readJson<SourcedPopupRule[]>(path.join(publicDir, popupFile(id)), []),
     };
   }
   const redirectsDir = path.join(publicDir, 'redirects');
@@ -195,13 +200,15 @@ function domainRules(group: DomainGroup, domains: string[]): AddedRule[] {
   return out;
 }
 
+type RuleSnapshot = Pick<ListSnapshot, 'rules' | 'sources'>;
+
 export interface DiffStats {
   /** Changes that wait for the next release (see `updates-core.ts`). */
   deferred: number;
 }
 
 /** Network changes of one list: bundled rules to switch off and rules to add. */
-export function diffNetwork(base: ListSnapshot, cur: ListSnapshot, redirects: ReadonlySet<string>, stats: DiffStats): NetworkPatch {
+export function diffNetwork(base: RuleSnapshot, cur: RuleSnapshot, redirects: ReadonlySet<string>, stats: DiffStats): NetworkPatch {
   const b = classify(base.rules, base.sources);
   const c = classify(cur.rules, cur.sources);
   const disable = new Set<number>();
@@ -242,6 +249,29 @@ export function diffNetwork(base: ListSnapshot, cur: ListSnapshot, redirects: Re
   });
   stats.deferred += add.length - usable.length;
   return { disable: [...disable].sort((x, y) => x - y), add: usable };
+}
+
+// ── Pop-up filters ──────────────────────────────────────────────────────────
+
+const canUpdatePopup = (rule: NetRule): boolean => {
+  try {
+    validatePopupRule(rule);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+/** Changes to a list's pop-up filters, compared like its network rules; what an update may not carry waits. */
+export function diffPopups(base: readonly SourcedPopupRule[], cur: readonly SourcedPopupRule[], stats: DiffStats): NetworkPatch {
+  const rulesOf = (popups: readonly SourcedPopupRule[]): RuleSnapshot => ({
+    rules: popups.map(({ rule }, i) => ({ ...rule, id: i + 1 })),
+    sources: popups.map((p) => p.source),
+  });
+  const { disable, add } = diffNetwork(rulesOf(base), rulesOf(cur), new Set(), stats);
+  const usable = add.filter((a) => canUpdatePopup(a.rule));
+  stats.deferred += add.length - usable.length;
+  return { disable, add: usable };
 }
 
 // ── Element hiding ──────────────────────────────────────────────────────────
@@ -350,6 +380,10 @@ export function diffSnapshots(base: Snapshot, cur: Snapshot, createdAt = Date.no
       stats.deferred += network.add.length + network.disable.length;
     } else if (network.add.length || network.disable.length) {
       patch.network = network;
+    }
+    if (b.popups && c.popups) {
+      const popups = diffPopups(b.popups, c.popups, stats);
+      if (popups.add.length || popups.disable.length) patch.popups = popups;
     }
     const specific = diffSelectors(b.specific, c.specific, isPlainSelector, stats);
     const procedural = diffSelectors(b.procedural, c.procedural, (s) => s.length > 0 && s.length <= 4096, stats);

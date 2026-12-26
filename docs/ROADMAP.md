@@ -284,7 +284,8 @@ no explanation of *why* something was blocked, and dated UX.
   to a listed address is closed, also when it starts blank or reaches the ad through a redirect; links the user
   clicked, paused sites and allowed hosts are left alone. The request log of the page names the filter, and “Fix
   this site” can let the host through
-- `$popup` filters in filter updates, so new ad domains do not wait for a release
+- ✅ **Ad tabs in filter updates:** the daily signed update carries `$popup` filters too, so tabs of new ad domains are
+  closed without waiting for a release
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

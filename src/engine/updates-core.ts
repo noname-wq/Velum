@@ -15,12 +15,15 @@
  * - element hiding: site-specific, procedural and lazily applied generic
  *   selectors are patched per host or key;
  * - scriptlets: calls are added or removed per exact host; the code that runs
- *   them is always the bundled AdGuard Scriptlets implementation.
+ *   them is always the bundled AdGuard Scriptlets implementation;
+ * - pop-up filters (`$popup`): added or left out in the list's
+ *   `popups/<rulesetId>.json`, which the background matches itself.
  *
  * Changes that cannot be expressed this way (generic selectors removed from the
  * static stylesheet, scriptlets on `entity.*` hosts or on every site, list-wide
- * `$generichide` / `$elemhide` sites, `$popup` filters) wait for the next release.
+ * `$generichide` / `$elemhide` sites) wait for the next release.
  */
+import type { PopupRule, SourcedPopupRule } from './popups-core';
 import { scriptletCallsFor, scriptletHostKeys, type ScriptletCall, type ScriptletTable } from './page-activity-core';
 
 export type { ScriptletCall };
@@ -82,6 +85,8 @@ export interface ListPatch {
   /** `cosmetic/<rulesetId>.generic.json` `except`: generic selectors lifted per site. */
   genericExcept?: SelectorPatch;
   scriptlets?: ScriptletPatch;
+  /** `popups/<rulesetId>.json`: `disable` holds 1-based places in the file. */
+  popups?: NetworkPatch;
 }
 
 export interface UpdatePayload {
@@ -209,6 +214,61 @@ export function validateRule(r: unknown): NetRule {
   return r as unknown as NetRule;
 }
 
+const isText = (v: unknown) => typeof v === 'string' && v.length > 0 && v.length <= MAX_SELECTOR;
+const isDomainList = (v: unknown) => Array.isArray(v) && v.length > 0 && v.every(isText);
+
+function isRegex(v: unknown): boolean {
+  if (!isText(v)) return false;
+  try {
+    new RegExp(v as string);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Conditions a pop-up filter may have, all of which `matchesCondition` checks. */
+const POPUP_CONDITIONS: Record<string, (v: unknown) => boolean> = {
+  resourceTypes: (v) => Array.isArray(v) && v.length === 1 && v[0] === 'main_frame',
+  urlFilter: isText,
+  regexFilter: isRegex,
+  isUrlFilterCaseSensitive: (v) => typeof v === 'boolean',
+  domainType: (v) => v === 'firstParty' || v === 'thirdParty',
+  requestDomains: isDomainList,
+  excludedRequestDomains: isDomainList,
+  initiatorDomains: isDomainList,
+  excludedInitiatorDomains: isDomainList,
+};
+/** Conditions that say which tabs a filter is about; one that blocks needs at least one of them. */
+const POPUP_TARGETS = ['urlFilter', 'regexFilter', 'requestDomains', 'initiatorDomains'];
+
+/**
+ * Validates a pop-up filter. Velum matches these itself, so unlike with DNR no
+ * browser check follows: anything it would not understand is rejected, and so
+ * is a filter that would close every tab.
+ */
+export function validatePopupRule(r: unknown): PopupRule {
+  const { action, condition } = validateRule(r);
+  if ((action.type !== 'block' && action.type !== 'allow') || Object.keys(action).length !== 1) fail('A pop-up filter does more than block or allow');
+  for (const [key, value] of Object.entries(condition)) {
+    if (!Object.hasOwn(POPUP_CONDITIONS, key) || !POPUP_CONDITIONS[key]!(value)) fail(`Unsupported pop-up condition ${key}`);
+  }
+  if (!('resourceTypes' in condition)) fail('A pop-up filter has no resource type');
+  if (action.type === 'block' && !POPUP_TARGETS.some((k) => k in condition)) fail('A pop-up filter matches every tab');
+  return r as PopupRule;
+}
+
+/** Validates changes to a list's rules; `check` takes each added rule. */
+function validateRulePatch(v: unknown, check: (r: unknown) => unknown, what: string): void {
+  if (!isRecord(v) || !Array.isArray(v.disable) || !Array.isArray(v.add)) fail(`Invalid ${what} changes`);
+  if (!v.disable.every((id) => Number.isInteger(id) && (id as number) > 0)) fail('Invalid rule id');
+  for (const a of v.add) {
+    if (!isRecord(a)) fail('Invalid added rule');
+    check(a.rule);
+    if (a.source !== undefined && typeof a.source !== 'string') fail('Invalid rule source');
+  }
+}
+
 function validateStrings(v: unknown, check: (s: string) => boolean, what: string): string[] {
   if (!Array.isArray(v) || !v.every((s) => typeof s === 'string' && check(s))) fail(`Invalid ${what}`);
   return v as string[];
@@ -257,16 +317,8 @@ export function validateUpdate(text: string, ctx: ValidationContext): UpdatePayl
   for (const [rulesetId, patch] of Object.entries(p.lists)) {
     if (!ctx.rulesets.has(rulesetId)) fail(`Unknown list ${rulesetId}`);
     if (!isRecord(patch)) fail(`Invalid changes for ${rulesetId}`);
-    if (patch.network !== undefined) {
-      const n = patch.network;
-      if (!isRecord(n) || !Array.isArray(n.disable) || !Array.isArray(n.add)) fail('Invalid network changes');
-      if (!n.disable.every((id) => Number.isInteger(id) && (id as number) > 0)) fail('Invalid rule id');
-      for (const a of n.add) {
-        if (!isRecord(a)) fail('Invalid added rule');
-        validateRule(a.rule);
-        if (a.source !== undefined && typeof a.source !== 'string') fail('Invalid rule source');
-      }
-    }
+    if (patch.network !== undefined) validateRulePatch(patch.network, validateRule, 'network');
+    if (patch.popups !== undefined) validateRulePatch(patch.popups, validatePopupRule, 'pop-up');
     if (patch.specific !== undefined) validateSelectorPatch(patch.specific, isSiteKey, isPlainSelector, 'site-specific hiding');
     if (patch.procedural !== undefined) validateSelectorPatch(patch.procedural, isSiteKey, isProcedural, 'procedural hiding');
     if (patch.generic !== undefined) validateSelectorPatch(patch.generic, (k) => KEY_RE.test(k), isPlainSelector, 'generic hiding');
@@ -376,6 +428,16 @@ export function patchedAt(base: Record<string, string[]>, patch: SelectorPatch |
 /** Whether a patch adds anything (used to look at lists the bundle has nothing for). */
 export const patchAdds = (patch: SelectorPatch | undefined) =>
   !!patch && Object.values(patch).some((e) => (e.add?.length ?? 0) > 0);
+
+// ── Pop-up filters ──────────────────────────────────────────────────────────
+
+/** A list's pop-up filters with a patch applied; each keeps its own number, whatever was left out before it. */
+export function patchPopups(base: SourcedPopupRule[], patch: NetworkPatch | undefined): SourcedPopupRule[] {
+  if (!patch) return base;
+  const off = new Set(patch.disable);
+  const added = patch.add.map(({ rule, source }) => ({ rule, source: source ?? '' }));
+  return [...base, ...added].map((entry, i) => ({ ...entry, id: i + 1 })).filter(({ id }) => id > base.length || !off.has(id));
+}
 
 // ── Scriptlets ──────────────────────────────────────────────────────────────
 
