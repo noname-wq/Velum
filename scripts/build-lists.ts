@@ -73,7 +73,8 @@ async function useNodeRegexValidator() {
     re2Validator: { setValidator(fn: (re: string) => Promise<boolean>) : void };
   };
   mod.re2Validator.setValidator(async (re) => {
-    new RE2(re, 'u', RE2_MAX_MEMORY);
+    // WASM memory is not garbage collected.
+    new RE2(re, 'u', RE2_MAX_MEMORY).delete();
     return true;
   });
 }
