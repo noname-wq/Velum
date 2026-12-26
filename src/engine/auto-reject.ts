@@ -71,14 +71,18 @@ function isSourcepointFrame(url: URL): boolean {
   return paths.includes(url.pathname) && params.some((p) => url.searchParams.has(p));
 }
 
+/** Field of a compact rule that holds its URL pattern; empty in rules for any address. */
+const URL_PATTERN = 3;
+
 /**
  * Rules for a frame, or null when nothing can run there. The main frame always
  * gets the generic rules (and heuristic detection); a subframe only runs when a
- * frame rule matches its URL.
+ * frame rule matches its URL. Frame rules for any address do not count: with
+ * them the script would run in every frame of every page, ads included.
  */
 export function rulesForFrame(rules: IndexedCMPRuleset, url: string, mainFrame: boolean): CompactRules | null {
   const filtered = filterCompactRules(rules, { url, mainFrame });
-  if (mainFrame || filtered.r.length) return filtered;
+  if (mainFrame || filtered.r.some((rule) => rule[URL_PATTERN])) return filtered;
   try {
     return isSourcepointFrame(new URL(url)) ? filtered : null;
   } catch {

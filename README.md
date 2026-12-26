@@ -56,7 +56,7 @@ site in one click and choose how strict each site should be, without learning fi
   always let through, because sites behind it would never open. Pause protection on any site from the popup: for 10 minutes, an hour, until the tab
   closes, or until you turn it back on.
 - **Cookie banners answered with “reject all”.** On sites that use a known consent platform
-  (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 1,800
+  (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 2,100
   others), Velum clicks “reject all” or calls the platform’s own opt-out, then hides whatever is
   left. It never accepts. Rules ship inside the extension; turn it off globally or per site.
 - **Clean links and Global Privacy Control.** Tracking tags such as `utm_source`, `fbclid` and

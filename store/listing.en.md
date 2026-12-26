@@ -57,7 +57,7 @@ WHEN A SITE BREAKS
 • When a page looks broken, the popup suggests it on its own. That judgement is made on your device and never reported.
 
 COOKIE BANNERS
-• Velum answers cookie banners with “reject all” on sites that use a known consent platform (about 1,800 rules), then hides what is left. It never accepts. Turn it off globally or per site.
+• Velum answers cookie banners with “reject all” on sites that use a known consent platform (about 2,100 rules), then hides what is left. It never accepts. Turn it off globally or per site.
 
 MORE PRIVACY
 • Tracking tags such as utm_source, fbclid and gclid are removed from addresses before the page loads.
