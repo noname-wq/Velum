@@ -88,6 +88,16 @@ export async function initI18n(pref?: LanguagePref): Promise<Locale> {
   return locale;
 }
 
+/**
+ * Messages for a preference, without installing them. The background uses this
+ * for the menu and the zapper: what it stores (`TextError.message`) stays English.
+ */
+export async function readMessages(pref?: LanguagePref): Promise<{ locale: Locale; messages: Record<string, string> }> {
+  const locale = resolveLocale(pref, browserLanguages());
+  const [own, english] = await Promise.all([load(locale), locale === 'en' ? {} : load('en')]);
+  return { locale, messages: { ...english, ...own } };
+}
+
 export const locale = (): Locale => current;
 
 /** A number formatted for the interface language. */

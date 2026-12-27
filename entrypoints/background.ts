@@ -24,6 +24,7 @@ import { countPage, isPageCountsMessage } from '@/src/engine/page-stats';
 import { startLogRelay } from '@/src/engine/request-log-relay';
 import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
+import { startQuickActions, syncContextMenu } from '@/src/engine/quick-actions';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { usePublicSuffixes } from '@/src/engine/public-suffixes';
 import { startPopupFilters } from '@/src/engine/popups';
@@ -121,6 +122,7 @@ export default defineBackground(() => {
       syncGpcScript(settings.gpc, pausedHosts(sites)),
       syncBreakageProbe(settings.breakageHint, pausedHosts(sites)),
       syncInsights(settings.privacyReport),
+      syncContextMenu(settings),
       syncLeakSettings({ blockPings: settings.blockPings, webrtcProxyOnly: settings.webrtcProxyOnly }),
       enableBadgeCount(settings.showBadgeCount),
       // Firefox's MV2 build has `browserAction` instead of `action`.
@@ -219,6 +221,13 @@ export default defineBackground(() => {
   // ── Element zapper (the user's own hiding rules, per site) ────────────────
   startZapper();
   startReports();
+
+  // ── Keyboard shortcuts and the right-click menu ───────────────────────────
+  startQuickActions(async () => {
+    enqueue('quick action', syncEngine);
+    await queue;
+    await scheduleContentScripts();
+  });
 
   // ── Cookie banners: automatic “reject all”, then hide ─────────────────────
   // Once auto-reject is done with a frame, apply the cookie-notice hiding held back for it.

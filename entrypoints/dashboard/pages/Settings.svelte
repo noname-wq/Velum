@@ -22,7 +22,8 @@
   } from '@/src/storage/settings';
   import { getListOverrides, isEnabled, setListEnabled } from '@/src/lists/state';
   import { blockedLeakSettings, type LeakSetting, type LevelOfControl } from '@/src/engine/leaks';
-  import { isExtension, kv, versionLabel } from '@/src/platform/ext';
+  import { isAndroid, isExtension, kv, versionLabel } from '@/src/platform/ext';
+  import { openShortcutSettings, readShortcuts, type Shortcut } from '@/src/engine/shortcuts-client';
   import { ISSUES_URL, LICENSE_URL, PRIVACY_URL, REPO_URL } from '@/src/links';
 
   /** Part of the page to show, from `#/settings?section=…` (the command palette links here). */
@@ -40,16 +41,28 @@
   /** Leak settings Velum cannot change, because a policy or another extension controls them. */
   let leakBlocked = $state<Partial<Record<LeakSetting, LevelOfControl>>>({});
 
+  let shortcuts = $state<Shortcut[]>([]);
+  /** Firefox before 137 cannot open its shortcut page for an extension. */
+  let shortcutsByHand = $state(false);
+
   onMount(() => {
+    // Coming back from the browser's shortcut page shows the new keys.
+    const loadShortcuts = () => void readShortcuts().then((list) => (shortcuts = list));
+    loadShortcuts();
+    window.addEventListener('focus', loadShortcuts);
     const load = async () => {
       [s, lists, managed] = await Promise.all([getSettings(), getListOverrides(), readPolicy()]);
       if (isExtension) leakBlocked = await blockedLeakSettings();
     };
     void load();
     // The command palette and the popup change settings too.
-    return kv.watch((changes) => {
+    const unwatch = kv.watch((changes) => {
       if (KEYS.settings in changes || KEYS.lists in changes) void load();
     });
+    return () => {
+      unwatch();
+      window.removeEventListener('focus', loadShortcuts);
+    };
   });
 
   const LEAKS: { key: LeakSetting; title: MessageKey; text: MessageKey }[] = [
@@ -284,6 +297,42 @@
       <Toggle label={t('cmd_switch_showBadgeCount')} checked={s.showBadgeCount} disabled={lk('showBadgeCount')} onchange={(v) => save({ showBadgeCount: v })} />
     </div>
   </section>
+
+  {#if !isAndroid}
+    <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" id="shortcuts" aria-labelledby="shortcuts-title">
+      <div class="px-6 pt-5 pb-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-[15px] font-semibold" id="shortcuts-title">{t('settings_shortcuts')}</h2>
+          <button
+            type="button"
+            class="rounded-lg px-3 py-1.5 text-[13px] font-medium ring-1 ring-line-strong ring-inset hover:bg-surface-2"
+            onclick={async () => (shortcutsByHand = !(await openShortcutSettings()))}
+          >
+            {t('settings_shortcuts_change')}
+          </button>
+        </div>
+        {#if shortcutsByHand}<p class="mt-2 text-[13px] text-warn" role="status">{t('settings_shortcuts_by_hand')}</p>{/if}
+        <dl class="mt-3 space-y-2 text-[13px]">
+          {#each shortcuts as row (row.id)}
+            <div class="flex items-center justify-between gap-4">
+              <dt class="text-muted">{t(row.title)}</dt>
+              <dd>
+                {#if row.keys}<kbd class="rounded-md bg-surface-2 px-2 py-0.5 font-sans text-[12px] font-medium whitespace-nowrap">{row.keys}</kbd>
+                {:else}<span class="text-subtle">{t('settings_shortcuts_unset')}</span>{/if}
+              </dd>
+            </div>
+          {/each}
+        </dl>
+      </div>
+      <div class="flex items-center gap-4 px-6 py-4">
+        <div class="flex-1">
+          <div class="text-[14px] font-medium">{t('cmd_switch_contextMenu')}</div>
+          <div class="text-[13px] text-muted">{t('settings_contextMenu_text')}</div>
+        </div>
+        <Toggle label={t('cmd_switch_contextMenu')} checked={s.contextMenu} onchange={(v) => save({ contextMenu: v })} />
+      </div>
+    </section>
+  {/if}
 
   <BackupSync />
 

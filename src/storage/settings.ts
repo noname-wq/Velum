@@ -74,6 +74,8 @@ export interface GlobalSettings {
   language: LanguagePref;
   defaultProfile: Profile;
   showBadgeCount: boolean;
+  /** Velum's items in the right-click menu of pages (`src/engine/quick-actions.ts`). */
+  contextMenu: boolean;
   /** Answer cookie banners with “reject all” through consent-platform rules. */
   autoReject: boolean;
   /** Strip tracking parameters (`utm_*`, `fbclid`, …) from pages and frames. */
@@ -148,6 +150,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   language: 'auto',
   defaultProfile: 'balanced',
   showBadgeCount: true,
+  contextMenu: true,
   autoReject: true,
   cleanLinks: true,
   unwrapLinks: true,
