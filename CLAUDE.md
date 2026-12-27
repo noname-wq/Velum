@@ -149,7 +149,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   them only in `scriptlet-calls.ts` (`resolveCall`), which returns null for any form it cannot carry over exactly:
   the library takes uBlock Origin's named arguments as positional ones and would silently do nothing. AdGuard's
   lists use the same `+js()` syntax with positional arguments, which must pass unchanged. Trust (`isTrustedOnly`)
-  is checked on the resolved name. Scriptlet content scripts are session-scoped on purpose:
+  is checked on the resolved name, so a trusted variant must be called `ubo-trusted-…`, and the scriptlet itself refuses what only
+  that name may do (filter updates skip `resolveCall`). HTML or queries that carry code (`onerror=`, `=call(…)`) are left out. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
 - Dynamic rule ids: 1/7 = paused sites (7 allows their pages' requests one by one: Chromium applies
   `allowAllRequests` too late for a page's first requests), 2/3 = Strict/Lockdown levels, 5/6 = their rules for loopback pages,

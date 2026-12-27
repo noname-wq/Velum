@@ -1,3 +1,4 @@
+import { createContext, runInContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
 import {
   collectScriptlet,
@@ -91,6 +92,18 @@ describe('uBlock Origin calls the library would misread', () => {
     ['set, Math.random, 1, as, function', ['ubo-set', 'Math.random', '1', 'asFunction']],
     ['set, a.b, false, runAt, interactive', ['ubo-set', 'a.b', 'false']],
     ['json-edit, ..ad_wall, matches, /ad_wall/', ['ubo-json-edit', '..ad_wall']],
+    // Forms the library cannot read go to Velum's own implementation.
+    ["json-edit, ..a.*[?.b], matches, '/^.{9,}/'", ['ubo-json-edit-object', '..a.*[?.b]', 'matches', '/^.{9,}/']],
+    ['json-edit, .a.*[?..b^="ad"]', ['ubo-json-edit-object', '.a.*[?..b^="ad"]']],
+    ['trusted-json-edit, .a=repl({"regex":"b"\\,"replacement":"c"})', ['ubo-trusted-json-edit-object', '.a=repl({"regex":"b","replacement":"c"})']],
+    ['jsonl-edit-xhr-response, ..node[?.*.t=="ad"], propsToMatch, /graphql', ['ubo-jsonl-edit-xhr-response', '..node[?.*.t=="ad"]', 'propsToMatch', '/graphql']],
+    ['trusted-edit-inbound-object, JSON.stringify, 0, [?.x][?.ua*="m"]+={"p":"q"}', ['ubo-trusted-edit-inbound-object', 'JSON.stringify', '0', '[?.x][?.ua*="m"]+={"p":"q"}']],
+    ['trusted-edit-inbound-object, Object.keys, 0, [?.context.bidRequestId].*', ['ubo-trusted-edit-inbound-object', 'Object.keys', '0', '[?.context.bidRequestId].*']],
+    ['trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch Request', ['ubo-trusted-prevent-dom-bypass', 'Node.prototype.appendChild', 'fetch Request']],
+    ['trusted-prevent-dom-bypass, Element.prototype.append', ['ubo-trusted-prevent-dom-bypass', 'Element.prototype.append']],
+    ['trusted-override-element-method, HTMLElement.prototype.click, area\\, a[target]', ['ubo-trusted-override-element-method', 'HTMLElement.prototype.click', 'area, a[target]']],
+    ['trusted-create-html, body, <b class="ad"></b>, , runAt, complete', ['ubo-trusted-create-html', 'body', '<b class="ad"></b>', '', 'runAt', 'complete']],
+    ['trusted-create-html, body, <b class="ad"></b>, runAt, complete', ['ubo-trusted-create-html', 'body', '<b class="ad"></b>']],
     ['nobab', ['prevent-bab']],
     ['prevent-xhr, ads_', ['ubo-no-xhr-if', 'ads_']],
     // AdGuard's own positional arguments in uBlock Origin syntax stay as they are.
@@ -105,9 +118,12 @@ describe('uBlock Origin calls the library would misread', () => {
   it.each([
     'json-prune-fetch-response, ads, , propsToMatch, !/api',
     'json-edit, .a=1',
-    'json-edit, .a, matches, b',
-    'trusted-json-edit, .a[?..b=="c"]',
     'trusted-json-edit, .a=repl({"regex":"b"})',
+    'trusted-json-edit, .a=nope',
+    'json-edit, .a, unknownOption, b',
+    'trusted-json-edit-fetch-response, .a[?..b=="c"]',
+    'trusted-edit-inbound-object, JSON.stringify, x, .a',
+    'trusted-override-element-method, HTMLElement.prototype.click, a, {"value":1}',
     'rmnt, script, a, unknownOption, b',
     'trusted-set, a.b, plain text',
     'trusted-set, a.b, json:9999999999',
@@ -121,17 +137,40 @@ describe('uBlock Origin calls the library would misread', () => {
     'trusted-suppress-native-method, Node.prototype.removeChild, /^\\[object HTMLImageElement\\]$/',
     'trusted-click-element, 1000, #next',
     'trusted-prevent-xhr, ads, length:100',
-    'trusted-create-html, body, <b></b>',
   ])('leaves out %s', (inner) => expect(ubo(inner)).toBeNull());
 
-  it('leaves out a script whose notes only a scriptlet Velum lacks would read', () => {
-    const call = 'rpnt, script, /^if/, window.ytcfg.data_.INNERTUBE_CONTEXT.client.userAgent=e;$1, sedCount, 1';
-    expect(ubo(call)).toBeNull();
-    expect(collect([`www.youtube.com##+js(${call})`], true).skipped.unsupported).toBe(1);
-    // Reading the value is harmless, and the script runs once the other scriptlet is there.
-    expect(ubo('rpnt, script, a, if(x.INNERTUBE_CONTEXT.client.userAgent==y)')).not.toBeNull();
-    const args = splitUboArgs(call).slice(1);
-    expect(resolveCall('rpnt', args, 'ubo', (name) => bundled(name) || name === 'ubo-trusted-edit-inbound-object')?.[0]).toBe('ubo-trusted-replace-node-text');
+  it('lets only trusted names assign values, whoever calls the scriptlet', () => {
+    /** Whether the scriptlet, called under a name, changes any function of the page. */
+    const acts = (called: string, args: string[]) => {
+      const page = createContext({});
+      runInContext('globalThis.window = globalThis; class XMLHttpRequest {}; window.XMLHttpRequest = XMLHttpRequest;', page);
+      runInContext('var own = [JSON.parse, JSON.stringify, window.XMLHttpRequest];', page);
+      runInContext(`${scriptletFunction(called)!.source}\nvelumEditObject(${JSON.stringify({ name: called })}, ${JSON.stringify(args)});`, page);
+      return runInContext('own[0] !== JSON.parse || own[1] !== JSON.stringify || own[2] !== window.XMLHttpRequest', page) as boolean;
+    };
+    for (const inner of ['json-edit, .a[?..b=="c"].d=1', 'edit-inbound-object, JSON.stringify, 0, .a=1', 'jsonl-edit-xhr-response, .a=1']) {
+      expect(ubo(inner), inner).toBeNull();
+      const [name, ...args] = ubo(`trusted-${inner}`)!;
+      expect(isTrustedOnly(name), name).toBe(true);
+      expect(acts(name, args), name).toBe(true);
+      // Filter updates bring resolved calls, past the check above: the scriptlet looks at its own name.
+      const plain = name.replace('trusted-', '');
+      expect(isTrustedOnly(plain)).toBe(false);
+      expect(acts(plain, args), plain).toBe(false);
+      expect(acts(plain, args.map((a) => a.replace('=1', ''))), plain).toBe(true);
+    }
+  });
+
+  it('never carries code in HTML or in a query', () => {
+    for (const inner of [
+      "trusted-create-html, head, <img src='x' onerror='alert(1)'>",
+      'trusted-create-html, head, <script>alert(1)</script>',
+      'trusted-create-html, head, <a href="javascript:alert(1)">x</a>',
+      'trusted-create-html, head, <iframe srcdoc="x"></iframe>',
+      'trusted-json-edit, .a=call([null\\,"eval"\\,"1"])',
+      'trusted-edit-inbound-object, JSON.stringify, 0, .a=call([null\\,"eval"\\,"1"])',
+    ])
+      expect(ubo(inner), inner).toBeNull();
   });
 
   it('asks for trust by what a scriptlet does, not by the name in the filter', () => {

@@ -8,7 +8,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium, expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { collectScriptlet, emitScriptletFiles, emptyScriptletSet } from '../../scripts/lib/scriptlets';
+import { collectScriptlet, emitScriptletFiles, emptyScriptletSet, scriptletFunction } from '../../scripts/lib/scriptlets';
 
 let server: Server;
 let origin: string;
@@ -19,8 +19,12 @@ let extension = '';
 
 const PLAYER = JSON.stringify({ adPlacements: [1], adSlots: [2], video: 'v', mode: '1', nested: { ads: { id: 7 } } });
 
+/** One JSON object per line, with both kinds of line end and a line that is no JSON. */
+const LINES = '{"data":{"category":"SPONSORED","node":{"ad":1}}}\r\n{"data":{"category":"POST","node":{"id":2}}}\nnot json\n';
+
 test.beforeAll(async () => {
   server = createServer((req, res) => {
+    if (/lines$/.test(req.url!)) return void res.writeHead(200, { 'content-type': 'text/plain' }).end(LINES);
     if (/^\/(?:player|other)/.test(req.url!)) return void res.writeHead(200, { 'content-type': 'application/json' }).end(PLAYER);
     // The favicon, among others, must not bring the page's headers (and cookies) back.
     if (req.url !== '/page') return void res.writeHead(404).end();
@@ -271,4 +275,151 @@ test('keeps commands of “paste this” scams out of the clipboard and says so'
     navigator.clipboard.write([new ClipboardItem({ 'text/plain': Promise.resolve(new Blob(['fine'], { type: 'text/plain' })) })]),
   );
   expect(await clipboard()).toBe('fine');
+});
+
+test('reads and takes out the marks of the YouTube filters', async () => {
+  // The filters of “uBlock filters – Quick fixes” for www.youtube.com, as written there.
+  const inbound = (query: string) => `trusted-edit-inbound-object, JSON.stringify, 0, ${query}`;
+  const page = await open([
+    inbound('[?.attestationRequest][?.context.client.userAgent*="channel"].context.client[?.clientName=="WEB"]+={"clientScreen":"CHANNEL"}'),
+    inbound('[?.attestationRequest][?.context.client.userAgent*="oaeb"]+={"params":"oAEBogYBLg"}'),
+    inbound('[?.attestationRequest][?.context.client.userAgent*="eafg"]+={"params":"eAFgAQ"}'),
+    inbound(
+      '[?.attestationRequest][?.context.client.userAgent=/channel|oaeb|eafg|yaf4/].playbackContext.contentPlaybackContext.referer=repl({"regex":"(?:#reloadxhr)?$"\\,"replacement":"#reloadxhr"})',
+    ),
+    inbound('[?.createCommentParams].context.client.userAgent=repl({"regex":"/; (channel|oaeb|eafg|yaf4)\\b/"\\,"replacement":""})'),
+  ]);
+  const sent = await page.evaluate(() => {
+    const request = (mark: string, extra: object) => ({
+      context: { client: { clientName: 'WEB', userAgent: `Mozilla/5.0 (X11; ${mark}) Chrome` } },
+      playbackContext: { contentPlaybackContext: { referer: 'https://www.youtube.com/' } },
+      ...extra,
+    });
+    const player = { attestationRequest: {} };
+    const original = request('channel', player);
+    return {
+      sent: [original, request('oaeb', player), request('eafg', player), request('x', player), request('channel', {})].map((r) => {
+        const { context, playbackContext, params } = JSON.parse(JSON.stringify(r)) as ReturnType<typeof request> & { params?: string };
+        return [(context.client as { clientScreen?: string }).clientScreen, params, playbackContext.contentPlaybackContext.referer.split('/')[3]];
+      }),
+      untouched: 'clientScreen' in original.context.client,
+      native: [JSON.stringify.toString(), Function.prototype.toString.toString(), JSON.stringify({ f: 1 }, null, 1)],
+    };
+  });
+  expect(sent.sent).toEqual([
+    ['CHANNEL', undefined, '#reloadxhr'],
+    [undefined, 'oAEBogYBLg', '#reloadxhr'],
+    [undefined, 'eAFgAQ', '#reloadxhr'],
+    [undefined, undefined, ''],
+    [undefined, undefined, ''],
+  ]);
+  // The page's own object stays as it was, and the function reads like the browser's.
+  expect(sent.untouched).toBe(false);
+  expect(sent.native).toEqual(['function stringify() { [native code] }', 'function toString() { [native code] }', '{\n "f": 1\n}']);
+});
+
+test('takes ads out of parsed JSON and of answers with one object per line', async () => {
+  const page = await open([
+    "json-edit, ..nodes.*[?.sponsored_data], matches, '/^.{40,}/'",
+    'json-edit, .blocks.*[?..resource^="nc-ad"]',
+    'jsonl-edit-xhr-response, .data[?.category=="SPONSORED"].node, propsToMatch, /lines',
+  ]);
+  expect(
+    await page.evaluate(() => [
+      JSON.parse('{"data":{"nodes":[{"id":1},{"id":2,"sponsored_data":{}},{"id":3}]}}'),
+      JSON.parse('{"nodes":[{"sponsored_data":{}}]}'),
+      JSON.parse('{"blocks":[{"a":{"resource":"nc-ad/1"}},{"a":{"resource":"post"}}]}'),
+      JSON.parse('null'),
+    ]),
+  ).toEqual([
+    { data: { nodes: [{ id: 1 }, { id: 3 }] } },
+    { nodes: [{ sponsored_data: {} }] },
+    { blocks: [{ a: { resource: 'post' } }] },
+    null,
+  ]);
+  expect((await xhr(page, '/lines'))!.text).toBe(LINES.replace('"node":{"ad":1}', '').replace('"SPONSORED",', '"SPONSORED"'));
+  expect((await xhr(page, '/other-lines'))!.text).toBe(LINES);
+});
+
+test('gives frames a page adds the functions of the page', async () => {
+  const page = await open([
+    'trusted-prevent-dom-bypass, Node.prototype.appendChild, fetch JSON.parse',
+    'trusted-prevent-dom-bypass, Element.prototype.append',
+  ]);
+  expect(
+    await page.evaluate(() => {
+      const frame = document.createElement('iframe');
+      const inFragment = document.createDocumentFragment();
+      const nested = document.createElement('div');
+      nested.innerHTML = '<p><iframe></iframe></p>';
+      inFragment.appendChild(nested);
+      document.body.appendChild(frame);
+      document.body.appendChild(inFragment);
+      const theirs = [frame, nested.querySelector('iframe')!].map((f) => f.contentWindow as unknown as typeof window);
+      const whole = document.createElement('iframe');
+      document.body.append(whole, 'text');
+      return [
+        ...theirs.map((w) => w.fetch === fetch && w.JSON.parse === JSON.parse),
+        theirs[0]!.JSON.stringify === JSON.stringify,
+        whole.contentWindow === window,
+        frame.contentWindow === window,
+      ];
+    }),
+  ).toEqual([true, true, false, true, false]);
+});
+
+test('stops methods on the elements a filter names', async () => {
+  const page = await open(
+    [
+      'trusted-override-element-method, HTMLElement.prototype.click, area\\, a[target]:not([target="_self"])',
+      'trusted-override-element-method, HTMLFormElement.prototype.submit, form[target], throw',
+    ],
+    '<a id="ad" target="_blank">ad</a><a id="own" target="_self">own</a><form target="_blank"></form>',
+  );
+  expect(
+    await page.evaluate(() => {
+      const clicked: string[] = [];
+      document.addEventListener('click', (e) => clicked.push((e.target as Element).id));
+      document.getElementById('ad')!.click();
+      document.getElementById('own')!.click();
+      let error = '';
+      try {
+        document.forms[0]!.submit();
+      } catch (e) {
+        error = (e as Error).name;
+      }
+      return [clicked, error, HTMLElement.prototype.click.toString()];
+    }),
+  ).toEqual([['own'], 'ReferenceError', 'function click() { [native code] }']);
+});
+
+for (const csp of ['', "require-trusted-types-for 'script'"])
+  test(`adds elements a page looks for${csp ? ', on pages that enforce Trusted Types' : ''}`, async () => {
+    const page = await open(
+      [
+        'trusted-create-html, .slot, <b class="ad">x</b><i></i>, , limit, 2',
+        'trusted-create-html, #late, <u></u>',
+        'trusted-create-html, body, <s></s>, 300',
+      ],
+      '<div class="slot"></div><div class="slot"></div><div class="slot"></div>',
+      csp ? { 'content-security-policy': csp } : {},
+    );
+    const count = (selector: string) => page.locator(selector).count();
+    expect([await count('.slot > b.ad + i'), await count('#late > u')]).toEqual([2, 0]);
+    await page.evaluate(() => document.querySelector('.slot:last-child, .slot')!.setAttribute('id', 'late'));
+    await expect(page.locator('#late > u')).toHaveCount(1);
+    await expect(page.locator('body > s')).toHaveCount(0);
+  });
+
+test('never adds HTML with a script in it, however the call arrives', async () => {
+  const page = await open(['trusted-create-html, body, <b></b>']);
+  const source = scriptletFunction('ubo-trusted-create-html')!.source;
+  expect(
+    await page.evaluate((code) => {
+      const run = new Function(`${code}; return velumCreateHtml;`)() as (source: object, args: string[]) => void;
+      const bad = ['<img src="x" onerror="window.ran=1">', '<p><script>1</script></p>', '<a href="java\nscript:1">x</a>', '<iframe srcdoc="x"></iframe>', '<iframe src="data:text/html,x"></iframe>'];
+      for (const html of bad) run({}, ['body', html]);
+      return [document.querySelectorAll('img, script, a, iframe').length, 'ran' in window, document.querySelectorAll('b').length];
+    }, source),
+  ).toEqual([0, false, 1]);
 });

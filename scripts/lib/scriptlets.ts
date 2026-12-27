@@ -76,6 +76,18 @@ const OWN: Record<string, string[]> = {
   ],
   velumReplaceXhrResponse: ['ubo-trusted-replace-xhr-response'],
   velumPreventClipboardWrite: ['ubo-trusted-prevent-clipboard-write'],
+  velumEditObject: [
+    'ubo-edit-inbound-object',
+    'ubo-trusted-edit-inbound-object',
+    'ubo-jsonl-edit-xhr-response',
+    'ubo-trusted-jsonl-edit-xhr-response',
+    // `json-edit` in the forms the library cannot read; the others go to its `ubo-json-edit`.
+    'ubo-json-edit-object',
+    'ubo-trusted-json-edit-object',
+  ],
+  velumPreventDomBypass: ['ubo-trusted-prevent-dom-bypass'],
+  velumOverrideElementMethod: ['ubo-trusted-override-element-method'],
+  velumCreateHtml: ['ubo-trusted-create-html'],
 };
 
 const ownNames = new Map(Object.entries(OWN).flatMap(([fn, names]) => names.map((name) => [name, fn] as const)));
@@ -97,13 +109,20 @@ function noticeMessages(): string {
   return JSON.stringify(out);
 }
 
+/** The function a file in `scripts/scriptlets/` defines, without the comment above it. */
+function sourceOf(fn: string, dir = ''): string {
+  const text = readFileSync(new URL(`../scriptlets/${dir}${fn}.js`, import.meta.url), 'utf8');
+  const at = text.indexOf(`function ${fn}(`);
+  if (at < 0) throw new Error(`scripts/scriptlets/${dir}${fn}.js does not define ${fn}`);
+  return text.slice(at).trimEnd();
+}
+
 function ownScriptlet(fn: string): ScriptletFn {
   let own = loaded.get(fn);
   if (!own) {
-    const text = readFileSync(new URL(`../scriptlets/${fn}.js`, import.meta.url), 'utf8');
-    const at = text.indexOf(`function ${fn}(`);
-    if (at < 0) throw new Error(`scripts/scriptlets/${fn}.js does not define ${fn}`);
-    const source = text.slice(at).trimEnd().replace('__MESSAGES__', () => noticeMessages());
+    const source = sourceOf(fn)
+      .replace('__MESSAGES__', () => noticeMessages())
+      .replace('__PROXY_APPLY__', () => sourceOf('proxyApply', 'lib/'));
     own = { name: fn, source, origin: 'Velum, adapted from uBlock Origin (GPL-3.0)' };
     loaded.set(fn, own);
   }
