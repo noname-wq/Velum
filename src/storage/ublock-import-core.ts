@@ -17,14 +17,13 @@ import { isHostname } from './hostname';
 /**
  * uBlock Origin's list keys (`assets/assets.json`) and Velum's list for the
  * same job. Some are close relatives, not the same list: Velum's language
- * lists include the EasyList ones, and its uBlock filters stand for the whole
- * “uBlock filters” group.
+ * lists include the EasyList ones.
  */
 const LIST_KEYS: Record<string, string> = {
   'ublock-filters': 'ubo-filters',
-  'ublock-badware': 'ubo-filters',
-  'ublock-quick-fixes': 'ubo-filters',
-  'ublock-unbreak': 'ubo-filters',
+  'ublock-badware': 'ubo-badware',
+  'ublock-quick-fixes': 'ubo-quick-fixes',
+  'ublock-unbreak': 'ubo-unbreak',
   'ublock-privacy': 'ubo-privacy',
   easylist: 'easylist',
   easyprivacy: 'easyprivacy',

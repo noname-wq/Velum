@@ -2141,6 +2141,12 @@
   "list_ubo_filters_desc": {
     "message": "uBlock Origin ekibinin bakımını yaptığı düzeltmeler ve eklemeler."
   },
+  "list_ubo_quick_fixes_desc": {
+    "message": "YouTube gibi sık değişen siteler için acil düzeltmeler."
+  },
+  "list_ubo_unbreak_desc": {
+    "message": "Diğer listelerin bozduğu siteleri onaran istisnalar."
+  },
   "list_easyprivacy_desc": {
     "message": "İzleme betiklerini, web böceklerini ve analiz işaretçilerini kaldırır."
   },
@@ -2158,6 +2164,9 @@
   },
   "list_phishing_desc": {
     "message": "Oltalama için kullanılan alan adları; OpenPhish, PhishTank ve IPThreat’ten."
+  },
+  "list_ubo_badware_desc": {
+    "message": "uBlock Origin ekibinin derlediği dolandırıcılık, sahte indirme ve kötü amaçlı yazılım siteleri."
   },
   "list_adguard_cookies_name": {
     "message": "Çerez bildirimleri"

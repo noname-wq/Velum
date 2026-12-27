@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { fakeBrowser } from 'wxt/testing/fake-browser';
 import { refreshUserFilters } from '@/src/engine/user-filters';
-import { USER_FORMAT, type CompileJob, type CompileMessage } from '@/src/engine/user-filters-core';
+import { USER_FORMAT, USER_SYNTAX, type CompileJob, type CompileMessage } from '@/src/engine/user-filters-core';
 
 vi.mock('@/src/storage/managed', async () => {
   const { EMPTY_POLICY } = await import('@/src/storage/managed-core');
@@ -67,4 +67,17 @@ it('closes the page and can run again when compiling fails', async () => {
   expect(offscreen.closeDocument).toHaveBeenCalledTimes(1);
   await refreshUserFilters();
   expect(compiled()).toEqual([['a'], ['a']]);
+});
+
+it('compiles My filters again after syntax was added that they may use', async () => {
+  // `html` as well: build flags are strings here, so the Firefox check applies.
+  const data = { format: USER_FORMAT, network: [], popups: [], html: {} };
+  const store = (syntax?: number) => fakeBrowser.storage.local.set({ 'userFilterData:mine': { data: { ...data, syntax } } });
+  await fakeBrowser.storage.local.set({ userFilters: { enabled: true, text: '||ads.example^$from=site.example', subscriptions: [] } });
+  await store(USER_SYNTAX);
+  await refreshUserFilters();
+  expect(compiled()).toEqual([]);
+  await store();
+  await refreshUserFilters();
+  expect(compiled()).toEqual([['mine']]);
 });

@@ -31,8 +31,8 @@ site in one click and choose how strict each site should be, without learning fi
   code on the request path. In Firefox, Velum's own indexed engine applies the same rules through
   blocking `webRequest`, with no rule budget.
 - **Lean rulesets.** A rule optimiser folds host-only filters into shared `requestDomains`
-  rules. The nineteen bundled lists compile to ≈45,000 rules; the lists enabled by default use
-  ≈25,000, under Chromium's guaranteed per-extension quota.
+  rules. The twenty-two bundled lists compile to ≈46,000 rules; the lists enabled by default use
+  ≈26,000, under Chromium's guaranteed per-extension quota.
 - **Lean element hiding.** Generic cosmetic filters are applied lazily: a tiny content script
   reports the classes and ids a page actually uses, and only the matching selectors are injected
   (about 400 of EasyList’s 13,600 generic selectors remain in a precompiled stylesheet). That keeps
@@ -40,9 +40,9 @@ site in one click and choose how strict each site should be, without learning fi
   site while it still applies everywhere else. All hiding uses user-origin styles that pages
   cannot override. Procedural filters (`:has-text`, `:upward`, `:remove()`, …)
   run in a small content script that is injected only on sites that have them.
-- **Scriptlets and redirects.** The lists’ ≈46,000 site scriptlets (`+js(…)`) defuse video ads,
+- **Scriptlets and redirects.** The lists’ ≈47,000 site scriptlets (`+js(…)`) defuse video ads,
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. uBlock Origin’s
-  own scriptlets and argument forms are translated, its `trusted-*` ones included, so more than 99% of the
+  own scriptlets and argument forms are translated, its `trusted-*` ones included, so more than 98% of the
   lists’ scriptlet filters run. Requests that pages depend on are answered with harmless stand-ins
   (`$redirect`) instead of failing.
 - **HTML filters in Firefox.** Filters that take elements out of a page before the browser reads it (`##^`),
@@ -74,8 +74,8 @@ site in one click and choose how strict each site should be, without learning fi
 - **Leak protection.** Links no longer send hidden “ping” requests when clicked, and WebRTC can be
   kept behind your proxy so it cannot reveal your IP address. Both are browser settings that
   Velum sets for you and hands back when switched off.
-- **Dangerous-site warning.** Opening a site known for malware or phishing (URLhaus, OpenPhish,
-  PhishTank) shows a Velum warning page before anything is requested from it, with “Go back” and,
+- **Dangerous-site warning.** Opening a site known for malware, phishing or scams (URLhaus, OpenPhish,
+  PhishTank, uBlock Origin’s Badware risks) shows a Velum warning page before anything is requested from it, with “Go back” and,
   under Details, “Continue anyway” for that tab only. Requests from other pages to those sites are
   blocked silently.
 - **Clipboard trap (ClickFix) protection.** Fake “I’m not a robot” pages put a command on your clipboard and
@@ -183,9 +183,9 @@ site in one click and choose how strict each site should be, without learning fi
 
 | Category | Lists | Default |
 | --- | --- | :---: |
-| Ads | EasyList · uBlock filters · Peter Lowe’s list | On |
+| Ads | EasyList · uBlock filters · uBlock filters – Quick fixes · uBlock filters – Unbreak · Peter Lowe’s list | On |
 | Privacy | EasyPrivacy · uBlock filters – Privacy | On |
-| Security | Malicious URL Blocklist (URLhaus) · Phishing URL Blocklist | On |
+| Security | Malicious URL Blocklist (URLhaus) · Phishing URL Blocklist · uBlock filters – Badware risks | On |
 | Annoyances | Cookie notices · Pop-ups & newsletters | On |
 | Annoyances | “Open in app” banners · Chat & social widgets | Off |
 | Regional | Ukrainian, German, French, Spanish & Portuguese, Dutch, Turkish, Japanese, Chinese (AdGuard) | Off; suggested from the browser's languages on first run |
@@ -522,8 +522,13 @@ level, but not while Velum is paused on the site.
 
 ## Known limitations
 
-- Fewer than 1% of the lists’ scriptlet filters use a scriptlet, or a form of one, that Velum cannot carry
-  over exactly; they are skipped.
+- Fewer than 2% of the lists’ scriptlet filters use a scriptlet, or a form of one, that Velum cannot carry
+  over exactly; they are skipped. About a third of those are in “uBlock filters – Quick fixes”, some of its
+  YouTube filters among them.
+- `$badfilter` is applied when the lists are compiled: a filter that “uBlock filters – Unbreak” cancels in another
+  list stays cancelled when you switch Unbreak off. `$badfilter` in your own filters cancels only your own.
+- The dangerous-site warning covers whole sites. A single dangerous page or an address pattern on a security list
+  is blocked with the browser’s own error page, which offers no way to continue; pause Velum on the site to open it.
 - Scriptlets for sites written as `name.*` are injected when the navigation commits. That is usually,
   but not always, before the page’s first script.
 - Scriptlet registrations are rebuilt each time the browser starts (persisting tens of thousands of

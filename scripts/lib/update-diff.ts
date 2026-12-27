@@ -29,7 +29,7 @@ import {
   type SelectorPatch,
   type UpdatePayload,
 } from '../../src/engine/updates-core';
-import type { DnrRule } from './optimize';
+import { hostOnly, MAX_DOMAINS_PER_RULE, type DnrRule } from './optimize';
 
 export const SNAPSHOT_FORMAT = 1;
 
@@ -115,10 +115,6 @@ export async function readSnapshot(publicDir: string, index: CompiledIndex & { b
 
 // ── Network ─────────────────────────────────────────────────────────────────
 
-const HOST_ONLY = /^\|\|([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*)\^$/;
-/** As in the optimiser: domains per merged rule. */
-const MAX_DOMAINS_PER_RULE = 10_000;
-
 /** JSON with sorted keys, so equal rules compare equal whatever the key order. */
 export function canonical(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
@@ -157,7 +153,7 @@ function classify(rules: DnrRule[], sources: string[]) {
     const { id, source: _, ...rest } = r;
     const source = sources[id - 1] ?? '';
     const { requestDomains, urlFilter, ...condition } = rest.condition;
-    const host = !requestDomains && !condition.isUrlFilterCaseSensitive && typeof urlFilter === 'string' ? HOST_ONLY.exec(urlFilter)?.[1] : undefined;
+    const host = !requestDomains && !condition.isUrlFilterCaseSensitive && typeof urlFilter === 'string' ? hostOnly(urlFilter) : undefined;
     const domains = requestDomains ?? (host ? [host] : null);
     if (!domains || (requestDomains && urlFilter !== undefined)) {
       const key = canonical(rest);

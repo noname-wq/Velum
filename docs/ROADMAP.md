@@ -309,5 +309,14 @@ New:
 - ✅ **Eight more interface languages:** German, French, Spanish, Portuguese (Brazil), Dutch, Turkish, Japanese and
   Simplified Chinese
 
+## Unreleased
+- ✅ **The rest of uBlock Origin's default lists:** Quick fixes, Unbreak and Badware risks, on by default. Filters that
+  Unbreak cancels in other lists (`$badfilter`) are taken out of them, and scam and fake-download sites get the
+  dangerous-site warning. The import from uBlock Origin switches on the matching lists
+- ✅ **Room for them:** plain IP addresses of the malware list share one rule instead of about 1,900, so the lists that are on
+  by default use ≈26,000 rules, against ≈25,000 before
+- ✅ **`from=` in filters:** uBlock Origin's other name for `domain=` works in the bundled lists, My filters and
+  subscriptions
+
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

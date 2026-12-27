@@ -388,8 +388,16 @@ export function isKnownScriptlet(rawName: string, syntax: 'ubo' | 'adg', has: (n
 }
 
 /**
+ * uBlock Origin's YouTube script leaves notes for other filters in the `userAgent` YouTube sends with
+ * its requests. `trusted-edit-inbound-object` filters act on the notes and take them out of comments;
+ * without that scriptlet the script would only reload the video and send a changed `userAgent`.
+ */
+const NOTES_FOR_INBOUND_EDIT = /INNERTUBE_CONTEXT\.client\.userAgent\s*=(?!=)/;
+const INBOUND_EDIT = 'trusted-edit-inbound-object';
+
+/**
  * The call a scriptlet filter makes, under a name `has` knows, or null when no
- * bundled scriptlet does what the filter asks for.
+ * bundled scriptlet does what the filter asks for, alone or with the filters it relies on.
  */
 export function resolveCall(
   rawName: string,
@@ -403,6 +411,7 @@ export function resolveCall(
   const bare = name.replace(/\.js$/, '');
   if (Object.hasOwn(UBO, bare)) {
     const call = UBO[bare]!(args);
+    if (call?.some((arg) => NOTES_FOR_INBOUND_EDIT.test(arg)) && !isKnownScriptlet(INBOUND_EDIT, syntax, has)) return null;
     return call && has(call[0]) ? call : null;
   }
   const alias = [`ubo-${bare}`, `ubo-${bare}.js`].find(has);

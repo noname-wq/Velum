@@ -176,6 +176,21 @@ describe('parsing the user’s filters', () => {
     expect(p.networkLines.map((l) => l.filter)).toEqual(['@@||d.example^$document']);
   });
 
+  it('takes uBlock Origin’s `from=` and `reason=`, and shows the filter as written', async () => {
+    const lines = ['*$script,3p,from=shop.example|~m.shop.example', '||bad.example^$script,reason="A copy, not the site"', '||tab.example^$popup,from=shop.example'];
+    const c = await compile(lines.join('\n'));
+    expect(c.problems).toEqual([]);
+    expect(c.network.map((n) => n.source)).toEqual(lines.slice(0, 2));
+    expect(c.network[0]!.rule.condition).toMatchObject({ initiatorDomains: ['shop.example'], excludedInitiatorDomains: ['m.shop.example'] });
+    expect(c.popups).toMatchObject([{ source: lines[2], rule: { condition: { initiatorDomains: ['shop.example'] } } }]);
+  });
+
+  it('makes no exception of a line that cancels one', async () => {
+    const c = await compile('@@||b.example^$generichide,badfilter\n@@||a.example^$document,badfilter');
+    expect(c.sites).toEqual({ noCosmetics: [], noGeneric: [], noScriptlets: [] });
+    expect(c).toMatchObject({ network: [], problems: [] });
+  });
+
   it('lifts selectors per site and everywhere', () => {
     const p = parseFilters(['##.ad', '##.gone', '#@#.gone', 'example.com#@#.ad', 'a.com,~b.a.com##.x'].join('\n'), options());
     expect(p.generic).toEqual({ '.ad': ['.ad'] });

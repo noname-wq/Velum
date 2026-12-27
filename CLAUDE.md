@@ -88,8 +88,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `user-filters-ids.ts` rule ids for `dnr.ts`; `filter-highlight.ts` editor tokens), shared syntax helpers
   (`selectors.ts` selector checks, `scriptlet-args.ts`)
 - `src/lists/` — filter-list catalogue, download, cache; `entities.ts` (Velum's own company map for the privacy report); site tweaks catalogue (`tweaks.ts`, compiled by
-  `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
-  (line shapes, site-exception options), shared by the list compiler and the user's filters
+  `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`), `syntax.ts`
+  (line shapes, site-exception options) and `network-options.ts` (option aliases, filter identity), shared by the list
+  compiler and the user's filters
 - `src/storage/` — typed settings (`settings.ts`); what applies to a page and which parent site sets it (`site-state.ts`); temporary pauses (`pauses.ts`, ended by `src/engine/pauses.ts`); managed configuration (`managed-core.ts` policy validator,
   locks and read-time merge; `managed.ts` reads `storage.managed`; schema in `public/managed-schema.json`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
@@ -100,7 +101,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `translations.json` keeps the English lines each was translated from, written by `npm run store:translated`), permission and privacy answers, Firefox review notes,
   generated images; `.github/workflows/publish.yml` submits a release's packages
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
-  scriptlet scripts, HTML filters, redirect resources), `lib/` (split, optimise, scriptlets, html,
+  scriptlet scripts, HTML filters, redirect resources), `lib/` (split, badfilter, optimise, scriptlets, html,
   redirects, firefox, update-diff), `scriptlets/` (Velum's own scriptlets, `velum*.js`), `updates.ts` and
   `publish-updates.ts` (signed filter updates; the latter for every release in use), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
@@ -181,8 +182,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   itself from the background (`useWebRequestEngine`), so pages never bundle it; pages ask the background
   (`page:counts` for the popup counters). Its listeners are added first in the background, so Firefox holds
   requests at start-up until they are in place. The Firefox build has `webRequestBlocking` and no DNR.
+- `$badfilter` works across lists at compile time (`scripts/lib/badfilter.ts`), only from lists that are on by default.
+  `reason=` is part of a filter's identity (`filterKey`), and `$doc,reason=tracker` is left out on purpose (`isTrackerPage`).
 - Malicious-site warning: security lists stay static rulesets for subresources; the compiler also
-  writes the hosts they block outright to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
+  writes the hosts they block outright (or as pages, `$doc` / `$all`) to `public/threats/<rulesetId>.json` (`blockedHosts`), and the
   background builds `main_frame` redirect rules from the enabled ones. “Continue anyway” is a session
   `allow` rule (every resource type) for the listed host in that tab, removed when the tab closes.
 - `$popup` filters never become DNR rules (a rule cannot tell a new tab from a link followed in place): never put

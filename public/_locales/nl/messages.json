@@ -2141,6 +2141,12 @@
   "list_ubo_filters_desc": {
     "message": "Oplossingen en aanvullingen van het team van uBlock Origin."
   },
+  "list_ubo_quick_fixes_desc": {
+    "message": "Dringende oplossingen voor sites die vaak veranderen, zoals YouTube."
+  },
+  "list_ubo_unbreak_desc": {
+    "message": "Uitzonderingen die sites herstellen die door de andere lijsten niet goed werken."
+  },
   "list_easyprivacy_desc": {
     "message": "Verwijdert trackingscripts, webbugs en analysebakens."
   },
@@ -2158,6 +2164,9 @@
   },
   "list_phishing_desc": {
     "message": "Domeinen die voor phishing worden gebruikt, van OpenPhish, PhishTank en IPThreat."
+  },
+  "list_ubo_badware_desc": {
+    "message": "Sites met oplichting, nepdownloads en malware, verzameld door het team van uBlock Origin."
   },
   "list_adguard_cookies_name": {
     "message": "Cookiemeldingen"

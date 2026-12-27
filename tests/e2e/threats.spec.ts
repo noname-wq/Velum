@@ -89,8 +89,39 @@ test('turning the security lists off removes the warnings; paused sites are left
     .toBe(TARGET);
   expect(served).toContain(TARGET);
 
-  await sw.evaluate(() => chrome.storage.local.set({ sites: {}, lists: { urlhaus: false, phishing: false } }));
+  await sw.evaluate(() => chrome.storage.local.set({ sites: {}, lists: { urlhaus: false, phishing: false, 'ubo-badware': false } }));
   await expect.poll(() => threatRuleIds(sw)).toEqual([]);
   await page.goto(TARGET);
   expect(page.url()).toBe(TARGET);
+});
+
+test('sites whose pages a security list blocks get the warning too, not the browser’s error page', async ({ context, sw }) => {
+  await expect.poll(() => threatRuleIds(sw)).toContain(50);
+  // A host of the rule that blocks pages only, whatever their address.
+  const rules = readJson<{ action: { type: string }; condition: { requestDomains?: string[]; resourceTypes?: string[] } }[]>('rulesets/security-ubo-badware.json');
+  const pagesOnly = rules.find(({ action, condition: { requestDomains, resourceTypes, ...rest } }) =>
+    action.type === 'block' && requestDomains && resourceTypes?.join() === 'main_frame' && !Object.keys(rest).length)!;
+  const host = pagesOnly.condition.requestDomains![0]!;
+  const page = await context.newPage();
+  const served = await serve(page);
+  await page.goto(`https://${host}/offer`);
+  await expect(page.getByRole('heading', { name: 'This site may be dangerous' })).toBeVisible();
+  await expect(page.locator('#lists')).toHaveText('Reported by uBlock filters – Badware risks.');
+
+  await page.locator('summary', { hasText: 'Details' }).click();
+  await page.getByRole('button', { name: 'Continue anyway' }).click();
+  await expect(page).toHaveURL(`https://${host}/offer`);
+  expect(served).toContain(`https://${host}/offer`);
+});
+
+test('malware on bare IP addresses is blocked by the merged rules', async ({ sw }) => {
+  const [address] = readJson<string[]>('threats/security-urlhaus.json').filter((h) => /^\d+(?:\.\d+){3}$/.test(h));
+  const matched = (url: string) =>
+    sw.evaluate(
+      async (u) =>
+        (await chrome.declarativeNetRequest.testMatchOutcome({ url: u, type: 'script', initiator: 'https://news.example', tabId: -1 })).matchedRules.map((r) => r.rulesetId),
+      url,
+    );
+  expect(await matched(`http://${address}:8080/bin.sh`)).toContain('security-urlhaus');
+  expect(await matched('http://203.0.113.7/bin.sh')).not.toContain('security-urlhaus');
 });
