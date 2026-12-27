@@ -1880,6 +1880,12 @@
   "log_kind_generic_hint": {
     "message": "Загальне приховування елементів, для всіх сайтів"
   },
+  "log_kind_html": {
+    "message": "Вилучено"
+  },
+  "log_kind_html_hint": {
+    "message": "Прибрано зі сторінки ще до того, як її прочитав браузер"
+  },
   "log_your_hidden": {
     "message": "Ваші приховані елементи"
   },
@@ -2199,7 +2205,13 @@
     "message": "Вставлення CSS (#$#) не підтримується; скористайтеся :style() або :remove()"
   },
   "lint_html_filter": {
-    "message": "Фільтри HTML (##^) не підтримуються"
+    "message": "Фільтри HTML (##^) працюють лише у Firefox"
+  },
+  "lint_html_unsupported": {
+    "message": "Velum не може виконати цей фільтр HTML"
+  },
+  "lint_html_needs_domain": {
+    "message": "Фільтрам HTML потрібен сайт: example.com##^script"
   },
   "lint_selector_missing": {
     "message": "Не вказано селектор"

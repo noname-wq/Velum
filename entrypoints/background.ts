@@ -24,6 +24,7 @@ import { countPage, isPageCountsMessage } from '@/src/engine/page-stats';
 import { startLogRelay } from '@/src/engine/request-log-relay';
 import { setCnameUncloaking, startWebRequestEngine } from '@/src/engine/webrequest';
 import { startFixFlow } from '@/src/engine/fix';
+import { startHtmlFilters, syncHtmlFilters } from '@/src/engine/html-filter';
 import { startQuickActions, syncContextMenu } from '@/src/engine/quick-actions';
 import { startBreakageHints, syncBreakageProbe } from '@/src/engine/breakage';
 import { usePublicSuffixes } from '@/src/engine/public-suffixes';
@@ -93,7 +94,10 @@ export default defineBackground(() => {
   usePublicSuffixes();
   // Firefox: Velum's own blocking `webRequest` engine applies the network rules.
   // Its listeners go first, so requests at browser start wait for the rules.
-  if (USES_WEBREQUEST) startWebRequestEngine();
+  if (USES_WEBREQUEST) {
+    startWebRequestEngine();
+    startHtmlFilters();
+  }
 
   // ── Serialised jobs ───────────────────────────────────────────────────────
   // Engine syncs and stats updates are read-modify-write; run them one at a time.
@@ -155,6 +159,7 @@ export default defineBackground(() => {
           syncGenericCosmetics(enabled, scope.cosmetics, user),
           syncScriptlets(enabled, scope.scriptlets, settings.clipboardGuard),
           syncTweakScripts(settings.tweaks, scope.scriptlets),
+          USES_WEBREQUEST ? syncHtmlFilters(enabled) : null,
         ]);
       })
       .catch((err) => console.error('[velum] content scripts', err));

@@ -11,7 +11,11 @@
 import type { PageConsent } from './consent-log-core';
 import type { ScriptletCall } from './scriptlet-calls';
 
-export type HidingKind = 'specific' | 'generic' | 'procedural' | 'user';
+/** `html`: taken out of the page before the browser read it (Firefox, `html-filter.ts`). */
+export type HidingKind = 'specific' | 'generic' | 'procedural' | 'html' | 'user';
+
+/** `storage.session`: what HTML filters removed from the page in a tab (`HidingHit[]`). */
+export const htmlHitsKey = (tabId: number) => `html:${tabId}`;
 
 /** A hiding rule that matches elements on the page now. */
 export interface HidingHit {
@@ -169,7 +173,7 @@ export const hidingFilter = (selector: string, host: string | null) => `${host ?
 
 // ── Merging ─────────────────────────────────────────────────────────────────
 
-const KIND_ORDER: Record<HidingKind, number> = { user: 0, specific: 1, procedural: 2, generic: 3 };
+const KIND_ORDER: Record<HidingKind, number> = { user: 0, html: 1, specific: 2, procedural: 3, generic: 4 };
 
 /** Adds a frame's hit, merging it with the same rule from other frames. */
 export function addHidingHit(hits: Map<string, HidingHit>, hit: Omit<HidingHit, 'hosts'>, host: string): void {
@@ -189,7 +193,7 @@ export function addScriptletHit(hits: Map<string, ScriptletHit>, hit: Omit<Scrip
   else if (!held.hosts.includes(host)) held.hosts.push(host);
 }
 
-/** The user's rules first, then site-specific, procedural and generic ones; most matches first within each. */
+/** The user's rules first, then removed elements, site-specific, procedural and generic ones; most matches first within each. */
 export function sortHiding(hits: Iterable<HidingHit>): HidingHit[] {
   return [...hits].sort((a, b) => KIND_ORDER[a.kind] - KIND_ORDER[b.kind] || b.count - a.count || a.selector.localeCompare(b.selector));
 }

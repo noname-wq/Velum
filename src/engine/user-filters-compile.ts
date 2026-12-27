@@ -16,7 +16,7 @@ import {
   MAX_LIST_BYTES,
   parseFilters,
   subscriptionUrl,
-  USER_ENV,
+  userEnv,
   type CompiledFilters,
   type Conversion,
 } from './user-filters-core';
@@ -95,7 +95,7 @@ export interface CompileOptions {
 
 /** Compiles filter text. Every filter Velum cannot apply as written is reported in `problems`. */
 export async function compileFilters(text: string, options: CompileOptions): Promise<CompiledFilters> {
-  const parsed = parseFilters(text, { trusted: options.trusted, checks, scriptletNames: await scriptletNames() });
+  const parsed = parseFilters(text, { trusted: options.trusted, checks, scriptletNames: await scriptletNames(), firefox: import.meta.env.FIREFOX });
   const conversion = await convert(parsed.networkLines.map((l) => l.filter));
   const popups = await convert(parsed.popupLines.map((l) => l.filter));
   return compiledFrom(parsed, conversion, Date.now(), options.title, popups);
@@ -116,8 +116,9 @@ export async function downloadList(address: string): Promise<string> {
     if (/^\s*<(?:!doctype|html)/i.test(text)) throw new TextError('filters_err_web_page');
     return text;
   };
-  const top = applyConditionals(await get(url.href), USER_ENV);
-  return resolveIncludes(top, url.href, async (href) => applyConditionals(await get(href), USER_ENV));
+  const env = userEnv(import.meta.env.FIREFOX);
+  const top = applyConditionals(await get(url.href), env);
+  return resolveIncludes(top, url.href, async (href) => applyConditionals(await get(href), env));
 }
 
 /** Downloads and compiles a subscribed list. */

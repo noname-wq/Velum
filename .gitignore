@@ -17,6 +17,7 @@ public/scriptlets
 public/redirects
 public/threats
 public/popups
+public/html
 public/tweaks
 src/lists/generated
 test-results

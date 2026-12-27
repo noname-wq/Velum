@@ -188,6 +188,7 @@
     specific: { label: t('log_kind_specific'), hint: t('log_kind_specific_hint') },
     procedural: { label: t('log_kind_procedural'), hint: t('log_kind_procedural_hint') },
     generic: { label: t('log_kind_generic'), hint: t('log_kind_generic_hint') },
+    html: { label: t('log_kind_html'), hint: t('log_kind_html_hint') },
   };
   const hitList = (h: { rulesetId?: string }) =>
     h.rulesetId ? describeList(h.rulesetId) : { list: t('log_your_hidden'), category: 'velum' as const };

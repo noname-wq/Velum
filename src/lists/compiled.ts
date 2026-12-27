@@ -30,6 +30,8 @@ export interface CompiledList {
   scriptletFiles: number;
   /** `$popup` rules in `popups/<rulesetId>.json` (see `src/engine/popups-core.ts`); absent before Velum had them. */
   popupRules?: number;
+  /** HTML filters in `html/<rulesetId>.json` (Firefox only, `src/engine/html-filter.ts`). */
+  htmlFilters?: number;
   /** Hosts in `threats/<rulesetId>.json` (security lists): pages there show a warning. */
   threatHosts?: number;
   /** Sites where this list's generic cosmetic filters are disabled. */

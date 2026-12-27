@@ -31,7 +31,8 @@ import { isKnownScriptlet, isTrustedOnly, resolveCall } from './scriptlet-calls'
 import { EXTENDED_SYNTAX, type SelectorChecks } from './selectors';
 import { isPlainSelector, validateRule, type DynamicRule, type NetRule } from './updates-core';
 import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from './popups-core';
-import { evalCondition } from '../lists/preprocess';
+import { CHROMIUM_MV3_ENV, evalCondition, FIREFOX_ENV } from '../lists/preprocess';
+import { isSupportedHtmlFilter } from './html-filter-core';
 import { t, type MessageKey, type Text } from '../i18n';
 import {
   COSMETIC_ONLY_OPTIONS,
@@ -144,6 +145,8 @@ export interface CompiledFilters {
   specific: Record<string, string[]>;
   /** host (or `entity.*`) → procedural selectors. */
   procedural: Record<string, string[]>;
+  /** host (or `entity.*`) → HTML filters (the text after `##^`); Firefox only (`html-filter.ts`). */
+  html?: Record<string, string[]>;
   /** Generic hiding: `.class`, `#id` or `ANY_KEY` → selectors (see `generic.ts`). */
   generic: Record<string, string[]>;
   /** host (or `entity.*`, `''` for every site) → selectors lifted there, from every list. */
@@ -181,8 +184,8 @@ const ENTITY_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.\*$/;
 const IPV4_RE = /^\d{1,3}(?:\.\d{1,3}){3}$/;
 const isSiteHost = (h: string) => HOST_RE.test(h) || ENTITY_RE.test(h) || IPV4_RE.test(h);
 
-/** `!#if` tokens the user's filters see: the same as the bundled lists. */
-export const USER_ENV: ReadonlySet<string> = new Set(['env_chromium', 'env_mv3', 'cap_user_stylesheet', 'ext_ublock']);
+/** `!#if` tokens the user's filters see: those of the browser. */
+export const userEnv = (firefox: boolean): ReadonlySet<string> => (firefox ? FIREFOX_ENV : CHROMIUM_MV3_ENV);
 
 export interface ParseOptions {
   /** May use `trusted-*` scriptlets (My filters; never subscriptions). */
@@ -190,6 +193,8 @@ export interface ParseOptions {
   checks: SelectorChecks;
   /** Scriptlet names the bundled runners implement (`scriptlets/lib/index.json`). */
   scriptletNames: ReadonlySet<string>;
+  /** Compiled for Firefox, where HTML filters (`##^`) run. */
+  firefox?: boolean;
 }
 
 /** A network filter waiting for the DNR converter, with the line it came from. */
@@ -228,6 +233,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
     popupLines: [],
     specific: {},
     procedural: {},
+    ...(options.firefox ? { html: {} } : {}),
     generic: {},
     lifted: {},
     scriptlets: {},
@@ -237,6 +243,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
   };
   const sites = { noCosmetics: new Set<string>(), noGeneric: new Set<string>(), noScriptlets: new Set<string>() };
   const stack: boolean[] = [];
+  const env = userEnv(options.firefox ?? false);
   const lines = text.split(/\r?\n/);
 
   for (const [i, raw] of lines.entries()) {
@@ -245,7 +252,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
     const problem = (key: MessageKey, vars?: Text['vars'], level: Problem['level'] = 'error') =>
       out.problems.push({ line: n, filter: line, ...lintText(key, vars), level });
     if (line.startsWith('!#if ')) {
-      stack.push(evalCondition(line.slice(5), USER_ENV));
+      stack.push(evalCondition(line.slice(5), env));
       continue;
     }
     if (line === '!#else') {
@@ -325,7 +332,15 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
         continue;
       }
       if (body.startsWith('^')) {
-        problem('lint_html_filter');
+        const selector = body.slice(1).trim();
+        if (!out.html) problem('lint_html_filter');
+        else if (!isSupportedHtmlFilter(selector, options.checks)) problem('lint_html_unsupported');
+        else if (exception) for (const h of positives.length ? positives : ['']) push(out.lifted, h, `^${selector}`);
+        else if (!positives.length) problem('lint_html_needs_domain');
+        else {
+          for (const h of positives) push(out.html, h, selector);
+          for (const h of negatives) push(out.lifted, h, `^${selector}`);
+        }
         continue;
       }
       if (!body.trim()) {
@@ -715,7 +730,7 @@ export function compiledCounts(data: CompiledFilters) {
   const size = (m: Record<string, unknown[]>) => Object.values(m).reduce((n, l) => n + l.length, 0);
   return {
     network: data.network.length + (data.popups?.length ?? 0),
-    hiding: size(data.specific) + size(data.procedural) + size(data.generic),
+    hiding: size(data.specific) + size(data.procedural) + size(data.generic) + size(data.html ?? {}),
     scriptlets: size(data.scriptlets),
   };
 }
