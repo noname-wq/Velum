@@ -29,12 +29,12 @@ const fake = vi.hoisted(() => {
     };
     return a;
   };
-  const state = { dynamic: [] as unknown[], matches: [] as Match[], calls: [] as number[], refused: 0, tabs: [1, 2] };
+  const state = { dynamic: [] as unknown[], matches: [] as Match[], calls: [] as number[], refused: 0, tabs: [1, 2], private: [] as number[] };
   const chrome = {
     runtime: { id: 'velum', getURL: (p: string) => p, onMessage: event() },
     storage: { local: area(), session: area(), managed: area(), onChanged: event() },
     webRequest: { onBeforeRequest: event(), onCompleted: event(), onBeforeRedirect: event(), onErrorOccurred: event() },
-    tabs: { onRemoved: event(), query: async () => state.tabs.map((id) => ({ id })) },
+    tabs: { onRemoved: event(), query: async () => state.tabs.map((id) => ({ id })), get: async (id: number) => ({ id, incognito: state.private.includes(id) }) },
     alarms: { onAlarm: event(), create: async () => {} },
     declarativeNetRequest: {
       getDynamicRules: async () => structuredClone(state.dynamic),
@@ -93,7 +93,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], now: 1_800_000_000_000 });
   chrome.storage.local.data = {};
   chrome.storage.session.data = {};
-  Object.assign(state, { dynamic: [], matches: [], calls: [], refused: 0 });
+  Object.assign(state, { dynamic: [], matches: [], calls: [], refused: 0, private: [] });
   await startBackground();
 });
 
@@ -124,6 +124,25 @@ describe('request log on Chromium', () => {
     await pass(100);
     expect(lifetime()?.lifetimeBlocked).toBe(1);
     expect(chrome.storage.session.data['log:1']).toBeUndefined();
+  });
+
+  it('writes nothing about a private window to disk', async () => {
+    state.private = [1];
+    visit(1, 'https://site.test/');
+    await pass(3000);
+    // The log itself works as usual, in memory.
+    expect(blockOf(1)?.rule?.rulesetId).toBe('trackers-easyprivacy');
+    chrome.tabs.onRemoved.fire(1);
+    await pass(10_000);
+    expect(chrome.storage.local.data).toEqual({});
+    expect(JSON.stringify(chrome.storage.session.data)).not.toContain('site.test');
+    // A tab next to it still counts, in the counters and the privacy report.
+    visit(2, 'https://site.test/');
+    await pass(3000);
+    chrome.tabs.onRemoved.fire(2);
+    await pass(10_000);
+    expect(lifetime()?.lifetimeBlocked).toBe(1);
+    expect(JSON.stringify(chrome.storage.local.data.insights)).toContain('tracker.test');
   });
 
   it('names a block whose match the browser filed under the page before', async () => {

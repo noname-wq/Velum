@@ -46,6 +46,7 @@ import { getStats, KEYS } from '../storage/settings';
 import { kv } from '../platform/ext';
 import { takeBlocks } from './insights-core';
 import { noteBlocks } from './insights';
+import { isPrivateTab } from './private-tabs';
 import { isUpdateRule } from './updates-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRule } from './user-filters-core';
@@ -266,7 +267,8 @@ function planRead(delay: number) {
 
 /** A page was left: its blocks count towards the lifetime counters once their rules are known. */
 async function leavePage(log: TabLog) {
-  if (USES_WEBREQUEST) return;
+  // Counters are kept on disk; pages of private windows leave no trace there.
+  if (USES_WEBREQUEST || log.private) return;
   const entries = log.entries.filter(isOwnBlock);
   if (!entries.length && !log.droppedCounts?.total) return;
   leaving.push({ ...log, entries });
@@ -328,6 +330,12 @@ function hostOf(url: string | undefined): string | undefined {
   }
 }
 
+async function startLog(d: RequestDetails): Promise<TabLog> {
+  const log = newTabLog(d.tabId, d.url, d.timeStamp);
+  if (await isPrivateTab(d.tabId)) log.private = true;
+  return log;
+}
+
 function record(d: RequestDetails, outcome: Outcome) {
   if (d.tabId < 0) return;
   if (!d.url.startsWith('http') && !d.url.startsWith('ws')) return;
@@ -337,12 +345,12 @@ function record(d: RequestDetails, outcome: Outcome) {
     if (type === 'main_frame' && outcome === 'pending') {
       // A new top-level page starts a new log.
       if (log) await leavePage(log);
-      log = newTabLog(d.tabId, d.url, d.timeStamp);
+      log = await startLog(d);
       logs.set(d.tabId, log);
     }
     if (!log) {
       if (type !== 'main_frame') return;
-      log = newTabLog(d.tabId, d.url, d.timeStamp);
+      log = await startLog(d);
       logs.set(d.tabId, log);
     }
     // Late events for the previous page.

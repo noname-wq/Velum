@@ -82,6 +82,8 @@ export interface TabLog {
   dropped: number;
   /** Velum's blocks among the dropped entries. */
   droppedCounts?: MatchCounts;
+  /** The tab is in a private window: nothing of this log may be kept on disk (`private-tabs.ts`). */
+  private?: true;
 }
 
 export interface RuleMatch {
