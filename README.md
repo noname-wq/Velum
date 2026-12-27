@@ -31,8 +31,8 @@ site in one click and choose how strict each site should be, without learning fi
   code on the request path. In Firefox, Velum's own indexed engine applies the same rules through
   blocking `webRequest`, with no rule budget.
 - **Lean rulesets.** A rule optimiser folds host-only filters into shared `requestDomains`
-  rules. The nineteen bundled lists compile to ≈44,000 rules; the lists enabled by default use
-  ≈24,500, under Chromium's guaranteed per-extension quota.
+  rules. The nineteen bundled lists compile to ≈45,000 rules; the lists enabled by default use
+  ≈25,000, under Chromium's guaranteed per-extension quota.
 - **Lean element hiding.** Generic cosmetic filters are applied lazily: a tiny content script
   reports the classes and ids a page actually uses, and only the matching selectors are injected
   (about 400 of EasyList’s 13,600 generic selectors remain in a precompiled stylesheet). That keeps
@@ -40,9 +40,14 @@ site in one click and choose how strict each site should be, without learning fi
   site while it still applies everywhere else. All hiding uses user-origin styles that pages
   cannot override. Procedural filters (`:has-text`, `:upward`, `:remove()`, …)
   run in a small content script that is injected only on sites that have them.
-- **Scriptlets and redirects.** The lists’ ≈39,000 site scriptlets (`+js(…)`) defuse video ads,
-  anti-adblock walls and trackers from inside the page, before the page’s own scripts run. Requests
-  that pages depend on are answered with harmless stand-ins (`$redirect`) instead of failing.
+- **Scriptlets and redirects.** The lists’ ≈46,000 site scriptlets (`+js(…)`) defuse video ads,
+  anti-adblock walls and trackers from inside the page, before the page’s own scripts run. uBlock Origin’s
+  own scriptlets and argument forms are translated, its `trusted-*` ones included, so more than 99% of the
+  lists’ scriptlet filters run. Requests that pages depend on are answered with harmless stand-ins
+  (`$redirect`) instead of failing.
+- **HTML filters in Firefox.** Filters that take elements out of a page before the browser reads it (`##^`),
+  such as an anti-adblock script written into the page itself, work in Firefox, from the bundled lists and
+  your own. The rest of the page reaches the browser byte for byte as the site sent it.
 - **Ad tabs closed.** A tab that a page opens to an address on a pop-up filter (`$popup`) is closed,
   even when it starts blank or passes through a redirect first. Links you click yourself are never
   closed. The page’s request log shows what was closed and by which filter.
@@ -54,11 +59,13 @@ site in one click and choose how strict each site should be, without learning fi
   still apply to it. Local apps (`localhost`, `127.0.0.x`, `[::1]`) never get level blocks between
   themselves, and Cloudflare’s check (`challenges.cloudflare.com`, the “Just a moment…” page) is
   always let through, because sites behind it would never open. Pause protection on any site from the popup: for 10 minutes, an hour, until the tab
-  closes, or until you turn it back on.
+  closes, or until you turn it back on. A pause or a level set for a site covers its subdomains; the popup
+  says which site it comes from.
 - **Cookie banners answered with “reject all”.** On sites that use a known consent platform
   (OneTrust, Cookiebot, Didomi, Quantcast, Usercentrics, Sourcepoint, TrustArc and about 2,100
   others), Velum clicks “reject all” or calls the platform’s own opt-out, then hides whatever is
-  left. It never accepts. Rules ship inside the extension; turn it off globally or per site.
+  left. It never accepts. Rules ship inside the extension; turn it off globally, or for one site from the
+  popup, which then leaves that site's banner to you.
 - **Clean links and Global Privacy Control.** Tracking tags such as `utm_source`, `fbclid` and
   `gclid` are stripped from page addresses before the page loads, and every request carries the
   Global Privacy Control signal (`Sec-GPC: 1`, `navigator.globalPrivacyControl`), which sites in
@@ -71,6 +78,10 @@ site in one click and choose how strict each site should be, without learning fi
   PhishTank) shows a Velum warning page before anything is requested from it, with “Go back” and,
   under Details, “Continue anyway” for that tab only. Requests from other pages to those sites are
   blocked silently.
+- **Clipboard trap (ClickFix) protection.** Fake “I’m not a robot” pages put a command on your clipboard and
+  ask you to paste it into Windows Run or a terminal. Velum keeps text that looks like such a command out of
+  the clipboard and shows you what the page tried to copy. The patterns come from “uBlock filters”, which
+  leave out well-known sites and developer pages that offer real commands.
 - **Skip tracking redirects.** Links from search results and social networks that pass through a
   click-logging redirect (`google.com/url`, `l.facebook.com/l.php`, `out.reddit.com` and a dozen
   others) open the destination directly, before the redirect is ever requested, and AMP links
@@ -120,7 +131,12 @@ site in one click and choose how strict each site should be, without learning fi
   you use and your trusted sites are added to what you already have. You see what will be added, and
   what Velum cannot take over (dynamic filtering rules, single trusted pages), before anything changes.
 - **Everything one keystroke away.** Press Ctrl+K (⌘K on macOS) in the dashboard to find any
-  setting, filter list, site or open tab and switch it or jump to it without leaving the keyboard.
+  setting, filter list, site or open tab and switch it or jump to it without leaving the keyboard. On any
+  page, Alt+Shift+V opens the popup, Alt+Shift+Z starts the element zapper and Alt+Shift+P pauses or resumes
+  the site; the right-click menu has the same actions and the request log. Change the keys in your browser,
+  and hide the menu in Settings.
+- **Your language.** English, Ukrainian, German, French, Spanish, Portuguese (Brazil), Dutch, Turkish,
+  Japanese and Simplified Chinese, following the browser or set in Settings.
 - **Your setup, backed up and in sync.** Export everything you chose to a password-encrypted file
   and restore it anywhere, or turn on sync to keep every browser on your account the same. No Velum
   server, no identifiers; turning sync off removes the data from your account.
@@ -129,6 +145,9 @@ site in one click and choose how strict each site should be, without learning fi
   switches, sites to pause or protect, company filter lists, and whether users may pause
   protection, write their own filters or sync. What a policy sets is locked and marked “Set by your
   organisation”; everything else stays the user's. See [For organisations](#for-organisations).
+- **Private windows left out of the statistics.** If you allow Velum in private windows, it counts nothing that
+  happens there: neither the privacy report nor the lifetime counters. Only choices you make there yourself,
+  such as pausing a site for good, are kept.
 - **Honest by default.** No telemetry, no accounts, no “acceptable ads”, no self-promotion.
 
 ## Screenshots
@@ -205,9 +224,9 @@ carry the policy. Settings lists policy entries that were ignored because they a
 
 | Key | Value | Effect |
 | --- | --- | --- |
-| `settings` | `defaultProfile` (`relaxed`, `balanced`, `strict`, `lockdown`) and the switches `autoReject`, `cleanLinks`, `unwrapLinks`, `gpc`, `uncloakCname` (Firefox), `blockPings`, `webrtcProxyOnly`, `filterUpdates`, `breakageHint`, `privacyReport`, `showBadgeCount` (`true` / `false`) | Each key given is set and locked |
+| `settings` | `defaultProfile` (`relaxed`, `balanced`, `strict`, `lockdown`) and the switches `autoReject`, `cleanLinks`, `unwrapLinks`, `gpc`, `uncloakCname` (Firefox), `blockPings`, `webrtcProxyOnly`, `clipboardGuard`, `filterUpdates`, `breakageHint`, `privacyReport`, `showBadgeCount` (`true` / `false`) | Each key given is set and locked |
 | `lists` | `{ "<list id>": true \| false }`, ids as in [`catalog.ts`](src/lists/catalog.ts) | Lists switched on or off and locked; other lists stay the user's |
-| `sites` | `{ "<host>": { "enabled", "profile", "cosmetics", "scriptlets", "autoReject", "levelAllow" } }` (exact host) | Per-site settings set and locked; `enabled: false` pauses protection there; `levelAllow` lists hosts the Strict and Lockdown levels let through on the site |
+| `sites` | `{ "<host>": { "enabled", "profile", "cosmetics", "scriptlets", "autoReject", "levelAllow" } }` | Per-site settings set and locked, for the site and its subdomains; `enabled: false` pauses protection there; `levelAllow` lists hosts the Strict and Lockdown levels let through on the site |
 | `levelAllow` | Up to 500 hosts | Frames, fonts and scripts from these hosts (subdomains included) are never blocked by the Strict and Lockdown levels; added to the user's own and locked |
 | `allowPause` | `false` | Protection cannot be paused on any site; pauses the user made are ignored |
 | `allowCustomFilters` | `false` | My filters and the user's own subscriptions are off and cannot be changed |
@@ -303,7 +322,9 @@ the end-to-end tests in Chromium and Firefox on every push to `main` and every p
 **Releases and filter updates.** Pushing a `v*` tag runs `.github/workflows/release.yml`, which
 compiles the lists once and publishes the Chrome and Firefox packages together with
 `baseline.json.gz`, the snapshot filter updates are diffed against. `.github/workflows/filter-updates.yml`
-then publishes the signed update for the latest release to GitHub Pages every day. It needs
+then publishes the signed updates to GitHub Pages every day and right after a release: one file for each
+release still in use (replaced less than 60 days ago; at least three, at most ten), each compiled with that
+release's own code (`scripts/publish-updates.ts`). It needs
 **Settings → Pages → Source: GitHub Actions** and the private key from `keygen` as the repository
 secret `VELUM_UPDATE_KEY`; the matching public key is `keys/filter-updates.pub`.
 
@@ -322,14 +343,18 @@ kept as repository secrets.
 scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#include)
                            → network filters → DNR converter → optimiser → public/rulesets/*.json
                              (source filter per rule → public/sources/*.json, for the request log)
+                             ($popup filters → public/popups/*.json, security-list hosts → public/threats/*.json)
                              ($redirect targets → public/redirects/*)
                            → cosmetic filters → public/cosmetic/*.css (static generic),
                              *.generic.json (lazy generic + site exceptions), *.json (per-site),
                              *.procedural.json (per-site procedural)
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables),
                              public/scriptlets/lib/<scriptlet>.js (code-only runners for updates)
+                           → HTML filters → public/html/*.json (Firefox builds only)
                            → build id (a hash of every generated file)
 scripts/updates.ts         release snapshot + today's lists → diff → signed <buildId>.json
+scripts/publish-updates.ts the same for every release still in use, each with its own code
+scripts/scriptlets/*.js    Velum's own scriptlets, for uBlock Origin ones the library lacks
 entrypoints/background.ts  starts the webRequest engine first (Firefox), enables rulesets within
                            budget, registers generic CSS and main-world scriptlets, injects lazy generic CSS for the classes and ids pages
                            report, per-site CSS and procedural filters on navigation,
@@ -355,6 +380,7 @@ entrypoints/dashboard      overview, privacy report, filter lists, site tweaks, 
 src/engine                 network rules (DNR on Chromium, Velum's blocking webRequest engine on
                            Firefox, one API: net.ts), ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
+                           HTML filters (Firefox: elements cut out of the page's response),
                            request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
                            breakage hint (reloads and script errors → “Fix this site”),
@@ -367,7 +393,8 @@ src/engine                 network rules (DNR on Chromium, Velum's blocking webR
                            malicious-site warning (security-list hosts → warning page),
                            filter updates (signature check, validation, rule budget, rollback),
                            the user's filters (parser and lint, compiler, rule budget, lookups),
-                           site tweaks (compiled filter tweaks as sources, script tweaks)
+                           site tweaks (compiled filter tweaks as sources, script tweaks),
+                           quick actions (keyboard shortcuts, right-click menu)
 src/ui                     design tokens and shared Svelte components
 ```
 
@@ -421,6 +448,18 @@ browser runs them before any page script and a page loads only the scriptlets it
 as `name.*` cannot be expressed as match patterns; for those, the same script is injected when the
 navigation commits. Exceptions (`#@#+js(…)`, `$document`, `$elemhide`, `$jsinject`) are honoured
 across lists, and `trusted-*` scriptlets are accepted only from uBlock Origin and AdGuard lists.
+The code is AdGuard’s scriptlet library, which takes arguments by position; uBlock Origin’s named arguments
+and scriptlet names are translated to it at compile time (`src/engine/scriptlet-calls.ts`). A call that
+cannot be carried over exactly is skipped and counted, never run with a different meaning. Three scriptlets
+the library lacks are Velum’s own (`scripts/scriptlets/`).
+
+**How HTML filters work (Firefox).** Firefox lets an extension read a response before the page does. On a site
+with HTML filters, Velum holds the page until it has arrived, finds its tags in the original bytes and parses
+a copy with every start tag numbered, only to run the selectors. The matched elements are cut out of the
+original by their position; nothing is written out again, so the rest, the encoding included, stays as the
+server sent it. If the two readings ever disagree about an element, it stays. Only complete HTML pages up to
+8 MB that arrive within 15 seconds are filtered; anything else passes untouched. The filters follow the scope
+of element hiding (not at Relaxed, not on paused sites), and “On this page” lists what was removed.
 
 **How cookie auto-reject works.** Velum uses the consent-platform rules of DuckDuckGo’s
 [Autoconsent](https://github.com/duckduckgo/autoconsent) (MPL-2.0), copied into the package at build
@@ -437,10 +476,10 @@ auto-reject has answered the banner (or found none, after about two seconds), be
 banner cannot be answered.
 
 **How filter updates work.** Every build carries a build id, a hash of the compiled lists it
-bundles. A release publishes a snapshot of those lists next to its packages. Once a day, a scheduled
-workflow compiles the current upstream lists with that release's compiler, diffs them against the
-snapshot and publishes the result on GitHub Pages as one file, `updates/v1/<buildId>.json`, signed
-with an Ed25519 key that exists only as a CI secret. The extension checks once a day (and on “Check
+bundles. A release publishes a snapshot of those lists next to its packages. Once a day, and after each
+release, a workflow compiles the current upstream lists with the compiler of every release still in use,
+diffs them against that release's snapshot and publishes one file per release on GitHub Pages,
+`updates/v1/<buildId>.json`, signed with an Ed25519 key that exists only as a CI secret. The extension checks once a day (and on “Check
 now” under Filter lists), verifies the signature with the public key bundled in the package and
 validates every field before anything changes; a file that fails either check is ignored. Network
 changes are applied per list, all or nothing, within a budget of 5,000 dynamic rules (at most 100
@@ -483,16 +522,18 @@ level, but not while Velum is paused on the site.
 
 ## Known limitations
 
-- About 6% of the lists’ scriptlet filters use scriptlets that the bundled library does not
-  implement (mostly uBlock Origin’s `replace-node-text` and some `trusted-*` variants); they are
-  skipped.
+- Fewer than 1% of the lists’ scriptlet filters use a scriptlet, or a form of one, that Velum cannot carry
+  over exactly; they are skipped.
 - Scriptlets for sites written as `name.*` are injected when the navigation commits. That is usually,
   but not always, before the page’s first script.
 - Scriptlet registrations are rebuilt each time the browser starts (persisting tens of thousands of
   site patterns would make every settings change take seconds). Tabs restored in the first moments
   after start-up may load without them.
 - Not supported yet: generic procedural filters, `:matches-attr()`, `:watch-attr()`, `:others()`,
-  HTML filters (`##^`), CSS injection (`#$#`) and raw JavaScript rules (`#%#`).
+  CSS injection (`#$#`) and raw JavaScript rules (`#%#`).
+- HTML filters (`##^`) need Firefox: no Chromium API lets an extension change a page before it is read. A
+  page they apply to appears once it has arrived in full. Filter updates do not carry them; the filters of
+  the release stay in use until the next one.
 - Generic element hiding keyed by a class or id is applied a moment after the element appears
   (after the background answers the page’s first report), so a matching element may show
   briefly on a slow start. Selectors without such a key stay in the static stylesheet.
@@ -502,8 +543,6 @@ level, but not while Velum is paused on the site.
 - Your own scriptlets and those of subscribed lists are injected when the navigation commits, which
   is usually, but not always, before the page’s first script. `site#@#+js(name)` lifts only your own
   calls; turn every scriptlet off on a site with `site#@#+js()`.
-- Subscribed lists refresh in the background on Chromium. In Firefox they refresh when you open the
-  dashboard.
 - In Firefox, Velum matches requests itself (blocking `webRequest`) with Chromium's rule semantics. Trackers
   hidden behind CNAME records are uncloaked (by host, as in uBlock Origin), except for requests that go
   through a proxy; Chromium gives extensions no DNS API, so this is Firefox only.
@@ -530,8 +569,14 @@ level, but not while Velum is paused on the site.
   keeps in a closed shadow root, and pauses media only after it started, so a moment of sound may
   play. “Stop notification requests” stops sites from asking; sites you already allowed are
   unaffected.
-- Auto-reject can be turned off for a site with “Fix this site” or switched back on under Sites;
-  the popup has no per-site switch for it yet.
+- Where cookie banners are switched off for a site, Velum neither answers nor hides its banner, but the
+  Cookie notices list may still block a script the banner needs.
+- Clipboard protection covers the sites and command patterns in “uBlock filters”; a trap that uses another
+  wording is not recognised. Its notice follows the browser's language, not Velum's.
+- The browser reserves some keys, and another extension may already use a shortcut; it then has none until
+  you set one. Firefox for Android has neither shortcuts nor a right-click menu.
+- The translations other than English and Ukrainian have not been reviewed by native speakers yet.
+  Corrections are welcome (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 - The privacy report counts third-party requests blocked by ad and tracker lists (not your own
   filters, protection levels or annoyance lists) and names owners from a hand-made map of about a
   hundred companies; other domains are listed on their own. Sites are counted up to 200 per domain

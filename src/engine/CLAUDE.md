@@ -16,6 +16,7 @@ Loaded when working in this folder. Flows and extension points: `docs/ARCHITECTU
   `webRequest` engine (`webrequest.ts`) gets them too; only the background may call `net()`.
 - A new rule shape (action, condition key) must also work in `webrequest-core.ts`; add a case to
   `tests/webrequest.test.ts`.
+- Anything written to `storage.local` because of what a page did: skip private windows (`private-tabs.ts`).
 - Generated files are fetched and cached per module (`Map<string, Promise<…>>`); caches built on the
   filter update must be cleared through `onUpdateChange`.
 - `user-filters-compile.ts` pulls in `@adguard/dnr-converter`: import it only from extension pages

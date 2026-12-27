@@ -63,11 +63,17 @@ category and, where useful, key `selectors` and the other domains it serves its 
 - **Tests.** Add unit tests for compiler and engine logic, and an end-to-end test for user-visible
   behaviour.
 - **Language.** Code, comments and documentation are written in English.
-- **Interface text** goes into `public/_locales/en/messages.json` and `uk/messages.json`, never straight
-  into components: `t('key')`, or `tp('key', n)` for counts (Ukrainian has four plural forms). Check that
-  the Ukrainian text fits wherever the English one does. For a link or `<code>` inside a sentence, use
+- **Interface text** goes into the `messages.json` of every folder in `public/_locales`, never straight
+  into components: `t('key')`, or `tp('key', n)` for counts, with the plural forms each language uses
+  (`npm test` names what is missing). If you do not speak a language, translate as well as you can and say
+  so in the pull request. Check that the text fits wherever the English one does, German and French above all. For a link or `<code>` inside a sentence, use
   `<Message key="…" slots={{ … }} />` rather than HTML in the message. Do not end a key that is not a plural
   form in `_one`, `_few`, `_many` or `_other`.
+- **Translations.** The languages other than English and Ukrainian have not been reviewed by native
+  speakers, so corrections are very welcome, even of a single word. Edit
+  `public/_locales/<language>/messages.json`: change only the `message` texts, keep `{name}` slots as they
+  are, and run `npm test`. A new language needs its folder there and an entry in `LOCALES` and
+  `LOCALE_NAMES` (`src/i18n/index.ts`).
 
 ## License
 

@@ -52,13 +52,14 @@ FAST BY DESIGN
 PROTECTION THAT FITS EACH SITE
 • Four levels, by default or per site: Relaxed only blocks requests; Balanced also hides leftovers; Strict also blocks third-party fonts and frames; Lockdown also blocks third-party scripts.
 • Pause any site from the popup in one click, for good or just for a while.
+• Hide an element or pause the site with a keyboard shortcut or from the right-click menu.
 
 WHEN A SITE BREAKS
 • “Fix this site” reloads the page with parts of the protection switched off, asks you whether it works, and narrows the cause down to one blocked address or feature. The fix applies to that site only and can be undone at any time.
 • When a page looks broken, the popup suggests it on its own. That judgement is made on your device and never reported.
 
 COOKIE BANNERS
-• Velum answers cookie banners with “reject all” on sites that use a known consent platform (about 2,100 rules), then hides what is left. It never accepts. Turn it off globally or per site.
+• Velum answers cookie banners with “reject all” on sites that use a known consent platform (about 2,100 rules), then hides what is left. It never accepts. Turn it off globally, or per site from the popup.
 
 MORE PRIVACY
 • Tracking tags such as utm_source, fbclid and gclid are removed from addresses before the page loads.
@@ -66,6 +67,8 @@ MORE PRIVACY
 • Links from search results and social networks that pass through click-tracking redirects open the destination directly.
 • Links no longer send hidden “ping” requests, and WebRTC can be kept behind your proxy.
 • A warning page appears before you open a site known for malware or phishing.
+• Fake “verify you are human” pages that ask you to paste a command into Windows Run or a terminal cannot put known scam commands on your clipboard.
+• Private windows, where you allow Velum, are left out of the counters and the privacy report.
 
 SEE AND CONTROL EVERYTHING
 • Request log: every request of a tab, with the exact filter and list behind each block, plus the hiding rules and scripts at work on the page. Also as a “Velum” panel in the developer tools.
@@ -74,7 +77,8 @@ SEE AND CONTROL EVERYTHING
 • Site tweaks: plain switches for YouTube Shorts, recommendations and comments, X trends and “Who to follow”, pop-ups, chat widgets, “open in app” banners, notification requests and autoplaying video.
 • My filters: write your own filters in uBlock Origin or AdGuard syntax, with highlighting and line-by-line checks, or subscribe to any list by address.
 • Report a missed ad or a broken site to the filter list's maintainers, with the report drafted for you. Nothing is sent until you file it yourself.
-• Command palette (Ctrl+K), first-run setup, light and dark themes, English and Ukrainian.
+• Command palette (Ctrl+K), first-run setup, light and dark themes.
+• In English, Ukrainian, German, French, Spanish, Portuguese (Brazil), Dutch, Turkish, Japanese and Simplified Chinese.
 
 ALWAYS CURRENT, ALWAYS YOURS
 • Filter lists update daily between releases through a small file that is signed and checked before it is applied. The download carries no identifiers and can be switched off.

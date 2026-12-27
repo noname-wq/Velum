@@ -26,7 +26,9 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run check` — svelte-check + TypeScript
 - `npm test` — vitest unit tests (`tests/*.test.ts`)
 - `npm run test:e2e` — Playwright, real Chromium with `.output/chrome-mv3` loaded (build first)
-- `npm run test:e2e:firefox` — real Firefox with `.output/firefox-mv2` through WebDriver BiDi (`npm run build:firefox` first)
+- `npm run test:e2e:firefox` — real Firefox with `.output/firefox-mv2` through WebDriver BiDi (`npm run build:firefox` first);
+  `tests/e2e-firefox/all.mjs` runs `run.mjs`, `html-filters.mjs` and `private-windows.mjs` side by side, each in a
+  Firefox of its own
 - `npm run test:breakage` — breakage regression suite on live sites (`tests/breakage/`; network, build first, `--strict`,
   `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
@@ -58,7 +60,11 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `src/engine/` — network rules API `net.ts` (the browser's DNR on Chromium; on Firefox Velum's blocking
   `webRequest` engine: `webrequest-core.ts` matcher and DNR semantics, `webrequest.ts` listeners and state), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
-  procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines,
+  procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines
+  (`scriptlet-calls.ts`: which bundled scriptlet a filter's call runs, shared with the compiler),
+  HTML filters on Firefox (`html-filter-core.ts` cuts elements out of a page's bytes, `html-filter.ts` background),
+  quick actions (`quick-actions.ts` keyboard shortcuts and right-click menu, `shortcuts-client.ts` Settings),
+  private windows (`private-tabs.ts`),
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
   `request-log-relay-core.ts` / `request-log-relay.ts` Firefox DevTools panel's reads through the background,
   `dnr-match.ts` DNR condition matcher, `request-log-client.ts` read side for the UI,
@@ -82,7 +88,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `src/lists/` — filter-list catalogue, download, cache; `entities.ts` (Velum's own company map for the privacy report); site tweaks catalogue (`tweaks.ts`, compiled by
   `tweaks-core.ts` in `src/engine`, script tweaks registered by `src/engine/tweaks.ts`); `preprocess.ts` (`!#if`, `!#include`) and `syntax.ts`
   (line shapes, site-exception options), shared by the list compiler and the user's filters
-- `src/storage/` — typed settings (`settings.ts`); temporary pauses (`pauses.ts`, ended by `src/engine/pauses.ts`); managed configuration (`managed-core.ts` policy validator,
+- `src/storage/` — typed settings (`settings.ts`); what applies to a page and which parent site sets it (`site-state.ts`); temporary pauses (`pauses.ts`, ended by `src/engine/pauses.ts`); managed configuration (`managed-core.ts` policy validator,
   locks and read-time merge; `managed.ts` reads `storage.managed`; schema in `public/managed-schema.json`); backup and sync: `backup-core.ts` (snapshot, validator,
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
   `ublock-import-core.ts` (uBlock Origin backup reader and merge),
@@ -90,11 +96,12 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `store/` — store submissions: listing text (English only), permission and privacy answers, Firefox review notes,
   generated images; `.github/workflows/publish.yml` submits a release's packages
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
-  scriptlet scripts, redirect resources), `lib/` (split, optimise, scriptlets,
-  redirects, firefox, update-diff), `screenshots.ts`
+  scriptlet scripts, HTML filters, redirect resources), `lib/` (split, optimise, scriptlets, html,
+  redirects, firefox, update-diff), `scriptlets/` (Velum's own scriptlets, `velum*.js`), `updates.ts` and
+  `publish-updates.ts` (signed filter updates; the latter for every release in use), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
-  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
+  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/html/` (HTML filters, Firefox builds only), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
 ## Working efficiently
@@ -112,13 +119,14 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (README, docs/ROADMAP.md, PRIVACY.md, CONTRIBUTING.md). Keep them current with each milestone.
 - Ruleset ids are `<category>-<listId>` (`rulesetIdFor`); the prefix drives counter categories.
 - Keep the total of default-enabled rules under Chromium's 30k guaranteed static-rule quota.
-- UI copy lives in `public/_locales/{en,uk}/messages.json`, read by Velum's own `t()` / `tp()` (`src/i18n`),
+- UI copy lives in `public/_locales/<folder>/messages.json`, ten languages (`LOCALES` in `src/i18n`; the folder of
+  `pt-BR` is `pt_BR`, of `zh-CN` `zh_CN`), read by Velum's own `t()` / `tp()` (`src/i18n`),
   not `browser.i18n.getMessage`: `settings.language` (`auto` = the browser's) may differ from the browser.
   `{name}` slots (never `$word$`, the browser's placeholder syntax), plurals as `<key>_one/_few/_many/_other`
-  (Ukrainian needs all four). Pages call `initI18n` before mounting; a language change reloads Velum's pages.
+  (each language has exactly the forms it uses: Ukrainian all four, Japanese and Chinese only `_other`). Pages call `initI18n` before mounting; a language change reloads Velum's pages.
   Content scripts get their messages from the page that injects them (the zapper: `__velumZapperText`, set by
-  `startZapper`). Every new user-facing string goes into both files (`tests/i18n.test.ts` checks keys, slots and
-  plural forms). Catalogue texts go through `src/lists/texts.ts` (English stays in the catalogue; the
+  `startZapper`). Every new user-facing string goes into every folder's file (`tests/i18n.test.ts` checks keys, slots and
+  plural forms). The clipboard notice's texts are compiled into its scriptlet from all of them. Catalogue texts go through `src/lists/texts.ts` (English stays in the catalogue; the
   messages must match it). Engine errors are `TextError(key, vars)`; errors and lint problems stored by the
   background or the offscreen document keep their `Text` (`errorText`, `Problem.text`) beside the English. Markup inside a sentence goes through `Message.svelte` slots, never HTML in messages.
 - Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components.
@@ -131,8 +139,12 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - `siteOf` (`dnr-match.ts`) uses the Public Suffix List only where `usePublicSuffixes()` was called (background,
   dashboard); never import `public-suffixes.ts` (`tldts`) from code the popup bundles.
 - `storage.session` holds every tab's request log: never read it whole (`get(null)`) per navigation or message.
-- Scriptlets come from `@adguard/scriptlets` and are embedded verbatim into generated files; never
-  evaluate code from strings at runtime. Scriptlet content scripts are session-scoped on purpose:
+- Scriptlets come from `@adguard/scriptlets` and, where it lacks one, from `scripts/scriptlets/velum*.js`; both are
+  embedded verbatim into generated files; never evaluate code from strings at runtime. Filters' calls are mapped to
+  them only in `scriptlet-calls.ts` (`resolveCall`), which returns null for any form it cannot carry over exactly:
+  the library takes uBlock Origin's named arguments as positional ones and would silently do nothing. AdGuard's
+  lists use the same `+js()` syntax with positional arguments, which must pass unchanged. Trust (`isTrustedOnly`)
+  is checked on the resolved name. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
 - Dynamic rule ids: 1/7 = paused sites (7 allows their pages' requests one by one: Chromium applies
   `allowAllRequests` too late for a page's first requests), 2/3 = Strict/Lockdown levels, 5/6 = their rules for loopback pages,
@@ -181,6 +193,19 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - Leak hardening uses browser-wide `privacy` settings, so it also applies on paused sites. A switch
   that is off releases the setting (`clear`), never forces the opposite value; settings controlled by
   a policy or another extension are left alone and flagged in Settings (`blockedLeakSettings`).
+- A site's entry covers its subdomains. Show and change a page's pause, level or auto-reject switch where it is set
+  (`siteState`, `pauseSite`, `setSiteProfile`, `setSiteAutoReject`), never by adding an entry for the subdomain.
+  `SiteSettings.hide` is exact host only.
+- Private windows: what happens there never reaches `storage.local`. Logs of private tabs carry `TabLog.private`;
+  counters and the privacy report skip them. New recorders ask `isPrivateTab` first.
+- Clipboard protection (ClickFix): uBlock filters' `prevent-clipboard-write` through Velum's own scriptlet;
+  `settings.clipboardGuard` off leaves it unregistered, and calls that filter updates bring are dropped
+  (`isClipboardGuardCall`). It has no patterns of its own.
+- Quick actions (`zap`, `pause`, `log`) use the popup's helpers and respect the same policy locks. Firefox for Android has
+  neither `commands` nor `contextMenus`.
+- HTML filters (`##^`, Firefox only): never serialise the page; cut matched elements out of the original bytes by
+  position. They follow the element-hiding scope, and any doubt or error passes the page untouched. `public/html/`
+  stays out of the Chromium build.
 - Temporary pauses (`pauses` in `storage.session`) are laid over the sites in `getSites`; never write them into
   `sites`. Read whether a site is paused with `getSites` / `getSite`, never `getStoredSites`.
 - Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
@@ -189,7 +214,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   are copied into the build by the `build:publicAssets` hook in `wxt.config.ts` (`autoconsent/`);
   never fetch rules at runtime. Main-world steps run only the library's predefined `evalSnippets`,
   looked up by id in the background. Always `optOut`; heuristics in `reject` mode only. Its scope is
-  `autoRejectScope` (global switch, not Relaxed, not paused, not `SiteSettings.autoReject === false`).
+  `autoRejectScope` (global switch, not Relaxed, not paused, not `SiteSettings.autoReject === false`). Where a site's
+  switch is off, the cookie-notice lists do not hide either (`consentHiding`, `hidingLists` in `scopes.ts`): the
+  banner is left to the user.
   In frames where it runs, site-specific hiding of lists marked `consent: true` in the catalogue waits
   for `autoReject:settled` (reject first, then hide).
 - Lazy generic hiding: the compiler files generic selectors under their leading `.class` / `#id`
@@ -225,7 +252,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   the `*Selectors` functions in `cosmetic.ts`, `scriptletFilesFor`); scriptlet tables are read from
   the generated files' JSON data lines (`parseScriptletTable`), never by running them.
 - Filter updates: one signed file per build id, `<UPDATE_URL><buildId>.json` (`{ payload, signature }`,
-  Ed25519 over the payload text). Verify the signature, then validate every field (`validateUpdate`),
+  Ed25519 over the payload text). Every deployment must bring a file for each release still in use
+  (`releasesToServe` in `scripts/publish-updates.ts`); the signing key goes to the signing step alone. Verify the signature, then validate every field (`validateUpdate`),
   before storing or applying anything; any failure applies nothing. Fetch with `credentials: 'omit'`,
   no referrer and no custom headers; never add identifiers. Never accept a file older than the update
   in effect. Updates carry data only: scriptlet calls run through the bundled runners
