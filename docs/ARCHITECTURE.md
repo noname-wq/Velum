@@ -17,6 +17,11 @@ src/lists/tweaks.ts ──┘
 - **Build time** (Node): downloads lists, preprocesses them (`src/lists/preprocess.ts`), splits them into
   network, cosmetic, scriptlet and HTML filters (`scripts/lib/split.ts`), converts network filters to DNR with
   `@adguard/dnr-converter`, merges host rules (`scripts/lib/optimize.ts`), and writes the generated files.
+  Lists compile one by one, so what one list says about others is worked out before: scriptlet and site
+  exceptions, and `$badfilter` (`scripts/lib/badfilter.ts`), which takes the filters it names out of every list.
+  Only lists that are on by default cancel filters of others. `src/lists/network-options.ts` tells filters apart
+  whatever their spelling (`filterKey`) and rewrites uBlock Origin's options the converter does not know
+  (`converterFilter`: `from=`, `reason=`), for the user's filters too.
   The build id is a hash of every generated file; filter updates are keyed by it. `public/html/` (HTML
   filters, section 5b) is left out of Chromium builds by the `build:publicAssets` hook.
 - **Reproducible:** the same downloads compile to the same files. Downloads are cached in `.cache/lists`
@@ -34,7 +39,9 @@ src/lists/tweaks.ts ──┘
 position, uBlock Origin's lists also use names (`propsToMatch`, `excludes`) and scriptlets the library knows
 under other names. `resolveCall` is the only place that turns a filter's call into the one that runs, for the
 list compiler, the user's filters, their exceptions and the validator of filter updates. It returns null for a
-form it cannot carry over exactly; the filter is then skipped and counted. AdGuard's own lists use the same
+form it cannot carry over exactly; the filter is then skipped and counted. The same goes for uBlock Origin's
+YouTube script that leaves notes in `userAgent` for `trusted-edit-inbound-object` filters: it is left out until
+that scriptlet is bundled, since nothing would read the notes or take them out again. AdGuard's own lists use the same
 `+js()` syntax with positional arguments, which pass unchanged. Whether a list may use a scriptlet
 (`isTrustedOnly`) is decided on the resolved name. Scriptlets the library lacks are Velum's own
 (`scripts/scriptlets/velum*.js`), embedded as file text like the library's.
@@ -95,7 +102,7 @@ outside the extension, so `npm run screenshots` and the design preview work with
 | `engine` | `EngineStatus` (enabled rulesets, budget) | `syncRulesets` | background, dashboard |
 | `filterUpdate`, `filterUpdateRules`, `filterUpdateStatus` | verified update, rule origins, status | `updates.ts` | engine modules via `updates-data.ts` |
 | `userFilters` | My filters text and subscription settings | dashboard | background, `user-filters-data.ts` |
-| `userFilterData:<sourceId>` | one compiled source (`user-mine`, subscriptions) | dashboard, background (offscreen results) | engine modules via `user-filters-data.ts` |
+| `userFilterData:<sourceId>` | one compiled source (`user-mine`, subscriptions); My filters with a lower `syntax` than `USER_SYNTAX` are compiled again | dashboard, background (offscreen results) | engine modules via `user-filters-data.ts` |
 | `userFilterRules`, `userFilterStatus` | dynamic rule origins, budget status | `user-filters.ts` | request log, dashboard |
 | `syncState` | `SyncState` (on/off, hashes last synced, time, error) | `sync.ts` (background) | Settings |
 | `managedSources` | source ids of the managed subscriptions last seen (`pruneManagedSources`) | `user-filters.ts` (background) | `user-filters.ts` |

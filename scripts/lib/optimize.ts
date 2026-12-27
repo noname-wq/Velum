@@ -7,7 +7,8 @@
  * (which counts against Chrome's shared global quota) and the ruleset size.
  *
  * `||host^` and `requestDomains: [host]` are equivalent: both match the host
- * and its subdomains on any scheme.
+ * and its subdomains on any scheme. That holds for IPv4 addresses too, which
+ * malware lists consist of.
  */
 
 export interface DnrRule {
@@ -26,7 +27,14 @@ export interface DnrRule {
 export const HOST_PLACEHOLDER = '{host}';
 
 const HOST_ONLY = /^\|\|([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z][a-z0-9-]*)\^$/;
-const MAX_DOMAINS_PER_RULE = 10_000;
+const OCTET = '(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)';
+/** A whole IPv4 address as browsers write it: numbers up to 255, without leading zeros. */
+const IPV4_ONLY = new RegExp(`^\\|\\|((?:${OCTET}\\.){3}${OCTET})\\^$`);
+/** Domains per merged rule. */
+export const MAX_DOMAINS_PER_RULE = 10_000;
+
+/** The host a `||host^` pattern stands for; undefined for any other pattern. */
+export const hostOnly = (urlFilter: string): string | undefined => (HOST_ONLY.exec(urlFilter) ?? IPV4_ONLY.exec(urlFilter))?.[1];
 
 export function mergeDomainRules<T extends DnrRule>(rules: T[]): DnrRule[] {
   const kept: DnrRule[] = [];
@@ -34,8 +42,8 @@ export function mergeDomainRules<T extends DnrRule>(rules: T[]): DnrRule[] {
 
   for (const rule of rules) {
     const { urlFilter, ...rest } = rule.condition;
-    const m = urlFilter ? HOST_ONLY.exec(urlFilter) : null;
-    if (!m?.[1] || rest.requestDomains || rest.isUrlFilterCaseSensitive) {
+    const host = urlFilter ? hostOnly(urlFilter) : undefined;
+    if (!host || rest.requestDomains || rest.isUrlFilterCaseSensitive) {
       kept.push(rule);
       continue;
     }
@@ -43,8 +51,8 @@ export function mergeDomainRules<T extends DnrRule>(rules: T[]): DnrRule[] {
     const key = JSON.stringify([template.priority, template.action, template.condition]);
     let group = groups.get(key);
     if (!group) groups.set(key, (group = { template, hosts: new Set(), sources: new Map() }));
-    group.hosts.add(m[1]);
-    if (rule.source !== undefined) group.sources.set(m[1], rule.source);
+    group.hosts.add(host);
+    if (rule.source !== undefined) group.sources.set(host, rule.source);
   }
 
   for (const { template, hosts, sources } of groups.values()) {

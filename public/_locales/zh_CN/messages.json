@@ -2024,6 +2024,12 @@
   "list_ubo_filters_desc": {
     "message": "由 uBlock Origin 团队维护的修复和补充。"
   },
+  "list_ubo_quick_fixes_desc": {
+    "message": "针对 YouTube 等经常变化的网站的紧急修复。"
+  },
+  "list_ubo_unbreak_desc": {
+    "message": "修复被其他列表破坏的网站的例外规则。"
+  },
   "list_easyprivacy_desc": {
     "message": "移除跟踪脚本、网络信标和分析信标。"
   },
@@ -2041,6 +2047,9 @@
   },
   "list_phishing_desc": {
     "message": "用于网络钓鱼的域名，来自 OpenPhish、PhishTank 和 IPThreat。"
+  },
+  "list_ubo_badware_desc": {
+    "message": "由 uBlock Origin 团队收集的诈骗、虚假下载和恶意软件网站。"
   },
   "list_adguard_cookies_name": {
     "message": "Cookie 通知"

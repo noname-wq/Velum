@@ -2141,6 +2141,12 @@
   "list_ubo_filters_desc": {
     "message": "Korrekturen und Ergänzungen, gepflegt vom Team von uBlock Origin."
   },
+  "list_ubo_quick_fixes_desc": {
+    "message": "Dringende Korrekturen für Websites, die sich oft ändern, etwa YouTube."
+  },
+  "list_ubo_unbreak_desc": {
+    "message": "Ausnahmen, die von anderen Listen beschädigte Websites reparieren."
+  },
   "list_easyprivacy_desc": {
     "message": "Entfernt Tracking-Skripte, Zählpixel und Analyse-Beacons."
   },
@@ -2158,6 +2164,9 @@
   },
   "list_phishing_desc": {
     "message": "Für Phishing genutzte Domains, von OpenPhish, PhishTank und IPThreat."
+  },
+  "list_ubo_badware_desc": {
+    "message": "Websites mit Betrug, gefälschten Downloads und Schadsoftware, gesammelt vom Team von uBlock Origin."
   },
   "list_adguard_cookies_name": {
     "message": "Cookie-Hinweise"

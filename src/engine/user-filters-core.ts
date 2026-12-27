@@ -31,6 +31,7 @@ import { isKnownScriptlet, isTrustedOnly, resolveCall } from './scriptlet-calls'
 import { EXTENDED_SYNTAX, type SelectorChecks } from './selectors';
 import { isPlainSelector, validateRule, type DynamicRule, type NetRule } from './updates-core';
 import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from './popups-core';
+import { converterFilter, isBadfilter } from '../lists/network-options';
 import { CHROMIUM_MV3_ENV, evalCondition, FIREFOX_ENV } from '../lists/preprocess';
 import { isSupportedHtmlFilter } from './html-filter-core';
 import { t, type MessageKey, type Text } from '../i18n';
@@ -67,6 +68,11 @@ export const USER_STATUS_KEY = 'userFilterStatus';
 export const MINE = 'mine';
 /** Version of the compiled format; data in another format is compiled again. */
 export const USER_FORMAT = 1;
+/**
+ * Raised when filters start to work that the compiler left out before (1: `$from=`). My filters compiled
+ * with a lower one stay in use until they are compiled again.
+ */
+export const USER_SYNTAX = 1;
 
 /**
  * What the user's filters may use of the browser's dynamic-rule limits
@@ -134,6 +140,8 @@ export interface Problem {
 
 export interface CompiledFilters {
   format: typeof USER_FORMAT;
+  /** `USER_SYNTAX` of the compiler; absent in data from before it was recorded. */
+  syntax?: number;
   compiledAt: number;
   /** Filter lines (not comments or blank lines). */
   filters: number;
@@ -206,7 +214,7 @@ export interface NetworkLine {
   source: string;
 }
 
-export interface ParsedFilters extends Omit<CompiledFilters, 'format' | 'compiledAt' | 'network' | 'popups' | 'problems' | 'problemCount'> {
+export interface ParsedFilters extends Omit<CompiledFilters, 'format' | 'syntax' | 'compiledAt' | 'network' | 'popups' | 'problems' | 'problemCount'> {
   networkLines: NetworkLine[];
   /** `$popup` filters, as the converter takes them (`splitPopup`). */
   popupLines: NetworkLine[];
@@ -395,7 +403,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
     }
 
     const ex = SITE_EXCEPTION_RE.exec(line);
-    if (ex?.[1] && ex[2]) {
+    if (ex?.[1] && ex[2] && !isBadfilter(line)) {
       const opts = ex[2].split(',').map((o) => o.trim().toLowerCase());
       const host = ex[1].toLowerCase();
       if (opts.some((o) => ELEMHIDE_OPTIONS.includes(o))) sites.noCosmetics.add(host);
@@ -403,7 +411,7 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
       if (opts.some((o) => NO_SCRIPTLET_OPTIONS.includes(o))) sites.noScriptlets.add(host);
       if (opts.every((o) => COSMETIC_ONLY_OPTIONS.includes(o))) continue;
     }
-    const { popup, rest } = splitPopup(line);
+    const { popup, rest } = splitPopup(converterFilter(line));
     if (popup) out.popupLines.push({ line: n, filter: popup, source: line });
     if (rest) out.networkLines.push({ line: n, filter: rest, source: line });
   }
@@ -482,7 +490,7 @@ export function applyConversion(parsed: ParsedFilters, conversion: Conversion): 
   for (const l of parsed.networkLines) {
     if (explained.has(l.filter)) continue;
     // `$badfilter` lines cancel other filters and produce no rule of their own.
-    if (/\$(?:.*,)?badfilter\b/.test(l.filter)) continue;
+    if (isBadfilter(l.filter)) continue;
     problems.push({ line: l.line, filter: l.source, ...lintText('lint_no_rule'), level: 'error' });
   }
   return { network, problems };
@@ -516,6 +524,7 @@ export function compiledFrom(
   const { networkLines: _, popupLines: __, problems: ___, ...rest } = parsed;
   return {
     format: USER_FORMAT,
+    syntax: USER_SYNTAX,
     compiledAt: now,
     ...rest,
     network,

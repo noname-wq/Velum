@@ -124,6 +124,16 @@ describe('uBlock Origin calls the library would misread', () => {
     'trusted-create-html, body, <b></b>',
   ])('leaves out %s', (inner) => expect(ubo(inner)).toBeNull());
 
+  it('leaves out a script whose notes only a scriptlet Velum lacks would read', () => {
+    const call = 'rpnt, script, /^if/, window.ytcfg.data_.INNERTUBE_CONTEXT.client.userAgent=e;$1, sedCount, 1';
+    expect(ubo(call)).toBeNull();
+    expect(collect([`www.youtube.com##+js(${call})`], true).skipped.unsupported).toBe(1);
+    // Reading the value is harmless, and the script runs once the other scriptlet is there.
+    expect(ubo('rpnt, script, a, if(x.INNERTUBE_CONTEXT.client.userAgent==y)')).not.toBeNull();
+    const args = splitUboArgs(call).slice(1);
+    expect(resolveCall('rpnt', args, 'ubo', (name) => bundled(name) || name === 'ubo-trusted-edit-inbound-object')?.[0]).toBe('ubo-trusted-replace-node-text');
+  });
+
   it('asks for trust by what a scriptlet does, not by the name in the filter', () => {
     expect(isTrustedOnly(ubo('rpnt, script, a, b')![0])).toBe(true);
     expect(isTrustedOnly(ubo('rmnt, script, a')![0])).toBe(false);

@@ -139,12 +139,19 @@ describe('mergeDomainRules', () => {
       block('||a.com^'),
       block('||c.com^', { domainType: 'thirdParty' }),
       block('||x.com/path'),
-      block('||1.2.3.4^'),
     ]);
     expect(out).toContainEqual({ id: expect.any(Number), priority: 1, action: { type: 'block' }, condition: { requestDomains: ['a.com', 'b.com'] } });
     expect(out).toContainEqual(expect.objectContaining({ condition: { urlFilter: '||c.com^', domainType: 'thirdParty' } }));
     expect(out).toContainEqual(expect.objectContaining({ condition: { urlFilter: '||x.com/path' } }));
-    expect(out).toContainEqual(expect.objectContaining({ condition: { urlFilter: '||1.2.3.4^' } }));
-    expect(out.map((r) => r.id)).toEqual([1, 2, 3, 4]);
+    expect(out.map((r) => r.id)).toEqual([1, 2, 3]);
+  });
+
+  it('merges whole IPv4 addresses, and nothing that only looks like one', () => {
+    const odd = ['||1.2.3^', '||1.2.3.400^', '||01.2.3.4^', '||1.2.3.4.5^', '||1.2.3.4:80^', '||1.2.3.4'];
+    const out = mergeDomainRules([block('||203.0.113.7^'), block('||evil.com^'), block('||10.0.0.255^'), ...odd.map((f) => block(f))]);
+    expect(out.filter((r) => r.condition.requestDomains).map((r) => r.condition)).toEqual([
+      { requestDomains: ['10.0.0.255', '203.0.113.7', 'evil.com'] },
+    ]);
+    expect(out.flatMap((r) => r.condition.urlFilter ?? [])).toEqual(odd);
   });
 });

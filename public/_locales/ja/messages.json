@@ -2024,6 +2024,12 @@
   "list_ubo_filters_desc": {
     "message": "uBlock Origin のチームが管理する修正と追加。"
   },
+  "list_ubo_quick_fixes_desc": {
+    "message": "YouTube など頻繁に変わるサイト向けの緊急修正。"
+  },
+  "list_ubo_unbreak_desc": {
+    "message": "他のリストで不具合が出るサイトを直す例外。"
+  },
   "list_easyprivacy_desc": {
     "message": "追跡スクリプト、ウェブビーコン、解析用ビーコンを取り除きます。"
   },
@@ -2041,6 +2047,9 @@
   },
   "list_phishing_desc": {
     "message": "フィッシングに使われるドメイン（OpenPhish、PhishTank、IPThreat より）。"
+  },
+  "list_ubo_badware_desc": {
+    "message": "uBlock Origin のチームが集めた詐欺、偽ダウンロード、マルウェアのサイト。"
   },
   "list_adguard_cookies_name": {
     "message": "Cookie 通知"

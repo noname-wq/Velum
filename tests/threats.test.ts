@@ -21,6 +21,19 @@ describe('dangerous hosts from security rulesets', () => {
     expect(blockedHosts(rules)).toEqual(['1.2.3.4', 'bad.example', 'evil.example', 'phish.example']);
   });
 
+  it('takes hosts whose pages are blocked, unless the list makes exceptions on them', () => {
+    const rules = [
+      { id: 1, action: { type: 'block' }, condition: { requestDomains: ['scam.example', '1.2.3.4'], resourceTypes: ['main_frame'] } },
+      { id: 2, action: { type: 'block' }, condition: { urlFilter: '||fake.example^', resourceTypes: ['main_frame', 'sub_frame', 'script'] } },
+      { id: 3, action: { type: 'block' }, condition: { requestDomains: ['links.example', 'shop.example'], resourceTypes: ['main_frame'] } },
+      { id: 4, action: { type: 'allow' }, condition: { urlFilter: '||app.links.example/open', resourceTypes: ['main_frame'] } },
+      { id: 5, action: { type: 'allowAllRequests' }, condition: { requestDomains: ['shop.example'], resourceTypes: ['main_frame'] } },
+      { id: 6, action: { type: 'block' }, condition: { urlFilter: '||ads.example^', resourceTypes: ['main_frame'], initiatorDomains: ['a.example'] } },
+      { id: 7, action: { type: 'block' }, condition: { urlFilter: '||frame.example^', resourceTypes: ['sub_frame'] } },
+    ];
+    expect(blockedHosts(rules)).toEqual(['1.2.3.4', 'fake.example', 'scam.example']);
+  });
+
   it('matches a host and its subdomains, as requestDomains does', () => {
     const hosts = new Set(['evil.example', '1.2.3.4']);
     expect(matchesHost('evil.example', hosts)).toBe('evil.example');
@@ -40,7 +53,7 @@ describe('dangerous hosts from security rulesets', () => {
   });
 
   it('covers every security list in the catalogue', () => {
-    expect(SECURITY_RULESETS).toEqual(['security-urlhaus', 'security-phishing']);
+    expect(SECURITY_RULESETS).toEqual(['security-urlhaus', 'security-phishing', 'security-ubo-badware']);
   });
 });
 

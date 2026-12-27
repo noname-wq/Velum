@@ -2375,6 +2375,12 @@
   "list_ubo_filters_desc": {
     "message": "Виправлення та доповнення від команди uBlock Origin."
   },
+  "list_ubo_quick_fixes_desc": {
+    "message": "Термінові виправлення для сайтів, що часто змінюються, як-от YouTube."
+  },
+  "list_ubo_unbreak_desc": {
+    "message": "Винятки, що лагодять сайти, поламані іншими списками."
+  },
   "list_easyprivacy_desc": {
     "message": "Прибирає скрипти стеження, вебжучки та маячки аналітики."
   },
@@ -2392,6 +2398,9 @@
   },
   "list_phishing_desc": {
     "message": "Домени, що використовуються для фішингу, з OpenPhish, PhishTank та IPThreat."
+  },
+  "list_ubo_badware_desc": {
+    "message": "Сайти з шахрайством, підробними завантаженнями та шкідливим ПЗ, зібрані командою uBlock Origin."
   },
   "list_adguard_cookies_name": {
     "message": "Повідомлення про cookie"

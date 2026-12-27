@@ -161,6 +161,10 @@ export function splitList(text: string, options: SplitOptions = {}): SplitResult
     const ex = SITE_EXCEPTION_RE.exec(line);
     if (ex?.[1] && ex[2]) {
       const opts = ex[2].split(',').map((o) => o.trim());
+      if (opts.includes('badfilter')) {
+        network.push(line); // cancels an exception, is none itself
+        continue;
+      }
       const host = ex[1].toLowerCase();
       if (opts.some((o) => ELEMHIDE_OPTIONS.includes(o))) elemHideHosts.add(host);
       else if (opts.some((o) => GENERICHIDE_OPTIONS.includes(o))) genericHideHosts.add(host);

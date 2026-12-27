@@ -131,7 +131,7 @@ describe('planning the import', () => {
 
   it('maps only to lists Velum has', () => {
     const ids = new Set(CATALOG.map((l) => l.id));
-    const keys = ['ublock-privacy', 'easyprivacy', 'plowe-0', 'urlhaus-1', 'curben-phishing', 'adguard-cookies', 'adguard-popup-overlays', 'adguard-mobile-app-banners', 'adguard-widgets', 'CHN-0', 'DEU-0', 'FRA-0', 'JPN-1', 'NLD-0', 'spa-1', 'TUR-0'];
+    const keys = ['ublock-filters', 'ublock-badware', 'ublock-quick-fixes', 'ublock-unbreak', 'ublock-privacy', 'easyprivacy', 'plowe-0', 'urlhaus-1', 'curben-phishing', 'adguard-cookies', 'adguard-popup-overlays', 'adguard-mobile-app-banners', 'adguard-widgets', 'CHN-0', 'DEU-0', 'FRA-0', 'JPN-1', 'NLD-0', 'spa-1', 'TUR-0'];
     const { lists, unknownLists } = readUblockBackup(file({ selectedFilterLists: keys }));
     expect(unknownLists).toEqual([]);
     expect(lists).toHaveLength(keys.length);

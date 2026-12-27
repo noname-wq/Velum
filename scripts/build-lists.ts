@@ -30,7 +30,9 @@ import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelect
 import type { LazyGeneric } from '../src/engine/generic';
 import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from '../src/engine/popups-core';
 import { blockedHosts } from '../src/engine/threats-core';
+import { converterFilter, isTrackerPage } from '../src/lists/network-options';
 import { applyConditionals, CHROMIUM_MV3_ENV, FIREFOX_ENV, resolveIncludes } from '../src/lists/preprocess';
+import { cancelledBy, withoutCancelled } from './lib/badfilter';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
 import { isSupportedProcedural, isValidSelector, splitList, toHidingCss, type SplitResult } from './lib/split';
 import { compileTweaks, TWEAKS_FILE } from '../src/engine/tweaks-core';
@@ -207,11 +209,16 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
   const rulesetId = rulesetIdFor(list);
   const { cosmetic } = split;
   const network: string[] = [];
-  /** What is left of a mixed filter (`$script,popup`) → the filter in the list. */
+  /** What the converter is given for a filter (`$script,popup` without its pop-up part, `$from=` as `$domain=`) → the filter in the list. */
   const mixed = new Map<string, string>();
   const popupFilters = new Map<string, string>();
+  let trackerPages = 0;
   for (const filter of split.network) {
-    const { popup, rest } = splitPopup(filter);
+    if (isTrackerPage(filter)) {
+      trackerPages++;
+      continue;
+    }
+    const { popup, rest } = splitPopup(converterFilter(filter));
     if (popup) popupFilters.set(popup, filter);
     if (rest) network.push(rest);
     if (rest && rest !== filter) mixed.set(rest, filter);
@@ -276,6 +283,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
   const skipped =
     converted.errors +
     popupErrors +
+    trackerPages +
     cosmetic.skipped.procedural +
     cosmetic.skipped.script +
     cosmetic.skipped.invalid +
@@ -407,16 +415,27 @@ async function main() {
   const lists = CATALOG.filter((l) => l.url && (!only || only.includes(l.id)));
   console.log(`Compiling ${lists.length} filter lists${offline ? ' (offline)' : ''}…`);
 
-  // Pass 1: download and split every list, so that scriptlet exceptions and
-  // site exceptions (`$document`, `$elemhide`, `$jsinject`…) from one list also
-  // apply to the others, as they would in a single filtering engine.
-  const splits = new Map<string, SplitResult>();
+  // Pass 1: download and split every list, so that scriptlet exceptions,
+  // site exceptions (`$document`, `$elemhide`, `$jsinject`…) and `$badfilter`
+  // from one list also apply to the others, as they would in a single filtering engine.
+  const texts = new Map<string, string>();
   for (const list of lists) {
     try {
-      splits.set(list.id, splitList(await loadList(list), { trusted: list.trusted, allLazy: list.consent }));
+      texts.set(list.id, await loadList(list));
     } catch (err) {
       console.warn(`  ✗ ${list.name}: ${(err as Error).message} — not bundled`);
     }
+  }
+  // Only lists that are on by default cancel filters of others: a regional list
+  // the user never switched on must not weaken EasyList.
+  const cancelledEverywhere = new Set(lists.filter((l) => l.defaultEnabled).flatMap((l) => [...cancelledBy(texts.get(l.id) ?? '')]));
+  const splits = new Map<string, SplitResult>();
+  for (const list of lists) {
+    const text = texts.get(list.id);
+    if (text === undefined) continue;
+    const { text: kept, removed } = withoutCancelled(text, new Set([...cancelledEverywhere, ...cancelledBy(text)]));
+    if (removed) console.log(`  – ${list.name}: ${removed} filters cancelled by $badfilter`);
+    splits.set(list.id, splitList(kept, { trusted: list.trusted, allLazy: list.consent }));
   }
   const shared: Shared = {
     scriptletExceptions: mergeExceptions([...splits.values()].map((s) => s.scriptlets)),

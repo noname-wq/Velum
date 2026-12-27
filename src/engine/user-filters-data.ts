@@ -15,6 +15,7 @@ import {
   MINE,
   USER_FILTERS_KEY,
   USER_FORMAT,
+  USER_SYNTAX,
   USER_RULES_KEY,
   userDataKey,
   userRulesetId,
@@ -145,14 +146,19 @@ export async function storeResult(result: CompileResult, now = Date.now()): Prom
 }
 
 /**
- * Sources that need compiling: stale or unformatted subscriptions, and My filters in an old format or
- * from before `$popup` filters were applied (subscriptions get theirs with the daily download).
+ * Sources that need compiling: stale or unformatted subscriptions, and My filters in an old format or from
+ * before `$popup` filters or newer syntax were applied (subscriptions get theirs with the daily download).
  */
 export async function staleJobs(force = false, now = Date.now()): Promise<CompileJob[]> {
   const settings = await getUserFilters();
   const jobs: CompileJob[] = [];
   const mine = await readSource(MINE);
-  if (settings.text.trim() && (mine.data?.format !== USER_FORMAT || !mine.data.popups || (import.meta.env.FIREFOX && !mine.data.html))) jobs.push({ id: MINE, text: settings.text, trusted: true });
+  const current =
+    mine.data?.format === USER_FORMAT &&
+    (mine.data.syntax ?? 0) >= USER_SYNTAX &&
+    mine.data.popups &&
+    (!import.meta.env.FIREFOX || mine.data.html);
+  if (settings.text.trim() && !current) jobs.push({ id: MINE, text: settings.text, trusted: true });
   for (const sub of settings.subscriptions) {
     if (!sub.enabled) continue;
     const stored = await readSource(sub.id);
