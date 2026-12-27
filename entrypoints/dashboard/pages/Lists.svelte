@@ -125,11 +125,11 @@
   </div>
 </section>
 
-<section class="mb-6 flex items-center gap-4 rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset" aria-label={t('lists_updates')}>
+<section class="mb-6 flex flex-wrap items-center gap-4 rounded-2xl bg-surface px-5 py-4 shadow-card ring-1 ring-line ring-inset" aria-label={t('lists_updates')}>
   <div class={['grid size-9 shrink-0 place-items-center rounded-xl', updatesOn && updates.createdAt ? 'bg-ok-soft text-ok' : 'bg-surface-3 text-muted']}>
     <Icon name="refresh" size={17} />
   </div>
-  <div class="min-w-0 flex-1">
+  <div class="min-w-48 flex-1">
     <div class="text-[14px] font-medium">{t('lists_updates')}</div>
     <p class="mt-0.5 text-[13px] text-muted" id="update-summary">
       {#if !updatesOn}

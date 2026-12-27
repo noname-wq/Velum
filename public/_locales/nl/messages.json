@@ -1,0 +1,2546 @@
+{
+  "extName": {
+    "message": "Velum"
+  },
+  "extDescription": {
+    "message": "Rustige, snelle blokkeerder van advertenties, trackers en ergernissen die uw privacy voorop stelt."
+  },
+  "close": {
+    "message": "Sluiten"
+  },
+  "done": {
+    "message": "Klaar"
+  },
+  "my_filters": {
+    "message": "Mijn filters"
+  },
+  "protection_level": {
+    "message": "Beschermingsniveau"
+  },
+  "category_ads": {
+    "message": "Advertenties"
+  },
+  "category_trackers": {
+    "message": "Trackers"
+  },
+  "category_annoyances": {
+    "message": "Ergernissen"
+  },
+  "profile_relaxed": {
+    "message": "Soepel"
+  },
+  "profile_relaxed_hint": {
+    "message": "Blokkeert alleen verzoeken en verandert de pagina nooit. Maximale compatibiliteit."
+  },
+  "profile_balanced": {
+    "message": "Normaal"
+  },
+  "profile_balanced_hint": {
+    "message": "Blokkeert advertenties, trackers en ergernissen, en verbergt wat ervan overblijft."
+  },
+  "profile_strict": {
+    "message": "Streng"
+  },
+  "profile_strict_hint": {
+    "message": "Blokkeert ook lettertypen en frames van derden."
+  },
+  "profile_lockdown": {
+    "message": "Vergrendeld"
+  },
+  "profile_lockdown_hint": {
+    "message": "Blokkeert ook scripts van derden. Sommige pagina’s werken dan niet meer."
+  },
+  "hint_title": {
+    "message": "Werkt deze pagina niet?"
+  },
+  "hint_not_now": {
+    "message": "Niet nu"
+  },
+  "hint_reloads_one": {
+    "message": "U hebt de pagina de afgelopen minuten {count} keer herladen."
+  },
+  "hint_reloads_other": {
+    "message": "U hebt de pagina de afgelopen minuten {count} keer herladen."
+  },
+  "hint_errors": {
+    "message": "De pagina meldde {errors} nadat Velum {blocked} had geblokkeerd."
+  },
+  "hint_script_errors_one": {
+    "message": "een scriptfout"
+  },
+  "hint_script_errors_other": {
+    "message": "{count} scriptfouten"
+  },
+  "hint_blocked_requests_one": {
+    "message": "een van de script- of gegevensverzoeken"
+  },
+  "hint_blocked_requests_other": {
+    "message": "{count} van de script- en gegevensverzoeken"
+  },
+  "popup_open_dashboard": {
+    "message": "Dashboard openen"
+  },
+  "popup_protected": {
+    "message": "Beschermd"
+  },
+  "popup_paused_site": {
+    "message": "Gepauzeerd op deze site"
+  },
+  "popup_paused_by": {
+    "message": "Gepauzeerd voor heel {site}"
+  },
+  "popup_protection_toggle": {
+    "message": "Bescherming op deze site"
+  },
+  "popup_blocked_on_page": {
+    "message": "geblokkeerd op deze pagina"
+  },
+  "popup_paused_body": {
+    "message": "Velum blokkeert niets op {host}. U kunt het altijd weer aanzetten."
+  },
+  "pause_length": {
+    "message": "Pauzeren voor"
+  },
+  "pause_10min": {
+    "message": "10 min"
+  },
+  "pause_hour": {
+    "message": "1 uur"
+  },
+  "pause_tab": {
+    "message": "Dit tabblad"
+  },
+  "pause_always": {
+    "message": "Altijd"
+  },
+  "pause_ends_at": {
+    "message": "De bescherming komt terug om {time}, of als u de browser afsluit."
+  },
+  "pause_ends_tab": {
+    "message": "De bescherming komt terug als u dit tabblad sluit."
+  },
+  "pause_ends_never": {
+    "message": "Blijft gepauzeerd tot u de bescherming weer aanzet."
+  },
+  "popup_reload_apply": {
+    "message": "Herladen om toe te passen"
+  },
+  "popup_this_site": {
+    "message": "deze site"
+  },
+  "popup_level_from": {
+    "message": "Ingesteld voor heel {site}, dus een wijziging hier geldt voor de hele site."
+  },
+  "popup_site_tweaks": {
+    "message": "Aanpassingen voor {site}"
+  },
+  "popup_all_tweaks": {
+    "message": "Alle aanpassingen"
+  },
+  "popup_hide_element": {
+    "message": "Element verbergen"
+  },
+  "popup_hide_element_caption": {
+    "message": "Aanwijzen, weghalen"
+  },
+  "popup_fix_caption": {
+    "message": "Oorzaak zoeken"
+  },
+  "popup_request_log": {
+    "message": "Verzoekenlogboek"
+  },
+  "popup_request_log_caption": {
+    "message": "Zien wat er is geladen"
+  },
+  "popup_cookie_banners": {
+    "message": "Cookiebanners"
+  },
+  "popup_cookies_rejected_hidden": {
+    "message": "Geweigerd, verborgen"
+  },
+  "popup_cookies_rejected": {
+    "message": "Automatisch geweigerd"
+  },
+  "popup_cookies_hidden": {
+    "message": "Verborgen"
+  },
+  "popup_cookies_shown": {
+    "message": "Uit in Instellingen"
+  },
+  "popup_cookies_shown_on": {
+    "message": "Zichtbaar op {site}"
+  },
+  "popup_cookies_relaxed": {
+    "message": "Niet op het niveau Soepel"
+  },
+  "popup_unsupported_title": {
+    "message": "Hier valt niets te filteren"
+  },
+  "popup_unsupported_body": {
+    "message": "Velum werkt op gewone webpagina’s. Open een site om te zien wat er wordt geblokkeerd."
+  },
+  "popup_blocked_since": {
+    "message": "{count} geblokkeerd sinds {date}"
+  },
+  "fix_title": {
+    "message": "Deze site repareren"
+  },
+  "fix_subscribed_list": {
+    "message": "een lijst waarop u bent geabonneerd"
+  },
+  "fix_part_cosmetics": {
+    "message": "Elementen verbergen"
+  },
+  "fix_part_cosmetics_detail": {
+    "message": "Verborgen advertenties en ergernissen op de pagina"
+  },
+  "fix_part_scriptlets": {
+    "message": "Scriptlets"
+  },
+  "fix_part_scriptlets_detail": {
+    "message": "Kleine scripts die advertenties en trackers onschadelijk maken"
+  },
+  "fix_part_autoReject": {
+    "message": "Cookies automatisch weigeren"
+  },
+  "fix_part_autoReject_detail": {
+    "message": "Automatisch ‘alles weigeren’ op cookiebanners"
+  },
+  "fix_requests_blocked_one": {
+    "message": "{count} verzoek geblokkeerd"
+  },
+  "fix_requests_blocked_other": {
+    "message": "{count} verzoeken geblokkeerd"
+  },
+  "fix_requests_blocked_by_one": {
+    "message": "{count} verzoek geblokkeerd door {lists}"
+  },
+  "fix_requests_blocked_by_other": {
+    "message": "{count} verzoeken geblokkeerd door {lists}"
+  },
+  "fix_intro": {
+    "message": "Werkt er iets niet? Velum herlaadt de pagina een paar keer met delen van de bescherming uitgeschakeld. Probeer de pagina na elke keer opnieuw en vertel Velum of die werkt."
+  },
+  "fix_only_this_tab": {
+    "message": "Tijdens het testen geldt dit alleen voor dit tabblad."
+  },
+  "fix_nothing_changes": {
+    "message": "Er verandert niets tenzij u de oplossing bevestigt."
+  },
+  "fix_reloading": {
+    "message": "Herladen…"
+  },
+  "fix_start": {
+    "message": "Starten"
+  },
+  "fix_test_n": {
+    "message": "Test {n}"
+  },
+  "fix_tests_left_one": {
+    "message": "nog ongeveer {count} test"
+  },
+  "fix_tests_left_other": {
+    "message": "nog ongeveer {count} tests"
+  },
+  "fix_all_off": {
+    "message": "Velum staat in dit tabblad helemaal uit."
+  },
+  "fix_only_this_off": {
+    "message": "Alleen dit staat uit:"
+  },
+  "fix_off_for_test": {
+    "message": "Uit voor deze test ({n} van {total}):"
+  },
+  "fix_and_more_one": {
+    "message": "en nog {count}"
+  },
+  "fix_and_more_other": {
+    "message": "en nog {count}"
+  },
+  "fix_works_now": {
+    "message": "Werkt de pagina nu?"
+  },
+  "fix_it_works": {
+    "message": "Hij werkt"
+  },
+  "fix_still_broken": {
+    "message": "Werkt nog steeds niet"
+  },
+  "fix_stop": {
+    "message": "Stoppen en herstellen"
+  },
+  "fix_found": {
+    "message": "De pagina werkt als Velum hiermee stopt:"
+  },
+  "fix_allow_on": {
+    "message": "Toestaan op {host}"
+  },
+  "fix_turn_off_on": {
+    "message": "Uitzetten op {host}"
+  },
+  "fix_keep_blocking": {
+    "message": "Blijven blokkeren"
+  },
+  "fix_applies_site": {
+    "message": "Geldt alleen voor deze site. U kunt het altijd ongedaan maken onder ‘Sites’ in het dashboard."
+  },
+  "fix_report": {
+    "message": "Melden bij de beheerders van de lijst"
+  },
+  "fix_not_velum": {
+    "message": "Velum is niet de oorzaak."
+  },
+  "fix_not_velum_detail": {
+    "message": "De pagina werkte ook niet met Velum uitgeschakeld. De bescherming staat weer aan."
+  },
+  "fix_no_cause": {
+    "message": "Geen enkele oorzaak gevonden."
+  },
+  "fix_no_cause_detail": {
+    "message": "Mogelijk spelen meerdere onderdelen van Velum mee. De bescherming staat weer aan; u kunt Velum op deze site pauzeren."
+  },
+  "fix_pause_site": {
+    "message": "Pauzeren op deze site"
+  },
+  "zapper_dialog": {
+    "message": "Velum: element verbergen"
+  },
+  "zapper_title": {
+    "message": "Element verbergen"
+  },
+  "zapper_close": {
+    "message": "Sluiten"
+  },
+  "zapper_close_hint": {
+    "message": "Sluiten (Esc)"
+  },
+  "zapper_hint": {
+    "message": "Wijs iets aan op de pagina en klik erop. {esc} sluit."
+  },
+  "zapper_precision": {
+    "message": "Precisie van de selector"
+  },
+  "zapper_broad": {
+    "message": "Ruim"
+  },
+  "zapper_precise": {
+    "message": "Precies"
+  },
+  "zapper_wider": {
+    "message": "Ruimer"
+  },
+  "zapper_wider_hint": {
+    "message": "Omvattend element selecteren (↑)"
+  },
+  "zapper_cancel": {
+    "message": "Annuleren"
+  },
+  "zapper_hide": {
+    "message": "Verbergen"
+  },
+  "zapper_none_hidden": {
+    "message": "Nog niets verborgen"
+  },
+  "zapper_hidden_one": {
+    "message": "{count} verborgen op deze pagina"
+  },
+  "zapper_hidden_other": {
+    "message": "{count} verborgen op deze pagina"
+  },
+  "zapper_matches_this": {
+    "message": "Komt alleen overeen met dit element"
+  },
+  "zapper_matches_one": {
+    "message": "Komt overeen met {count} element"
+  },
+  "zapper_matches_other": {
+    "message": "Komt overeen met {count} elementen"
+  },
+  "zapper_report": {
+    "message": "Melden"
+  },
+  "zapper_report_hint": {
+    "message": "Vraag de beheerders van de filterlijst om dit voor iedereen te verbergen. U ziet de melding voordat er iets wordt verzonden."
+  },
+  "zapper_undo": {
+    "message": "Ongedaan maken"
+  },
+  "zapper_undo_hint": {
+    "message": "Ongedaan maken (Ctrl+Z)"
+  },
+  "zapper_done": {
+    "message": "Klaar"
+  },
+  "zapper_no_selector": {
+    "message": "Geen selector komt overeen met dit element. Probeer ‘Ruimer’ of een ander element."
+  },
+  "zapper_site_full": {
+    "message": "Deze site heeft al het maximale aantal verbergregels dat Velum bewaart."
+  },
+  "zapper_save_failed": {
+    "message": "Velum kon deze regel niet opslaan."
+  },
+  "zapper_reloaded": {
+    "message": "Velum is bijgewerkt of herladen. Sluit dit en probeer het opnieuw."
+  },
+  "zapper_report_failed": {
+    "message": "Velum kon de meldpagina niet openen."
+  },
+  "page_go_back": {
+    "message": "Teruggaan"
+  },
+  "page_continue": {
+    "message": "Toch doorgaan"
+  },
+  "page_close_tab": {
+    "message": "Tabblad sluiten"
+  },
+  "warning_title": {
+    "message": "Deze site is mogelijk gevaarlijk"
+  },
+  "warning_doc_title": {
+    "message": "Gevaarlijke site geblokkeerd: {host} · Velum"
+  },
+  "warning_body": {
+    "message": "Velum heeft deze pagina gestopt voordat die werd geladen. De site staat op een lijst met adressen die malware verspreiden of wachtwoorden en betaalgegevens proberen te stelen. Er is niets naartoe gestuurd."
+  },
+  "warning_details": {
+    "message": "Details"
+  },
+  "warning_details_body": {
+    "message": "Lijsten kunnen fout zijn, en sites die ooit gehackt waren zijn soms weer schoon. Ga alleen door als u dit adres vertrouwt. Velum laat het in dit tabblad laden tot u het sluit."
+  },
+  "warning_report": {
+    "message": "Niet gevaarlijk? Meld een fout"
+  },
+  "warning_reported_by": {
+    "message": "Gemeld door {lists}."
+  },
+  "unwrap_title": {
+    "message": "Deze link kon niet worden uitgepakt"
+  },
+  "unwrap_body": {
+    "message": "Velum slaat trackingomleidingen over, maar kon niet vinden waar deze heen leidt. De link is niet geopend."
+  },
+  "unwrap_continue_hint": {
+    "message": "‘Toch doorgaan’ opent de omleiding zoals die is, dus de site die hem maakte ziet de klik."
+  },
+  "settings_language": {
+    "message": "Taal"
+  },
+  "settings_language_text": {
+    "message": "Velum volgt de taal van uw browser, tenzij u hier een taal kiest."
+  },
+  "settings_about": {
+    "message": "Over Velum"
+  },
+  "settings_about_text": {
+    "message": "Velum is vrije en opensourcesoftware, onder de GNU General Public License v3.0 of later."
+  },
+  "about_source": {
+    "message": "Broncode"
+  },
+  "about_issues": {
+    "message": "Een fout melden of een functie voorstellen"
+  },
+  "about_privacy": {
+    "message": "Privacybeleid"
+  },
+  "about_license": {
+    "message": "Licentie"
+  },
+  "settings_language_auto": {
+    "message": "Zelfde als browser"
+  },
+  "nav_overview": {
+    "message": "Overzicht"
+  },
+  "nav_insights": {
+    "message": "Privacyrapport"
+  },
+  "nav_lists": {
+    "message": "Filterlijsten"
+  },
+  "nav_tweaks": {
+    "message": "Site-aanpassingen"
+  },
+  "nav_sites": {
+    "message": "Sites"
+  },
+  "nav_logger": {
+    "message": "Verzoekenlogboek"
+  },
+  "nav_settings": {
+    "message": "Instellingen"
+  },
+  "dash_search": {
+    "message": "Zoeken"
+  },
+  "dash_sections": {
+    "message": "Onderdelen"
+  },
+  "dash_private_title": {
+    "message": "Privé vanaf het ontwerp"
+  },
+  "dash_private_body": {
+    "message": "Geen telemetrie, geen accounts, geen ‘acceptabele advertenties’. Alles blijft in uw browser."
+  },
+  "log_page_subtitle": {
+    "message": "Elk verzoek van een tabblad en het filter achter elke blokkering, plus wat Velum op de pagina verbergt en uitvoert. Alleen in het geheugen bewaard en gewist zodra het tabblad sluit."
+  },
+  "cmd_group_go": {
+    "message": "Ga naar"
+  },
+  "cmd_group_actions": {
+    "message": "Acties"
+  },
+  "cmd_theme": {
+    "message": "Thema: {theme}"
+  },
+  "theme_system": {
+    "message": "Systeem"
+  },
+  "theme_light": {
+    "message": "Licht"
+  },
+  "theme_dark": {
+    "message": "Donker"
+  },
+  "site_default_level": {
+    "message": "Standaardniveau"
+  },
+  "site_paused_until": {
+    "message": "Gepauzeerd tot {time}"
+  },
+  "site_paused_tab": {
+    "message": "Gepauzeerd tot het tabblad sluit"
+  },
+  "site_paused": {
+    "message": "Gepauzeerd"
+  },
+  "site_exceptions": {
+    "message": "uitzonderingen"
+  },
+  "site_hidden_count": {
+    "message": "{count} verborgen"
+  },
+  "cmd_check_updates": {
+    "message": "Zoeken naar filterupdates"
+  },
+  "cmd_check_updates_off": {
+    "message": "Filterupdates staan uit"
+  },
+  "cmd_setup": {
+    "message": "Eerste instelling opnieuw doorlopen"
+  },
+  "cmd_backup": {
+    "message": "Back-up van instellingen maken of terugzetten"
+  },
+  "cmd_backup_hint": {
+    "message": "Uw instellingen opslaan in een bestand, of uit een bestand laden"
+  },
+  "cmd_sync": {
+    "message": "Instellingen synchroniseren tussen browsers"
+  },
+  "cmd_sync_hint": {
+    "message": "Via uw browseraccount"
+  },
+  "cmd_default_level": {
+    "message": "Standaard beschermingsniveau: {level}"
+  },
+  "state_on": {
+    "message": "Aan"
+  },
+  "state_off": {
+    "message": "Uit"
+  },
+  "state_current": {
+    "message": "Huidig"
+  },
+  "palette_label": {
+    "message": "Opdrachtenpalet"
+  },
+  "palette_search_label": {
+    "message": "Opdrachten, instellingen, lijsten en sites zoeken"
+  },
+  "palette_placeholder": {
+    "message": "Instellingen, lijsten, sites en tabbladen zoeken…"
+  },
+  "palette_results": {
+    "message": "Resultaten"
+  },
+  "palette_nothing": {
+    "message": "Niets komt overeen met ‘{query}’."
+  },
+  "palette_matches": {
+    "message": "Overeenkomsten"
+  },
+  "palette_move": {
+    "message": "om te verplaatsen"
+  },
+  "palette_enter": {
+    "message": "om te openen of te schakelen"
+  },
+  "cmd_switch_autoReject": {
+    "message": "Cookies automatisch weigeren"
+  },
+  "cmd_switch_autoReject_hint": {
+    "message": "Cookiebanners beantwoorden met ‘alles weigeren’"
+  },
+  "cmd_switch_cleanLinks": {
+    "message": "Links opschonen"
+  },
+  "cmd_switch_cleanLinks_hint": {
+    "message": "Trackingcodes uit adressen verwijderen"
+  },
+  "cmd_switch_unwrapLinks": {
+    "message": "Trackingomleidingen overslaan"
+  },
+  "cmd_switch_unwrapLinks_hint": {
+    "message": "De bestemming van omleidingslinks direct openen"
+  },
+  "cmd_switch_gpc": {
+    "message": "Global Privacy Control verzenden"
+  },
+  "cmd_switch_gpc_hint": {
+    "message": "Sites laten weten dat ze uw gegevens niet mogen verkopen of delen"
+  },
+  "cmd_switch_uncloakCname": {
+    "message": "Verborgen trackers onthullen"
+  },
+  "cmd_switch_uncloakCname_hint": {
+    "message": "Trackers achter een CNAME van de site zelf blokkeren"
+  },
+  "cmd_switch_blockPings": {
+    "message": "Pings bij klikken op links blokkeren"
+  },
+  "cmd_switch_blockPings_hint": {
+    "message": "Hyperlink-auditing uitzetten"
+  },
+  "cmd_switch_webrtcProxyOnly": {
+    "message": "WebRTC achter uw proxy houden"
+  },
+  "cmd_switch_clipboardGuard": {
+    "message": "Oplichting met ‘plak deze opdracht’ stoppen"
+  },
+  "cmd_switch_webrtcProxyOnly_hint": {
+    "message": "Voorkomen dat realtimefuncties uw IP-adres onthullen"
+  },
+  "cmd_switch_filterUpdates": {
+    "message": "Filters bijwerken tussen versies"
+  },
+  "cmd_switch_filterUpdates_hint": {
+    "message": "Dagelijks zoeken naar ondertekende lijstupdates"
+  },
+  "cmd_switch_breakageHint": {
+    "message": "Een oplossing voorstellen als een pagina kapot lijkt"
+  },
+  "cmd_switch_breakageHint_hint": {
+    "message": "Herladen en scriptfouten op dit apparaat opmerken"
+  },
+  "cmd_switch_privacyReport": {
+    "message": "Een privacyrapport bijhouden"
+  },
+  "cmd_switch_privacyReport_hint": {
+    "message": "Geblokkeerde trackers per bedrijf tellen op dit apparaat"
+  },
+  "cmd_switch_showBadgeCount": {
+    "message": "Teller op het werkbalkpictogram tonen"
+  },
+  "cmd_switch_showBadgeCount_hint": {
+    "message": "Geblokkeerde verzoeken op de huidige pagina"
+  },
+  "overview_requests_blocked": {
+    "message": "Geblokkeerde verzoeken"
+  },
+  "overview_data_saved": {
+    "message": "Bespaarde gegevens"
+  },
+  "unit_gb": {
+    "message": "{n} GB"
+  },
+  "unit_mb": {
+    "message": "{n} MB"
+  },
+  "overview_subtitle": {
+    "message": "Alles wat Velum sinds {date} voor u heeft gedaan."
+  },
+  "overview_what_blocked": {
+    "message": "Wat wordt geblokkeerd"
+  },
+  "overview_share": {
+    "message": "Aandeel geblokkeerde verzoeken per categorie."
+  },
+  "overview_others": {
+    "message": "Overig"
+  },
+  "overview_time_saved": {
+    "message": "≈ {minutes} min laadtijd bespaard. Schattingen worden lokaal berekend en verlaten uw browser nooit."
+  },
+  "overview_see_report": {
+    "message": "Zie wie u deze week probeerde te volgen"
+  },
+  "overview_lists_active": {
+    "message": "actieve filterlijsten"
+  },
+  "overview_sites_paused": {
+    "message": "sites met gepauzeerde bescherming"
+  },
+  "tweaks_subtitle": {
+    "message": "Eenvoudige schakelaars tegen afleiding en ergernissen. Ze gelten vanaf de volgende keer dat een pagina laadt."
+  },
+  "tweaks_on_hosts": {
+    "message": "Op {hosts}."
+  },
+  "tweaks_footer": {
+    "message": "Aanpassingen veranderen pagina’s en volgen daarom dezelfde regels als het verbergen van elementen: niet op sites met het niveau Soepel of met een pauze, en niet waar u onder ‘Sites’ het verbergen of scriptlets hebt uitgezet. ‘Deze site repareren’ test ze samen met de rest van het verbergen en de scriptlets, en het verzoekenlogboek noemt de aanpassing achter elk verborgen element."
+  },
+  "sites_default": {
+    "message": "Standaard"
+  },
+  "sites_off_cosmetics": {
+    "message": "Verbergen uit"
+  },
+  "sites_off_scriptlets": {
+    "message": "Scriptlets uit"
+  },
+  "sites_off_autoReject": {
+    "message": "Cookies weigeren uit"
+  },
+  "sites_on_cosmetics": {
+    "message": "Elementen verbergen op {host} weer aanzetten"
+  },
+  "sites_on_scriptlets": {
+    "message": "Scriptlets op {host} weer aanzetten"
+  },
+  "sites_on_autoReject": {
+    "message": "Cookies automatisch weigeren op {host} weer aanzetten"
+  },
+  "sites_subtitle": {
+    "message": "Sites waar u Velum hebt gepauzeerd, een beschermingsniveau hebt gekozen, een uitzondering hebt gemaakt of elementen hebt verborgen."
+  },
+  "sites_col_site": {
+    "message": "Site"
+  },
+  "sites_col_protection": {
+    "message": "Bescherming"
+  },
+  "sites_col_level": {
+    "message": "Niveau"
+  },
+  "sites_on": {
+    "message": "Aan"
+  },
+  "sites_reset": {
+    "message": "Standaardwaarden herstellen"
+  },
+  "sites_reset_host": {
+    "message": "{host} herstellen"
+  },
+  "sites_exceptions_on": {
+    "message": "Uitzonderingen op {host}"
+  },
+  "sites_exceptions": {
+    "message": "Uitzonderingen:"
+  },
+  "sites_allows": {
+    "message": "Staat toe"
+  },
+  "sites_block_again": {
+    "message": "{allowed} op {host} weer blokkeren"
+  },
+  "sites_remove_exception": {
+    "message": "Uitzondering verwijderen"
+  },
+  "sites_hidden_on": {
+    "message": "Verborgen elementen op {host}"
+  },
+  "sites_hidden": {
+    "message": "Verborgen:"
+  },
+  "sites_show_again_on": {
+    "message": "{selector} op {host} weer tonen"
+  },
+  "sites_show_again": {
+    "message": "Weer tonen"
+  },
+  "sites_empty_title": {
+    "message": "Elke site gebruikt uw standaardinstellingen"
+  },
+  "sites_empty_body": {
+    "message": "Pauzeer Velum, kies een ander beschermingsniveau, gebruik ‘Deze site repareren’ of verberg een element via het werkbalkpictogram, en de site verschijnt hier."
+  },
+  "unit_seconds": {
+    "message": "{n} s"
+  },
+  "unit_minutes": {
+    "message": "{n} min"
+  },
+  "insights_blocked": {
+    "message": "Geblokkeerde trackingverzoeken"
+  },
+  "insights_companies": {
+    "message": "Tegengehouden bedrijven"
+  },
+  "insights_sites": {
+    "message": "Sites waar ze het probeerden"
+  },
+  "insights_subtitle": {
+    "message": "Wie u de afgelopen zeven dagen probeerde te volgen. Alleen op dit apparaat geteld."
+  },
+  "insights_delete_q": {
+    "message": "Het rapport verwijderen?"
+  },
+  "delete": {
+    "message": "Verwijderen"
+  },
+  "cancel": {
+    "message": "Annuleren"
+  },
+  "insights_clear": {
+    "message": "Rapport wissen"
+  },
+  "insights_off_title": {
+    "message": "Het privacyrapport staat uit"
+  },
+  "insights_off_body": {
+    "message": "Velum blokkeert nog steeds trackers, maar telt ze niet. Als het aanstaat, noteert het op dit apparaat van welke bedrijven trackers zijn geblokkeerd en op hoeveel sites, zonder de namen van de sites die u bezoekt."
+  },
+  "turn_on": {
+    "message": "Aanzetten"
+  },
+  "insights_empty_title": {
+    "message": "Nog niets te melden"
+  },
+  "insights_empty_body": {
+    "message": "Terwijl u surft, verschijnen hier de bedrijven waarvan Velum trackers blokkeert, met het aantal sites waarop ze u probeerden te volgen."
+  },
+  "insights_this_week": {
+    "message": "Deze week"
+  },
+  "insights_per_day": {
+    "message": "Geblokkeerde trackingverzoeken per dag."
+  },
+  "insights_same": {
+    "message": "Ongeveer evenveel als de week ervoor."
+  },
+  "insights_more": {
+    "message": "{percent}% meer dan de week ervoor."
+  },
+  "insights_fewer": {
+    "message": "{percent}% minder dan de week ervoor."
+  },
+  "insights_time_saved": {
+    "message": "≈ {time} laadtijd bespaard"
+  },
+  "insights_per_day_label": {
+    "message": "Geblokkeerde trackingverzoeken per dag"
+  },
+  "insights_who": {
+    "message": "Wie u probeerde te volgen"
+  },
+  "insights_who_body": {
+    "message": "Per eigenaar, de meeste sites eerst. Domeinen zonder bekende eigenaar staan apart."
+  },
+  "and_more_one": {
+    "message": "en nog {count}"
+  },
+  "and_more_other": {
+    "message": "en nog {count}"
+  },
+  "n_sites_one": {
+    "message": "{count} site"
+  },
+  "n_sites_other": {
+    "message": "{count} sites"
+  },
+  "n_blocked_one": {
+    "message": "{count} geblokkeerd"
+  },
+  "n_blocked_other": {
+    "message": "{count} geblokkeerd"
+  },
+  "show_fewer": {
+    "message": "Minder tonen"
+  },
+  "show_all": {
+    "message": "Alle {count} tonen"
+  },
+  "insights_footer": {
+    "message": "Geteld sinds {date}; gegevens ouder dan {days} dagen worden verwijderd. Alleen verzoeken aan derden die door advertentie- en trackerlijsten zijn geblokkeerd tellen mee. Sites worden bewaard als korte lokale hashes, dus het rapport weet hoeveel het er waren, maar niet welke. Bespaarde gegevens en tijd zijn ruwe schattingen. Niets hiervan verlaat uw browser."
+  },
+  "lists_subtitle": {
+    "message": "Geselecteerde lijsten, onderhouden door de gemeenschap en omgezet in regels van de browser zelf."
+  },
+  "lists_search": {
+    "message": "Lijsten zoeken"
+  },
+  "lists_active_rules": {
+    "message": "Actieve netwerkregels"
+  },
+  "lists_budget_left": {
+    "message": "Resterend regelbudget"
+  },
+  "lists_budget_unlimited": {
+    "message": "Geen limiet"
+  },
+  "lists_budget_unlimited_hint": {
+    "message": "In Firefox past Velum zijn regels zelf toe, dus elke lijst die u aanzet wordt gebruikt."
+  },
+  "lists_scriptlet_sites_hint": {
+    "message": "Sites waar scriptlets advertentie-, anti-adblock- of trackingcode in de pagina onschadelijk maken"
+  },
+  "lists_scriptlet_sites": {
+    "message": "Sites met scriptlets"
+  },
+  "lists_compiled": {
+    "message": "Lijsten samengesteld"
+  },
+  "lists_not_yet": {
+    "message": "Nog niet"
+  },
+  "lists_updates": {
+    "message": "Filterupdates"
+  },
+  "lists_updates_off": {
+    "message": "Uit. Lijsten veranderen alleen met nieuwe versies van Velum. Zet updates aan in Instellingen."
+  },
+  "lists_updated": {
+    "message": "Lijsten bijgewerkt {when}: {added} regels toegevoegd, {removed} vervangen of verwijderd, in {lists}."
+  },
+  "lists_updates_none": {
+    "message": "Er zijn nog geen updates voor deze versie. Datum van de lijsten: {date}."
+  },
+  "lists_updates_daily": {
+    "message": "Ondertekende lijstupdates worden eenmaal per dag gezocht; datum van de lijsten: {date}."
+  },
+  "lists_release": {
+    "message": "uitgave"
+  },
+  "lists_last_checked": {
+    "message": "Laatst gecontroleerd {when}."
+  },
+  "lists_skipped": {
+    "message": "Netwerkwijzigingen voor {lists} pasten niet in het updatebudget; de meegeleverde regels blijven in gebruik."
+  },
+  "lists_checking": {
+    "message": "Controleren…"
+  },
+  "lists_check_now": {
+    "message": "Nu controleren"
+  },
+  "lists_rejected": {
+    "message": "De browser heeft een regelupdate geweigerd."
+  },
+  "lists_over_budget": {
+    "message": "Onvoldoende regelbudget voor {lists}."
+  },
+  "lists_over_budget_body": {
+    "message": "De browser beperkt hoeveel regels extensies mogen gebruiken. Zet een lijst uit die u minder nodig hebt om ruimte te maken."
+  },
+  "lists_active": {
+    "message": "Actief"
+  },
+  "lists_not_in_build": {
+    "message": "Niet in deze versie"
+  },
+  "lists_filters_hint": {
+    "message": "Bronfilters omgezet in regels van de browser"
+  },
+  "lists_scriptlets_hint": {
+    "message": "Kleine scripts die in de pagina draaien om advertenties, anti-adblockmuren en trackers onschadelijk te maken"
+  },
+  "lists_scriptlets_on": {
+    "message": "{scriptlets} op {sites}"
+  },
+  "lists_redirects_hint": {
+    "message": "Verzoeken die een onschadelijke vervanging krijgen in plaats van te worden geblokkeerd, zodat pagina’s die ervan afhangen blijven werken"
+  },
+  "lists_homepage": {
+    "message": "Startpagina"
+  },
+  "lists_enable": {
+    "message": "{name} aanzetten"
+  },
+  "lists_no_match": {
+    "message": "Geen lijst komt overeen met ‘{query}’."
+  },
+  "n_in_lists_one": {
+    "message": "{count} lijst"
+  },
+  "n_in_lists_other": {
+    "message": "{count} lijsten"
+  },
+  "n_filters_one": {
+    "message": "{count} filter"
+  },
+  "n_filters_other": {
+    "message": "{count} filters"
+  },
+  "n_rules_one": {
+    "message": "{count} regel"
+  },
+  "n_rules_other": {
+    "message": "{count} regels"
+  },
+  "n_hiding_rules_one": {
+    "message": "{count} verbergregel"
+  },
+  "n_hiding_rules_other": {
+    "message": "{count} verbergregels"
+  },
+  "n_scriptlets_one": {
+    "message": "{count} scriptlet"
+  },
+  "n_scriptlets_other": {
+    "message": "{count} scriptlets"
+  },
+  "n_redirects_one": {
+    "message": "{count} omleiding"
+  },
+  "n_redirects_other": {
+    "message": "{count} omleidingen"
+  },
+  "settings_autoReject_text": {
+    "message": "Beantwoordt cookiebanners voor u met ‘alles weigeren’, met regels voor gangbare toestemmingsplatforms. Niet op sites met het niveau Soepel of met een pauze; zet het voor één site uit onder ‘Sites’ of met ‘Deze site repareren’."
+  },
+  "settings_cleanLinks_text": {
+    "message": "Verwijdert trackingcodes zoals {a}, {b} en {c} uit adressen voordat de pagina laadt."
+  },
+  "settings_unwrapLinks_text": {
+    "message": "Links uit zoekresultaten en sociale netwerken die via een omleiding lopen die klikken vastlegt, en AMP-pagina’s, openen direct de bestemming."
+  },
+  "settings_gpc_text": {
+    "message": "Vertelt sites dat u niet wilt dat uw gegevens worden verkocht of gedeeld. Op sommige plaatsen, zoals Californië, moeten sites zich daaraan houden."
+  },
+  "settings_uncloakCname_text": {
+    "message": "Sommige sites leveren trackers vanaf een eigen subdomein dat via een DNS-alias (CNAME) naar de tracker wijst. Velum zoekt de werkelijke host op en blokkeert het verzoek als een lijst die host blokkeert. Verzoeken via een proxy blijven ongemoeid, zodat geen opzoeking die omzeilt."
+  },
+  "settings_filterUpdates_text": {
+    "message": "Zoekt eenmaal per dag naar ondertekende lijstupdates en past ze pas toe als de handtekening klopt. De download bevat geen identificatie. Uit: lijsten veranderen alleen met nieuwe versies van Velum."
+  },
+  "settings_clipboardGuard_text": {
+    "message": "Neppagina’s met ‘bevestig dat u een mens bent’ kopiëren een opdracht en vragen u die te plakken in Uitvoeren van Windows of een terminal. Velum houdt zulke opdrachten van het klembord en toont wat de pagina probeerde te kopiëren. Heeft de lijst ‘{list}’ nodig."
+  },
+  "clipguard_title": {
+    "message": "Velum heeft voorkomen dat deze pagina een opdracht kopieerde"
+  },
+  "clipguard_text": {
+    "message": "Pagina’s die vragen een opdracht te plakken in Uitvoeren van Windows of een terminal installeren meestal malware. Vertrouwt u deze pagina, selecteer dan de opdracht hieronder en kopieer die zelf."
+  },
+  "clipguard_close": {
+    "message": "Sluiten"
+  },
+  "settings_breakageHint_text": {
+    "message": "Als u een pagina meermaals herlaadt, of de scripts mislukken nadat Velum een deel van de verzoeken heeft geblokkeerd, stelt de pop-up ‘Deze site repareren’ voor. Wordt op dit apparaat bepaald en vergeten zodra het tabblad sluit."
+  },
+  "settings_privacyReport_text": {
+    "message": "Telt voor het {report} van welke bedrijven Velum trackers heeft geblokkeerd en op hoeveel sites. Blijft vijf weken op dit apparaat, zonder de namen van de sites die u bezoekt. Privévensters worden nooit geteld. Uit: er wordt niets geteld en het rapport wordt verwijderd."
+  },
+  "settings_showBadgeCount_text": {
+    "message": "Aantal geblokkeerde verzoeken op de huidige pagina."
+  },
+  "menu_zap": {
+    "message": "Een element op deze pagina verbergen"
+  },
+  "menu_pause": {
+    "message": "Op deze site pauzeren of hervatten en herladen"
+  },
+  "menu_log": {
+    "message": "Het verzoekenlogboek van dit tabblad openen"
+  },
+  "settings_shortcuts": {
+    "message": "Sneltoetsen en menu"
+  },
+  "settings_shortcuts_change": {
+    "message": "Sneltoetsen wijzigen"
+  },
+  "settings_shortcuts_open_popup": {
+    "message": "Velum openen"
+  },
+  "settings_shortcuts_unset": {
+    "message": "Niet ingesteld"
+  },
+  "settings_shortcuts_by_hand": {
+    "message": "Open de pagina met add-ons van de browser, klik op het tandwiel en kies ‘Extensiesneltoetsen beheren’."
+  },
+  "cmd_switch_contextMenu": {
+    "message": "Velum in het rechtermuismenu"
+  },
+  "settings_contextMenu_text": {
+    "message": "Verberg een element, pauzeer de site of open het verzoekenlogboek vanuit het menu van elke pagina."
+  },
+  "settings_blockPings_text": {
+    "message": "Stopt het verborgen verzoek dat sommige links bij een klik naar een trackingadres sturen (hyperlink-auditing)."
+  },
+  "settings_webrtcProxyOnly_text": {
+    "message": "Voorkomt dat gesprekken en andere realtimefuncties uw IP-adres onthullen als u een proxy gebruikt. Zonder proxy komen sommige videogesprekken mogelijk niet tot stand."
+  },
+  "settings_leak_by_extension": {
+    "message": "Een andere extensie beheert deze browserinstelling, dus Velum kan die niet wijzigen."
+  },
+  "settings_leak_by_policy": {
+    "message": "Uw browser of organisatie beheert deze instelling, dus Velum kan die niet wijzigen."
+  },
+  "settings_hide_cookies": {
+    "message": "Cookiebanners verbergen"
+  },
+  "settings_hide_cookies_text": {
+    "message": "Verbergt cookiemeldingen die op de pagina achterblijven."
+  },
+  "settings_subtitle": {
+    "message": "Verstandige standaardwaarden. Wijzig alleen wat u nodig hebt."
+  },
+  "settings_run_setup": {
+    "message": "Instelling opnieuw doorlopen"
+  },
+  "settings_default_level": {
+    "message": "Standaard beschermingsniveau"
+  },
+  "settings_default_level_text": {
+    "message": "Geldt op elke site, tenzij u in de pop-up anders kiest."
+  },
+  "settings_privacy": {
+    "message": "Privacy"
+  },
+  "settings_privacy_text": {
+    "message": "Werkt op elke site waar Velum niet is gepauzeerd."
+  },
+  "settings_leaks": {
+    "message": "Bescherming tegen lekken"
+  },
+  "settings_leaks_text": {
+    "message": "Browserinstellingen die overal gelden, ook op gepauzeerde sites."
+  },
+  "settings_appearance": {
+    "message": "Weergave"
+  },
+  "settings_appearance_text": {
+    "message": "Volgt standaard uw systeem."
+  },
+  "settings_theme": {
+    "message": "Thema"
+  },
+  "welcome_step_protection": {
+    "message": "Bescherming"
+  },
+  "welcome_step_languages": {
+    "message": "Talen"
+  },
+  "welcome_step_cookies": {
+    "message": "Cookiebanners"
+  },
+  "welcome_kicker": {
+    "message": "Welkom bij Velum"
+  },
+  "welcome_title": {
+    "message": "U bent al beschermd. Stel het in zoals u wilt."
+  },
+  "welcome_intro": {
+    "message": "Drie snelle keuzes. Alles is later te wijzigen in Instellingen en Filterlijsten."
+  },
+  "welcome_steps": {
+    "message": "Instelstappen"
+  },
+  "welcome_strict_title": {
+    "message": "Hoe streng moet Velum zijn?"
+  },
+  "welcome_strict_body": {
+    "message": "De standaard voor elke site. Via het werkbalkpictogram kunt u voor één site een ander niveau kiezen."
+  },
+  "welcome_recommended": {
+    "message": "Aanbevolen"
+  },
+  "welcome_languages_title": {
+    "message": "Welke talen leest u?"
+  },
+  "welcome_languages_body": {
+    "message": "Regionale lijsten blokkeren op sites in uw talen advertenties die de internationale lijsten missen."
+  },
+  "welcome_suggested": {
+    "message": "Voorgesteld"
+  },
+  "welcome_network_rules": {
+    "message": "{count} netwerkregels."
+  },
+  "welcome_no_suggestion": {
+    "message": "De internationale lijsten dekken de talen van uw browser al. Voeg hieronder een regionale lijst toe als u ook sites in een andere taal leest."
+  },
+  "welcome_other_languages": {
+    "message": "Andere talen"
+  },
+  "welcome_show_others": {
+    "message": "Andere talen tonen ({count})"
+  },
+  "welcome_over_budget": {
+    "message": "Deze lijsten voegen {added} regels toe, meer dan de browser nog voor Velum heeft ({available}). Lijsten die niet passen blijven uit; ‘Filterlijsten’ toont welke."
+  },
+  "welcome_cookies_body": {
+    "message": "Velum kan toestemmingsvragen voor u beantwoorden, zodat u ze zelden ziet."
+  },
+  "welcome_autoReject_text": {
+    "message": "Klikt op ‘alles weigeren’ op gangbare toestemmingsplatforms. Accepteert nooit. Niet op sites met het niveau Soepel of met een pauze."
+  },
+  "welcome_hide_text": {
+    "message": "Verbergt toestemmingsvragen die op de pagina achterblijven, na weigeren waar dat kan."
+  },
+  "back": {
+    "message": "Terug"
+  },
+  "welcome_skip": {
+    "message": "Overslaan en de standaard behouden"
+  },
+  "continue": {
+    "message": "Doorgaan"
+  },
+  "welcome_finish": {
+    "message": "Instelling voltooien"
+  },
+  "backup_password_short": {
+    "message": "Gebruik minstens {n} tekens"
+  },
+  "backup_password_mismatch": {
+    "message": "De wachtwoorden komen niet overeen"
+  },
+  "backup_title": {
+    "message": "Back-up"
+  },
+  "backup_body": {
+    "message": "Uw instellingen, sites, lijstkeuzes en filters in één bestand, om naar een andere browser over te zetten of te bewaren. Tellers en het verzoekenlogboek blijven op dit apparaat."
+  },
+  "backup_protect": {
+    "message": "Beveiligen met een wachtwoord"
+  },
+  "backup_protect_text": {
+    "message": "Versleutelt het bestand (AES-256). Het bevat de sites waarvan u de instellingen hebt gewijzigd, dus laat dit aan tenzij u het bestand moet lezen. Een verloren wachtwoord is niet te herstellen."
+  },
+  "backup_password": {
+    "message": "Wachtwoord"
+  },
+  "backup_password_label": {
+    "message": "Wachtwoord van de back-up"
+  },
+  "backup_repeat": {
+    "message": "Wachtwoord herhalen"
+  },
+  "backup_repeat_label": {
+    "message": "Wachtwoord van de back-up herhalen"
+  },
+  "backup_preparing": {
+    "message": "Voorbereiden…"
+  },
+  "backup_export": {
+    "message": "Back-up exporteren"
+  },
+  "backup_saved_as": {
+    "message": "Opgeslagen als {name}"
+  },
+  "backup_restore": {
+    "message": "Herstellen vanuit een back-up"
+  },
+  "backup_restore_text": {
+    "message": "Vervangt uw huidige instellingen, sites, lijstkeuzes en filters door die van de back-up. Geabonneerde lijsten worden opnieuw gedownload."
+  },
+  "backup_file": {
+    "message": "Back-upbestand"
+  },
+  "backup_choose": {
+    "message": "Bestand kiezen…"
+  },
+  "backup_restored": {
+    "message": "Hersteld"
+  },
+  "backup_password_of": {
+    "message": "Wachtwoord van de back-up"
+  },
+  "backup_opening": {
+    "message": "Openen…"
+  },
+  "backup_open": {
+    "message": "Openen"
+  },
+  "backup_contents": {
+    "message": "Inhoud van de back-up"
+  },
+  "backup_holds": {
+    "message": "Deze back-up bevat"
+  },
+  "backup_holds_settings": {
+    "message": "Instellingen, met standaard beschermingsniveau ‘{level}’"
+  },
+  "backup_holds_sites_one": {
+    "message": "{count} site met eigen instellingen"
+  },
+  "backup_holds_sites_other": {
+    "message": "{count} sites met eigen instellingen"
+  },
+  "backup_holds_paused_one": {
+    "message": "{count} gepauzeerd"
+  },
+  "backup_holds_paused_other": {
+    "message": "{count} gepauzeerd"
+  },
+  "backup_holds_hidden_one": {
+    "message": "{count} verborgen element"
+  },
+  "backup_holds_hidden_other": {
+    "message": "{count} verborgen elementen"
+  },
+  "backup_holds_lists_one": {
+    "message": "{count} filterlijst die afwijkt van de standaard"
+  },
+  "backup_holds_lists_other": {
+    "message": "{count} filterlijsten die afwijken van de standaard"
+  },
+  "backup_holds_filters_one": {
+    "message": "{count} filter in Mijn filters"
+  },
+  "backup_holds_filters_other": {
+    "message": "{count} filters in Mijn filters"
+  },
+  "backup_holds_subscriptions_one": {
+    "message": "{count} abonnement"
+  },
+  "backup_holds_subscriptions_other": {
+    "message": "{count} abonnementen"
+  },
+  "backup_restoring": {
+    "message": "Herstellen…"
+  },
+  "backup_replace": {
+    "message": "Mijn instellingen vervangen"
+  },
+  "sync_title": {
+    "message": "Synchroniseren tussen browsers"
+  },
+  "sync_text": {
+    "message": "Houdt dezelfde instellingen, sites, lijstkeuzes en filters in elke browser die op uw browseraccount is aangemeld. Ze staan bij de synchronisatiedienst van uw browser; Velum heeft geen server en voegt geen identificatie toe. Als u synchroniseren uitzet, worden de gegevens van Velum uit het account verwijderd."
+  },
+  "sync_unavailable": {
+    "message": "Deze browser biedt extensies geen synchronisatie."
+  },
+  "sync_unavailable_android": {
+    "message": "Firefox voor Android bewaart synchronisatiegegevens alleen op dit apparaat, dus synchroniseren staat hier uit. Met een back-upbestand brengt u uw keuzes over naar andere apparaten."
+  },
+  "sync_last": {
+    "message": "Laatst gesynchroniseerd {when}"
+  },
+  "sync_waiting": {
+    "message": "Wacht op synchronisatie…"
+  },
+  "sync_now": {
+    "message": "Nu synchroniseren"
+  },
+  "sync_start": {
+    "message": "Synchronisatie starten"
+  },
+  "sync_existing": {
+    "message": "Uw account bevat al Velum-instellingen, gesynchroniseerd {when}."
+  },
+  "sync_which": {
+    "message": "Welke moet elke browser gebruiken?"
+  },
+  "sync_pull": {
+    "message": "De gesynchroniseerde instellingen gebruiken"
+  },
+  "sync_push": {
+    "message": "Vervangen door die van deze browser"
+  },
+  "filters_open_page_first": {
+    "message": "Open eerst een webpagina in een ander tabblad."
+  },
+  "filters_no_page": {
+    "message": "Dit tabblad toont geen webpagina."
+  },
+  "filters_over_budget": {
+    "message": "Onvoldoende regelbudget voor de netwerkfilters van {sources}; hun verbergregels en scriptlets gelden wel."
+  },
+  "filters_rejected": {
+    "message": "De browser heeft de netwerkfilters van {source} geweigerd ({reason})."
+  },
+  "filters_unsupported_one": {
+    "message": "{count} reguliere expressie is te complex voor de browser en weggelaten, zoals {example}."
+  },
+  "filters_unsupported_other": {
+    "message": "{count} reguliere expressies zijn te complex voor de browser en weggelaten, zoals {example}."
+  },
+  "filters_subtitle": {
+    "message": "Uw eigen regels en de filterlijsten waarop u bent geabonneerd, in de syntaxis van uBlock Origin en AdGuard."
+  },
+  "filters_use": {
+    "message": "Mijn filters gebruiken"
+  },
+  "filters_counts": {
+    "message": "{filters}: {network}, {hiding}, {scriptlets}"
+  },
+  "n_network_rules_one": {
+    "message": "{count} netwerkregel"
+  },
+  "n_network_rules_other": {
+    "message": "{count} netwerkregels"
+  },
+  "n_hiding_short_one": {
+    "message": "{count} verbergregel"
+  },
+  "n_hiding_short_other": {
+    "message": "{count} verbergregels"
+  },
+  "n_errors_one": {
+    "message": "{count} fout"
+  },
+  "n_errors_other": {
+    "message": "{count} fouten"
+  },
+  "filters_hint": {
+    "message": "Eén filter per regel. Regels die met ! beginnen zijn opmerkingen."
+  },
+  "filters_unsaved": {
+    "message": "Niet-opgeslagen wijzigingen"
+  },
+  "filters_revert": {
+    "message": "Terugzetten"
+  },
+  "filters_saved": {
+    "message": "Opgeslagen"
+  },
+  "filters_save_hint": {
+    "message": "Opslaan (Ctrl+S)"
+  },
+  "filters_saving": {
+    "message": "Opslaan…"
+  },
+  "filters_save": {
+    "message": "Opslaan"
+  },
+  "filters_placeholder": {
+    "message": "! Een verzoek blokkeren\n||ads.example.com^\n! Een element op één site verbergen\nexample.com##.promo-banner\n! Een site toestaan\n@@||example.org^$document"
+  },
+  "filters_problems": {
+    "message": "Problemen"
+  },
+  "filters_line": {
+    "message": "Regel {n}"
+  },
+  "filters_test_title": {
+    "message": "Testen op een pagina"
+  },
+  "filters_test_tab": {
+    "message": "Tabblad om op te testen"
+  },
+  "filters_open_page": {
+    "message": "Open een webpagina in een ander tabblad"
+  },
+  "filters_testing": {
+    "message": "Testen…"
+  },
+  "filters_test": {
+    "message": "Testen"
+  },
+  "filters_test_text": {
+    "message": "Controleert de filters zoals ze er staan, zonder op te slaan, met de verzoeken en elementen van het tabblad. Er verandert niets op de pagina."
+  },
+  "filters_hits_one": {
+    "message": "{count} filter komt overeen op deze pagina"
+  },
+  "filters_hits_other": {
+    "message": "{count} filters komen overeen op deze pagina"
+  },
+  "filters_no_hits": {
+    "message": "Geen van uw filters komt overeen op deze pagina"
+  },
+  "filters_checked_one": {
+    "message": "({count} verzoek en de elementen van de pagina gecontroleerd)."
+  },
+  "filters_checked_other": {
+    "message": "({count} verzoeken en de elementen van de pagina gecontroleerd)."
+  },
+  "n_requests_one": {
+    "message": "{count} verzoek"
+  },
+  "n_requests_other": {
+    "message": "{count} verzoeken"
+  },
+  "n_elements_one": {
+    "message": "{count} element"
+  },
+  "n_elements_other": {
+    "message": "{count} elementen"
+  },
+  "filters_runs": {
+    "message": "wordt uitgevoerd"
+  },
+  "filters_subscriptions": {
+    "message": "Abonnementen"
+  },
+  "filters_subscribed": {
+    "message": "Geabonneerde lijsten"
+  },
+  "filters_subscribed_text": {
+    "message": "Filterlijsten van elk adres, eenmaal per dag gedownload zonder cookies of identificatie."
+  },
+  "filters_updating": {
+    "message": "Bijwerken…"
+  },
+  "filters_update_all": {
+    "message": "Alles bijwerken"
+  },
+  "filters_not_applied_one": {
+    "message": "{count} filter niet toegepast"
+  },
+  "filters_not_applied_other": {
+    "message": "{count} filters niet toegepast"
+  },
+  "filters_updated": {
+    "message": "Bijgewerkt {when}"
+  },
+  "filters_update_failed": {
+    "message": "Laatste update mislukt: {error}"
+  },
+  "filters_update_now": {
+    "message": "Nu bijwerken"
+  },
+  "filters_update_name": {
+    "message": "{name} bijwerken"
+  },
+  "filters_remove": {
+    "message": "Verwijderen"
+  },
+  "filters_remove_name": {
+    "message": "{name} verwijderen"
+  },
+  "filters_address": {
+    "message": "Adres van een filterlijst"
+  },
+  "filters_adding": {
+    "message": "Toevoegen…"
+  },
+  "filters_subscribe": {
+    "message": "Abonneren"
+  },
+  "filters_syntax": {
+    "message": "Filtersyntaxis"
+  },
+  "filters_syntax_block": {
+    "message": "Verzoeken naar een host en zijn subdomeinen blokkeren"
+  },
+  "filters_syntax_path": {
+    "message": "Scripts onder een pad blokkeren; opties volgen na $ (third-party, image, domain=…)"
+  },
+  "filters_syntax_allow": {
+    "message": "Alles op een site toestaan"
+  },
+  "filters_syntax_hide": {
+    "message": "Elementen op één site verbergen (##.promo verbergt ze overal)"
+  },
+  "filters_syntax_procedural": {
+    "message": "Verbergen op tekst, stijl of structuur (procedureel, heeft een site nodig)"
+  },
+  "filters_syntax_unhide": {
+    "message": ".promo op een site niet meer verbergen, welke lijst het ook doet"
+  },
+  "filters_syntax_scriptlet": {
+    "message": "Een scriptlet uitvoeren; #%#//scriptlet(…) van AdGuard werkt ook"
+  },
+  "filters_footer": {
+    "message": "Uw filters volgen dezelfde regels als de lijsten: op het niveau Soepel en op gepauzeerde sites verandert er niets op de pagina, en ‘Deze site repareren’ kan ze op een site uitzetten."
+  },
+  "report_missed_title": {
+    "message": "Een gemiste advertentie melden"
+  },
+  "report_missed_lead": {
+    "message": "Vraag de beheerders van de lijst om wat u op deze pagina hebt verborgen voor alle gebruikers van de lijst te verbergen."
+  },
+  "report_breakage_title": {
+    "message": "Een kapotte site melden"
+  },
+  "report_breakage_lead": {
+    "message": "Vertel de beheerders van de lijst welk filter deze pagina kapotmaakt, zodat ze het voor iedereen kunnen oplossen."
+  },
+  "report_dangerous_title": {
+    "message": "Een onterecht vermelde site melden"
+  },
+  "report_dangerous_lead": {
+    "message": "Vraag de beheerders van de lijst om deze site te controleren en van de lijst te halen als die veilig is."
+  },
+  "report_how_to_start": {
+    "message": "Begin een melding vanuit ‘Element verbergen’ nadat u iets hebt verborgen, vanuit ‘Deze site repareren’ zodra de oorzaak is gevonden, of vanuit een waarschuwing voor een gevaarlijke site."
+  },
+  "report_sends_nothing": {
+    "message": "Velum verzendt niets."
+  },
+  "report_sends_nothing_text": {
+    "message": "Het opent de openbare issuetracker van de lijst met deze melding ingevuld. Het pagina-adres en de tekst hieronder bereiken de tracker zodra die opent; de melding wordt pas ingediend als u haar daar onder uw eigen account verstuurt."
+  },
+  "report_no_tracker": {
+    "message": "Geen van de betrokken lijsten heeft een openbare issuetracker. Oplossingen voor uw eigen filters en abonnementen horen in Mijn filters of bij de maker van het abonnement."
+  },
+  "report_list": {
+    "message": "Filterlijst"
+  },
+  "report_suggested": {
+    "message": "(voorgesteld)"
+  },
+  "report_unknown_scriptlets": {
+    "message": "Velum kan niet bepalen van welke lijst de scriptlets de pagina kapotmaken."
+  },
+  "report_unknown_hiding": {
+    "message": "Velum kan niet bepalen van welke lijst de verbergregels de pagina kapotmaken."
+  },
+  "report_see_log": {
+    "message": "{link} toont welke lijsten erop werken."
+  },
+  "report_log_link": {
+    "message": "‘Op deze pagina’ in het verzoekenlogboek"
+  },
+  "report_page": {
+    "message": "Pagina-adres"
+  },
+  "report_page_ok": {
+    "message": "Velum heeft alles na ‘?’ of ‘#’ weggelaten. Kort ook het pad in als er iets persoonlijks in staat."
+  },
+  "report_page_bad": {
+    "message": "Voer een http- of https-adres in."
+  },
+  "report_details": {
+    "message": "Wat er gebeurt"
+  },
+  "report_details_hint": {
+    "message": "Vertel wat u ziet en, bij een kapotte pagina, wat u probeerde te doen. De beheerders lezen Engels."
+  },
+  "report_suggested_filters": {
+    "message": "Voorgestelde filters"
+  },
+  "report_filters_involved": {
+    "message": "Betrokken filters"
+  },
+  "report_preview": {
+    "message": "Voorbeeld"
+  },
+  "report_paste": {
+    "message": "Het formulier van de tracker neemt de tekst niet over van Velum: die wordt gekopieerd als u het formulier opent, dus plak hem daar."
+  },
+  "report_open_on": {
+    "message": "Openen op {site}"
+  },
+  "report_open_tracker": {
+    "message": "De tracker openen"
+  },
+  "report_copied": {
+    "message": "Gekopieerd"
+  },
+  "report_copy": {
+    "message": "Tekst kopiëren"
+  },
+  "report_page_title": {
+    "message": "Melden bij lijstbeheerders"
+  },
+  "log_view_requests": {
+    "message": "Verzoeken"
+  },
+  "log_view_page": {
+    "message": "Op deze pagina"
+  },
+  "log_show_all": {
+    "message": "Alle"
+  },
+  "log_blocked": {
+    "message": "Geblokkeerd"
+  },
+  "log_allowed": {
+    "message": "Toegestaan"
+  },
+  "log_replaced": {
+    "message": "Vervangen"
+  },
+  "log_loading": {
+    "message": "Laden"
+  },
+  "log_failed": {
+    "message": "Mislukt"
+  },
+  "log_kind_user": {
+    "message": "Van u"
+  },
+  "log_kind_user_hint": {
+    "message": "Door u verborgen met ‘Element verbergen’"
+  },
+  "log_kind_specific": {
+    "message": "Site"
+  },
+  "log_kind_specific_hint": {
+    "message": "Verbergen voor specifieke sites"
+  },
+  "log_kind_procedural": {
+    "message": "Procedureel"
+  },
+  "log_kind_procedural_hint": {
+    "message": "Procedureel filter voor specifieke sites (op tekst, stijl of structuur)"
+  },
+  "log_kind_generic": {
+    "message": "Algemeen"
+  },
+  "log_kind_generic_hint": {
+    "message": "Algemeen verbergen, voor elke site"
+  },
+  "log_kind_html": {
+    "message": "Verwijderd"
+  },
+  "log_kind_html_hint": {
+    "message": "Uit de pagina gehaald voordat de browser die las"
+  },
+  "log_your_hidden": {
+    "message": "Uw verborgen elementen"
+  },
+  "log_empty_title": {
+    "message": "Nog niets vastgelegd"
+  },
+  "log_empty_inspected": {
+    "message": "Herlaad de pagina en de verzoeken verschijnen hier zodra ze plaatsvinden."
+  },
+  "log_empty": {
+    "message": "Open of herlaad een webpagina en de verzoeken verschijnen hier zodra ze plaatsvinden."
+  },
+  "log_reload": {
+    "message": "Pagina herladen"
+  },
+  "log_tab": {
+    "message": "Tabblad"
+  },
+  "log_exceptions": {
+    "message": "Uitzonderingen"
+  },
+  "log_view": {
+    "message": "Weergave"
+  },
+  "log_show": {
+    "message": "Tonen"
+  },
+  "log_scanning": {
+    "message": "Scannen…"
+  },
+  "log_scan_again": {
+    "message": "Opnieuw scannen"
+  },
+  "log_filter_requests": {
+    "message": "Filteren op URL, type, filter of lijst"
+  },
+  "log_filter_page": {
+    "message": "Filteren op regel, lijst of host"
+  },
+  "log_col_time": {
+    "message": "Tijd"
+  },
+  "log_col_result": {
+    "message": "Resultaat"
+  },
+  "log_col_type": {
+    "message": "Type"
+  },
+  "log_col_rule": {
+    "message": "Regel"
+  },
+  "log_dropped_one": {
+    "message": "{count} eerder verzoek wordt niet getoond."
+  },
+  "log_dropped_other": {
+    "message": "{count} eerdere verzoeken worden niet getoond."
+  },
+  "log_exception": {
+    "message": "Uitzondering"
+  },
+  "log_filter": {
+    "message": "Filter"
+  },
+  "log_copy": {
+    "message": "Kopiëren"
+  },
+  "log_best_match_hint": {
+    "message": "Op tijd gekoppeld aan het rapport van de browser; de regel kon voor deze URL niet worden bevestigd."
+  },
+  "log_best_match": {
+    "message": "Beste overeenkomst"
+  },
+  "log_requested_by": {
+    "message": "Aangevraagd door"
+  },
+  "log_cname": {
+    "message": "Werkelijke host"
+  },
+  "log_cname_hint": {
+    "message": "Het verzoek is geblokkeerd onder de host waarvan het adres een DNS-alias (CNAME) is"
+  },
+  "log_in_frame": {
+    "message": "(in een frame)"
+  },
+  "log_method_type": {
+    "message": "Methode · type"
+  },
+  "log_no_requests": {
+    "message": "Geen verzoeken komen overeen."
+  },
+  "log_scanning_page": {
+    "message": "De pagina wordt gescand…"
+  },
+  "log_no_page": {
+    "message": "Dit tabblad toont geen webpagina die Velum kan bekijken."
+  },
+  "log_hiding_summary_one": {
+    "message": "{count} verbergregel komt overeen met {elements}, en"
+  },
+  "log_hiding_summary_other": {
+    "message": "{count} verbergregels komen overeen met {elements}, en"
+  },
+  "log_scriptlets_run_one": {
+    "message": "{count} scriptlet wordt uitgevoerd"
+  },
+  "log_scriptlets_run_other": {
+    "message": "{count} scriptlets worden uitgevoerd"
+  },
+  "log_rules_checked_one": {
+    "message": "{count} regel gecontroleerd in {frames}"
+  },
+  "log_rules_checked_other": {
+    "message": "{count} regels gecontroleerd in {frames}"
+  },
+  "n_frames_one": {
+    "message": "{count} frame"
+  },
+  "n_frames_other": {
+    "message": "{count} frames"
+  },
+  "log_frames_skipped": {
+    "message": "(nog {n} niet gescand)"
+  },
+  "log_at": {
+    "message": "om {time}. Er wordt niets bewaard als u deze pagina verlaat."
+  },
+  "log_unchanged": {
+    "message": "Velum verandert deze pagina niet: het is hier gepauzeerd, de site gebruikt het niveau Soepel, of verbergen en scriptlets staan ervoor uit."
+  },
+  "log_hiding_off": {
+    "message": "Het verbergen van elementen door filterlijsten staat uit op deze site."
+  },
+  "log_scriptlets_off": {
+    "message": "Scriptlets staan uit op deze site."
+  },
+  "log_hidden_elements": {
+    "message": "Verborgen elementen"
+  },
+  "log_col_hiding": {
+    "message": "Soort"
+  },
+  "log_col_list": {
+    "message": "Lijst"
+  },
+  "log_col_elements": {
+    "message": "Elementen"
+  },
+  "log_in_host": {
+    "message": "in {host}"
+  },
+  "log_copy_filter": {
+    "message": "{filter} kopiëren"
+  },
+  "log_no_hiding_match": {
+    "message": "Geen verbergregels komen overeen."
+  },
+  "log_no_hiding": {
+    "message": "Op dit moment komt geen verbergregel overeen met iets op deze pagina."
+  },
+  "log_consent": {
+    "message": "Cookiebanners"
+  },
+  "log_consent_rejected": {
+    "message": "Geweigerd"
+  },
+  "log_consent_rejected_hint": {
+    "message": "Velum heeft voor u ‘alles weigeren’ geantwoord."
+  },
+  "log_consent_hidden": {
+    "message": "Alleen verborgen"
+  },
+  "log_consent_hidden_hint": {
+    "message": "Velum heeft deze banner weggehaald zonder ‘alles weigeren’. De site heeft geen antwoord gekregen."
+  },
+  "log_consent_failed": {
+    "message": "Niet geweigerd"
+  },
+  "log_consent_failed_hint": {
+    "message": "Velum kon deze banner niet beantwoorden. Die staat mogelijk nog op de pagina, of is verborgen door een filterlijst."
+  },
+  "log_consent_passed": {
+    "message": "Deels beantwoord"
+  },
+  "log_consent_passed_hint": {
+    "message": "Velum heeft één stap beantwoord; de banner heeft de weigering niet bevestigd."
+  },
+  "log_consent_answering": {
+    "message": "Bezig met antwoorden"
+  },
+  "log_consent_answering_hint": {
+    "message": "Velum weigert de cookies in deze banner."
+  },
+  "log_consent_present": {
+    "message": "Geen banner getoond"
+  },
+  "log_consent_present_hint": {
+    "message": "De pagina gebruikt dit toestemmingsplatform maar heeft geen banner getoond, bijvoorbeeld omdat er eerder al een keuze is gemaakt."
+  },
+  "log_consent_by_site": {
+    "message": "Regel voor deze site"
+  },
+  "log_consent_by_text": {
+    "message": "Herkend aan de tekst"
+  },
+  "log_consent_none": {
+    "message": "Tot nu toe geen cookiebanner gevonden. Mogelijk heeft een filterlijst er een verborgen."
+  },
+  "log_consent_off": {
+    "message": "Automatisch weigeren werkt hier niet: het staat uit, de site is gepauzeerd of gebruikt het niveau Soepel."
+  },
+  "log_consent_trouble": {
+    "message": "Is er iets mis met de pagina?"
+  },
+  "log_consent_turn_off": {
+    "message": "Niet meer weigeren op {site}"
+  },
+  "log_consent_turn_on": {
+    "message": "Weer aanzetten"
+  },
+  "log_consent_turned_off": {
+    "message": "Automatisch weigeren staat uit op {site}"
+  },
+  "log_scriptlets": {
+    "message": "Scriptlets"
+  },
+  "log_col_scriptlet": {
+    "message": "Scriptlet"
+  },
+  "log_col_runs_in": {
+    "message": "Draait in"
+  },
+  "log_this_page": {
+    "message": "Deze pagina"
+  },
+  "log_no_scriptlets_match": {
+    "message": "Geen scriptlets komen overeen."
+  },
+  "log_no_scriptlets": {
+    "message": "Op deze pagina draaien geen scriptlets."
+  },
+  "log_open_dashboard": {
+    "message": "Openen in het dashboard"
+  },
+  "n_matched_elements_one": {
+    "message": "{count} element"
+  },
+  "n_matched_elements_other": {
+    "message": "{count} elementen"
+  },
+  "lint_bad_domain": {
+    "message": "Niet-ondersteund domein {domain}: gebruik hostnamen (example.com) of entiteiten (example.*)"
+  },
+  "lint_scriptlet_args": {
+    "message": "Ongeldige scriptletargumenten: zet elk argument tussen aanhalingstekens"
+  },
+  "lint_scriptlet_name_missing": {
+    "message": "Naam van het scriptlet ontbreekt"
+  },
+  "lint_scriptlet_off_needs_domain": {
+    "message": "Alle scriptlets uitzetten vereist een domein (example.com#@#+js())"
+  },
+  "lint_scriptlet_form": {
+    "message": "Velum ondersteunt deze argumenten van {name} niet"
+  },
+  "lint_scriptlet_unknown": {
+    "message": "Onbekend scriptlet {name}"
+  },
+  "lint_scriptlet_trusted": {
+    "message": "{name} werkt alleen vanuit uw eigen filters, niet vanuit geabonneerde lijsten"
+  },
+  "lint_scriptlet_lift": {
+    "message": "Heft dit scriptlet alleen in uw filters op; zet alle scriptlets uit met example.com#@#+js()"
+  },
+  "lint_scriptlet_except": {
+    "message": "Scriptlets voor ‘overal behalve’ worden niet ondersteund: noem de sites"
+  },
+  "lint_js_filter": {
+    "message": "JavaScript-filters (#%#) worden niet ondersteund; gebruik een scriptlet"
+  },
+  "lint_css_injection": {
+    "message": "CSS-injectie (#$#) wordt niet ondersteund; gebruik :style() of :remove()"
+  },
+  "lint_html_filter": {
+    "message": "HTML-filters (##^) werken alleen in Firefox"
+  },
+  "lint_html_unsupported": {
+    "message": "Velum kan dit HTML-filter niet uitvoeren"
+  },
+  "lint_html_needs_domain": {
+    "message": "HTML-filters hebben een site nodig: example.com##^script"
+  },
+  "lint_selector_missing": {
+    "message": "Selector ontbreekt"
+  },
+  "lint_selector_invalid": {
+    "message": "Ongeldige selector"
+  },
+  "lint_procedural_needs_domain": {
+    "message": "Procedurele selectors hebben een domein nodig (example.com##…)"
+  },
+  "lint_procedural_unsupported": {
+    "message": "Niet-ondersteunde procedurele selector"
+  },
+  "lint_css_invalid": {
+    "message": "Ongeldige CSS-selector"
+  },
+  "lint_no_rule": {
+    "message": "Genegeerd: de browser heeft geen regel voor dit filter"
+  },
+  "lint_cannot_express": {
+    "message": "De browser kan dit filter niet uitdrukken"
+  },
+  "filters_err_mine_too_large": {
+    "message": "Mijn filters kan tot 1 MB tekst bevatten"
+  },
+  "filters_err_address": {
+    "message": "Voer het volledige adres van een filterlijst in (https://…)"
+  },
+  "filters_err_too_many": {
+    "message": "U kunt u op maximaal {max} lijsten abonneren"
+  },
+  "filters_err_duplicate": {
+    "message": "U bent al op deze lijst geabonneerd"
+  },
+  "filters_err_preview": {
+    "message": "Abonnementen worden alleen binnen de extensie gedownload"
+  },
+  "filters_err_empty": {
+    "message": "Geen filters gevonden op dit adres"
+  },
+  "filters_err_not_web_address": {
+    "message": "Geen webadres"
+  },
+  "filters_err_status": {
+    "message": "De server antwoordde {status}"
+  },
+  "filters_err_list_too_large": {
+    "message": "De lijst is groter dan 10 MB"
+  },
+  "filters_err_web_page": {
+    "message": "Op dit adres staat een webpagina, geen filterlijst"
+  },
+  "backup_err_settings_missing": {
+    "message": "Instellingen ontbreken"
+  },
+  "backup_err_theme": {
+    "message": "Onbekend thema"
+  },
+  "backup_err_language": {
+    "message": "De taal van de interface is ongeldig"
+  },
+  "backup_err_level": {
+    "message": "Onbekend beschermingsniveau"
+  },
+  "backup_err_tweaks": {
+    "message": "De site-aanpassingen zijn ongeldig"
+  },
+  "backup_err_setting": {
+    "message": "Instelling ‘{key}’ staat niet aan of uit"
+  },
+  "backup_err_site_address": {
+    "message": "‘{host}’ is geen siteadres"
+  },
+  "backup_err_site": {
+    "message": "De instellingen voor {host} zijn ongeldig"
+  },
+  "backup_err_site_level": {
+    "message": "Onbekend beschermingsniveau voor {host}"
+  },
+  "backup_err_site_allow": {
+    "message": "De toegestane verzoeken voor {host} zijn ongeldig"
+  },
+  "backup_err_site_switch": {
+    "message": "Schakelaar ‘{key}’ voor {host} is ongeldig"
+  },
+  "backup_err_site_hide": {
+    "message": "De verborgen elementen voor {host} zijn ongeldig"
+  },
+  "backup_err_sites": {
+    "message": "De site-instellingen zijn ongeldig"
+  },
+  "backup_err_too_many_sites": {
+    "message": "Meer dan {max} sites"
+  },
+  "backup_err_lists": {
+    "message": "De lijstschakelaars zijn ongeldig"
+  },
+  "backup_err_subscription": {
+    "message": "Een abonnement is ongeldig"
+  },
+  "backup_err_subscription_id": {
+    "message": "De ID van een abonnement is ongeldig"
+  },
+  "backup_err_subscription_url": {
+    "message": "Het adres van een abonnement is geen webadres"
+  },
+  "backup_err_subscription_switch": {
+    "message": "De schakelaar van een abonnement is ongeldig"
+  },
+  "backup_err_mine": {
+    "message": "Mijn filters is ongeldig"
+  },
+  "backup_err_mine_switch": {
+    "message": "De schakelaar van Mijn filters is ongeldig"
+  },
+  "backup_err_mine_too_large": {
+    "message": "Mijn filters is groter dan 1 MB"
+  },
+  "backup_err_subscriptions": {
+    "message": "De abonnementen zijn ongeldig"
+  },
+  "backup_err_subscription_same_id": {
+    "message": "Twee abonnementen hebben dezelfde ID"
+  },
+  "backup_err_subscription_twice": {
+    "message": "Er staat twee keer een abonnement op dezelfde lijst"
+  },
+  "backup_err_not_backup": {
+    "message": "Geen back-up van Velum"
+  },
+  "backup_err_file_too_large": {
+    "message": "Het bestand is te groot voor een back-up van Velum"
+  },
+  "backup_err_newer": {
+    "message": "Deze back-up is gemaakt met een nieuwere versie van Velum"
+  },
+  "backup_err_encryption": {
+    "message": "De versleutelingsgegevens van de back-up zijn ongeldig"
+  },
+  "backup_err_password_needed": {
+    "message": "Deze back-up is beveiligd met een wachtwoord"
+  },
+  "backup_err_password_wrong": {
+    "message": "Verkeerd wachtwoord, of het bestand is beschadigd"
+  },
+  "backup_err_damaged": {
+    "message": "De back-up is beschadigd"
+  },
+  "sync_err_too_large": {
+    "message": "Uw instellingen zijn te groot voor browsersynchronisatie (vooral Mijn filters); gebruik een back-upbestand"
+  },
+  "sync_err_failed": {
+    "message": "Synchroniseren mislukt: {error}"
+  },
+  "sync_err_no_answer": {
+    "message": "De synchronisatie antwoordde niet"
+  },
+  "list_easylist_desc": {
+    "message": "De belangrijkste filterlijst, die de meeste advertenties van internationale pagina’s verwijdert."
+  },
+  "list_ubo_filters_desc": {
+    "message": "Oplossingen en aanvullingen van het team van uBlock Origin."
+  },
+  "list_easyprivacy_desc": {
+    "message": "Verwijdert trackingscripts, webbugs en analysebakens."
+  },
+  "list_ubo_privacy_desc": {
+    "message": "Extra bescherming tegen trackers en fingerprinting."
+  },
+  "list_peter_lowe_name": {
+    "message": "Lijst van Peter Lowe"
+  },
+  "list_peter_lowe_desc": {
+    "message": "Compacte hostlijst met advertentie- en trackingservers."
+  },
+  "list_urlhaus_desc": {
+    "message": "Domeinen die nu malware verspreiden, uit de feed van URLhaus."
+  },
+  "list_phishing_desc": {
+    "message": "Domeinen die voor phishing worden gebruikt, van OpenPhish, PhishTank en IPThreat."
+  },
+  "list_adguard_cookies_name": {
+    "message": "Cookiemeldingen"
+  },
+  "list_adguard_cookies_desc": {
+    "message": "Verbergt banners voor cookietoestemming. Waar mogelijk weigert Velum ook automatisch."
+  },
+  "list_adguard_popups_name": {
+    "message": "Pop-ups en nieuwsbrieven"
+  },
+  "list_adguard_popups_desc": {
+    "message": "Vragen om te abonneren, verzoeken om meldingen en overlays."
+  },
+  "list_adguard_mobile_app_name": {
+    "message": "Banners ‘openen in de app’"
+  },
+  "list_adguard_mobile_app_desc": {
+    "message": "Verbergt banners die aandringen op het installeren van de app van een site."
+  },
+  "list_adguard_widgets_name": {
+    "message": "Chat- en socialmediawidgets"
+  },
+  "list_adguard_widgets_desc": {
+    "message": "Ondersteuningschats, deelbalken en andere zwevende widgets."
+  },
+  "list_adguard_ukrainian_name": {
+    "message": "Oekraïens"
+  },
+  "list_adguard_ukrainian_desc": {
+    "message": "Advertenties op Oekraïenstalige websites."
+  },
+  "list_adguard_german_name": {
+    "message": "Duits"
+  },
+  "list_adguard_german_desc": {
+    "message": "Advertenties op Duitstalige websites (bevat EasyList Germany)."
+  },
+  "list_adguard_french_name": {
+    "message": "Frans"
+  },
+  "list_adguard_french_desc": {
+    "message": "Advertenties op Franstalige websites (bevat Liste FR)."
+  },
+  "list_adguard_spanish_portuguese_name": {
+    "message": "Spaans en Portugees"
+  },
+  "list_adguard_spanish_portuguese_desc": {
+    "message": "Advertenties op Spaans- en Portugeestalige websites."
+  },
+  "list_adguard_dutch_name": {
+    "message": "Nederlands"
+  },
+  "list_adguard_dutch_desc": {
+    "message": "Advertenties op Nederlandstalige websites (bevat EasyList Dutch)."
+  },
+  "list_adguard_turkish_name": {
+    "message": "Turks"
+  },
+  "list_adguard_turkish_desc": {
+    "message": "Advertenties op Turkstalige websites."
+  },
+  "list_adguard_japanese_name": {
+    "message": "Japans"
+  },
+  "list_adguard_japanese_desc": {
+    "message": "Advertenties op Japanstalige websites."
+  },
+  "list_adguard_chinese_name": {
+    "message": "Chinees"
+  },
+  "list_adguard_chinese_desc": {
+    "message": "Advertenties op Chineestalige websites (bevat EasyList China)."
+  },
+  "report_note_ublockorigin": {
+    "message": "De vrijwilligers van uBlock Origin accepteren alleen meldingen van problemen die ook in uBlock Origin met de standaardlijsten optreden. Controleer dat eerst en vul hun formulier volledig in."
+  },
+  "report_note_adguardteam": {
+    "message": "Kies in het formulier van AdGuard ‘Other ad blocker’ als product en vink de lijsten aan die u gebruikt."
+  },
+  "listgroup_ads_name": {
+    "message": "Advertenties"
+  },
+  "listgroup_trackers_name": {
+    "message": "Privacy"
+  },
+  "listgroup_annoyances_name": {
+    "message": "Ergernissen"
+  },
+  "listgroup_security_name": {
+    "message": "Beveiliging"
+  },
+  "listgroup_regional_name": {
+    "message": "Regionaal"
+  },
+  "listgroup_other_name": {
+    "message": "Overig"
+  },
+  "tweakgroup_annoyances": {
+    "message": "Ergernissen op elke site"
+  },
+  "tweak_newsletters_title": {
+    "message": "Pop-ups en nieuwsbriefvragen verbergen"
+  },
+  "tweak_newsletters_desc": {
+    "message": "Vragen om te abonneren, overlays met ‘voordat u gaat’ en door de pagina getekende verzoeken om meldingen."
+  },
+  "tweak_chat_widgets_title": {
+    "message": "Chat- en socialmediawidgets verbergen"
+  },
+  "tweak_chat_widgets_desc": {
+    "message": "Chatballonnen voor ondersteuning, deelbalken en andere zwevende widgets."
+  },
+  "tweak_app_banners_title": {
+    "message": "Banners ‘openen in de app’ verbergen"
+  },
+  "tweak_app_banners_desc": {
+    "message": "Banners en panelen die aandringen op het installeren van de app van een site."
+  },
+  "tweak_push_prompts_title": {
+    "message": "Verzoeken om meldingen stoppen"
+  },
+  "tweak_push_prompts_desc": {
+    "message": "Sites kunnen niet meer vragen om meldingen te tonen, dus de browser vraagt u er nooit om. Sites die u al had toegestaan blijven ze sturen."
+  },
+  "tweak_autoplay_title": {
+    "message": "Automatisch afspelen van video stoppen"
+  },
+  "tweak_autoplay_desc": {
+    "message": "Video en audio starten alleen als u op afspelen drukt. Pauzeert media die een pagina zelf start, met of zonder geluid."
+  },
+  "tweak_youtube_shorts_title": {
+    "message": "Shorts verbergen"
+  },
+  "tweak_youtube_shorts_desc": {
+    "message": "Rijen met Shorts op de startpagina, bij abonnementen en in zoekresultaten, en het tabblad Shorts."
+  },
+  "tweak_youtube_related_title": {
+    "message": "Aanbevelingen naast video’s verbergen"
+  },
+  "tweak_youtube_related_desc": {
+    "message": "De kolom ‘Hierna’ op videopagina’s, zodat alleen de video overblijft."
+  },
+  "tweak_youtube_endscreen_title": {
+    "message": "Suggesties aan het einde van video’s verbergen"
+  },
+  "tweak_youtube_endscreen_desc": {
+    "message": "Kaarten over de laatste seconden van een video en de muur met suggesties als die is afgelopen."
+  },
+  "tweak_youtube_comments_title": {
+    "message": "Reacties verbergen"
+  },
+  "tweak_youtube_comments_desc": {
+    "message": "De reacties onder video’s."
+  },
+  "tweak_x_sidebar_title": {
+    "message": "Trends en ‘Wie te volgen’ verbergen"
+  },
+  "tweak_x_sidebar_desc": {
+    "message": "De trending onderwerpen en accountsuggesties in de zijbalk."
+  },
+  "tweak_x_grok_title": {
+    "message": "Grok verbergen"
+  },
+  "tweak_x_grok_desc": {
+    "message": "Grok in het menu en de Grok-knoppen bij berichten."
+  },
+  "log_rule_update": {
+    "message": "{list} (filterupdate)"
+  },
+  "log_rule_threat_bypass": {
+    "message": "U hebt ervoor gekozen deze gevaarlijke site te openen"
+  },
+  "log_rule_unwrap_bypass": {
+    "message": "U hebt ervoor gekozen deze omleiding te openen"
+  },
+  "log_rule_fix_test": {
+    "message": "Test van ‘Deze site repareren’"
+  },
+  "log_rule_paused": {
+    "message": "Velum is gepauzeerd op deze site"
+  },
+  "log_rule_strict": {
+    "message": "Beschermingsniveau Streng"
+  },
+  "log_rule_lockdown": {
+    "message": "Beschermingsniveau Vergrendeld"
+  },
+  "log_rule_gpc": {
+    "message": "Global Privacy Control"
+  },
+  "log_rule_clean_links": {
+    "message": "Links opschonen: trackingparameters verwijderd"
+  },
+  "log_rule_unwrap": {
+    "message": "Links uitpakken: trackingomleiding overgeslagen"
+  },
+  "log_rule_threat": {
+    "message": "Gevaarlijke site: waarschuwing getoond"
+  },
+  "log_rule_site_exception": {
+    "message": "Uw uitzondering voor deze site"
+  },
+  "log_rule_yours": {
+    "message": "Uw regels"
+  },
+  "log_rule_tweak": {
+    "message": "Site-aanpassing: {tweak}"
+  },
+  "log_rule_tweak_removed": {
+    "message": "verwijderde aanpassing"
+  },
+  "managed_note": {
+    "message": "Ingesteld door uw organisatie"
+  },
+  "managed_title": {
+    "message": "Beheerd door uw organisatie"
+  },
+  "managed_text": {
+    "message": "Uw organisatie bepaalt een deel van de instellingen van Velum. Ze zijn hier en in de pop-up gemarkeerd; als het beleid wordt verwijderd, komen uw eigen keuzes terug."
+  },
+  "managed_problems": {
+    "message": "Sommige beleidsregels zijn genegeerd omdat ze ongeldig zijn: {entries}"
+  },
+  "managed_sync_off": {
+    "message": "Synchroniseren is uitgezet door uw organisatie."
+  },
+  "managed_filters_off": {
+    "message": "Uw organisatie heeft uw eigen filters en abonnementen uitgezet."
+  },
+  "managed_subscription": {
+    "message": "Toegevoegd door uw organisatie"
+  },
+  "backup_err_level_allow": {
+    "message": "De hosts die op elk beschermingsniveau zijn toegestaan zijn ongeldig"
+  },
+  "backup_err_site_level_allow": {
+    "message": "De hosts die op het beschermingsniveau van {host} zijn toegestaan zijn ongeldig"
+  },
+  "fix_allow_level_on": {
+    "message": "Doorlaten op het niveau van {host}"
+  },
+  "popup_level_blocked": {
+    "message": "Door dit niveau op de pagina geblokkeerd"
+  },
+  "popup_level_allow": {
+    "message": "Toestaan"
+  },
+  "popup_level_allow_host": {
+    "message": "{host} doorlaten op het niveau van {site}"
+  },
+  "popup_level_allowed": {
+    "message": "Toegestaan"
+  },
+  "log_level_lift": {
+    "message": "{host} doorlaten op het niveau:"
+  },
+  "log_level_allow_on": {
+    "message": "Op {site}"
+  },
+  "log_level_allow_everywhere": {
+    "message": "Overal"
+  },
+  "log_level_allowed_on": {
+    "message": "Toegestaan op {site}"
+  },
+  "log_level_allowed_everywhere": {
+    "message": "Overal toegestaan"
+  },
+  "log_level_reload": {
+    "message": "Herlaad de pagina om toe te passen."
+  },
+  "sites_level_everywhere": {
+    "message": "Toegestaan op elk beschermingsniveau"
+  },
+  "sites_level_everywhere_hint": {
+    "message": "Frames, lettertypen en scripts van deze hosts en hun subdomeinen worden nooit geblokkeerd door de niveaus Streng en Vergrendeld. Filterlijsten blijven gelden. Lokale apps (localhost, 127.0.0.x, [::1]) zijn onderling altijd vrijgesteld. De controle van Cloudflare (challenges.cloudflare.com) wordt altijd doorgelaten, omdat sites erachter anders niet openen."
+  },
+  "sites_level_block_again_everywhere": {
+    "message": "{allowed} op het niveau weer blokkeren"
+  },
+  "sites_level_add_label": {
+    "message": "Host om op elk niveau toe te staan"
+  },
+  "sites_level_add": {
+    "message": "Toestaan"
+  },
+  "sites_level_add_invalid": {
+    "message": "Voer een hostnaam of adres in, zoals player.example.com."
+  },
+  "sites_level_allows": {
+    "message": "Niveau staat toe"
+  },
+  "sites_level_block_again": {
+    "message": "{allowed} op het niveau van {host} weer blokkeren"
+  },
+  "ublock_title": {
+    "message": "Importeren uit uBlock Origin"
+  },
+  "ublock_text": {
+    "message": "Voegt uw filters, lijsten en vertrouwde sites uit uBlock Origin toe. Niets wat u al in Velum hebt wordt verwijderd. Open voor het bestand de instellingen van uBlock Origin en kies de back-up naar een bestand."
+  },
+  "ublock_file": {
+    "message": "Bestand uit uBlock Origin"
+  },
+  "ublock_contents": {
+    "message": "Wat de import toevoegt"
+  },
+  "ublock_adds": {
+    "message": "Dit wordt toegevoegd"
+  },
+  "ublock_nothing": {
+    "message": "Dit bestand bevat niets nieuws"
+  },
+  "ublock_skipped": {
+    "message": "Niet geïmporteerd"
+  },
+  "ublock_filters_one": {
+    "message": "{count} filter aan Mijn filters"
+  },
+  "ublock_filters_other": {
+    "message": "{count} filters aan Mijn filters"
+  },
+  "ublock_filters_off_one": {
+    "message": "{count} filter als opmerking, omdat uBlock Origin het niet toepaste"
+  },
+  "ublock_filters_off_other": {
+    "message": "{count} filters als opmerkingen, omdat uBlock Origin ze niet toepaste"
+  },
+  "ublock_lists": {
+    "message": "Aan te zetten lijsten: {names}"
+  },
+  "ublock_subscriptions_one": {
+    "message": "{count} abonnement"
+  },
+  "ublock_subscriptions_other": {
+    "message": "{count} abonnementen"
+  },
+  "ublock_sites_one": {
+    "message": "{count} vertrouwde site, gepauzeerd in Velum"
+  },
+  "ublock_sites_other": {
+    "message": "{count} vertrouwde sites, gepauzeerd in Velum"
+  },
+  "ublock_skip_lists": {
+    "message": "Lijsten die Velum niet bevat: {names}. U kunt u er in Mijn filters op abonneren met hun adres."
+  },
+  "ublock_skip_patterns_one": {
+    "message": "{count} vertrouwde pagina of patroon: Velum pauzeert alleen hele sites"
+  },
+  "ublock_skip_patterns_other": {
+    "message": "{count} vertrouwde pagina’s of patronen: Velum pauzeert alleen hele sites"
+  },
+  "ublock_skip_rules_one": {
+    "message": "{count} dynamische filterregel of schakelaar per site"
+  },
+  "ublock_skip_rules_other": {
+    "message": "{count} dynamische filterregels of schakelaars per site"
+  },
+  "ublock_skip_addresses_one": {
+    "message": "{count} lijstadres dat Velum niet kan gebruiken"
+  },
+  "ublock_skip_addresses_other": {
+    "message": "{count} lijstadressen die Velum niet kan gebruiken"
+  },
+  "ublock_skip_over_one": {
+    "message": "{count} lijst boven de limiet van {max} abonnementen"
+  },
+  "ublock_skip_over_other": {
+    "message": "{count} lijsten boven de limiet van {max} abonnementen"
+  },
+  "ublock_add": {
+    "message": "Toevoegen aan Velum"
+  },
+  "ublock_adding": {
+    "message": "Toevoegen…"
+  },
+  "ublock_done": {
+    "message": "Toegevoegd"
+  },
+  "ublock_err_not_backup": {
+    "message": "Geen back-up van uBlock Origin"
+  },
+  "ublock_err_too_large": {
+    "message": "Het bestand is te groot voor een back-up van uBlock Origin"
+  }
+}

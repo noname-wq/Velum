@@ -1,0 +1,2405 @@
+{
+  "extName": {
+    "message": "Velum"
+  },
+  "extDescription": {
+    "message": "広告、トラッカー、煩わしい要素を静かに素早くブロック。プライバシーを第一に考えたブロッカーです。"
+  },
+  "close": {
+    "message": "閉じる"
+  },
+  "done": {
+    "message": "完了"
+  },
+  "my_filters": {
+    "message": "マイフィルター"
+  },
+  "protection_level": {
+    "message": "保護レベル"
+  },
+  "category_ads": {
+    "message": "広告"
+  },
+  "category_trackers": {
+    "message": "トラッカー"
+  },
+  "category_annoyances": {
+    "message": "煩わしい要素"
+  },
+  "profile_relaxed": {
+    "message": "ゆるめ"
+  },
+  "profile_relaxed_hint": {
+    "message": "リクエストのブロックのみで、ページは変更しません。互換性を最優先します。"
+  },
+  "profile_balanced": {
+    "message": "バランス"
+  },
+  "profile_balanced_hint": {
+    "message": "広告、トラッカー、煩わしい要素をブロックし、残った部分を非表示にします。"
+  },
+  "profile_strict": {
+    "message": "厳格"
+  },
+  "profile_strict_hint": {
+    "message": "サードパーティのフォントとフレームもブロックします。"
+  },
+  "profile_lockdown": {
+    "message": "最大"
+  },
+  "profile_lockdown_hint": {
+    "message": "サードパーティのスクリプトもブロックします。動作しないページが出ます。"
+  },
+  "hint_title": {
+    "message": "このページが動作しませんか？"
+  },
+  "hint_not_now": {
+    "message": "今はしない"
+  },
+  "hint_reloads_other": {
+    "message": "この数分間に {count} 回再読み込みしました。"
+  },
+  "hint_errors": {
+    "message": "Velum が {blocked}をブロックした後に、{errors}が発生しました。"
+  },
+  "hint_script_errors_other": {
+    "message": "{count} 件のスクリプトエラー"
+  },
+  "hint_blocked_requests_other": {
+    "message": "{count} 件のスクリプトやデータのリクエスト"
+  },
+  "popup_open_dashboard": {
+    "message": "ダッシュボードを開く"
+  },
+  "popup_protected": {
+    "message": "保護中"
+  },
+  "popup_paused_site": {
+    "message": "このサイトで一時停止中"
+  },
+  "popup_paused_by": {
+    "message": "{site} 全体で一時停止中"
+  },
+  "popup_protection_toggle": {
+    "message": "このサイトでの保護"
+  },
+  "popup_blocked_on_page": {
+    "message": "このページでブロック"
+  },
+  "popup_paused_body": {
+    "message": "{host} では何もブロックしていません。いつでもオンに戻せます。"
+  },
+  "pause_length": {
+    "message": "一時停止する時間"
+  },
+  "pause_10min": {
+    "message": "10 分"
+  },
+  "pause_hour": {
+    "message": "1 時間"
+  },
+  "pause_tab": {
+    "message": "このタブ"
+  },
+  "pause_always": {
+    "message": "常に"
+  },
+  "pause_ends_at": {
+    "message": "{time} になるか、ブラウザーを終了すると保護が再開します。"
+  },
+  "pause_ends_tab": {
+    "message": "このタブを閉じると保護が再開します。"
+  },
+  "pause_ends_never": {
+    "message": "保護をオンに戻すまで一時停止したままです。"
+  },
+  "popup_reload_apply": {
+    "message": "再読み込みして適用"
+  },
+  "popup_this_site": {
+    "message": "このサイト"
+  },
+  "popup_level_from": {
+    "message": "{site} 全体の設定です。ここでの変更はサイト全体に適用されます。"
+  },
+  "popup_site_tweaks": {
+    "message": "{site} の調整"
+  },
+  "popup_all_tweaks": {
+    "message": "すべての調整"
+  },
+  "popup_hide_element": {
+    "message": "要素を非表示"
+  },
+  "popup_hide_element_caption": {
+    "message": "指して消す"
+  },
+  "popup_fix_caption": {
+    "message": "原因を見つける"
+  },
+  "popup_request_log": {
+    "message": "リクエストログ"
+  },
+  "popup_request_log_caption": {
+    "message": "読み込み内容を見る"
+  },
+  "popup_cookie_banners": {
+    "message": "Cookie バナー"
+  },
+  "popup_cookies_rejected_hidden": {
+    "message": "拒否して非表示"
+  },
+  "popup_cookies_rejected": {
+    "message": "自動で拒否"
+  },
+  "popup_cookies_hidden": {
+    "message": "非表示"
+  },
+  "popup_cookies_shown": {
+    "message": "設定でオフ"
+  },
+  "popup_cookies_shown_on": {
+    "message": "{site} では表示"
+  },
+  "popup_cookies_relaxed": {
+    "message": "「ゆるめ」では動作しません"
+  },
+  "popup_unsupported_title": {
+    "message": "ここにはフィルターするものがありません"
+  },
+  "popup_unsupported_body": {
+    "message": "Velum は通常のウェブページで動作します。サイトを開くと、ブロックした内容を確認できます。"
+  },
+  "popup_blocked_since": {
+    "message": "{date} から {count} 件ブロック"
+  },
+  "fix_title": {
+    "message": "このサイトを直す"
+  },
+  "fix_subscribed_list": {
+    "message": "購読中のリスト"
+  },
+  "fix_part_cosmetics": {
+    "message": "要素の非表示"
+  },
+  "fix_part_cosmetics_detail": {
+    "message": "ページ上で非表示にした広告や煩わしい要素"
+  },
+  "fix_part_scriptlets": {
+    "message": "スクリプトレット"
+  },
+  "fix_part_scriptlets_detail": {
+    "message": "広告やトラッカーを無力化する小さなスクリプト"
+  },
+  "fix_part_autoReject": {
+    "message": "Cookie の自動拒否"
+  },
+  "fix_part_autoReject_detail": {
+    "message": "Cookie バナーでの自動「すべて拒否」"
+  },
+  "fix_requests_blocked_other": {
+    "message": "{count} 件のリクエストをブロック"
+  },
+  "fix_requests_blocked_by_other": {
+    "message": "{lists} が {count} 件のリクエストをブロック"
+  },
+  "fix_intro": {
+    "message": "うまく動きませんか？ Velum が保護の一部をオフにしながらページを数回再読み込みします。そのたびにページを試して、動作するかどうかを Velum に教えてください。"
+  },
+  "fix_only_this_tab": {
+    "message": "テスト中に影響を受けるのはこのタブだけです。"
+  },
+  "fix_nothing_changes": {
+    "message": "修正を確定しない限り、何も変わりません。"
+  },
+  "fix_reloading": {
+    "message": "再読み込み中…"
+  },
+  "fix_start": {
+    "message": "開始"
+  },
+  "fix_test_n": {
+    "message": "テスト {n}"
+  },
+  "fix_tests_left_other": {
+    "message": "残り約 {count} 回"
+  },
+  "fix_all_off": {
+    "message": "このタブでは Velum のすべてがオフです。"
+  },
+  "fix_only_this_off": {
+    "message": "これだけがオフです:"
+  },
+  "fix_off_for_test": {
+    "message": "このテストでオフ（{total} 件中 {n} 件）:"
+  },
+  "fix_and_more_other": {
+    "message": "ほか {count} 件"
+  },
+  "fix_works_now": {
+    "message": "ページは動作しますか？"
+  },
+  "fix_it_works": {
+    "message": "動作する"
+  },
+  "fix_still_broken": {
+    "message": "まだ動作しない"
+  },
+  "fix_stop": {
+    "message": "中止して元に戻す"
+  },
+  "fix_found": {
+    "message": "Velum がこれを止めるとページが動作します:"
+  },
+  "fix_allow_on": {
+    "message": "{host} で許可"
+  },
+  "fix_turn_off_on": {
+    "message": "{host} でオフにする"
+  },
+  "fix_keep_blocking": {
+    "message": "ブロックを続ける"
+  },
+  "fix_applies_site": {
+    "message": "このサイトだけに適用されます。ダッシュボードの「サイト」でいつでも元に戻せます。"
+  },
+  "fix_report": {
+    "message": "リストの管理者に報告"
+  },
+  "fix_not_velum": {
+    "message": "原因は Velum ではありません。"
+  },
+  "fix_not_velum_detail": {
+    "message": "Velum をオフにしてもページは動作しませんでした。保護は再びオンです。"
+  },
+  "fix_no_cause": {
+    "message": "単独の原因は見つかりませんでした。"
+  },
+  "fix_no_cause_detail": {
+    "message": "Velum の複数の部分が関係している可能性があります。保護は再びオンです。このサイトで Velum を一時停止することもできます。"
+  },
+  "fix_pause_site": {
+    "message": "このサイトで一時停止"
+  },
+  "zapper_dialog": {
+    "message": "Velum: 要素を非表示"
+  },
+  "zapper_title": {
+    "message": "要素を非表示"
+  },
+  "zapper_close": {
+    "message": "閉じる"
+  },
+  "zapper_close_hint": {
+    "message": "閉じる (Esc)"
+  },
+  "zapper_hint": {
+    "message": "ページ上の要素を指してクリックしてください。{esc} で閉じます。"
+  },
+  "zapper_precision": {
+    "message": "セレクターの精度"
+  },
+  "zapper_broad": {
+    "message": "広い"
+  },
+  "zapper_precise": {
+    "message": "精密"
+  },
+  "zapper_wider": {
+    "message": "広げる"
+  },
+  "zapper_wider_hint": {
+    "message": "外側の要素を選択 (↑)"
+  },
+  "zapper_cancel": {
+    "message": "キャンセル"
+  },
+  "zapper_hide": {
+    "message": "非表示"
+  },
+  "zapper_none_hidden": {
+    "message": "まだ何も非表示にしていません"
+  },
+  "zapper_hidden_other": {
+    "message": "このページで {count} 件を非表示"
+  },
+  "zapper_matches_this": {
+    "message": "この要素だけに一致"
+  },
+  "zapper_matches_other": {
+    "message": "{count} 個の要素に一致"
+  },
+  "zapper_report": {
+    "message": "報告"
+  },
+  "zapper_report_hint": {
+    "message": "フィルターリストの管理者に、全員向けにこれを非表示にするよう依頼します。送信前に報告内容を確認できます。"
+  },
+  "zapper_undo": {
+    "message": "元に戻す"
+  },
+  "zapper_undo_hint": {
+    "message": "元に戻す (Ctrl+Z)"
+  },
+  "zapper_done": {
+    "message": "完了"
+  },
+  "zapper_no_selector": {
+    "message": "この要素に一致するセレクターがありません。「広げる」か別の要素を試してください。"
+  },
+  "zapper_site_full": {
+    "message": "このサイトの非表示ルールは、Velum が保存できる上限に達しています。"
+  },
+  "zapper_save_failed": {
+    "message": "Velum はこのルールを保存できませんでした。"
+  },
+  "zapper_reloaded": {
+    "message": "Velum が更新または再読み込みされました。閉じてもう一度お試しください。"
+  },
+  "zapper_report_failed": {
+    "message": "Velum は報告ページを開けませんでした。"
+  },
+  "page_go_back": {
+    "message": "戻る"
+  },
+  "page_continue": {
+    "message": "それでも続ける"
+  },
+  "page_close_tab": {
+    "message": "タブを閉じる"
+  },
+  "warning_title": {
+    "message": "このサイトは危険な可能性があります"
+  },
+  "warning_doc_title": {
+    "message": "危険なサイトをブロック: {host} · Velum"
+  },
+  "warning_body": {
+    "message": "Velum は読み込み前にこのページを停止しました。このサイトは、マルウェアを広めたり、パスワードや支払い情報を盗もうとしたりするアドレスのリストに載っています。サイトには何も送信されていません。"
+  },
+  "warning_details": {
+    "message": "詳細"
+  },
+  "warning_details_body": {
+    "message": "リストが間違っていることもあり、一度侵害されたサイトが修復されている場合もあります。このアドレスを信頼できる場合だけ続けてください。タブを閉じるまで、このタブでの読み込みを許可します。"
+  },
+  "warning_report": {
+    "message": "危険ではありませんか？ 誤りを報告"
+  },
+  "warning_reported_by": {
+    "message": "報告元: {lists}"
+  },
+  "unwrap_title": {
+    "message": "このリンクを展開できませんでした"
+  },
+  "unwrap_body": {
+    "message": "Velum は追跡用リダイレクトを飛ばしますが、このリンクの行き先を見つけられませんでした。リンクは開かれていません。"
+  },
+  "unwrap_continue_hint": {
+    "message": "「それでも続ける」はリダイレクトをそのまま開くため、作成したサイトにクリックが伝わります。"
+  },
+  "settings_language": {
+    "message": "言語"
+  },
+  "settings_language_text": {
+    "message": "ここで選ばない限り、Velum はブラウザーの言語に従います。"
+  },
+  "settings_about": {
+    "message": "Velum について"
+  },
+  "settings_about_text": {
+    "message": "Velum は GNU General Public License v3.0 以降で公開されている、自由なオープンソースソフトウェアです。"
+  },
+  "about_source": {
+    "message": "ソースコード"
+  },
+  "about_issues": {
+    "message": "バグの報告や機能の提案"
+  },
+  "about_privacy": {
+    "message": "プライバシーポリシー"
+  },
+  "about_license": {
+    "message": "ライセンス"
+  },
+  "settings_language_auto": {
+    "message": "ブラウザーと同じ"
+  },
+  "nav_overview": {
+    "message": "概要"
+  },
+  "nav_insights": {
+    "message": "プライバシーレポート"
+  },
+  "nav_lists": {
+    "message": "フィルターリスト"
+  },
+  "nav_tweaks": {
+    "message": "サイトの調整"
+  },
+  "nav_sites": {
+    "message": "サイト"
+  },
+  "nav_logger": {
+    "message": "リクエストログ"
+  },
+  "nav_settings": {
+    "message": "設定"
+  },
+  "dash_search": {
+    "message": "検索"
+  },
+  "dash_sections": {
+    "message": "セクション"
+  },
+  "dash_private_title": {
+    "message": "プライバシーを前提に設計"
+  },
+  "dash_private_body": {
+    "message": "テレメトリーなし、アカウントなし、「控えめな広告」もなし。すべてブラウザー内にとどまります。"
+  },
+  "log_page_subtitle": {
+    "message": "タブのすべてのリクエストと各ブロックの元になったフィルター、さらに Velum がページで非表示にしたものと実行したもの。メモリー内だけに保持し、タブを閉じると消去します。"
+  },
+  "cmd_group_go": {
+    "message": "移動先"
+  },
+  "cmd_group_actions": {
+    "message": "操作"
+  },
+  "cmd_theme": {
+    "message": "テーマ: {theme}"
+  },
+  "theme_system": {
+    "message": "システム"
+  },
+  "theme_light": {
+    "message": "ライト"
+  },
+  "theme_dark": {
+    "message": "ダーク"
+  },
+  "site_default_level": {
+    "message": "既定のレベル"
+  },
+  "site_paused_until": {
+    "message": "{time} まで一時停止"
+  },
+  "site_paused_tab": {
+    "message": "タブを閉じるまで一時停止"
+  },
+  "site_paused": {
+    "message": "一時停止中"
+  },
+  "site_exceptions": {
+    "message": "例外あり"
+  },
+  "site_hidden_count": {
+    "message": "{count} 件非表示"
+  },
+  "cmd_check_updates": {
+    "message": "フィルターの更新を確認"
+  },
+  "cmd_check_updates_off": {
+    "message": "フィルターの更新はオフです"
+  },
+  "cmd_setup": {
+    "message": "初期設定をもう一度行う"
+  },
+  "cmd_backup": {
+    "message": "設定のバックアップと復元"
+  },
+  "cmd_backup_hint": {
+    "message": "設定をファイルに保存、またはファイルから読み込み"
+  },
+  "cmd_sync": {
+    "message": "ブラウザー間で設定を同期"
+  },
+  "cmd_sync_hint": {
+    "message": "ブラウザーのアカウントを使用"
+  },
+  "cmd_default_level": {
+    "message": "既定の保護レベル: {level}"
+  },
+  "state_on": {
+    "message": "オン"
+  },
+  "state_off": {
+    "message": "オフ"
+  },
+  "state_current": {
+    "message": "現在"
+  },
+  "palette_label": {
+    "message": "コマンドパレット"
+  },
+  "palette_search_label": {
+    "message": "コマンド、設定、リスト、サイトを検索"
+  },
+  "palette_placeholder": {
+    "message": "設定、リスト、サイト、タブを検索…"
+  },
+  "palette_results": {
+    "message": "結果"
+  },
+  "palette_nothing": {
+    "message": "「{query}」に一致するものはありません。"
+  },
+  "palette_matches": {
+    "message": "一致"
+  },
+  "palette_move": {
+    "message": "で移動"
+  },
+  "palette_enter": {
+    "message": "で開く・切り替え"
+  },
+  "cmd_switch_autoReject": {
+    "message": "Cookie を自動で拒否"
+  },
+  "cmd_switch_autoReject_hint": {
+    "message": "Cookie バナーに「すべて拒否」と回答"
+  },
+  "cmd_switch_cleanLinks": {
+    "message": "リンクをきれいにする"
+  },
+  "cmd_switch_cleanLinks_hint": {
+    "message": "アドレスから追跡タグを取り除く"
+  },
+  "cmd_switch_unwrapLinks": {
+    "message": "追跡用リダイレクトを飛ばす"
+  },
+  "cmd_switch_unwrapLinks_hint": {
+    "message": "リダイレクトリンクの行き先を直接開く"
+  },
+  "cmd_switch_gpc": {
+    "message": "Global Privacy Control を送信"
+  },
+  "cmd_switch_gpc_hint": {
+    "message": "データを販売・共有しないようサイトに伝える"
+  },
+  "cmd_switch_uncloakCname": {
+    "message": "隠れたトラッカーを見つける"
+  },
+  "cmd_switch_uncloakCname_hint": {
+    "message": "サイト自身の CNAME に隠れたトラッカーをブロック"
+  },
+  "cmd_switch_blockPings": {
+    "message": "リンククリックの ping をブロック"
+  },
+  "cmd_switch_blockPings_hint": {
+    "message": "ハイパーリンク監査をオフにする"
+  },
+  "cmd_switch_webrtcProxyOnly": {
+    "message": "WebRTC をプロキシの内側に保つ"
+  },
+  "cmd_switch_clipboardGuard": {
+    "message": "「このコマンドを貼り付けて」詐欺を止める"
+  },
+  "cmd_switch_webrtcProxyOnly_hint": {
+    "message": "リアルタイム機能による IP アドレスの漏えいを防ぐ"
+  },
+  "cmd_switch_filterUpdates": {
+    "message": "リリースの合間にフィルターを更新"
+  },
+  "cmd_switch_filterUpdates_hint": {
+    "message": "署名付きのリスト更新を毎日確認"
+  },
+  "cmd_switch_breakageHint": {
+    "message": "ページが壊れて見えるときに修正を提案"
+  },
+  "cmd_switch_breakageHint_hint": {
+    "message": "再読み込みとスクリプトエラーをこのデバイス上で検知"
+  },
+  "cmd_switch_privacyReport": {
+    "message": "プライバシーレポートを記録"
+  },
+  "cmd_switch_privacyReport_hint": {
+    "message": "ブロックしたトラッカーを会社別にこのデバイスで集計"
+  },
+  "cmd_switch_showBadgeCount": {
+    "message": "ツールバーのアイコンに件数を表示"
+  },
+  "cmd_switch_showBadgeCount_hint": {
+    "message": "現在のページでブロックしたリクエスト"
+  },
+  "overview_requests_blocked": {
+    "message": "ブロックしたリクエスト"
+  },
+  "overview_data_saved": {
+    "message": "節約したデータ量"
+  },
+  "unit_gb": {
+    "message": "{n} GB"
+  },
+  "unit_mb": {
+    "message": "{n} MB"
+  },
+  "overview_subtitle": {
+    "message": "{date} から Velum が行ったすべてのこと。"
+  },
+  "overview_what_blocked": {
+    "message": "ブロックの内訳"
+  },
+  "overview_share": {
+    "message": "カテゴリー別のブロックしたリクエストの割合。"
+  },
+  "overview_others": {
+    "message": "その他"
+  },
+  "overview_time_saved": {
+    "message": "読み込み時間を約 {minutes} 分節約。推定値はローカルで計算され、ブラウザーの外に出ることはありません。"
+  },
+  "overview_see_report": {
+    "message": "今週あなたを追跡しようとした相手を見る"
+  },
+  "overview_lists_active": {
+    "message": "有効なフィルターリスト"
+  },
+  "overview_sites_paused": {
+    "message": "保護を一時停止中のサイト"
+  },
+  "tweaks_subtitle": {
+    "message": "気が散るものや煩わしいもののための簡単なスイッチです。次にページを読み込んだときに適用されます。"
+  },
+  "tweaks_on_hosts": {
+    "message": "対象: {hosts}"
+  },
+  "tweaks_footer": {
+    "message": "調整はページを変更するため、要素の非表示と同じルールに従います。「ゆるめ」や一時停止中のサイト、「サイト」で要素の非表示やスクリプトレットをオフにした場所では動作しません。「このサイトを直す」は、ほかの要素の非表示やスクリプトレットと一緒に調整もテストします。リクエストログには、非表示になった要素ごとに元の調整が表示されます。"
+  },
+  "sites_default": {
+    "message": "既定"
+  },
+  "sites_off_cosmetics": {
+    "message": "要素の非表示オフ"
+  },
+  "sites_off_scriptlets": {
+    "message": "スクリプトレットオフ"
+  },
+  "sites_off_autoReject": {
+    "message": "Cookie の自動拒否オフ"
+  },
+  "sites_on_cosmetics": {
+    "message": "{host} で要素の非表示をオンに戻す"
+  },
+  "sites_on_scriptlets": {
+    "message": "{host} でスクリプトレットをオンに戻す"
+  },
+  "sites_on_autoReject": {
+    "message": "{host} で Cookie の自動拒否をオンに戻す"
+  },
+  "sites_subtitle": {
+    "message": "Velum を一時停止、保護レベルを選択、例外を追加、または要素を非表示にしたサイト。"
+  },
+  "sites_col_site": {
+    "message": "サイト"
+  },
+  "sites_col_protection": {
+    "message": "保護"
+  },
+  "sites_col_level": {
+    "message": "レベル"
+  },
+  "sites_on": {
+    "message": "オン"
+  },
+  "sites_reset": {
+    "message": "既定に戻す"
+  },
+  "sites_reset_host": {
+    "message": "{host} をリセット"
+  },
+  "sites_exceptions_on": {
+    "message": "{host} の例外"
+  },
+  "sites_exceptions": {
+    "message": "例外:"
+  },
+  "sites_allows": {
+    "message": "許可"
+  },
+  "sites_block_again": {
+    "message": "{host} で {allowed} を再びブロック"
+  },
+  "sites_remove_exception": {
+    "message": "例外を削除"
+  },
+  "sites_hidden_on": {
+    "message": "{host} で非表示の要素"
+  },
+  "sites_hidden": {
+    "message": "非表示:"
+  },
+  "sites_show_again_on": {
+    "message": "{host} で {selector} を再び表示"
+  },
+  "sites_show_again": {
+    "message": "再び表示"
+  },
+  "sites_empty_title": {
+    "message": "すべてのサイトが既定の設定を使用しています"
+  },
+  "sites_empty_body": {
+    "message": "Velum を一時停止する、別の保護レベルを選ぶ、「このサイトを直す」を使う、またはツールバーのアイコンから要素を非表示にすると、そのサイトがここに表示されます。"
+  },
+  "unit_seconds": {
+    "message": "{n} 秒"
+  },
+  "unit_minutes": {
+    "message": "{n} 分"
+  },
+  "insights_blocked": {
+    "message": "ブロックした追跡リクエスト"
+  },
+  "insights_companies": {
+    "message": "阻止した会社"
+  },
+  "insights_sites": {
+    "message": "追跡が試みられたサイト"
+  },
+  "insights_subtitle": {
+    "message": "過去 7 日間にあなたを追跡しようとした相手。このデバイス上だけで集計しています。"
+  },
+  "insights_delete_q": {
+    "message": "レポートを削除しますか？"
+  },
+  "delete": {
+    "message": "削除"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "insights_clear": {
+    "message": "レポートを消去"
+  },
+  "insights_off_title": {
+    "message": "プライバシーレポートはオフです"
+  },
+  "insights_off_body": {
+    "message": "Velum はトラッカーをブロックし続けていますが、集計はしていません。オンにすると、どの会社のトラッカーをいくつのサイトでブロックしたかを、訪問したサイトの名前なしでこのデバイスに記録します。"
+  },
+  "turn_on": {
+    "message": "オンにする"
+  },
+  "insights_empty_title": {
+    "message": "まだ報告する内容はありません"
+  },
+  "insights_empty_body": {
+    "message": "ブラウズするにつれて、Velum がトラッカーをブロックした会社と、追跡が試みられたサイトの数がここに表示されます。"
+  },
+  "insights_this_week": {
+    "message": "今週"
+  },
+  "insights_per_day": {
+    "message": "1 日ごとにブロックした追跡リクエスト。"
+  },
+  "insights_same": {
+    "message": "前の週とほぼ同じです。"
+  },
+  "insights_more": {
+    "message": "前の週より {percent}% 増えました。"
+  },
+  "insights_fewer": {
+    "message": "前の週より {percent}% 減りました。"
+  },
+  "insights_time_saved": {
+    "message": "読み込み時間を約 {time}節約"
+  },
+  "insights_per_day_label": {
+    "message": "1 日あたりのブロックした追跡リクエスト"
+  },
+  "insights_who": {
+    "message": "あなたを追跡しようとした相手"
+  },
+  "insights_who_body": {
+    "message": "所有者別、サイト数の多い順。所有者が不明なドメインは個別に表示します。"
+  },
+  "and_more_other": {
+    "message": "ほか {count} 件"
+  },
+  "n_sites_other": {
+    "message": "{count} サイト"
+  },
+  "n_blocked_other": {
+    "message": "{count} 件ブロック"
+  },
+  "show_fewer": {
+    "message": "表示を減らす"
+  },
+  "show_all": {
+    "message": "{count} 件すべてを表示"
+  },
+  "insights_footer": {
+    "message": "{date} から集計しています。{days} 日より古いデータは削除されます。対象は、広告リストとトラッカーリストがブロックしたサードパーティへのリクエストだけです。サイトは短いローカルハッシュとして保存するため、レポートは数を把握できますが、どのサイトかはわかりません。節約したデータ量と時間はおおよその推定です。ここにあるものがブラウザーの外に出ることはありません。"
+  },
+  "lists_subtitle": {
+    "message": "コミュニティーが管理する厳選リストを、ブラウザーネイティブのルールに変換しています。"
+  },
+  "lists_search": {
+    "message": "リストを検索"
+  },
+  "lists_active_rules": {
+    "message": "有効なネットワークルール"
+  },
+  "lists_budget_left": {
+    "message": "残りのルール枠"
+  },
+  "lists_budget_unlimited": {
+    "message": "無制限"
+  },
+  "lists_budget_unlimited_hint": {
+    "message": "Firefox では Velum 自身がルールを適用するため、オンにしたリストはすべて使われます。"
+  },
+  "lists_scriptlet_sites_hint": {
+    "message": "スクリプトレットがページ内の広告、広告ブロック対策、追跡のコードを無力化するサイト"
+  },
+  "lists_scriptlet_sites": {
+    "message": "スクリプトレットのあるサイト"
+  },
+  "lists_compiled": {
+    "message": "リストの作成日"
+  },
+  "lists_not_yet": {
+    "message": "まだありません"
+  },
+  "lists_updates": {
+    "message": "フィルターの更新"
+  },
+  "lists_updates_off": {
+    "message": "オフです。リストは Velum の新しいバージョンでのみ変わります。設定で更新をオンにしてください。"
+  },
+  "lists_updated": {
+    "message": "リストを更新（{when}）: {lists}で {added} 件のルールを追加、{removed} 件を置換または削除。"
+  },
+  "lists_updates_none": {
+    "message": "このビルド向けの更新はまだ公開されていません。リストの日付: {date}"
+  },
+  "lists_updates_daily": {
+    "message": "署名付きのリスト更新を 1 日 1 回確認します。リストの日付: {date}"
+  },
+  "lists_release": {
+    "message": "リリース時"
+  },
+  "lists_last_checked": {
+    "message": "最終確認: {when}"
+  },
+  "lists_skipped": {
+    "message": "{lists} のネットワークの変更は更新枠に収まらなかったため、同梱のルールを引き続き使用します。"
+  },
+  "lists_checking": {
+    "message": "確認中…"
+  },
+  "lists_check_now": {
+    "message": "今すぐ確認"
+  },
+  "lists_rejected": {
+    "message": "ブラウザーがルールの更新を拒否しました。"
+  },
+  "lists_over_budget": {
+    "message": "{lists} のためのルール枠が足りません。"
+  },
+  "lists_over_budget_body": {
+    "message": "ブラウザーは拡張機能が使えるルールの数を制限しています。必要性の低いリストをオフにして空きを作ってください。"
+  },
+  "lists_active": {
+    "message": "有効"
+  },
+  "lists_not_in_build": {
+    "message": "このビルドには含まれていません"
+  },
+  "lists_filters_hint": {
+    "message": "ネイティブのルールに変換された元のフィルター"
+  },
+  "lists_scriptlets_hint": {
+    "message": "広告、広告ブロック対策の壁、トラッカーを無力化するためにページ内で動作する小さなスクリプト"
+  },
+  "lists_scriptlets_on": {
+    "message": "{sites}で {scriptlets}"
+  },
+  "lists_redirects_hint": {
+    "message": "ブロックする代わりに無害な代替リソースを返すリクエスト。依存するページが動作し続けます"
+  },
+  "lists_homepage": {
+    "message": "ホームページ"
+  },
+  "lists_enable": {
+    "message": "{name} をオンにする"
+  },
+  "lists_no_match": {
+    "message": "「{query}」に一致するリストはありません。"
+  },
+  "n_in_lists_other": {
+    "message": "{count} 件のリスト"
+  },
+  "n_filters_other": {
+    "message": "{count} 件のフィルター"
+  },
+  "n_rules_other": {
+    "message": "{count} 件のルール"
+  },
+  "n_hiding_rules_other": {
+    "message": "{count} 件の要素非表示ルール"
+  },
+  "n_scriptlets_other": {
+    "message": "{count} 件のスクリプトレット"
+  },
+  "n_redirects_other": {
+    "message": "{count} 件のリダイレクト"
+  },
+  "settings_autoReject_text": {
+    "message": "一般的な同意プラットフォーム向けのルールを使い、Cookie バナーに代わりに「すべて拒否」と回答します。「ゆるめ」や一時停止中のサイトでは動作しません。サイトごとにオフにするには「サイト」か「このサイトを直す」を使います。"
+  },
+  "settings_cleanLinks_text": {
+    "message": "ページを読み込む前に、{a}、{b}、{c} などの追跡タグをアドレスから取り除きます。"
+  },
+  "settings_unwrapLinks_text": {
+    "message": "検索結果やソーシャルネットワークのクリックを記録するリダイレクトを通るリンクや AMP ページで、行き先を直接開きます。"
+  },
+  "settings_gpc_text": {
+    "message": "データの販売や共有を望まないことをサイトに伝えます。カリフォルニア州など、サイトに順守が義務付けられている地域もあります。"
+  },
+  "settings_uncloakCname_text": {
+    "message": "DNS の別名 (CNAME) でトラッカーを指す自社のサブドメインから、トラッカーを配信するサイトがあります。Velum は実際のホストを調べ、リストがそのホストをブロックしていればリクエストをブロックします。プロキシを迂回する問い合わせが起きないよう、プロキシ経由のリクエストには手を加えません。"
+  },
+  "settings_filterUpdates_text": {
+    "message": "署名付きのリスト更新を 1 日 1 回確認し、署名を検証できたときだけ適用します。ダウンロードに識別子は含まれません。オフの場合、リストは Velum の新しいバージョンでのみ変わります。"
+  },
+  "settings_clipboardGuard_text": {
+    "message": "偽の「人間であることを確認」ページは、コマンドをコピーして Windows の「ファイル名を指定して実行」やターミナルに貼り付けるよう求めます。Velum はそのようなコマンドをクリップボードに入れず、ページがコピーしようとした内容を表示します。「{list}」リストが必要です。"
+  },
+  "clipguard_title": {
+    "message": "Velum はこのページによるコマンドのコピーを止めました"
+  },
+  "clipguard_text": {
+    "message": "Windows の「ファイル名を指定して実行」やターミナルにコマンドを貼り付けるよう求めるページは、たいていマルウェアをインストールします。このページを信頼できる場合は、下のコマンドを選択して自分でコピーしてください。"
+  },
+  "clipguard_close": {
+    "message": "閉じる"
+  },
+  "settings_breakageHint_text": {
+    "message": "ページを何度も再読み込みしたときや、Velum がリクエストの一部をブロックした後にスクリプトが失敗したときに、ポップアップが「このサイトを直す」を提案します。このデバイス上で判断し、タブを閉じると忘れます。"
+  },
+  "settings_privacyReport_text": {
+    "message": "{report}のために、Velum がどの会社のトラッカーをいくつのサイトでブロックしたかを集計します。訪問したサイトの名前なしで、このデバイスに 5 週間保存します。プライベートウィンドウは集計しません。オフの場合は何も集計せず、レポートは削除されます。"
+  },
+  "settings_showBadgeCount_text": {
+    "message": "現在のページでブロックしたリクエストの数。"
+  },
+  "menu_zap": {
+    "message": "このページの要素を非表示"
+  },
+  "menu_pause": {
+    "message": "このサイトで一時停止・再開して再読み込み"
+  },
+  "menu_log": {
+    "message": "このタブのリクエストログを開く"
+  },
+  "settings_shortcuts": {
+    "message": "キーボードショートカットとメニュー"
+  },
+  "settings_shortcuts_change": {
+    "message": "ショートカットを変更"
+  },
+  "settings_shortcuts_open_popup": {
+    "message": "Velum を開く"
+  },
+  "settings_shortcuts_unset": {
+    "message": "未設定"
+  },
+  "settings_shortcuts_by_hand": {
+    "message": "ブラウザーのアドオンページを開き、歯車ボタンから「拡張機能のショートカットキーの管理」を選んでください。"
+  },
+  "cmd_switch_contextMenu": {
+    "message": "右クリックメニューに Velum を表示"
+  },
+  "settings_contextMenu_text": {
+    "message": "どのページでも、メニューから要素を非表示にしたり、サイトを一時停止したり、リクエストログを開いたりできます。"
+  },
+  "settings_blockPings_text": {
+    "message": "一部のリンクがクリック時に追跡用アドレスへ送る隠れたリクエストを止めます（ハイパーリンク監査）。"
+  },
+  "settings_webrtcProxyOnly_text": {
+    "message": "プロキシ使用時に、通話などのリアルタイム機能が IP アドレスを漏らすのを防ぎます。プロキシがない場合、一部のビデオ通話が接続できないことがあります。"
+  },
+  "settings_leak_by_extension": {
+    "message": "別の拡張機能がこのブラウザー設定を管理しているため、Velum は変更できません。"
+  },
+  "settings_leak_by_policy": {
+    "message": "ブラウザーまたは組織がこの設定を管理しているため、Velum は変更できません。"
+  },
+  "settings_hide_cookies": {
+    "message": "Cookie バナーを非表示"
+  },
+  "settings_hide_cookies_text": {
+    "message": "ページに残った Cookie 同意ポップアップを非表示にします。"
+  },
+  "settings_subtitle": {
+    "message": "使いやすい既定値です。必要なものだけ変更してください。"
+  },
+  "settings_run_setup": {
+    "message": "初期設定をもう一度行う"
+  },
+  "settings_default_level": {
+    "message": "既定の保護レベル"
+  },
+  "settings_default_level_text": {
+    "message": "ポップアップで別のレベルを選ばない限り、すべてのサイトで使います。"
+  },
+  "settings_privacy": {
+    "message": "プライバシー"
+  },
+  "settings_privacy_text": {
+    "message": "Velum を一時停止していないすべてのサイトで動作します。"
+  },
+  "settings_leaks": {
+    "message": "漏えい防止"
+  },
+  "settings_leaks_text": {
+    "message": "一時停止中のサイトも含め、どこでも適用されるブラウザーの設定です。"
+  },
+  "settings_appearance": {
+    "message": "外観"
+  },
+  "settings_appearance_text": {
+    "message": "既定ではシステムに従います。"
+  },
+  "settings_theme": {
+    "message": "テーマ"
+  },
+  "welcome_step_protection": {
+    "message": "保護"
+  },
+  "welcome_step_languages": {
+    "message": "言語"
+  },
+  "welcome_step_cookies": {
+    "message": "Cookie バナー"
+  },
+  "welcome_kicker": {
+    "message": "Velum へようこそ"
+  },
+  "welcome_title": {
+    "message": "すでに保護されています。自分に合わせて調整しましょう。"
+  },
+  "welcome_intro": {
+    "message": "簡単な選択が 3 つあります。どれも後から「設定」と「フィルターリスト」で変更できます。"
+  },
+  "welcome_steps": {
+    "message": "設定の手順"
+  },
+  "welcome_strict_title": {
+    "message": "Velum をどのくらい厳しくしますか？"
+  },
+  "welcome_strict_body": {
+    "message": "すべてのサイトの既定値です。ツールバーのアイコンから、サイトごとに別のレベルを選べます。"
+  },
+  "welcome_recommended": {
+    "message": "おすすめ"
+  },
+  "welcome_languages_title": {
+    "message": "どの言語のサイトを読みますか？"
+  },
+  "welcome_languages_body": {
+    "message": "地域別リストは、使っている言語のサイトで、国際的なリストが見逃す広告をブロックします。"
+  },
+  "welcome_suggested": {
+    "message": "おすすめ"
+  },
+  "welcome_network_rules": {
+    "message": "{count} 件のネットワークルール。"
+  },
+  "welcome_no_suggestion": {
+    "message": "ブラウザーの言語は、すでに国際的なリストでカバーされています。ほかの言語のサイトも読む場合は、下から地域別リストを追加してください。"
+  },
+  "welcome_other_languages": {
+    "message": "その他の言語"
+  },
+  "welcome_show_others": {
+    "message": "その他の言語を表示（{count}）"
+  },
+  "welcome_over_budget": {
+    "message": "これらのリストは {added} 件のルールを追加しますが、ブラウザーに残っている Velum の枠（{available}）を超えています。収まらないリストはオフのままです。どのリストかは「フィルターリスト」で確認できます。"
+  },
+  "welcome_cookies_body": {
+    "message": "Velum が同意ポップアップに代わりに回答するので、目にすることはほとんどなくなります。"
+  },
+  "welcome_autoReject_text": {
+    "message": "一般的な同意プラットフォームで「すべて拒否」をクリックします。同意することはありません。「ゆるめ」や一時停止中のサイトでは動作しません。"
+  },
+  "welcome_hide_text": {
+    "message": "可能な場合は拒否した後、ページに残った同意ポップアップを非表示にします。"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "welcome_skip": {
+    "message": "スキップして既定値を使う"
+  },
+  "continue": {
+    "message": "続ける"
+  },
+  "welcome_finish": {
+    "message": "設定を完了"
+  },
+  "backup_password_short": {
+    "message": "{n} 文字以上にしてください"
+  },
+  "backup_password_mismatch": {
+    "message": "パスワードが一致しません"
+  },
+  "backup_title": {
+    "message": "バックアップ"
+  },
+  "backup_body": {
+    "message": "設定、サイト、リストの選択、フィルターを 1 つのファイルにまとめ、別のブラウザーへの移行や保管に使えます。カウンターとリクエストログはこのデバイスに残ります。"
+  },
+  "backup_protect": {
+    "message": "パスワードで保護"
+  },
+  "backup_protect_text": {
+    "message": "ファイルを暗号化します (AES-256)。ファイルには設定を変更したサイトが含まれるため、中身を読む必要がなければオンのままにしてください。忘れたパスワードは復元できません。"
+  },
+  "backup_password": {
+    "message": "パスワード"
+  },
+  "backup_password_label": {
+    "message": "バックアップのパスワード"
+  },
+  "backup_repeat": {
+    "message": "パスワードを再入力"
+  },
+  "backup_repeat_label": {
+    "message": "バックアップのパスワードを再入力"
+  },
+  "backup_preparing": {
+    "message": "準備中…"
+  },
+  "backup_export": {
+    "message": "バックアップを書き出す"
+  },
+  "backup_saved_as": {
+    "message": "{name} として保存しました"
+  },
+  "backup_restore": {
+    "message": "バックアップから復元"
+  },
+  "backup_restore_text": {
+    "message": "現在の設定、サイト、リストの選択、フィルターをバックアップの内容に置き換えます。購読中のリストは再びダウンロードされます。"
+  },
+  "backup_file": {
+    "message": "バックアップファイル"
+  },
+  "backup_choose": {
+    "message": "ファイルを選択…"
+  },
+  "backup_restored": {
+    "message": "復元しました"
+  },
+  "backup_password_of": {
+    "message": "バックアップのパスワード"
+  },
+  "backup_opening": {
+    "message": "開いています…"
+  },
+  "backup_open": {
+    "message": "開く"
+  },
+  "backup_contents": {
+    "message": "バックアップの内容"
+  },
+  "backup_holds": {
+    "message": "このバックアップに含まれるもの"
+  },
+  "backup_holds_settings": {
+    "message": "設定（既定の保護レベル「{level}」）"
+  },
+  "backup_holds_sites_other": {
+    "message": "個別の設定がある {count} サイト"
+  },
+  "backup_holds_paused_other": {
+    "message": "{count} 件一時停止中"
+  },
+  "backup_holds_hidden_other": {
+    "message": "{count} 個の非表示要素"
+  },
+  "backup_holds_lists_other": {
+    "message": "既定から変更した {count} 件のフィルターリスト"
+  },
+  "backup_holds_filters_other": {
+    "message": "マイフィルターの {count} 件のフィルター"
+  },
+  "backup_holds_subscriptions_other": {
+    "message": "{count} 件の購読"
+  },
+  "backup_restoring": {
+    "message": "復元中…"
+  },
+  "backup_replace": {
+    "message": "設定を置き換える"
+  },
+  "sync_title": {
+    "message": "ブラウザー間で同期"
+  },
+  "sync_text": {
+    "message": "ブラウザーのアカウントにログインしているすべてのブラウザーで、同じ設定、サイト、リストの選択、フィルターを保ちます。データはブラウザーの同期サービスに保存されます。Velum にサーバーはなく、識別子も追加しません。同期をオフにすると、Velum のデータはアカウントから削除されます。"
+  },
+  "sync_unavailable": {
+    "message": "このブラウザーは拡張機能に同期機能を提供していません。"
+  },
+  "sync_unavailable_android": {
+    "message": "Android 版 Firefox は同期データをこのデバイスにだけ保存するため、ここでは同期はオフです。バックアップファイルを使うと、デバイス間で設定を移せます。"
+  },
+  "sync_last": {
+    "message": "最終同期: {when}"
+  },
+  "sync_waiting": {
+    "message": "同期を待っています…"
+  },
+  "sync_now": {
+    "message": "今すぐ同期"
+  },
+  "sync_start": {
+    "message": "同期を開始"
+  },
+  "sync_existing": {
+    "message": "アカウントにはすでに Velum の設定があります（同期: {when}）。"
+  },
+  "sync_which": {
+    "message": "すべてのブラウザーでどちらを使いますか？"
+  },
+  "sync_pull": {
+    "message": "同期済みの設定を使う"
+  },
+  "sync_push": {
+    "message": "このブラウザーの設定に置き換える"
+  },
+  "filters_open_page_first": {
+    "message": "先に別のタブでウェブページを開いてください。"
+  },
+  "filters_no_page": {
+    "message": "このタブにはウェブページが表示されていません。"
+  },
+  "filters_over_budget": {
+    "message": "{sources} のネットワークフィルターのためのルール枠が足りません。要素の非表示とスクリプトレットは適用されます。"
+  },
+  "filters_rejected": {
+    "message": "ブラウザーが {source} のネットワークフィルターを拒否しました（{reason}）。"
+  },
+  "filters_unsupported_other": {
+    "message": "{count} 件の正規表現はブラウザーには複雑すぎるため除外しました（例: {example}）。"
+  },
+  "filters_subtitle": {
+    "message": "自分で書いたルールと購読中のフィルターリスト。uBlock Origin と AdGuard の構文に対応しています。"
+  },
+  "filters_use": {
+    "message": "マイフィルターを使う"
+  },
+  "filters_counts": {
+    "message": "{filters}: {network}、{hiding}、{scriptlets}"
+  },
+  "n_network_rules_other": {
+    "message": "{count} 件のネットワークルール"
+  },
+  "n_hiding_short_other": {
+    "message": "{count} 件の非表示ルール"
+  },
+  "n_errors_other": {
+    "message": "{count} 件のエラー"
+  },
+  "filters_hint": {
+    "message": "1 行に 1 つのフィルター。! で始まる行はコメントです。"
+  },
+  "filters_unsaved": {
+    "message": "未保存の変更"
+  },
+  "filters_revert": {
+    "message": "元に戻す"
+  },
+  "filters_saved": {
+    "message": "保存しました"
+  },
+  "filters_save_hint": {
+    "message": "保存 (Ctrl+S)"
+  },
+  "filters_saving": {
+    "message": "保存中…"
+  },
+  "filters_save": {
+    "message": "保存"
+  },
+  "filters_placeholder": {
+    "message": "! リクエストをブロック\n||ads.example.com^\n! 1 つのサイトで要素を非表示\nexample.com##.promo-banner\n! サイトを許可\n@@||example.org^$document"
+  },
+  "filters_problems": {
+    "message": "問題"
+  },
+  "filters_line": {
+    "message": "{n} 行目"
+  },
+  "filters_test_title": {
+    "message": "ページでテスト"
+  },
+  "filters_test_tab": {
+    "message": "テストするタブ"
+  },
+  "filters_open_page": {
+    "message": "別のタブでウェブページを開いてください"
+  },
+  "filters_testing": {
+    "message": "テスト中…"
+  },
+  "filters_test": {
+    "message": "テスト"
+  },
+  "filters_test_text": {
+    "message": "保存していない入力中のフィルターを、タブのリクエストと要素で確認します。ページは何も変わりません。"
+  },
+  "filters_hits_other": {
+    "message": "{count} 件のフィルターがこのページで一致"
+  },
+  "filters_no_hits": {
+    "message": "このページに一致するフィルターはありません"
+  },
+  "filters_checked_other": {
+    "message": "（{count} 件のリクエストとページの要素を確認）"
+  },
+  "n_requests_other": {
+    "message": "{count} 件のリクエスト"
+  },
+  "n_elements_other": {
+    "message": "{count} 個の要素"
+  },
+  "filters_runs": {
+    "message": "実行"
+  },
+  "filters_subscriptions": {
+    "message": "購読"
+  },
+  "filters_subscribed": {
+    "message": "購読中のリスト"
+  },
+  "filters_subscribed_text": {
+    "message": "任意のアドレスのフィルターリスト。Cookie や識別子なしで 1 日 1 回ダウンロードします。"
+  },
+  "filters_updating": {
+    "message": "更新中…"
+  },
+  "filters_update_all": {
+    "message": "すべて更新"
+  },
+  "filters_not_applied_other": {
+    "message": "{count} 件のフィルターは未適用"
+  },
+  "filters_updated": {
+    "message": "更新: {when}"
+  },
+  "filters_update_failed": {
+    "message": "前回の更新に失敗: {error}"
+  },
+  "filters_update_now": {
+    "message": "今すぐ更新"
+  },
+  "filters_update_name": {
+    "message": "{name} を更新"
+  },
+  "filters_remove": {
+    "message": "削除"
+  },
+  "filters_remove_name": {
+    "message": "{name} を削除"
+  },
+  "filters_address": {
+    "message": "フィルターリストのアドレス"
+  },
+  "filters_adding": {
+    "message": "追加中…"
+  },
+  "filters_subscribe": {
+    "message": "購読"
+  },
+  "filters_syntax": {
+    "message": "フィルターの構文"
+  },
+  "filters_syntax_block": {
+    "message": "ホストとそのサブドメインへのリクエストをブロック"
+  },
+  "filters_syntax_path": {
+    "message": "パス以下のスクリプトをブロック。オプションは $ の後に指定 (third-party, image, domain=…)"
+  },
+  "filters_syntax_allow": {
+    "message": "サイト上のすべてを許可"
+  },
+  "filters_syntax_hide": {
+    "message": "1 つのサイトで要素を非表示（##.promo はすべてのサイトで非表示）"
+  },
+  "filters_syntax_procedural": {
+    "message": "テキスト、スタイル、構造で非表示（手続き型、サイトの指定が必要）"
+  },
+  "filters_syntax_unhide": {
+    "message": "どのリストが非表示にしていても、サイトで .promo の非表示をやめる"
+  },
+  "filters_syntax_scriptlet": {
+    "message": "スクリプトレットを実行。AdGuard の #%#//scriptlet(…) も使えます"
+  },
+  "filters_footer": {
+    "message": "マイフィルターはリストと同じルールに従います。「ゆるめ」や一時停止中のサイトではページは何も変わらず、「このサイトを直す」でサイトごとにオフにできます。"
+  },
+  "report_missed_title": {
+    "message": "見逃された広告を報告"
+  },
+  "report_missed_lead": {
+    "message": "このページで非表示にしたものを、リストの利用者全員向けに非表示にするよう管理者に依頼します。"
+  },
+  "report_breakage_title": {
+    "message": "壊れたサイトを報告"
+  },
+  "report_breakage_lead": {
+    "message": "どのフィルターがこのページを壊しているかをリストの管理者に伝え、全員向けに修正できるようにします。"
+  },
+  "report_dangerous_title": {
+    "message": "誤って登録されたサイトを報告"
+  },
+  "report_dangerous_lead": {
+    "message": "このサイトを確認し、安全ならリストから外すよう管理者に依頼します。"
+  },
+  "report_how_to_start": {
+    "message": "「要素を非表示」で何かを非表示にした後、「このサイトを直す」で原因が見つかった後、または危険なサイトの警告から報告を始められます。"
+  },
+  "report_sends_nothing": {
+    "message": "Velum は何も送信しません。"
+  },
+  "report_sends_nothing_text": {
+    "message": "この報告が入力された状態で、リストの公開課題トラッカーを開きます。ページのアドレスと下の文章は、開いた時点でトラッカーに渡ります。報告は、そこで自分のアカウントから送信した場合だけ登録されます。"
+  },
+  "report_no_tracker": {
+    "message": "関係するリストには公開の課題トラッカーがありません。自分のフィルターや購読の修正は、マイフィルターか購読の作者にお願いします。"
+  },
+  "report_list": {
+    "message": "フィルターリスト"
+  },
+  "report_suggested": {
+    "message": "（おすすめ）"
+  },
+  "report_unknown_scriptlets": {
+    "message": "どのリストのスクリプトレットがページを壊しているか、Velum には判断できません。"
+  },
+  "report_unknown_hiding": {
+    "message": "どのリストの非表示ルールがページを壊しているか、Velum には判断できません。"
+  },
+  "report_see_log": {
+    "message": "{link}で、どのリストが作用しているか確認できます。"
+  },
+  "report_log_link": {
+    "message": "リクエストログの「このページ」"
+  },
+  "report_page": {
+    "message": "ページのアドレス"
+  },
+  "report_page_ok": {
+    "message": "「?」や「#」以降は Velum が取り除きました。パスに個人的な内容が含まれる場合は、それも短くしてください。"
+  },
+  "report_page_bad": {
+    "message": "http または https のアドレスを入力してください。"
+  },
+  "report_details": {
+    "message": "起きていること"
+  },
+  "report_details_hint": {
+    "message": "見えている状態と、壊れたページなら何をしようとしたかを書いてください。管理者は英語を読みます。"
+  },
+  "report_suggested_filters": {
+    "message": "提案するフィルター"
+  },
+  "report_filters_involved": {
+    "message": "関係するフィルター"
+  },
+  "report_preview": {
+    "message": "プレビュー"
+  },
+  "report_paste": {
+    "message": "トラッカーのフォームは Velum から文章を受け取れません。フォームを開くとコピーされるので、そこに貼り付けてください。"
+  },
+  "report_open_on": {
+    "message": "{site} で開く"
+  },
+  "report_open_tracker": {
+    "message": "トラッカーを開く"
+  },
+  "report_copied": {
+    "message": "コピーしました"
+  },
+  "report_copy": {
+    "message": "文章をコピー"
+  },
+  "report_page_title": {
+    "message": "リストの管理者に報告"
+  },
+  "log_view_requests": {
+    "message": "リクエスト"
+  },
+  "log_view_page": {
+    "message": "このページ"
+  },
+  "log_show_all": {
+    "message": "すべて"
+  },
+  "log_blocked": {
+    "message": "ブロック"
+  },
+  "log_allowed": {
+    "message": "許可"
+  },
+  "log_replaced": {
+    "message": "置換"
+  },
+  "log_loading": {
+    "message": "読み込み中"
+  },
+  "log_failed": {
+    "message": "失敗"
+  },
+  "log_kind_user": {
+    "message": "自分"
+  },
+  "log_kind_user_hint": {
+    "message": "「要素を非表示」で自分が非表示にしたもの"
+  },
+  "log_kind_specific": {
+    "message": "サイト"
+  },
+  "log_kind_specific_hint": {
+    "message": "サイト固有の要素の非表示"
+  },
+  "log_kind_procedural": {
+    "message": "手続き型"
+  },
+  "log_kind_procedural_hint": {
+    "message": "サイト固有の手続き型フィルター（テキスト、スタイル、構造で一致）"
+  },
+  "log_kind_generic": {
+    "message": "汎用"
+  },
+  "log_kind_generic_hint": {
+    "message": "すべてのサイト向けの汎用の要素の非表示"
+  },
+  "log_kind_html": {
+    "message": "除去"
+  },
+  "log_kind_html_hint": {
+    "message": "ブラウザーが読む前にページから取り除いたもの"
+  },
+  "log_your_hidden": {
+    "message": "自分で非表示にした要素"
+  },
+  "log_empty_title": {
+    "message": "まだ記録はありません"
+  },
+  "log_empty_inspected": {
+    "message": "ページを再読み込みすると、リクエストが発生順にここに表示されます。"
+  },
+  "log_empty": {
+    "message": "ウェブページを開くか再読み込みすると、リクエストが発生順にここに表示されます。"
+  },
+  "log_reload": {
+    "message": "ページを再読み込み"
+  },
+  "log_tab": {
+    "message": "タブ"
+  },
+  "log_exceptions": {
+    "message": "例外"
+  },
+  "log_view": {
+    "message": "表示"
+  },
+  "log_show": {
+    "message": "表示対象"
+  },
+  "log_scanning": {
+    "message": "スキャン中…"
+  },
+  "log_scan_again": {
+    "message": "もう一度スキャン"
+  },
+  "log_filter_requests": {
+    "message": "URL、種類、フィルター、リストで絞り込む"
+  },
+  "log_filter_page": {
+    "message": "ルール、リスト、ホストで絞り込む"
+  },
+  "log_col_time": {
+    "message": "時刻"
+  },
+  "log_col_result": {
+    "message": "結果"
+  },
+  "log_col_type": {
+    "message": "種類"
+  },
+  "log_col_rule": {
+    "message": "ルール"
+  },
+  "log_dropped_other": {
+    "message": "これより前の {count} 件のリクエストは表示されていません。"
+  },
+  "log_exception": {
+    "message": "例外"
+  },
+  "log_filter": {
+    "message": "フィルター"
+  },
+  "log_copy": {
+    "message": "コピー"
+  },
+  "log_best_match_hint": {
+    "message": "ブラウザーの一致レポートと時刻で対応付けました。この URL に対するルールは確認できませんでした。"
+  },
+  "log_best_match": {
+    "message": "最も近い一致"
+  },
+  "log_requested_by": {
+    "message": "リクエスト元"
+  },
+  "log_cname": {
+    "message": "実際のホスト"
+  },
+  "log_cname_hint": {
+    "message": "このアドレスが DNS の別名 (CNAME) として指すホストにより、リクエストをブロックしました"
+  },
+  "log_in_frame": {
+    "message": "（フレーム内）"
+  },
+  "log_method_type": {
+    "message": "メソッド · 種類"
+  },
+  "log_no_requests": {
+    "message": "一致するリクエストはありません。"
+  },
+  "log_scanning_page": {
+    "message": "ページをスキャン中…"
+  },
+  "log_no_page": {
+    "message": "このタブには Velum が調べられるウェブページがありません。"
+  },
+  "log_hiding_summary_other": {
+    "message": "{count} 件の非表示ルールが {elements}に一致、"
+  },
+  "log_scriptlets_run_other": {
+    "message": "{count} 件のスクリプトレットが実行中"
+  },
+  "log_rules_checked_other": {
+    "message": "{frames}で {count} 件のルールを確認"
+  },
+  "n_frames_other": {
+    "message": "{count} 個のフレーム"
+  },
+  "log_frames_skipped": {
+    "message": "（ほか {n} 個は未スキャン）"
+  },
+  "log_at": {
+    "message": "（{time}）。このページを離れると何も残りません。"
+  },
+  "log_unchanged": {
+    "message": "Velum はこのページを変更していません。ここで一時停止中か、サイトが「ゆるめ」を使っているか、要素の非表示とスクリプトレットがオフになっています。"
+  },
+  "log_hiding_off": {
+    "message": "このサイトでは、フィルターリストによる要素の非表示がオフです。"
+  },
+  "log_scriptlets_off": {
+    "message": "このサイトではスクリプトレットがオフです。"
+  },
+  "log_hidden_elements": {
+    "message": "非表示の要素"
+  },
+  "log_col_hiding": {
+    "message": "種別"
+  },
+  "log_col_list": {
+    "message": "リスト"
+  },
+  "log_col_elements": {
+    "message": "要素"
+  },
+  "log_in_host": {
+    "message": "{host} 内"
+  },
+  "log_copy_filter": {
+    "message": "{filter} をコピー"
+  },
+  "log_no_hiding_match": {
+    "message": "一致する非表示ルールはありません。"
+  },
+  "log_no_hiding": {
+    "message": "現在、このページに一致する非表示ルールはありません。"
+  },
+  "log_consent": {
+    "message": "Cookie バナー"
+  },
+  "log_consent_rejected": {
+    "message": "拒否済み"
+  },
+  "log_consent_rejected_hint": {
+    "message": "Velum が代わりに「すべて拒否」と回答しました。"
+  },
+  "log_consent_hidden": {
+    "message": "非表示のみ"
+  },
+  "log_consent_hidden_hint": {
+    "message": "Velum は「すべて拒否」せずにこのバナーを片付けました。サイトには何も回答していません。"
+  },
+  "log_consent_failed": {
+    "message": "拒否できず"
+  },
+  "log_consent_failed_hint": {
+    "message": "Velum はこのバナーに回答できませんでした。まだページにあるか、フィルターリストが非表示にしている可能性があります。"
+  },
+  "log_consent_passed": {
+    "message": "一部回答済み"
+  },
+  "log_consent_passed_hint": {
+    "message": "Velum は 1 つの手順に回答しましたが、バナーは拒否を確認していません。"
+  },
+  "log_consent_answering": {
+    "message": "回答中"
+  },
+  "log_consent_answering_hint": {
+    "message": "Velum がこのバナーの Cookie を拒否しています。"
+  },
+  "log_consent_present": {
+    "message": "バナー表示なし"
+  },
+  "log_consent_present_hint": {
+    "message": "このページは同意プラットフォームを使っていますが、バナーは表示していません。以前に選択済みの場合などです。"
+  },
+  "log_consent_by_site": {
+    "message": "このサイト用のルール"
+  },
+  "log_consent_by_text": {
+    "message": "文章から認識"
+  },
+  "log_consent_none": {
+    "message": "Cookie バナーはまだ見つかっていません。フィルターリストが非表示にした可能性があります。"
+  },
+  "log_consent_off": {
+    "message": "ここでは自動拒否が動作しません。オフになっているか、サイトが一時停止中か、「ゆるめ」を使っています。"
+  },
+  "log_consent_trouble": {
+    "message": "ページに問題がありますか？"
+  },
+  "log_consent_turn_off": {
+    "message": "{site} での拒否をやめる"
+  },
+  "log_consent_turn_on": {
+    "message": "オンに戻す"
+  },
+  "log_consent_turned_off": {
+    "message": "{site} では自動拒否がオフです"
+  },
+  "log_scriptlets": {
+    "message": "スクリプトレット"
+  },
+  "log_col_scriptlet": {
+    "message": "スクリプトレット"
+  },
+  "log_col_runs_in": {
+    "message": "実行場所"
+  },
+  "log_this_page": {
+    "message": "このページ"
+  },
+  "log_no_scriptlets_match": {
+    "message": "一致するスクリプトレットはありません。"
+  },
+  "log_no_scriptlets": {
+    "message": "このページで実行中のスクリプトレットはありません。"
+  },
+  "log_open_dashboard": {
+    "message": "ダッシュボードで開く"
+  },
+  "n_matched_elements_other": {
+    "message": "{count} 個の要素"
+  },
+  "lint_bad_domain": {
+    "message": "対応していないドメイン {domain}: ホスト名 (example.com) かエンティティ (example.*) を使ってください"
+  },
+  "lint_scriptlet_args": {
+    "message": "スクリプトレットの引数が無効です: すべての引数を引用符で囲んでください"
+  },
+  "lint_scriptlet_name_missing": {
+    "message": "スクリプトレット名がありません"
+  },
+  "lint_scriptlet_off_needs_domain": {
+    "message": "すべてのスクリプトレットをオフにするにはドメインが必要です (example.com#@#+js())"
+  },
+  "lint_scriptlet_form": {
+    "message": "Velum は {name} のこの引数に対応していません"
+  },
+  "lint_scriptlet_unknown": {
+    "message": "不明なスクリプトレット {name}"
+  },
+  "lint_scriptlet_trusted": {
+    "message": "{name} は自分のフィルターからのみ実行され、購読リストからは実行されません"
+  },
+  "lint_scriptlet_lift": {
+    "message": "自分のフィルターのこのスクリプトレットだけを解除します。すべてをオフにするには example.com#@#+js() を使ってください"
+  },
+  "lint_scriptlet_except": {
+    "message": "「〜以外すべて」のスクリプトレットには対応していません。対象のサイトを指定してください"
+  },
+  "lint_js_filter": {
+    "message": "JavaScript フィルター (#%#) には対応していません。スクリプトレットを使ってください"
+  },
+  "lint_css_injection": {
+    "message": "CSS の挿入 (#$#) には対応していません。:style() か :remove() を使ってください"
+  },
+  "lint_html_filter": {
+    "message": "HTML フィルター (##^) は Firefox でのみ動作します"
+  },
+  "lint_html_unsupported": {
+    "message": "Velum はこの HTML フィルターを実行できません"
+  },
+  "lint_html_needs_domain": {
+    "message": "HTML フィルターにはサイトの指定が必要です: example.com##^script"
+  },
+  "lint_selector_missing": {
+    "message": "セレクターがありません"
+  },
+  "lint_selector_invalid": {
+    "message": "無効なセレクター"
+  },
+  "lint_procedural_needs_domain": {
+    "message": "手続き型セレクターにはドメインが必要です (example.com##…)"
+  },
+  "lint_procedural_unsupported": {
+    "message": "対応していない手続き型セレクター"
+  },
+  "lint_css_invalid": {
+    "message": "無効な CSS セレクター"
+  },
+  "lint_no_rule": {
+    "message": "無視しました: ブラウザーにこのフィルターのルールがありません"
+  },
+  "lint_cannot_express": {
+    "message": "ブラウザーはこのフィルターを表現できません"
+  },
+  "filters_err_mine_too_large": {
+    "message": "マイフィルターに保存できるテキストは 1 MB までです"
+  },
+  "filters_err_address": {
+    "message": "フィルターリストの完全なアドレスを入力してください (https://…)"
+  },
+  "filters_err_too_many": {
+    "message": "購読できるリストは {max} 件までです"
+  },
+  "filters_err_duplicate": {
+    "message": "このリストはすでに購読しています"
+  },
+  "filters_err_preview": {
+    "message": "購読リストは拡張機能の中でのみダウンロードされます"
+  },
+  "filters_err_empty": {
+    "message": "このアドレスにフィルターは見つかりませんでした"
+  },
+  "filters_err_not_web_address": {
+    "message": "ウェブアドレスではありません"
+  },
+  "filters_err_status": {
+    "message": "サーバーが {status} を返しました"
+  },
+  "filters_err_list_too_large": {
+    "message": "リストが 10 MB を超えています"
+  },
+  "filters_err_web_page": {
+    "message": "このアドレスはフィルターリストではなくウェブページです"
+  },
+  "backup_err_settings_missing": {
+    "message": "設定がありません"
+  },
+  "backup_err_theme": {
+    "message": "不明なテーマ"
+  },
+  "backup_err_language": {
+    "message": "表示言語の形式が正しくありません"
+  },
+  "backup_err_level": {
+    "message": "不明な保護レベル"
+  },
+  "backup_err_tweaks": {
+    "message": "サイトの調整の形式が正しくありません"
+  },
+  "backup_err_setting": {
+    "message": "設定「{key}」がオンでもオフでもありません"
+  },
+  "backup_err_site_address": {
+    "message": "「{host}」はサイトのアドレスではありません"
+  },
+  "backup_err_site": {
+    "message": "{host} の設定の形式が正しくありません"
+  },
+  "backup_err_site_level": {
+    "message": "{host} の保護レベルが不明です"
+  },
+  "backup_err_site_allow": {
+    "message": "{host} の許可リクエストの形式が正しくありません"
+  },
+  "backup_err_site_switch": {
+    "message": "{host} のスイッチ「{key}」の形式が正しくありません"
+  },
+  "backup_err_site_hide": {
+    "message": "{host} の非表示要素の形式が正しくありません"
+  },
+  "backup_err_sites": {
+    "message": "サイト設定の形式が正しくありません"
+  },
+  "backup_err_too_many_sites": {
+    "message": "サイトが {max} 件を超えています"
+  },
+  "backup_err_lists": {
+    "message": "リストのスイッチの形式が正しくありません"
+  },
+  "backup_err_subscription": {
+    "message": "購読の形式が正しくありません"
+  },
+  "backup_err_subscription_id": {
+    "message": "購読 ID の形式が正しくありません"
+  },
+  "backup_err_subscription_url": {
+    "message": "購読のアドレスがウェブアドレスではありません"
+  },
+  "backup_err_subscription_switch": {
+    "message": "購読のスイッチの形式が正しくありません"
+  },
+  "backup_err_mine": {
+    "message": "マイフィルターの形式が正しくありません"
+  },
+  "backup_err_mine_switch": {
+    "message": "マイフィルターのスイッチの形式が正しくありません"
+  },
+  "backup_err_mine_too_large": {
+    "message": "マイフィルターが 1 MB を超えています"
+  },
+  "backup_err_subscriptions": {
+    "message": "購読の一覧の形式が正しくありません"
+  },
+  "backup_err_subscription_same_id": {
+    "message": "2 つの購読が同じ ID を使っています"
+  },
+  "backup_err_subscription_twice": {
+    "message": "同じリストが 2 回購読されています"
+  },
+  "backup_err_not_backup": {
+    "message": "Velum のバックアップではありません"
+  },
+  "backup_err_file_too_large": {
+    "message": "Velum のバックアップにしてはファイルが大きすぎます"
+  },
+  "backup_err_newer": {
+    "message": "このバックアップは新しいバージョンの Velum で作成されました"
+  },
+  "backup_err_encryption": {
+    "message": "バックアップの暗号化情報の形式が正しくありません"
+  },
+  "backup_err_password_needed": {
+    "message": "このバックアップはパスワードで保護されています"
+  },
+  "backup_err_password_wrong": {
+    "message": "パスワードが違うか、ファイルが壊れています"
+  },
+  "backup_err_damaged": {
+    "message": "バックアップが壊れています"
+  },
+  "sync_err_too_large": {
+    "message": "設定がブラウザーの同期には大きすぎます（主にマイフィルター）。代わりにバックアップファイルを使ってください"
+  },
+  "sync_err_failed": {
+    "message": "同期に失敗: {error}"
+  },
+  "sync_err_no_answer": {
+    "message": "同期が応答しませんでした"
+  },
+  "list_easylist_desc": {
+    "message": "国際的なページのほとんどの広告を取り除く、中心となるフィルターリスト。"
+  },
+  "list_ubo_filters_desc": {
+    "message": "uBlock Origin のチームが管理する修正と追加。"
+  },
+  "list_easyprivacy_desc": {
+    "message": "追跡スクリプト、ウェブビーコン、解析用ビーコンを取り除きます。"
+  },
+  "list_ubo_privacy_desc": {
+    "message": "トラッカーとフィンガープリントに対する追加の保護。"
+  },
+  "list_peter_lowe_name": {
+    "message": "Peter Lowe のリスト"
+  },
+  "list_peter_lowe_desc": {
+    "message": "広告サーバーと追跡サーバーのコンパクトなホストリスト。"
+  },
+  "list_urlhaus_desc": {
+    "message": "現在マルウェアを配布しているドメイン（URLhaus のフィードより）。"
+  },
+  "list_phishing_desc": {
+    "message": "フィッシングに使われるドメイン（OpenPhish、PhishTank、IPThreat より）。"
+  },
+  "list_adguard_cookies_name": {
+    "message": "Cookie 通知"
+  },
+  "list_adguard_cookies_desc": {
+    "message": "Cookie 同意バナーを非表示にします。可能な場合は Velum が自動で拒否もします。"
+  },
+  "list_adguard_popups_name": {
+    "message": "ポップアップとニュースレター"
+  },
+  "list_adguard_popups_desc": {
+    "message": "購読の勧誘、プッシュ通知のお願い、オーバーレイ。"
+  },
+  "list_adguard_mobile_app_name": {
+    "message": "「アプリで開く」バナー"
+  },
+  "list_adguard_mobile_app_desc": {
+    "message": "サイトのモバイルアプリのインストールを促すバナーを非表示にします。"
+  },
+  "list_adguard_widgets_name": {
+    "message": "チャットとソーシャルのウィジェット"
+  },
+  "list_adguard_widgets_desc": {
+    "message": "サポートチャット、共有バー、その他の浮動ウィジェット。"
+  },
+  "list_adguard_ukrainian_name": {
+    "message": "ウクライナ語"
+  },
+  "list_adguard_ukrainian_desc": {
+    "message": "ウクライナ語サイトの広告。"
+  },
+  "list_adguard_german_name": {
+    "message": "ドイツ語"
+  },
+  "list_adguard_german_desc": {
+    "message": "ドイツ語サイトの広告（EasyList Germany を含む）。"
+  },
+  "list_adguard_french_name": {
+    "message": "フランス語"
+  },
+  "list_adguard_french_desc": {
+    "message": "フランス語サイトの広告（Liste FR を含む）。"
+  },
+  "list_adguard_spanish_portuguese_name": {
+    "message": "スペイン語とポルトガル語"
+  },
+  "list_adguard_spanish_portuguese_desc": {
+    "message": "スペイン語とポルトガル語サイトの広告。"
+  },
+  "list_adguard_dutch_name": {
+    "message": "オランダ語"
+  },
+  "list_adguard_dutch_desc": {
+    "message": "オランダ語サイトの広告（EasyList Dutch を含む）。"
+  },
+  "list_adguard_turkish_name": {
+    "message": "トルコ語"
+  },
+  "list_adguard_turkish_desc": {
+    "message": "トルコ語サイトの広告。"
+  },
+  "list_adguard_japanese_name": {
+    "message": "日本語"
+  },
+  "list_adguard_japanese_desc": {
+    "message": "日本語サイトの広告。"
+  },
+  "list_adguard_chinese_name": {
+    "message": "中国語"
+  },
+  "list_adguard_chinese_desc": {
+    "message": "中国語サイトの広告（EasyList China を含む）。"
+  },
+  "report_note_ublockorigin": {
+    "message": "uBlock Origin のボランティアが受け付けるのは、既定のリストを使った uBlock Origin でも起きる問題の報告だけです。先に確認し、フォームをすべて記入してください。"
+  },
+  "report_note_adguardteam": {
+    "message": "AdGuard のフォームでは、製品に「Other ad blocker」を選び、使っているリストにチェックを入れてください。"
+  },
+  "listgroup_ads_name": {
+    "message": "広告"
+  },
+  "listgroup_trackers_name": {
+    "message": "プライバシー"
+  },
+  "listgroup_annoyances_name": {
+    "message": "煩わしい要素"
+  },
+  "listgroup_security_name": {
+    "message": "セキュリティ"
+  },
+  "listgroup_regional_name": {
+    "message": "地域別"
+  },
+  "listgroup_other_name": {
+    "message": "その他"
+  },
+  "tweakgroup_annoyances": {
+    "message": "すべてのサイトの煩わしい要素"
+  },
+  "tweak_newsletters_title": {
+    "message": "ポップアップとニュースレターの勧誘を非表示"
+  },
+  "tweak_newsletters_desc": {
+    "message": "購読の勧誘、「離れる前に」のオーバーレイ、ページが描画するプッシュ通知のお願い。"
+  },
+  "tweak_chat_widgets_title": {
+    "message": "チャットとソーシャルのウィジェットを非表示"
+  },
+  "tweak_chat_widgets_desc": {
+    "message": "サポートチャットの吹き出し、共有バー、その他の浮動ウィジェット。"
+  },
+  "tweak_app_banners_title": {
+    "message": "「アプリで開く」バナーを非表示"
+  },
+  "tweak_app_banners_desc": {
+    "message": "サイトのモバイルアプリのインストールを促すバナーやシート。"
+  },
+  "tweak_push_prompts_title": {
+    "message": "通知のリクエストを止める"
+  },
+  "tweak_push_prompts_desc": {
+    "message": "サイトは通知の表示を求められなくなり、ブラウザーが確認を出すこともありません。すでに許可したサイトは引き続き通知を送ります。"
+  },
+  "tweak_autoplay_title": {
+    "message": "動画の自動再生を止める"
+  },
+  "tweak_autoplay_desc": {
+    "message": "動画と音声は、再生を押したときだけ始まります。ページが勝手に始めたメディアを、ミュートかどうかにかかわらず一時停止します。"
+  },
+  "tweak_youtube_shorts_title": {
+    "message": "ショートを非表示"
+  },
+  "tweak_youtube_shorts_desc": {
+    "message": "ホーム、登録チャンネル、検索結果のショートの棚と、ショートのタブ。"
+  },
+  "tweak_youtube_related_title": {
+    "message": "動画の横のおすすめを非表示"
+  },
+  "tweak_youtube_related_desc": {
+    "message": "再生ページの「次の動画」の列。動画だけが残ります。"
+  },
+  "tweak_youtube_endscreen_title": {
+    "message": "動画の終わりのおすすめを非表示"
+  },
+  "tweak_youtube_endscreen_desc": {
+    "message": "動画の最後の数秒を覆うカードと、終了時に並ぶおすすめ。"
+  },
+  "tweak_youtube_comments_title": {
+    "message": "コメントを非表示"
+  },
+  "tweak_youtube_comments_desc": {
+    "message": "動画の下のコメント欄。"
+  },
+  "tweak_x_sidebar_title": {
+    "message": "トレンドと「おすすめユーザー」を非表示"
+  },
+  "tweak_x_sidebar_desc": {
+    "message": "サイドバーのトレンドの話題とアカウントの提案。"
+  },
+  "tweak_x_grok_title": {
+    "message": "Grok を非表示"
+  },
+  "tweak_x_grok_desc": {
+    "message": "メニューの Grok の項目と、投稿の Grok ボタン。"
+  },
+  "log_rule_update": {
+    "message": "{list}（フィルターの更新）"
+  },
+  "log_rule_threat_bypass": {
+    "message": "この危険なサイトを開くことを選びました"
+  },
+  "log_rule_unwrap_bypass": {
+    "message": "このリダイレクトを開くことを選びました"
+  },
+  "log_rule_fix_test": {
+    "message": "「このサイトを直す」のテスト"
+  },
+  "log_rule_paused": {
+    "message": "Velum はこのサイトで一時停止中です"
+  },
+  "log_rule_strict": {
+    "message": "保護レベル「厳格」"
+  },
+  "log_rule_lockdown": {
+    "message": "保護レベル「最大」"
+  },
+  "log_rule_gpc": {
+    "message": "Global Privacy Control"
+  },
+  "log_rule_clean_links": {
+    "message": "リンクをきれいにする: 追跡パラメーターを除去"
+  },
+  "log_rule_unwrap": {
+    "message": "リンクの展開: 追跡用リダイレクトをスキップ"
+  },
+  "log_rule_threat": {
+    "message": "危険なサイト: 警告を表示"
+  },
+  "log_rule_site_exception": {
+    "message": "このサイト用の例外"
+  },
+  "log_rule_yours": {
+    "message": "自分のルール"
+  },
+  "log_rule_tweak": {
+    "message": "サイトの調整: {tweak}"
+  },
+  "log_rule_tweak_removed": {
+    "message": "削除された調整"
+  },
+  "managed_note": {
+    "message": "組織が設定"
+  },
+  "managed_title": {
+    "message": "組織が管理"
+  },
+  "managed_text": {
+    "message": "Velum の設定の一部は組織が決めています。該当する設定にはここやポップアップで印が付きます。ポリシーが削除されると、自分の選択に戻ります。"
+  },
+  "managed_problems": {
+    "message": "無効なため無視されたポリシーの項目: {entries}"
+  },
+  "managed_sync_off": {
+    "message": "同期は組織によってオフにされています。"
+  },
+  "managed_filters_off": {
+    "message": "組織が自分のフィルターと購読をオフにしています。"
+  },
+  "managed_subscription": {
+    "message": "組織が追加"
+  },
+  "backup_err_level_allow": {
+    "message": "すべての保護レベルで許可するホストの形式が正しくありません"
+  },
+  "backup_err_site_level_allow": {
+    "message": "{host} の保護レベルで許可するホストの形式が正しくありません"
+  },
+  "fix_allow_level_on": {
+    "message": "{host} のレベルで通す"
+  },
+  "popup_level_blocked": {
+    "message": "このページでこのレベルがブロックしたもの"
+  },
+  "popup_level_allow": {
+    "message": "許可"
+  },
+  "popup_level_allow_host": {
+    "message": "{site} のレベルで {host} を通す"
+  },
+  "popup_level_allowed": {
+    "message": "許可済み"
+  },
+  "log_level_lift": {
+    "message": "{host} をレベルで通す:"
+  },
+  "log_level_allow_on": {
+    "message": "{site} で"
+  },
+  "log_level_allow_everywhere": {
+    "message": "どこでも"
+  },
+  "log_level_allowed_on": {
+    "message": "{site} で許可済み"
+  },
+  "log_level_allowed_everywhere": {
+    "message": "どこでも許可済み"
+  },
+  "log_level_reload": {
+    "message": "適用するにはページを再読み込みしてください。"
+  },
+  "sites_level_everywhere": {
+    "message": "すべての保護レベルで許可"
+  },
+  "sites_level_everywhere_hint": {
+    "message": "これらのホストとサブドメインのフレーム、フォント、スクリプトは、「厳格」と「最大」のレベルではブロックされません。フィルターリストは引き続き適用されます。ローカルアプリ (localhost, 127.0.0.x, [::1]) 同士は常に対象外です。Cloudflare の確認 (challenges.cloudflare.com) は常に通します。通さないと、その先のサイトが開けないためです。"
+  },
+  "sites_level_block_again_everywhere": {
+    "message": "レベルで {allowed} を再びブロック"
+  },
+  "sites_level_add_label": {
+    "message": "すべてのレベルで許可するホスト"
+  },
+  "sites_level_add": {
+    "message": "許可"
+  },
+  "sites_level_add_invalid": {
+    "message": "player.example.com のようなホスト名かアドレスを入力してください。"
+  },
+  "sites_level_allows": {
+    "message": "レベルでの許可"
+  },
+  "sites_level_block_again": {
+    "message": "{host} のレベルで {allowed} を再びブロック"
+  },
+  "ublock_title": {
+    "message": "uBlock Origin から取り込む"
+  },
+  "ublock_text": {
+    "message": "uBlock Origin のフィルター、リスト、信頼済みサイトを追加します。Velum にすでにあるものは削除されません。ファイルを用意するには、uBlock Origin の設定を開き、ファイルへのバックアップを選びます。"
+  },
+  "ublock_file": {
+    "message": "uBlock Origin のファイル"
+  },
+  "ublock_contents": {
+    "message": "取り込みで追加されるもの"
+  },
+  "ublock_adds": {
+    "message": "追加される内容"
+  },
+  "ublock_nothing": {
+    "message": "このファイルに新しく追加するものはありません"
+  },
+  "ublock_skipped": {
+    "message": "取り込まないもの"
+  },
+  "ublock_filters_other": {
+    "message": "マイフィルターに {count} 件のフィルター"
+  },
+  "ublock_filters_off_other": {
+    "message": "uBlock Origin で適用されていなかったため、コメントとして {count} 件のフィルター"
+  },
+  "ublock_lists": {
+    "message": "オンにするリスト: {names}"
+  },
+  "ublock_subscriptions_other": {
+    "message": "{count} 件の購読"
+  },
+  "ublock_sites_other": {
+    "message": "{count} 件の信頼済みサイト（Velum で一時停止）"
+  },
+  "ublock_skip_lists": {
+    "message": "Velum に含まれないリスト: {names}。マイフィルターでアドレスを指定して購読できます。"
+  },
+  "ublock_skip_patterns_other": {
+    "message": "{count} 件の信頼済みページやパターン: Velum が一時停止できるのはサイト全体だけです"
+  },
+  "ublock_skip_rules_other": {
+    "message": "{count} 件の動的フィルタリングルールやサイト別スイッチ"
+  },
+  "ublock_skip_addresses_other": {
+    "message": "Velum が使えない {count} 件のリストアドレス"
+  },
+  "ublock_skip_over_other": {
+    "message": "購読の上限 {max} 件を超える {count} 件のリスト"
+  },
+  "ublock_add": {
+    "message": "Velum に追加"
+  },
+  "ublock_adding": {
+    "message": "追加中…"
+  },
+  "ublock_done": {
+    "message": "追加しました"
+  },
+  "ublock_err_not_backup": {
+    "message": "uBlock Origin のバックアップではありません"
+  },
+  "ublock_err_too_large": {
+    "message": "uBlock Origin のバックアップにしてはファイルが大きすぎます"
+  }
+}

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { Tween } from 'svelte/motion';
   import { cubicOut } from 'svelte/easing';
+  import { fmt } from '@/src/i18n';
 
-  let { value, format = (n: number) => Math.round(n).toLocaleString() }: {
+  let { value, format = (n: number) => fmt(Math.round(n)) }: {
     value: number;
     format?: (n: number) => string;
   } = $props();
