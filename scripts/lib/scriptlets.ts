@@ -3,24 +3,26 @@
  * tables and self-contained MAIN-world scripts.
  *
  * Scriptlet implementations come from AdGuard Scriptlets (GPL-3.0), which also
- * understands uBlock Origin names and arguments through its `ubo-*` aliases.
- * Every implementation is a standalone `function (source, args)`, so it can be
- * embedded verbatim into a generated file: nothing is evaluated from strings at
- * runtime, and the page's CSP does not apply to registered content scripts.
+ * understands uBlock Origin names through its `ubo-*` aliases, and from Velum's
+ * own `scripts/scriptlets/` where the library has nothing that does the same.
+ * `resolveCall` (`src/engine/scriptlet-calls.ts`) decides which one a filter
+ * calls. Every implementation is a standalone `function (source, args)`, so it
+ * can be embedded verbatim into a generated file: nothing is evaluated from
+ * strings at runtime, and the page's CSP does not apply to registered content
+ * scripts.
  *
  * Output layout (see `emitScriptletFiles`): one file per (list, implementation),
  * registered by the background only on the hosts that need it, so a page parses
  * just the scriptlets it actually uses. Calls for `entity.*` hosts and generic
  * calls go to a separate `.any.js` file that matches every site.
  */
+import { readdirSync, readFileSync } from 'node:fs';
 import { scriptlets, SCRIPTLETS_VERSION } from '@adguard/scriptlets';
 import { splitAdgArgs, splitUboArgs } from '../../src/engine/scriptlet-args';
+import { isTrustedOnly, resolveCall, type ScriptletCall } from '../../src/engine/scriptlet-calls';
 
 // Argument parsing is shared with the runtime parser of the user's own filters.
-export { splitAdgArgs, splitUboArgs };
-
-/** `[name, ...args]`; serialised with JSON.stringify as the call's identity. */
-export type ScriptletCall = [string, ...string[]];
+export { splitAdgArgs, splitUboArgs, type ScriptletCall };
 
 /** Exception key that disables every scriptlet on a site (`#@#+js()`). */
 export const ALL_SCRIPTLETS = '*';
@@ -51,29 +53,72 @@ export const isEntity = (host: string) => ENTITY_RE.test(host);
 
 // ── Name resolution ─────────────────────────────────────────────────────────
 
-type ScriptletFn = ((source: unknown, args: string[]) => void) & { name: string };
-
-export function scriptletFunction(name: string): ScriptletFn | undefined {
-  const fn = scriptlets.getScriptletFunction(name) as unknown;
-  return typeof fn === 'function' ? (fn as ScriptletFn) : undefined;
+/** An implementation: the function's name and its source, embedded as it is. */
+export interface ScriptletFn {
+  name: string;
+  source: string;
+  /** Where it comes from, for the header of generated files. */
+  origin: string;
 }
 
 /**
- * Maps a filter's scriptlet name to the AdGuard alias that implements it, or
- * `null` when the library has no compatible implementation. uBO names resolve
- * through AdGuard's `ubo-*` aliases, which keep uBO argument semantics.
+ * Velum's own scriptlets, by the names they answer to. They are read as text:
+ * a bundler or a TypeScript loader could rewrite a function's `toString()`.
  */
-export function resolveScriptletName(raw: string, syntax: 'ubo' | 'adg'): string | null {
-  const name = raw.trim();
-  if (!name) return null;
-  const candidates =
-    syntax === 'ubo'
-      ? [`ubo-${name.replace(/\.js$/, '')}`, `ubo-${name.replace(/\.js$/, '')}.js`]
-      : [name];
-  return candidates.find((c) => scriptletFunction(c)) ?? null;
+const OWN: Record<string, string[]> = {
+  velumReplaceNodeText: [
+    'ubo-trusted-replace-node-text',
+    'ubo-remove-node-text',
+    // Names earlier versions stored in the user's compiled filters.
+    'ubo-remove-node-text.js',
+    'ubo-rmnt',
+    'ubo-rmnt.js',
+  ],
+  velumReplaceXhrResponse: ['ubo-trusted-replace-xhr-response'],
+  velumPreventClipboardWrite: ['ubo-trusted-prevent-clipboard-write'],
+};
+
+const ownNames = new Map(Object.entries(OWN).flatMap(([fn, names]) => names.map((name) => [name, fn] as const)));
+
+/** Names Velum's own scriptlets answer to. */
+export const OWN_SCRIPTLET_NAMES: readonly string[] = [...ownNames.keys()];
+
+const loaded = new Map<string, ScriptletFn>();
+
+/** The clipboard notice's texts, by language without its region, for a script that cannot ask the extension for them. */
+function noticeMessages(): string {
+  const dir = new URL('../../public/_locales/', import.meta.url);
+  const out: Record<string, Record<string, string>> = {};
+  for (const locale of readdirSync(dir).sort()) {
+    const file = JSON.parse(readFileSync(new URL(`${locale}/messages.json`, dir), 'utf8')) as Record<string, { message: string }>;
+    const text = (key: string) => file[`clipguard_${key}`]!.message;
+    out[locale.split('_')[0]!] = { title: text('title'), text: text('text'), close: text('close') };
+  }
+  return JSON.stringify(out);
 }
 
-const isTrustedOnly = (name: string) => /^(?:ubo-)?trusted-/.test(name);
+function ownScriptlet(fn: string): ScriptletFn {
+  let own = loaded.get(fn);
+  if (!own) {
+    const text = readFileSync(new URL(`../scriptlets/${fn}.js`, import.meta.url), 'utf8');
+    const at = text.indexOf(`function ${fn}(`);
+    if (at < 0) throw new Error(`scripts/scriptlets/${fn}.js does not define ${fn}`);
+    const source = text.slice(at).trimEnd().replace('__MESSAGES__', () => noticeMessages());
+    own = { name: fn, source, origin: 'Velum, adapted from uBlock Origin (GPL-3.0)' };
+    loaded.set(fn, own);
+  }
+  return own;
+}
+
+export function scriptletFunction(name: string): ScriptletFn | undefined {
+  const own = ownNames.get(name);
+  if (own) return ownScriptlet(own);
+  const fn = scriptlets.getScriptletFunction(name) as unknown;
+  if (typeof fn !== 'function') return undefined;
+  return { name: fn.name, source: String(fn), origin: `AdGuard Scriptlets ${SCRIPTLETS_VERSION} (GPL-3.0)` };
+}
+
+const isBundled = (name: string) => scriptletFunction(name) !== undefined;
 
 // ── Collection ──────────────────────────────────────────────────────────────
 
@@ -106,12 +151,11 @@ export function collectScriptlet(
       call = null;
     } else {
       const [rawName = '', ...args] = splitUboArgs(inner);
-      const name = resolveScriptletName(rawName, 'ubo');
-      if (!name) {
+      call = resolveCall(rawName, args, 'ubo', isBundled);
+      if (!call) {
         if (!exception) set.skipped.unsupported++;
         return true;
       }
-      call = [name, ...args];
     }
   } else if (sep === '#%#' || sep === '#@%#') {
     const m = /^\/\/scriptlet\((.*)\)$/.exec(body);
@@ -125,12 +169,11 @@ export function collectScriptlet(
       call = null;
     } else {
       const [rawName = '', ...args] = parts;
-      const name = resolveScriptletName(rawName, 'adg');
-      if (!name) {
+      call = resolveCall(rawName, args, 'adg', isBundled);
+      if (!call) {
         if (!exception) set.skipped.unsupported++;
         return true;
       }
-      call = [name, ...args];
     }
   } else {
     return false;
@@ -151,7 +194,8 @@ export function collectScriptlet(
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean);
   const valid = (d: string) => HOST_RE.test(d) || ENTITY_RE.test(d);
-  const positives = domains.filter((d) => !d.startsWith('~'));
+  // `*` is every site, as in `*,~example.com##+js(…)`.
+  const positives = domains.filter((d) => !d.startsWith('~') && d !== '*');
   const negatives = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1));
 
   if (exception) {
@@ -169,7 +213,8 @@ export function collectScriptlet(
   if (!hosts.length) set.generic.add(key);
   for (const h of hosts) add(set.specific, h, key);
   // `a.com,~b.a.com##+js(x)`: an exception for the negated subdomain.
-  for (const d of negatives) if (valid(d)) add(set.exceptions, d, key);
+  // Single labels count too: `~localhost`, or a whole ending (`~edu`).
+  for (const d of negatives) if (valid(d) || /^[a-z0-9-]+$/.test(d)) add(set.exceptions, d, key);
   return true;
 }
 
@@ -393,14 +438,14 @@ function pageExceptions(
  * must not introduce strict mode.
  */
 function renderScript(label: string, t: Table, exceptions: Record<string, number[]>, fn: ScriptletFn): string {
-  const source = String(fn);
+  const { source } = fn;
   if (!source.startsWith(`function ${fn.name}(`)) {
     throw new Error(`unexpected scriptlet source shape for ${fn.name}`);
   }
   const calls = t.calls.map((k) => JSON.parse(k) as ScriptletCall);
   const hosts = Object.fromEntries(t.hosts);
   return `// Velum scriptlets: ${label}.
-// Generated by scripts/build-lists.ts. Implementation: AdGuard Scriptlets ${SCRIPTLETS_VERSION} (GPL-3.0).
+// Generated by scripts/build-lists.ts. Implementation: ${fn.origin}.
 (function () {
 var CALLS = ${JSON.stringify(calls)};
 var HOSTS = ${JSON.stringify(hosts)};
@@ -439,7 +484,7 @@ export interface RunnerFile {
 }
 
 /**
- * One file per AdGuard Scriptlets implementation, carrying code only. Filter
+ * One file per scriptlet implementation, carrying code only. Filter
  * updates add scriptlet calls as data; the background injects the bundled
  * runner and passes it the calls, so no code ever arrives with an update.
  * Also returns `scriptlets/lib/index.json`: scriptlet name → implementation.
@@ -449,13 +494,13 @@ export function emitRunners(names: Iterable<string>): { files: RunnerFile[]; ind
   const files = new Map<string, RunnerFile>();
   for (const name of [...new Set(names)].sort()) {
     const fn = scriptletFunction(name);
-    if (!fn || !String(fn).startsWith(`function ${fn.name}(`)) continue;
+    if (!fn || !fn.source.startsWith(`function ${fn.name}(`)) continue;
     index[name] = fn.name;
     if (files.has(fn.name)) continue;
     files.set(fn.name, {
       file: `scriptlets/lib/${fn.name}.js`,
       code: `// Velum scriptlet runner: ${fn.name}. Used by filter updates; the calls arrive as data.
-// Generated by scripts/build-lists.ts. Implementation: AdGuard Scriptlets ${SCRIPTLETS_VERSION} (GPL-3.0).
+// Generated by scripts/build-lists.ts. Implementation: ${fn.origin}.
 (function () {
 var KEY = ${JSON.stringify(RUNNER_GLOBAL)}, reg = Object.prototype.hasOwnProperty.call(globalThis, KEY) ? globalThis[KEY] : null;
 if (!reg || typeof reg !== 'object') {
@@ -468,7 +513,7 @@ reg[${JSON.stringify(fn.name)}] = function (calls, host) {
     try { ${fn.name}({ name: call[0], args: args, engine: 'extension', version: ${JSON.stringify(SCRIPTLETS_VERSION)}, verbose: false, domainName: host }, args); } catch (e) {}
   }
 };
-${String(fn)}
+${fn.source}
 })();
 `,
     });

@@ -9,6 +9,7 @@
  * for the session as they are answered (`consent-log-core.ts`).
  */
 import type { PageConsent } from './consent-log-core';
+import type { ScriptletCall } from './scriptlet-calls';
 
 export type HidingKind = 'specific' | 'generic' | 'procedural' | 'user';
 
@@ -74,8 +75,7 @@ export const MAX_FRAMES = 30;
 
 // ── Scriptlet tables ────────────────────────────────────────────────────────
 
-/** `[name, ...args]`, as in `scripts/lib/scriptlets.ts`. */
-export type ScriptletCall = [string, ...string[]];
+export type { ScriptletCall };
 
 /** The data a generated scriptlet file carries (see `renderScript` in the compiler). */
 export interface ScriptletTable {

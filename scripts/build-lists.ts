@@ -35,7 +35,7 @@ import { isSupportedProcedural, isValidSelector, splitList, toHidingCss, type Sp
 import { compileTweaks, TWEAKS_FILE } from '../src/engine/tweaks-core';
 import { setMessages } from '../src/i18n';
 import en from '../public/_locales/en/messages.json' with { type: 'json' };
-import { emitRunners, emitScriptletFiles, mergeExceptions } from './lib/scriptlets';
+import { emitRunners, emitScriptletFiles, mergeExceptions, OWN_SCRIPTLET_NAMES } from './lib/scriptlets';
 import { REDIRECTS_PATH, redirectSourceDir, resolveRedirects } from './lib/redirects';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -315,12 +315,12 @@ async function writeRedirects() {
   for (const f of await readdir(source)) await copyFile(path.join(source, f), path.join(REDIRECTS_DIR, f));
 }
 
-/** Code-only runners for every AdGuard scriptlet, so filter updates can add calls as data. */
+/** Code-only runners for every AdGuard scriptlet and Velum's own, so filter updates can add calls as data. */
 async function writeRunners(): Promise<Record<string, string>> {
   // The package does not export its name list; read it next to the entry point.
   const entry = new URL(import.meta.resolve('@adguard/scriptlets'));
   const corelibs = JSON.parse(await readFile(new URL('./scriptlets.corelibs.json', entry), 'utf8')) as { scriptlets: { names: string[] }[] };
-  const { files, index } = emitRunners(corelibs.scriptlets.flatMap((s) => s.names));
+  const { files, index } = emitRunners([...corelibs.scriptlets.flatMap((s) => s.names), ...OWN_SCRIPTLET_NAMES]);
   const dir = path.join(SCRIPTLETS_DIR, 'lib');
   await rm(dir, { recursive: true, force: true });
   await mkdir(dir, { recursive: true });

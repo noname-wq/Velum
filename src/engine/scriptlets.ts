@@ -41,6 +41,15 @@ import { activeUserView } from './user-filters-data';
 
 export { hostMatchPatterns };
 
+/**
+ * The files of `prevent-clipboard-write` (`scripts/scriptlets/`), which keep “paste
+ * this command” scams out of the clipboard on every site. The user can turn them
+ * off (`settings.clipboardGuard`), and they are not listed as a page's activity.
+ */
+export const isClipboardGuard = (file: string) => file.includes('/velumPreventClipboardWrite.');
+/** The same for a call that filter updates bring as data. The user's own filters run whatever the setting. */
+export const isClipboardGuardCall = (call: ScriptletCall) => call[0] === 'ubo-trusted-prevent-clipboard-write';
+
 const ID_PREFIX = 'velum-sl:';
 
 const manifests = new Map<string, Promise<ScriptletRegistration[]>>();
@@ -135,12 +144,14 @@ export function overlapHosts(reg: ScriptletRegistration, only: string[]): string
 export async function scriptletRegistrations(
   enabledRulesets: string[],
   scope: HostScope,
+  clipboardGuard = true,
 ): Promise<Browser.scripting.RegisteredContentScript[]> {
   const out: Browser.scripting.RegisteredContentScript[] = [];
   const patches = await scriptletPatches();
   for (const list of listsWithScriptlets(enabledRulesets)) {
     const patched = patchedScriptletHosts(patches.get(list.rulesetId));
     for (const reg of await loadManifest(list.rulesetId)) {
+      if (!clipboardGuard && isClipboardGuard(reg.file)) continue;
       const matches = scope.all
         ? reg.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(reg.hosts)
         : hostMatchPatterns(overlapHosts(reg, scope.hosts));
@@ -174,11 +185,11 @@ const sameList = (a: string[] = [], b: string[] = []) =>
  * match patterns is the slow part, and toggling one list or pausing a site
  * should not redo all of it.
  */
-export async function syncScriptlets(enabledRulesets: string[], scope: HostScope): Promise<void> {
+export async function syncScriptlets(enabledRulesets: string[], scope: HostScope, clipboardGuard: boolean): Promise<void> {
   const scripting = browser.scripting;
   const [registered, desired] = await Promise.all([
     scripting.getRegisteredContentScripts(),
-    scriptletRegistrations(enabledRulesets, scope),
+    scriptletRegistrations(enabledRulesets, scope, clipboardGuard),
   ]);
   const current = new Map(registered.filter((s) => s.id.startsWith(ID_PREFIX)).map((s) => [s.id, s]));
   const wanted = new Set(desired.map((s) => s.id));
@@ -202,7 +213,7 @@ export async function syncScriptlets(enabledRulesets: string[], scope: HostScope
  * skipped when one of its exact hosts already matched (its registered copy
  * runs and handles the entity calls too).
  */
-export async function entityScriptlets(hostname: string, enabledRulesets: string[]): Promise<string[]> {
+export async function entityScriptlets(hostname: string, enabledRulesets: string[], clipboardGuard = true): Promise<string[]> {
   const candidates = hostCandidates(hostname);
   const entities = candidates.filter((c) => c.endsWith('.*'));
   if (!entities.length) return [];
@@ -213,6 +224,7 @@ export async function entityScriptlets(hostname: string, enabledRulesets: string
     if (patchedHostFor(hostname, patchedScriptletHosts(patches.get(list.rulesetId)))) continue;
     for (const reg of await loadManifest(list.rulesetId)) {
       if (!reg.entities.length || !reg.entities.some((e) => entities.includes(e))) continue;
+      if (!clipboardGuard && isClipboardGuard(reg.file)) continue;
       if (reg.hosts.length && matchesAny(hostname, new Set(reg.hosts))) continue;
       files.push(reg.file);
     }
@@ -224,8 +236,9 @@ export async function injectEntityScriptlets(
   frame: FrameTarget,
   hostname: string,
   enabledRulesets: string[],
+  clipboardGuard: boolean,
 ): Promise<void> {
-  const files = await entityScriptlets(hostname, enabledRulesets);
+  const files = await entityScriptlets(hostname, enabledRulesets, clipboardGuard);
   if (!files.length) return;
   await browser.scripting
     .executeScript({
@@ -242,7 +255,8 @@ export async function injectEntityScriptlets(
 /**
  * Generated files that run on a page of `hostname`: those registered for it
  * (its host or a parent domain, or every site) and those injected for its
- * `entity.*` forms.
+ * `entity.*` forms. The clipboard guard is left out: it watches every site and
+ * changes nothing on the page.
  */
 export async function scriptletFilesFor(
   hostname: string,
@@ -255,6 +269,7 @@ export async function scriptletFilesFor(
     const updated = !!patchedHostFor(hostname, patchedScriptletHosts(patches.get(list.rulesetId)));
     for (const reg of await loadManifest(list.rulesetId)) {
       if (updated && !reg.all) continue; // see `updatedScriptletCalls`
+      if (isClipboardGuard(reg.file)) continue;
       if (reg.all || reg.hosts.some((h) => candidates.includes(h)) || reg.entities.some((e) => candidates.includes(e))) {
         out.push({ rulesetId: list.rulesetId, file: reg.file });
       }
@@ -294,9 +309,14 @@ export async function updatedScriptletCalls(
 }
 
 /** Runs the calls of `updatedScriptletCalls` in a frame, through the bundled runners. */
-export async function injectUpdatedScriptlets(frame: FrameTarget, hostname: string, enabledRulesets: string[]): Promise<void> {
-  const calls = await updatedScriptletCalls(hostname, enabledRulesets);
-  await runScriptletCalls(frame, hostname, calls.map((c) => c.call));
+export async function injectUpdatedScriptlets(
+  frame: FrameTarget,
+  hostname: string,
+  enabledRulesets: string[],
+  clipboardGuard: boolean,
+): Promise<void> {
+  const calls = (await updatedScriptletCalls(hostname, enabledRulesets)).map((c) => c.call);
+  await runScriptletCalls(frame, hostname, clipboardGuard ? calls : calls.filter((c) => !isClipboardGuardCall(c)));
 }
 
 /** Runs the scriptlets of the user's filters (“My filters”, subscriptions) in a frame. */

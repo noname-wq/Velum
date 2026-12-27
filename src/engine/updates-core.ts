@@ -25,6 +25,7 @@
  */
 import type { PopupRule, SourcedPopupRule } from './popups-core';
 import { scriptletCallsFor, scriptletHostKeys, type ScriptletCall, type ScriptletTable } from './page-activity-core';
+import { isTrustedOnly } from './scriptlet-calls';
 
 export type { ScriptletCall };
 
@@ -186,8 +187,6 @@ const MAX_SELECTOR = 4096;
  */
 export const isPlainSelector = (s: string) =>
   s.length > 0 && s.length <= MAX_SELECTOR && !/[{}]|\/\*|<\/?style/i.test(s);
-
-const isTrustedOnly = (name: string) => /^(?:ubo-)?trusted-/.test(name);
 
 function fail(message: string): never {
   throw new UpdateError('malformed', message);

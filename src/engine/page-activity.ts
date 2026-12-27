@@ -26,7 +26,7 @@ import {
 import { inScope } from './host-patterns';
 import { userScriptletCalls } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
-import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
+import { isClipboardGuardCall, loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
 import { hidingLists, pageScopes, webHostname } from './scopes';
 import { consentKey, type ConsentState, type PageConsent } from './consent-log-core';
 import { logRelay } from './request-log-relay-core';
@@ -117,7 +117,8 @@ async function frameScriptlets(host: string, enabled: string[]) {
     }
   }
   // Sites a filter update changed, and the user's own filters: the calls the background injects itself.
-  const injected = [...(await updatedScriptletCalls(host, enabled)), ...userScriptletCalls(await activeUserView(), host)];
+  const updated = (await updatedScriptletCalls(host, enabled)).filter((c) => !isClipboardGuardCall(c.call));
+  const injected = [...updated, ...userScriptletCalls(await activeUserView(), host)];
   for (const { rulesetId, call, host: key } of injected) {
     const [name, ...args] = call;
     out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });

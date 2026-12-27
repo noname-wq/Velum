@@ -31,6 +31,7 @@ export const MANAGED_SETTINGS = [
   'uncloakCname',
   'blockPings',
   'webrtcProxyOnly',
+  'clipboardGuard',
   'filterUpdates',
   'breakageHint',
   'privacyReport',

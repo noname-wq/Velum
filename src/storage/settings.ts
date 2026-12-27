@@ -91,6 +91,8 @@ export interface GlobalSettings {
   blockPings: boolean;
   /** Limit WebRTC to the proxied interface, so it cannot reveal the address behind a proxy. */
   webrtcProxyOnly: boolean;
+  /** Keep commands of “paste this into a terminal” scams out of the clipboard (`isClipboardGuard` in `src/engine/scriptlets.ts`). */
+  clipboardGuard: boolean;
   /** Download signed filter updates between releases (`src/engine/updates.ts`). */
   filterUpdates: boolean;
   /** Suggest “Fix this site” in the popup when a page looks broken (`src/engine/breakage.ts`). */
@@ -153,6 +155,7 @@ export const DEFAULT_SETTINGS: GlobalSettings = {
   uncloakCname: true,
   blockPings: true,
   webrtcProxyOnly: false,
+  clipboardGuard: true,
   filterUpdates: true,
   breakageHint: true,
   privacyReport: true,
