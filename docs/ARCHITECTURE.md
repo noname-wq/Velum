@@ -39,12 +39,13 @@ src/lists/tweaks.ts ──┘
 position, uBlock Origin's lists also use names (`propsToMatch`, `excludes`) and scriptlets the library knows
 under other names. `resolveCall` is the only place that turns a filter's call into the one that runs, for the
 list compiler, the user's filters, their exceptions and the validator of filter updates. It returns null for a
-form it cannot carry over exactly; the filter is then skipped and counted. The same goes for uBlock Origin's
-YouTube script that leaves notes in `userAgent` for `trusted-edit-inbound-object` filters: it is left out until
-that scriptlet is bundled, since nothing would read the notes or take them out again. AdGuard's own lists use the same
-`+js()` syntax with positional arguments, which pass unchanged. Whether a list may use a scriptlet
+form it cannot carry over exactly; the filter is then skipped and counted. AdGuard's own lists use the same `+js()` syntax with positional arguments, which pass unchanged. Whether a list may use a scriptlet
 (`isTrustedOnly`) is decided on the resolved name. Scriptlets the library lacks are Velum's own
-(`scripts/scriptlets/velum*.js`), embedded as file text like the library's.
+(`scripts/scriptlets/velum*.js`), embedded as file text like the library's. `velumEditObject.js` reads uBlock
+Origin's JSONPath queries in full for the calls the library lacks or misreads; those that intercept a function of
+the page share `scripts/scriptlets/lib/proxyApply.js`. Two forms stay out on purpose because they carry code as
+text: `=call(…)` in a query and HTML with scripts in it (`trusted-create-html`). Filter updates bring calls that
+are already resolved, so a scriptlet that can do more under a `trusted-` name checks the name it is called by.
 
 ## 2. Runtime contexts
 

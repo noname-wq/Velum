@@ -132,9 +132,66 @@ function jsonPath(expression: string): string | null {
   return expression[at - 1] === '+' ? expression : `${expression.slice(0, at)}=json:${value}`;
 }
 
+/**
+ * Whether Velum's own `velumEditObject` reads a query. It knows all of uBlock Origin's syntax but
+ * `=call(…)`, which runs functions named in the filter.
+ */
+function isOwnQuery(query: string, trusted: boolean): boolean {
+  if (!/^(?:v2:)?[$@.[]/.test(query)) return false;
+  const at = assignmentAt(query);
+  if (at < 0) return true;
+  const value = query.slice(at + 1);
+  try {
+    const repl = /^repl\((.+)\)$/.exec(value);
+    const parsed = JSON.parse(repl ? repl[1]! : value) as Record<string, unknown> | null;
+    if (repl && typeof parsed?.replacement !== 'string') return false;
+    if (repl && typeof parsed?.regex === 'string') new RegExp(parsed.regex, parsed.flags as string | undefined);
+    else if (repl && typeof parsed?.pattern !== 'string') return false;
+    return trusted;
+  } catch {
+    return false;
+  }
+}
+
 // ── Scriptlets ──────────────────────────────────────────────────────────────
 
 type Translate = (args: string[]) => ScriptletCall | null;
+
+/** `json-edit` in a form the library cannot read. */
+const ownJsonEdit =
+  (trusted: boolean): Translate =>
+  ([query = '', ...rest]) =>
+    isOwnQuery(query, trusted) && named(rest, 0, ['matches'])
+      ? trimmed(trusted ? 'ubo-trusted-json-edit-object' : 'ubo-json-edit-object', [query, ...rest])
+      : null;
+
+const editInbound =
+  (name: string, trusted: boolean): Translate =>
+  ([path = '', position = '', query = '', ...rest]) =>
+    path && /^-?\d+$/.test(position) && isOwnQuery(query, trusted) && named(rest, 0) ? [name, path, position, query] : null;
+
+const jsonLines =
+  (name: string, trusted: boolean): Translate =>
+  ([query = '', ...rest]) =>
+    isOwnQuery(query, trusted) && named(rest, 0, ['propsToMatch', 'jsonExtract']) ? trimmed(name, [query, ...rest]) : null;
+
+const preventDomBypass: Translate = ([path = '', functions = '', ...rest]) =>
+  path && named(rest, 0) ? trimmed('ubo-trusted-prevent-dom-bypass', [path, functions]) : null;
+
+const overrideMethod: Translate = ([path = '', selector = '', result = '', ...rest]) =>
+  path && named(rest, 0) && ['', 'throw', 'undefined', 'true', 'false', 'null'].includes(result)
+    ? trimmed('ubo-trusted-override-element-method', [path, selector, result])
+    : null;
+
+/** HTML that brings scripts along: Velum never runs code that arrives as text (`velumCreateHtml` checks again). */
+const ACTIVE_HTML = /<(?:script|base|meta|link|object|embed)\b|[\s"'/]on\w+\s*=|\bsrcdoc\s*=|javascript:/i;
+
+const createHtml: Translate = ([selector = '', html = '', duration = '', ...rest]) => {
+  if (!selector || !html || ACTIVE_HTML.test(html)) return null;
+  // `…, runAt, complete` without the empty duration before it: uBlock Origin reads neither.
+  if (!/^\d*$/.test(duration)) return rest.length === 1 ? ['ubo-trusted-create-html', selector, html] : null;
+  return named(rest, 0, ['limit', 'runAt']) && trimmed('ubo-trusted-create-html', [selector, html, duration, ...rest]);
+};
 
 /** `json-edit*` and `trusted-json-edit*`: an assignment needs the library's `trusted-json-set*`. */
 const jsonEdit =
@@ -328,12 +385,20 @@ const setPlainConstant =
 const UBO: Record<string, Translate> = {
   'json-prune-fetch-response': jsonPrune('ubo-json-prune-fetch-response'),
   'json-prune-xhr-response': jsonPrune('ubo-json-prune-xhr-response'),
-  'json-edit': jsonEdit('ubo-json-edit', '', false, false),
+  'json-edit': (args) => jsonEdit('ubo-json-edit', '', false, false)(args) ?? ownJsonEdit(false)(args),
   'json-edit-fetch-response': jsonEdit('ubo-json-edit-fetch-response', '', true, false),
   'json-edit-xhr-response': jsonEdit('ubo-json-edit-xhr-response', '', true, false),
-  'trusted-json-edit': jsonEdit('ubo-json-edit', 'trusted-json-set', false, true),
+  'trusted-json-edit': (args) => jsonEdit('ubo-json-edit', 'trusted-json-set', false, true)(args) ?? ownJsonEdit(true)(args),
   'trusted-json-edit-fetch-response': jsonEdit('ubo-json-edit-fetch-response', 'trusted-json-set-fetch-response', true, true),
   'trusted-json-edit-xhr-response': jsonEdit('ubo-json-edit-xhr-response', 'trusted-json-set-xhr-response', true, true),
+  'jsonl-edit-xhr-response': jsonLines('ubo-jsonl-edit-xhr-response', false),
+  'trusted-jsonl-edit-xhr-response': jsonLines('ubo-trusted-jsonl-edit-xhr-response', true),
+  'edit-inbound-object': editInbound('ubo-edit-inbound-object', false),
+  'trusted-edit-inbound-object': editInbound('ubo-trusted-edit-inbound-object', true),
+
+  'trusted-prevent-dom-bypass': preventDomBypass,
+  'trusted-override-element-method': overrideMethod,
+  'trusted-create-html': createHtml,
 
   'remove-node-text': nodeText('ubo-remove-node-text', 2),
   rmnt: nodeText('ubo-remove-node-text', 2),
@@ -388,16 +453,8 @@ export function isKnownScriptlet(rawName: string, syntax: 'ubo' | 'adg', has: (n
 }
 
 /**
- * uBlock Origin's YouTube script leaves notes for other filters in the `userAgent` YouTube sends with
- * its requests. `trusted-edit-inbound-object` filters act on the notes and take them out of comments;
- * without that scriptlet the script would only reload the video and send a changed `userAgent`.
- */
-const NOTES_FOR_INBOUND_EDIT = /INNERTUBE_CONTEXT\.client\.userAgent\s*=(?!=)/;
-const INBOUND_EDIT = 'trusted-edit-inbound-object';
-
-/**
  * The call a scriptlet filter makes, under a name `has` knows, or null when no
- * bundled scriptlet does what the filter asks for, alone or with the filters it relies on.
+ * bundled scriptlet does what the filter asks for.
  */
 export function resolveCall(
   rawName: string,
@@ -411,7 +468,6 @@ export function resolveCall(
   const bare = name.replace(/\.js$/, '');
   if (Object.hasOwn(UBO, bare)) {
     const call = UBO[bare]!(args);
-    if (call?.some((arg) => NOTES_FOR_INBOUND_EDIT.test(arg)) && !isKnownScriptlet(INBOUND_EDIT, syntax, has)) return null;
     return call && has(call[0]) ? call : null;
   }
   const alias = [`ubo-${bare}`, `ubo-${bare}.js`].find(has);
