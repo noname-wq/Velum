@@ -1,5 +1,6 @@
 import { kv } from '../platform/ext';
 import { t, type LanguagePref } from '../i18n';
+import { coveredBy } from './hostname';
 import { getPolicy } from './managed';
 import { effectiveSettings, effectiveSites } from './managed-core';
 import { getPauses, getStoredPauses, newPause, savePauses, withPauses, type PauseKind } from './pauses';
@@ -50,6 +51,13 @@ export function profileScope(
     .map(([host]) => host)
     .sort();
   return { all, hosts };
+}
+
+/** The site entries that apply to a page on `hostname`: its own and those of its parent domains, parents first. */
+export function coveringHosts(sites: Record<string, unknown>, hostname: string): string[] {
+  return Object.keys(sites)
+    .filter((h) => coveredBy(hostname, h))
+    .sort((a, b) => a.length - b.length);
 }
 
 /** Removes `hosts` from a scope. */
@@ -113,7 +121,7 @@ export interface SiteSettings {
   cosmetics?: false;
   /** false = scriptlets are off on this site. */
   scriptlets?: false;
-  /** false = cookie banners are not rejected automatically on this site. */
+  /** false = cookie banners are left to the user on this site: not rejected, nor hidden by the cookie-notice lists. */
   autoReject?: false;
   /** Selectors of elements the user hid on this site with the element zapper. */
   hide?: string[];
@@ -203,15 +211,66 @@ export async function updateSite(hostname: string, patch: Partial<SiteSettings>)
   if (ended) await savePauses(pauses);
 }
 
-/** Pauses a site for a while or until `tabId` closes, in place of any other pause. */
-export async function pauseSite(hostname: string, kind: PauseKind, tabId: number): Promise<void> {
+/**
+ * Pauses the site of a page for a while, until `tabId` closes or for good
+ * (`always`), in place of any other pause. A page paused through a parent
+ * domain changes the pause there.
+ */
+export async function pauseSite(hostname: string, kind: PauseKind | 'always', tabId: number): Promise<void> {
+  const [sites, pauses] = await Promise.all([getStoredSites(), getPauses()]);
+  const lasting = coveringHosts(sites, hostname).filter((h) => !sites[h]!.enabled);
+  const temporary = coveringHosts(pauses, hostname);
+  const site = [...lasting, ...temporary].sort((a, b) => a.length - b.length)[0] ?? hostname;
+  const others = Object.fromEntries(Object.entries(pauses).filter(([h]) => !temporary.includes(h)));
+  const resumed = Object.fromEntries(lasting.map((h) => [h, { enabled: true }]));
   // The new pause first, so protection does not come back in between.
-  await savePauses({ ...(await getPauses()), [hostname]: newPause(kind, tabId) });
-  if ((await getStoredSites())[hostname]?.enabled === false) await writeSite(hostname, { enabled: true });
+  if (kind === 'always') {
+    await writeSites({ ...resumed, [site]: { enabled: false } });
+    if (temporary.length) await savePauses(others);
+  } else {
+    await savePauses({ ...others, [site]: newPause(kind, tabId) });
+    if (lasting.length) await writeSites(resumed);
+  }
 }
 
-async function writeSite(hostname: string, patch: Partial<SiteSettings>): Promise<void> {
+/** Ends every pause that covers a page on `hostname`, those of its parent domains included. */
+export async function resumeSite(hostname: string): Promise<void> {
+  const [sites, pauses] = await Promise.all([getStoredSites(), getStoredPauses()]);
+  const lasting = coveringHosts(sites, hostname).filter((h) => !sites[h]!.enabled);
+  if (lasting.length) await writeSites(Object.fromEntries(lasting.map((h) => [h, { enabled: true }])));
+  const temporary = coveringHosts(pauses, hostname);
+  if (temporary.length) await savePauses(Object.fromEntries(Object.entries(pauses).filter(([h]) => !temporary.includes(h))));
+}
+
+/**
+ * Sets the protection level a page on `hostname` gets; `undefined` is the
+ * default one. A level the page has from a parent domain is changed there:
+ * the rules of a site cover its subdomains.
+ */
+export async function setSiteProfile(hostname: string, profile: Profile | undefined): Promise<void> {
   const sites = await getStoredSites();
+  const own = coveringHosts(sites, hostname).filter((h) => sites[h]!.profile !== undefined);
+  await writeSites({ ...Object.fromEntries(own.map((h) => [h, { profile: undefined }])), [own[0] ?? hostname]: { profile } });
+}
+
+/** Switches the automatic rejection of cookie banners for a page's site; on, for its parent domains too. */
+export async function setSiteAutoReject(hostname: string, on: boolean): Promise<void> {
+  if (!on) return writeSites({ [hostname]: { autoReject: false } });
+  const sites = await getStoredSites();
+  const off = coveringHosts(sites, hostname).filter((h) => sites[h]!.autoReject === false);
+  if (off.length) await writeSites(Object.fromEntries(off.map((h) => [h, { autoReject: undefined }])));
+}
+
+const writeSite = (hostname: string, patch: Partial<SiteSettings>) => writeSites({ [hostname]: patch });
+
+/** Changes sites in one write, so the engine follows once. */
+async function writeSites(patches: Record<string, Partial<SiteSettings>>): Promise<void> {
+  const sites = await getStoredSites();
+  for (const [hostname, patch] of Object.entries(patches)) patchSite(sites, hostname, patch);
+  await kv.set(KEYS.sites, sites);
+}
+
+function patchSite(sites: Record<string, SiteSettings>, hostname: string, patch: Partial<SiteSettings>): void {
   const next: SiteSettings = { enabled: true, ...sites[hostname], ...patch };
   // Keep storage lean: drop empty and default-valued fields, then default entries.
   if (!next.allow?.length) delete next.allow;
@@ -223,7 +282,6 @@ async function writeSite(hostname: string, patch: Partial<SiteSettings>): Promis
   if (next.profile === undefined) delete next.profile;
   if (isDefaultSite(next)) delete sites[hostname];
   else sites[hostname] = next;
-  await kv.set(KEYS.sites, sites);
 }
 
 export async function getStats(): Promise<Stats> {
@@ -241,11 +299,10 @@ export const hasUserHiding = (s: SiteSettings) => !!s.hide?.length;
 /**
  * The user's own hiding rules for a page on `hostname` (exact host, as picked).
  * They apply at every protection level, since the user asked for them, but
- * not while Velum is paused on the site.
+ * not while Velum is paused on the site or a parent domain of it.
  */
 export function userHidingFor(sites: Record<string, SiteSettings>, hostname: string): string[] {
-  const site = sites[hostname];
-  return site?.enabled ? (site.hide ?? []) : [];
+  return coveringHosts(sites, hostname).every((h) => sites[h]!.enabled) ? (sites[hostname]?.hide ?? []) : [];
 }
 
 /** Whether a site has exceptions made with “Fix this site” or switched off by the user. */
@@ -292,7 +349,6 @@ export function autoRejectScope(
   return withoutHosts(changesPages, [...noAutoRejectHosts(sites), ...excluded]);
 }
 
-/** Hostnames where protection is paused, for the DNR allow rule. */
 /** Hosts whose level blocks are lifted, everywhere and per site (`levels-core.ts`). */
 export function levelExceptions(sites: Record<string, SiteSettings>, settings: GlobalSettings) {
   return {
@@ -301,6 +357,7 @@ export function levelExceptions(sites: Record<string, SiteSettings>, settings: G
   };
 }
 
+/** Hostnames where protection is paused, for the DNR allow rule. */
 export function pausedHosts(sites: Record<string, SiteSettings>): string[] {
   return Object.entries(sites)
     .filter(([, s]) => !s.enabled)

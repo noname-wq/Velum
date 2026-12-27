@@ -80,3 +80,26 @@ test('a site can be paused for a while or until its tab closes', async ({ contex
   await expect.poll(() => paused(sw)).toEqual([]);
   expect(await stored(sw)).toEqual({ sites: {}, pauses: {} });
 });
+
+test('the popup shows and ends a pause the page has from its parent domain', async ({ context, sw }) => {
+  await sw.evaluate(() => chrome.storage.local.set({ sites: { 'bbc.com': { enabled: false, profile: 'strict' } } }));
+  await expect.poll(() => paused(sw)).toEqual(['bbc.com']);
+  const page = await context.newPage();
+  const seen = await openSite(page);
+  expect(seen.ad).toBe(1);
+
+  const popup = await context.newPage();
+  await openPopup(popup, sw);
+  const toggle = popup.getByRole('switch', { name: 'Protection on this site' });
+  await expect(toggle).not.toBeChecked();
+  await expect(popup.getByText(/bbc\.com/).filter({ hasNotText: HOST }).first()).toBeVisible();
+  await toggle.click();
+  await expect.poll(() => paused(sw)).toEqual([]);
+  // The level stays where it is set, and a change goes there too.
+  await expect(popup.getByRole('radio', { name: 'Strict' })).toBeChecked();
+  await popup.getByRole('radio', { name: 'Relaxed' }).click();
+  await expect.poll(async () => (await stored(sw)).sites).toMatchObject({ 'bbc.com': { profile: 'relaxed' } });
+  expect(Object.keys((await stored(sw)).sites)).toEqual(['bbc.com']);
+  await page.reload();
+  expect(seen.ad).toBe(1);
+});

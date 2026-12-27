@@ -27,7 +27,7 @@
   import type { HidingHit, HidingKind, PageActivity } from '@/src/engine/page-activity-core';
   import { getPolicy } from '@/src/storage/managed';
   import { EMPTY_POLICY, siteLocked } from '@/src/storage/managed-core';
-  import { updateSite } from '@/src/storage/settings';
+  import { setSiteAutoReject } from '@/src/storage/settings';
   import { fmt, locale, t, tp } from '@/src/i18n';
 
   let {
@@ -121,7 +121,7 @@
   /** Site whose automatic rejection was switched off from here. */
   let rejectOff = $state<string | null>(null);
   async function setAutoReject(host: string, on: boolean) {
-    await updateSite(host, { autoReject: on ? undefined : false });
+    await setSiteAutoReject(host, on);
     rejectOff = on ? null : host;
     await refreshConsent();
   }

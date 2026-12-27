@@ -160,15 +160,57 @@ test('rejects first, then applies the cookie-notice hiding held back for the sit
   await page.goto(plainUrl);
   await expect(page.locator(`#${plainId}`)).toBeHidden({ timeout: 10_000 });
 
-  // With auto-reject off for the site, the list hides the banner right away.
+  // With auto-reject off for the site, its banner is left to the user: not answered, not hidden.
   await setSites(sw, { [oneTrustHost!]: { enabled: true, autoReject: false } });
   await expect
     .poll(() => sw.evaluate(async () => Object.keys(((await chrome.storage.local.get('sites')).sites as object) ?? {})))
     .toEqual([oneTrustHost]);
   await page.goto(otUrl);
-  await expect(page.locator('#onetrust-banner-sdk')).toBeHidden();
+  await page.waitForTimeout(3_000);
+  await expect(page.locator('#onetrust-banner-sdk')).toBeVisible();
+  expect(await choice(page)).toBeNull();
+});
+
+test('the popup leaves the banner of one site, or of its parent, to the user', async ({ context, sw }) => {
+  const url = 'https://www.velum-consent.test/';
+  const page = await context.newPage();
+  await serve(page, { [url]: ONETRUST });
+  await page.goto(url);
+  await expect.poll(() => choice(page), { timeout: 15_000 }).toBe('rejected');
+
+  const tab = await sw.evaluate(async (u) => (await chrome.tabs.query({ url: `${u}*` }))[0], url);
+  const popup = await context.newPage();
+  await popup.addInitScript((t) => {
+    const query = chrome.tabs.query.bind(chrome.tabs);
+    chrome.tabs.query = ((q: chrome.tabs.QueryInfo) => (q.active ? Promise.resolve([t]) : query(q))) as typeof chrome.tabs.query;
+  }, tab);
+  await popup.goto(`chrome-extension://${new URL(sw.url()).host}/popup.html`);
+  const tile = popup.getByRole('button', { name: /Cookie banners/ });
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
+  await tile.click();
+  await expect(tile).toContainText('Shown on www.velum-consent.test');
+  await expect(tile).toHaveAttribute('aria-pressed', 'false');
+  await expect(popup.getByRole('button', { name: 'Reload' })).toBeVisible();
+  const stored = () =>
+    sw.evaluate(async () => {
+      const { sites, settings } = await chrome.storage.local.get(['sites', 'settings']);
+      return { sites, autoReject: (settings as { autoReject?: boolean } | undefined)?.autoReject ?? true };
+    });
+  // Only this site: the switch for every site stays on.
+  expect(await stored()).toMatchObject({ sites: { 'www.velum-consent.test': { autoReject: false } }, autoReject: true });
+  await page.goto(url);
   await page.waitForTimeout(3_000);
   expect(await choice(page)).toBeNull();
+  await expect(page.locator('#onetrust-banner-sdk')).toBeVisible();
+
+  // Set on the parent domain, it is shown and lifted there.
+  await setSites(sw, { 'velum-consent.test': { enabled: true, autoReject: false } });
+  await popup.reload();
+  await expect(tile).toContainText('Shown on velum-consent.test');
+  await tile.click();
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
+  await page.goto(url);
+  await expect.poll(() => choice(page), { timeout: 15_000 }).toBe('rejected');
 });
 
 /** Opens “On this page” of the request log for the tab at `url`. */

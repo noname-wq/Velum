@@ -104,6 +104,9 @@
   "popup_paused_site": {
     "message": "Призупинено на цьому сайті"
   },
+  "popup_paused_by": {
+    "message": "Призупинено для всього {site}"
+  },
   "popup_protection_toggle": {
     "message": "Захист на цьому сайті"
   },
@@ -143,6 +146,9 @@
   "popup_this_site": {
     "message": "цей сайт"
   },
+  "popup_level_from": {
+    "message": "Задано для всього {site}, тож зміна тут подіє на весь сайт."
+  },
   "popup_site_tweaks": {
     "message": "Покращення для {site}"
   },
@@ -174,10 +180,16 @@
     "message": "Автовідхилення"
   },
   "popup_cookies_hidden": {
-    "message": "Ховає всюди"
+    "message": "Ховає"
   },
   "popup_cookies_shown": {
-    "message": "Показуються"
+    "message": "Вимкнено в налаштуваннях"
+  },
+  "popup_cookies_shown_on": {
+    "message": "Показуються на {site}"
+  },
+  "popup_cookies_relaxed": {
+    "message": "Не на рівні «Легкий»"
   },
   "popup_unsupported_title": {
     "message": "Тут нічого фільтрувати"

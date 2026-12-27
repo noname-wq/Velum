@@ -5,13 +5,16 @@
  */
 import type { HostScope } from '../storage/settings';
 
-const HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
+/** A name with a dot, or `localhost` (its subdomains included, as in the network rules). */
+const HOST_RE = /^(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+)$/;
 
 /** Host plus parent domains, and `name.*` entity forms (e.g. `google.*`). */
 export function hostCandidates(hostname: string): string[] {
   const labels = hostname.toLowerCase().replace(/\.$/, '').split('.');
-  const out: string[] = [];
+  // The host itself also when it has no dot (`localhost`, `[::1]`); a bare top-level domain otherwise never matches.
+  const out: string[] = labels.length === 1 ? [labels[0]!] : [];
   for (let i = 0; i < labels.length - 1; i++) out.push(labels.slice(i).join('.'));
+  if (labels.length > 1 && labels.at(-1) === 'localhost') out.push('localhost');
   // Entities: strip one or two trailing labels (covers .com and .co.uk).
   for (let i = 0; i < labels.length; i++) {
     for (const k of [1, 2]) {

@@ -16,22 +16,24 @@
   import {
     applyTheme,
     getSettings,
-    getSite,
+    getSites,
     getStats,
     pauseSite,
+    resumeSite,
+    setSiteAutoReject,
+    setSiteProfile,
     atLeast,
     PROFILES,
-    updateSettings,
-    updateSite,
     DEFAULT_SETTINGS,
     DEFAULT_STATS,
     type Profile,
   } from '@/src/storage/settings';
   import { getPauses, type Pause, type PauseKind } from '@/src/storage/pauses';
+  import { siteState } from '@/src/storage/site-state';
   import { versionLabel, getActiveTab, isExtension, openDashboard, reloadTab, type ActiveTab } from '@/src/platform/ext';
   import { getPageCounts } from '@/src/engine/page-stats';
   import { emptyCounts } from '@/src/engine/categories';
-  import { getListOverrides, isEnabled, setListEnabled, setTweak } from '@/src/lists/state';
+  import { getListOverrides, isEnabled, setTweak } from '@/src/lists/state';
   import { TWEAKS, tweakGroupsFor, tweakOn, type Tweak } from '@/src/lists/tweaks';
   import { startZapper } from '@/src/engine/zapper-client';
   import { allowAtLevel, pageLevelBlocks } from '@/src/engine/levels-client';
@@ -59,6 +61,9 @@
         : t('pause_ends_never'),
   );
   let profile = $state<Profile>('balanced');
+  /** Hosts the pause and the level come from: a parent domain's cover its subdomains. */
+  let pausedAt = $state<string | null>(null);
+  let profileAt = $state<string | null>(null);
   let settings = $state({ ...DEFAULT_SETTINGS });
   let stats = $state({ ...DEFAULT_STATS });
   let counts = $state(emptyCounts());
@@ -78,7 +83,9 @@
   let policy = $state(EMPTY_POLICY);
   const pauseLocked = $derived(!!tab.hostname && siteLocked(policy, tab.hostname, 'enabled'));
   const levelLocked = $derived(!!tab.hostname && siteLocked(policy, tab.hostname, 'profile'));
-  const cookiesLocked = $derived(settingLocked(policy, 'autoReject') || listLocked(policy, COOKIE_LIST));
+  const cookiesLocked = $derived(
+    settingLocked(policy, 'autoReject') || listLocked(policy, COOKIE_LIST) || (!!tab.hostname && siteLocked(policy, tab.hostname, 'autoReject')),
+  );
   const tweakLocked = (t: Tweak) => !!t.list && listLocked(policy, t.list);
   let lists = $state<Record<string, boolean>>({});
   /** Site tweaks for the page's site (YouTube, X…), with the group's name. */
@@ -93,6 +100,8 @@
     [settings, lists] = await Promise.all([getSettings(), getListOverrides()]);
     needsReload = true;
   }
+  /** The level comes from a parent domain, where a change goes too. */
+  const profileInherited = $derived(profileAt !== null && profileAt !== tab.hostname);
   const profileHint = $derived(PROFILES.find((p) => p.id === profile)?.hint ?? '');
   const share = (n: number) => (counts.total ? `${(n / counts.total) * 100}%` : '0%');
 
@@ -107,10 +116,7 @@
     cookiesOn = isEnabled(COOKIE_LIST, lists);
     profile = s.defaultProfile;
     if (t.hostname) {
-      const site = await getSite(t.hostname);
-      enabled = site.enabled;
-      pause = enabled ? null : ((await getPauses())[t.hostname] ?? null);
-      profile = site.profile ?? s.defaultProfile;
+      const site = await readSite();
       counts = await getPageCounts(t.id);
       if (site.enabled && atLeast(profile, 'strict')) levelBlocked = await pageLevelBlocks(t.id);
       if (t.id !== null) {
@@ -122,6 +128,20 @@
     ready = true;
   });
 
+  /** The site's state as the engine applies it, with where it is set. */
+  async function readSite() {
+    const host = tab.hostname ?? '';
+    const [sites, pauses] = await Promise.all([getSites(), getPauses()]);
+    const site = siteState(sites, settings.defaultProfile, host);
+    enabled = site.enabled;
+    pausedAt = site.pausedAt ?? null;
+    pause = site.pausedAt ? (pauses[site.pausedAt] ?? null) : null;
+    profile = site.profile;
+    profileAt = site.profileAt ?? null;
+    cookiesOffAt = site.autoRejectOffAt ?? null;
+    return site;
+  }
+
   async function dismissHint() {
     hint = null;
     await clearBreakageHint(tab.id, true);
@@ -130,23 +150,22 @@
   async function onToggle(value: boolean) {
     if (!tab.hostname) return;
     hint = null;
-    pause = null;
-    await updateSite(tab.hostname, { enabled: value });
+    if (value) await resumeSite(tab.hostname);
+    else await pauseSite(tab.hostname, 'always', tab.id ?? -1);
+    await readSite();
     needsReload = true;
   }
 
   async function onPauseLength(kind: PauseKind | 'always') {
     if (!tab.hostname || tab.id === null) return;
-    if (kind === 'always') await updateSite(tab.hostname, { enabled: false });
-    else await pauseSite(tab.hostname, kind, tab.id);
-    pause = (await getPauses())[tab.hostname] ?? null;
+    await pauseSite(tab.hostname, kind, tab.id);
+    await readSite();
   }
 
   async function onProfile(value: Profile) {
     if (!tab.hostname) return;
-    await updateSite(tab.hostname, {
-      profile: value === settings.defaultProfile ? undefined : value,
-    });
+    await setSiteProfile(tab.hostname, value === settings.defaultProfile ? undefined : value);
+    await readSite();
     needsReload = true;
   }
 
@@ -164,25 +183,40 @@
     window.close();
   }
 
-  // Cookie banners: rejected automatically (a setting) and hidden by the
-  // "Cookie notices" list. The quick action switches both together; Settings
-  // has a switch for each.
+  // Cookie banners on this site: rejected automatically (a setting) and hidden by
+  // the "Cookie notices" list. Switched off here, both leave the site's banner to
+  // the user; Settings has the switches for every site.
   let cookiesOn = $state(true);
-  const cookiesActive = $derived(cookiesOn || settings.autoReject);
+  /** The host whose banners are left to the user: this site or a parent domain. */
+  let cookiesOffAt = $state<string | null>(null);
+  /** Neither works on any site; the switch is in Settings. */
+  const cookiesOffEverywhere = $derived(!cookiesOn && !settings.autoReject);
+  /** Relaxed never changes pages. */
+  const cookiesApply = $derived(enabled && profile !== 'relaxed');
+  const cookiesActive = $derived(cookiesApply && !cookiesOffEverywhere && cookiesOffAt === null);
   const cookieCaption = $derived(
-    cookiesOn && settings.autoReject
-      ? t('popup_cookies_rejected_hidden')
-      : settings.autoReject
-        ? t('popup_cookies_rejected')
-        : cookiesOn
-          ? t('popup_cookies_hidden')
-          : t('popup_cookies_shown'),
+    cookiesLocked
+      ? t('managed_note')
+      : !enabled
+        ? t('popup_paused_site')
+        : !cookiesApply
+          ? t('popup_cookies_relaxed')
+          : cookiesOffEverywhere
+            ? t('popup_cookies_shown')
+            : cookiesOffAt
+              ? t('popup_cookies_shown_on', { site: cookiesOffAt })
+              : cookiesOn && settings.autoReject
+                ? t('popup_cookies_rejected_hidden')
+                : settings.autoReject
+                  ? t('popup_cookies_rejected')
+                  : t('popup_cookies_hidden'),
   );
   async function toggleCookies() {
-    const on = !cookiesActive;
-    cookiesOn = on;
-    settings = await updateSettings({ autoReject: on });
-    await setListEnabled(COOKIE_LIST, on);
+    if (!tab.hostname) return;
+    if (cookiesOffEverywhere) return openDashboard('settings');
+    await setSiteAutoReject(tab.hostname, cookiesOffAt !== null);
+    await readSite();
+    needsReload = true;
   }
 
   const since = $derived(
@@ -196,6 +230,8 @@
     soon?: boolean;
     disabled?: boolean;
     active?: boolean;
+    /** Switches: whether it is on. */
+    pressed?: boolean;
     run?: () => void;
   }
   const actions = $derived<Action[]>([
@@ -213,9 +249,10 @@
     {
       icon: 'cookie',
       title: t('popup_cookie_banners'),
-      caption: cookiesLocked ? t('managed_note') : cookieCaption,
+      caption: cookieCaption,
       active: cookiesActive,
-      disabled: cookiesLocked,
+      disabled: cookiesLocked || !cookiesApply,
+      pressed: cookiesOffEverywhere ? undefined : cookiesActive,
       run: toggleCookies,
     },
   ]);
@@ -306,7 +343,7 @@
           <div class="truncate text-[14px] font-semibold" title={tab.hostname}>{tab.hostname}</div>
           <div class="flex items-center gap-1.5 text-[12px] text-muted">
             <span class={['size-1.5 rounded-full', enabled ? 'bg-ok' : 'bg-off']}></span>
-            {enabled ? t('popup_protected') : t('popup_paused_site')}
+            {enabled ? t('popup_protected') : pausedAt && pausedAt !== tab.hostname ? t('popup_paused_by', { site: pausedAt }) : t('popup_paused_site')}
           </div>
         </div>
         <Toggle size="lg" label={t('popup_protection_toggle')} bind:checked={enabled} disabled={pauseLocked} onchange={onToggle} />
@@ -337,7 +374,7 @@
         </div>
       {:else}
         <p class="mt-3 text-[12.5px] leading-relaxed text-muted">
-          {#each tParts('popup_paused_body') as part, i (i)}{#if i % 2}<span class="font-medium text-fg">{tab.hostname}</span>{:else}{part}{/if}{/each}
+          {#each tParts('popup_paused_body') as part, i (i)}{#if i % 2}<span class="font-medium text-fg">{pausedAt ?? tab.hostname}</span>{:else}{part}{/if}{/each}
         </p>
         {#if !pauseLocked}
           <h3 class="mt-3 mb-1.5 text-[12px] font-medium text-muted">{t('pause_length')}</h3>
@@ -361,10 +398,11 @@
     <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset" class:opacity-60={!enabled}>
       <div class="mb-2 flex items-center justify-between px-1">
         <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{t('protection_level')}</h2>
-        <span class="rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">{t('popup_this_site')}</span>
+        <span class="min-w-0 truncate rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">{profileInherited ? profileAt : t('popup_this_site')}</span>
       </div>
       <Segmented label={t('protection_level')} options={PROFILES} bind:value={profile} disabled={!enabled || levelLocked} onchange={onProfile} />
       <p class="mt-2 px-1 text-[12px] text-muted">{profileHint}</p>
+      {#if profileInherited}<p class="mt-1 px-1 text-[12px] text-muted">{t('popup_level_from', { site: profileAt ?? '' })}</p>{/if}
       {#if levelLocked}<ManagedNote class="mt-1 px-1" />{/if}
       {#if levelBlocked.length && enabled && atLeast(profile, 'strict')}
         <div class="mt-2 rounded-xl bg-surface-2 p-2" role="group" aria-label={t('popup_level_blocked')}>
@@ -415,6 +453,7 @@
         <button
           type="button"
           disabled={a.soon || a.disabled}
+          aria-pressed={a.pressed}
           onclick={a.run}
           class={[
             'group relative flex items-start gap-2.5 rounded-xl p-3 text-left ring-1 ring-inset transition-all',
@@ -428,7 +467,7 @@
           </span>
           <span class={['min-w-0', (a.soon || a.disabled) && 'opacity-50']}>
             <span class="block text-[13px] font-medium">{a.title}</span>
-            <span class="block truncate text-[11.5px] text-muted">{a.caption}</span>
+            <span class="block truncate text-[11.5px] text-muted" title={a.caption}>{a.caption}</span>
           </span>
         </button>
       {/each}

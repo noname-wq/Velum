@@ -22,7 +22,9 @@
  *   550..999   Lockdown rules of sites with their own exceptions
  */
 import type { HostScope } from '../storage/settings';
-import { isHostname } from '../storage/hostname';
+import { coveredBy, isHostname } from '../storage/hostname';
+
+export { coveredBy };
 
 export const STRICT_RULE_ID = 2;
 export const LOCKDOWN_RULE_ID = 3;
@@ -88,9 +90,6 @@ const IPV4_LOOPBACK = /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 export function isLoopback(host: string): boolean {
   return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || IPV4_LOOPBACK.test(host);
 }
-
-/** Whether `host` is `domain` or one of its subdomains. */
-export const coveredBy = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
 
 /** Where the Strict and Lockdown levels apply (see `profileScope`). */
 export interface LevelScopes {

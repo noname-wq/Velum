@@ -29,7 +29,7 @@ import { usePublicSuffixes } from '@/src/engine/public-suffixes';
 import { startPopupFilters } from '@/src/engine/popups';
 import { startPauses } from '@/src/engine/pauses';
 import { syncOnStart } from '@/src/engine/start';
-import { pageScopes, webHostname } from '@/src/engine/scopes';
+import { hidingLists, pageScopes, webHostname } from '@/src/engine/scopes';
 import { startConsentLog } from '@/src/engine/consent-log';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
@@ -80,6 +80,10 @@ async function rejectRulesFor(scope: HostScope, tabId: number, frameId: number, 
   const site = frameId === 0 ? hostname : await mainFrameHostname(tabId);
   return site && inScope(site, scope) ? autoRejectRules(url, frameId === 0) : null;
 }
+
+/** The site in the address bar of a frame's tab. */
+const siteOfFrame = async (tabId: number, frameId: number, hostname: string) =>
+  (frameId === 0 ? null : await mainFrameHostname(tabId)) ?? hostname;
 
 const siteAllowances = (sites: Record<string, SiteSettings>) =>
   Object.fromEntries(Object.entries(sites).flatMap(([host, s]) => (s.allow?.length ? [[host, s.allow]] : [])));
@@ -229,7 +233,9 @@ export default defineBackground(() => {
         getSettings(),
       ]);
       const held = (engine?.enabled ?? []).filter((id) => CONSENT_RULESETS.includes(id));
-      if (!held.length || !inScope(hostname, (await pageScopes(sites, settings)).cosmetics)) return;
+      const scope = await pageScopes(sites, settings);
+      if (!held.length || !inScope(hostname, scope.cosmetics)) return;
+      if (!inScope(await siteOfFrame(frame.tabId, frame.frameId, hostname), scope.consentHiding)) return;
       await Promise.all([injectSpecific(frame, hostname, held), injectProcedural(frame, hostname, held)]);
     })();
   });
@@ -258,7 +264,9 @@ export default defineBackground(() => {
       if (!engine?.enabled.length) return;
       // Reject first, then hide: a hidden banner cannot be answered, so the
       // cookie-notice lists wait until auto-reject has settled (see above).
-      const hiding = rejectRules ? engine.enabled.filter((id) => !CONSENT_RULESETS.includes(id)) : engine.enabled;
+      const hiding = rejectRules
+        ? engine.enabled.filter((id) => !CONSENT_RULESETS.includes(id))
+        : hidingLists(engine.enabled, scope, await siteOfFrame(tabId, frameId, hostname));
       await Promise.all([
         scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled) : null,
         scriptlets ? injectUpdatedScriptlets(frame, hostname, engine.enabled) : null,
@@ -287,7 +295,7 @@ export default defineBackground(() => {
       // the cookie-notice lists wait (the content script then reports again).
       const held =
         !msg.settled && !msg.consentOnly && (await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, sender.url!));
-      const lists = (engine?.enabled ?? []).filter((id) =>
+      const lists = hidingLists(engine?.enabled ?? [], scope, await siteOfFrame(tabId, frameId, hostname)).filter((id) =>
         msg.consentOnly ? CONSENT_RULESETS.includes(id) : !held || !CONSENT_RULESETS.includes(id),
       );
       const keys = msg.keys.filter((k): k is string => typeof k === 'string');
