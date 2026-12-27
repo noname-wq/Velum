@@ -73,7 +73,7 @@ category and, where useful, key `selectors` and the other domains it serves its 
   speakers, so corrections are very welcome, even of a single word. Edit
   `public/_locales/<language>/messages.json`: change only the `message` texts, keep `{name}` slots as they
   are, and run `npm test`. A new language needs its folder there and an entry in `LOCALES` and
-  `LOCALE_NAMES` (`src/i18n/index.ts`).
+  `LOCALE_NAMES` (`src/i18n/index.ts`). The texts of the store pages are in `store/listing.<language>.md`.
 
 ## License
 
