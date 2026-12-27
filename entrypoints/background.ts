@@ -200,7 +200,7 @@ export default defineBackground(() => {
   // Firefox for Android keeps `storage.sync` on the device, so there is nothing to sync with.
   if (!isAndroid) startSync(enqueue);
 
-  // ── Filter updates between releases (daily check, “Check now”) ────────────
+  // ── Filter updates between releases (regular check, “Check now”) ────────────
   startFilterUpdates((job) => {
     enqueue('filter updates', job);
     return queue;

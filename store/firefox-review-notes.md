@@ -10,7 +10,7 @@ Step 3 compiles the lists kept in .cache/lists/ (as downloaded for this release)
 GENERATED FILES: rulesets/, sources/ (network rules from the lists, via @adguard/dnr-converter), cosmetic/ (hiding selectors), scriptlets/ (@adguard/scriptlets code and Velum's own from scripts/scriptlets/, embedded verbatim, arguments as JSON), html/ (HTML filters), redirects/ (stand-in resources from @adguard/scriptlets), threats/ (malware and phishing hosts), popups/ (filters for ad tabs), autoconsent/ (@duckduckgo/autoconsent rules, copied unchanged).
 
 REMOTE CODE: NONE. Velum makes two kinds of requests of its own, both for data only:
-- An optional daily filter update: Ed25519-signed, verified with the bundled key and validated before use.
+- An optional filter update every 6 hours: Ed25519-signed, verified with the bundled key and validated before use.
 - Filter lists the user subscribes to (none by default): downloaded from the addresses the user entered, about once a day, and parsed on the device. They cannot use trusted-* scriptlets.
 Scriptlets always run from bundled code.
 

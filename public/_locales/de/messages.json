@@ -630,7 +630,7 @@
     "message": "Filter zwischen Versionen aktualisieren"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "Täglich nach signierten Listen-Updates suchen"
+    "message": "Alle 6 Stunden nach signierten Listen-Updates suchen"
   },
   "cmd_switch_breakageHint": {
     "message": "Lösung vorschlagen, wenn eine Seite defekt wirkt"
@@ -911,8 +911,8 @@
   "lists_updates_none": {
     "message": "Für diese Version sind noch keine Updates erschienen. Stand der Listen: {date}."
   },
-  "lists_updates_daily": {
-    "message": "Signierte Listen-Updates werden einmal täglich gesucht; Stand der Listen: {date}."
+  "lists_updates_regular": {
+    "message": "Signierte Listen-Updates werden alle 6 Stunden gesucht; Stand der Listen: {date}."
   },
   "lists_release": {
     "message": "Veröffentlichung"
@@ -1017,7 +1017,7 @@
     "message": "Manche Websites liefern Tracker über eine eigene Subdomain aus, die per DNS-Alias (CNAME) auf den Tracker zeigt. Velum ermittelt den tatsächlichen Host und blockiert die Anfrage, wenn eine Liste ihn blockiert. Anfragen über einen Proxy bleiben unberührt, damit keine Abfrage ihn umgeht."
   },
   "settings_filterUpdates_text": {
-    "message": "Sucht einmal täglich nach signierten Listen-Updates und wendet sie erst an, wenn die Signatur stimmt. Der Download enthält keine Kennungen. Aus: Listen ändern sich nur mit neuen Versionen von Velum."
+    "message": "Sucht alle 6 Stunden nach signierten Listen-Updates und wendet sie erst an, wenn die Signatur stimmt. Der Download enthält keine Kennungen. Aus: Listen ändern sich nur mit neuen Versionen von Velum."
   },
   "settings_clipboardGuard_text": {
     "message": "Gefälschte „Bestätigen Sie, dass Sie ein Mensch sind“-Seiten kopieren einen Befehl und fordern Sie auf, ihn in „Ausführen“ von Windows oder ein Terminal einzufügen. Velum hält solche Befehle aus der Zwischenablage fern und zeigt Ihnen, was die Seite kopieren wollte. Benötigt die Liste „{list}“."

@@ -630,7 +630,7 @@
     "message": "Update filters between releases"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "Check daily for signed list updates"
+    "message": "Check every 6 hours for signed list updates"
   },
   "cmd_switch_breakageHint": {
     "message": "Suggest a fix when a page looks broken"
@@ -911,8 +911,8 @@
   "lists_updates_none": {
     "message": "No updates are published for this build yet. The lists are as compiled on {date}."
   },
-  "lists_updates_daily": {
-    "message": "Signed list updates are checked once a day; the lists are as compiled on {date}."
+  "lists_updates_regular": {
+    "message": "Signed list updates are checked every 6 hours; the lists are as compiled on {date}."
   },
   "lists_release": {
     "message": "release"
@@ -1017,7 +1017,7 @@
     "message": "Some sites serve trackers from their own subdomain, which points to the tracker through a DNS alias (CNAME). Velum looks up the real host and blocks the request when a list blocks that host. Requests that go through a proxy are left alone, so no lookup bypasses it."
   },
   "settings_filterUpdates_text": {
-    "message": "Checks once a day for signed list updates and applies them only after the signature checks out. The download carries no identifiers. Off: lists change only with new versions of Velum."
+    "message": "Checks every 6 hours for signed list updates and applies them only after the signature checks out. The download carries no identifiers. Off: lists change only with new versions of Velum."
   },
   "settings_clipboardGuard_text": {
     "message": "Fake “verify you are human” pages copy a command and ask you to paste it into Windows Run or a terminal. Velum keeps such commands out of the clipboard and shows you what the page tried to copy. Needs the “{list}” list."

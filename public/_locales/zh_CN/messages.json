@@ -603,7 +603,7 @@
     "message": "在版本之间更新过滤规则"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "每天检查已签名的列表更新"
+    "message": "每 6 小时检查已签名的列表更新"
   },
   "cmd_switch_breakageHint": {
     "message": "网页似乎出错时建议修复"
@@ -875,8 +875,8 @@
   "lists_updates_none": {
     "message": "此版本尚未发布更新。列表编译时间：{date}。"
   },
-  "lists_updates_daily": {
-    "message": "每天检查一次已签名的列表更新；列表编译时间：{date}。"
+  "lists_updates_regular": {
+    "message": "每 6 小时检查一次已签名的列表更新；列表编译时间：{date}。"
   },
   "lists_release": {
     "message": "发布时"
@@ -963,7 +963,7 @@
     "message": "有些网站通过自己的子域名提供跟踪器，该子域名经由 DNS 别名 (CNAME) 指向跟踪器。Velum 会查找真实主机，如果列表拦截该主机，就拦截该请求。经过代理的请求不作处理，以免查询绕过代理。"
   },
   "settings_filterUpdates_text": {
-    "message": "每天检查一次已签名的列表更新，仅在签名验证通过后才应用。下载不携带任何标识符。关闭后，列表仅随 Velum 新版本更改。"
+    "message": "每 6 小时检查一次已签名的列表更新，仅在签名验证通过后才应用。下载不携带任何标识符。关闭后，列表仅随 Velum 新版本更改。"
   },
   "settings_clipboardGuard_text": {
     "message": "虚假的“验证您是真人”页面会复制一条命令，并要求您将其粘贴到 Windows“运行”或终端中。Velum 会阻止此类命令进入剪贴板，并向您显示网页试图复制的内容。需要“{list}”列表。"

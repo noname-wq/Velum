@@ -630,7 +630,7 @@
     "message": "Filtreleri sürümler arasında güncelle"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "İmzalı liste güncellemelerini her gün denetle"
+    "message": "İmzalı liste güncellemelerini 6 saatte bir denetle"
   },
   "cmd_switch_breakageHint": {
     "message": "Bir sayfa bozuk göründüğünde çözüm öner"
@@ -911,8 +911,8 @@
   "lists_updates_none": {
     "message": "Bu sürüm için henüz güncelleme yayımlanmadı. Listelerin tarihi: {date}."
   },
-  "lists_updates_daily": {
-    "message": "İmzalı liste güncellemeleri günde bir kez denetlenir; listelerin tarihi: {date}."
+  "lists_updates_regular": {
+    "message": "İmzalı liste güncellemeleri 6 saatte bir denetlenir; listelerin tarihi: {date}."
   },
   "lists_release": {
     "message": "yayın"
@@ -1017,7 +1017,7 @@
     "message": "Bazı siteler izleyicileri, bir DNS takma adıyla (CNAME) izleyiciye işaret eden kendi alt alan adından sunar. Velum gerçek ana makineyi bulur ve bir liste onu engelliyorsa isteği engeller. Proxy üzerinden giden isteklere dokunulmaz; böylece hiçbir sorgu proxy’yi atlamaz."
   },
   "settings_filterUpdates_text": {
-    "message": "İmzalı liste güncellemelerini günde bir kez denetler ve yalnızca imza doğrulanınca uygular. İndirme hiçbir tanımlayıcı taşımaz. Kapalı: listeler yalnızca yeni Velum sürümleriyle değişir."
+    "message": "İmzalı liste güncellemelerini 6 saatte bir denetler ve yalnızca imza doğrulanınca uygular. İndirme hiçbir tanımlayıcı taşımaz. Kapalı: listeler yalnızca yeni Velum sürümleriyle değişir."
   },
   "settings_clipboardGuard_text": {
     "message": "Sahte “insan olduğunuzu doğrulayın” sayfaları bir komut kopyalar ve bunu Windows Çalıştır’a veya bir terminale yapıştırmanızı ister. Velum bu komutları panodan uzak tutar ve sayfanın neyi kopyalamaya çalıştığını gösterir. “{list}” listesi gerekir."

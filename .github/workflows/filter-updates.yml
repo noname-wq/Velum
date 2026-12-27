@@ -1,4 +1,4 @@
-# Publishes the signed filter updates once a day and right after a release
+# Publishes the signed filter updates every 6 hours and right after a release
 # (`scripts/publish-updates.ts`, `src/engine/updates-core.ts`): one file per
 # release still in use, since stores take days to review a new version. Each
 # deployment replaces the whole site, so every run brings all of them.
@@ -9,7 +9,8 @@ name: Filter updates
 
 on:
   schedule:
-    - cron: '17 4 * * *'
+    # As often as Velum checks (`CHECK_INTERVAL_MINUTES`): uBlock's quick fixes change several times a day.
+    - cron: '17 4,10,16,22 * * *'
   # A release made with the workflow token starts no `release` event.
   workflow_run:
     workflows: [Release]

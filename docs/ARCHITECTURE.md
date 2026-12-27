@@ -459,7 +459,8 @@ sends `insights:clear`, handled in the recorder's queue so a flush in flight can
 
 ## 8. Filter updates
 
-`.github/workflows/filter-updates.yml` runs `scripts/publish-updates.ts` once a day and after each release. A
+`.github/workflows/filter-updates.yml` runs `scripts/publish-updates.ts` every 6 hours and after each release, and
+`updates.ts` checks as often (`CHECK_INTERVAL_MINUTES`). A
 deployment replaces the whole site and a file belongs to one build id, so every run brings a file for each release
 still in use (`releasesToServe`: replaced less than 60 days ago, at least 3, at most 10). Each release is compiled
 and diffed with its own code in a git worktree; the list downloads are shared. A release that cannot be built keeps

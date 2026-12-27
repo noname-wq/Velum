@@ -25,7 +25,7 @@ The Chromium build (`.output/chrome-mv3`) asks for these permissions. The Firefo
 | `tabs` | Shows the current site and its counters in the popup, reloads a tab when settings change or “Fix this site” tests it, lists open tabs in the request log, and closes tabs that pages open to addresses on ad pop-up filters. |
 | `webNavigation` | Applies site-specific hiding, scriptlets and cookie-banner rejection as soon as a page or frame starts loading, and tells which tabs a page opened, so that ad pop-ups can be closed. |
 | `storage` | Saves settings, per-site choices and the user's own filters on the device, and in the browser account's sync storage only if the user turns sync on. |
-| `alarms` | Checks once a day for signed filter-list updates (only while that setting is on), refreshes the filter lists the user subscribed to, and turns protection back on when a temporary pause ends. |
+| `alarms` | Checks every 6 hours for signed filter-list updates (only while that setting is on), refreshes the filter lists the user subscribed to, and turns protection back on when a temporary pause ends. |
 | `privacy` | Turns off hyperlink auditing (`<a ping>`) and, if the user chooses, keeps WebRTC behind the user's proxy. Settings are released, not reversed, when switched off. |
 | `contextMenus` | Adds three actions for the current page to the right-click menu: hide an element, pause or resume protection on the site, and open the request log. The user can remove them in Settings. |
 | `offscreen` | Compiles filter lists the user subscribed to in a short-lived offscreen document, because the service worker cannot hold the filter converter. |
@@ -34,7 +34,7 @@ The Chromium build (`.output/chrome-mv3`) asks for these permissions. The Firefo
 ## Remote code (Chrome Web Store)
 
 ```text
-No, I am not using remote code. All JavaScript is in the package. The only file Velum downloads on its own is a daily filter-list update, which is data (blocking rules, CSS selectors and arguments for scriptlets bundled in the package), verified with an Ed25519 signature before use and never executed. Filter lists the user subscribes to are also data, compiled into rules on the device; they may only call scriptlets bundled in the package.
+No, I am not using remote code. All JavaScript is in the package. The only file Velum downloads on its own is a filter-list update every 6 hours, which is data (blocking rules, CSS selectors and arguments for scriptlets bundled in the package), verified with an Ed25519 signature before use and never executed. Filter lists the user subscribes to are also data, compiled into rules on the device; they may only call scriptlets bundled in the package.
 ```
 
 ## Data usage (Chrome Web Store, Edge)
