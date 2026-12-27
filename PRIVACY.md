@@ -87,9 +87,10 @@ When cookie auto-reject is on, Velum answers cookie-consent banners on your beha
 **“reject all”** (it never accepts). On the page, it looks for known consent platforms and clicks
 their reject or opt-out controls, or calls the platform’s own opt-out function in the page. The
 website then records your refusal the way it normally would, usually in its own cookie. Velum
-itself stores nothing about which banners it answered, and sends nothing anywhere: the
-consent-platform rules ship inside the extension and are never downloaded at runtime. Turn it off
-in Settings, or for a single site in the popup.
+notes what it did with a banner in session storage only, until you leave the page or close the tab
+(see [Request log](#request-log)), and sends nothing anywhere: the consent-platform rules ship
+inside the extension and are never downloaded at runtime. Turn it off in Settings, or for a single
+site in the popup.
 
 ### Clipboard protection
 
