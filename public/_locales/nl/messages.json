@@ -294,7 +294,7 @@
     "message": "De pagina werkte ook niet met Velum uitgeschakeld. De bescherming staat weer aan."
   },
   "fix_no_cause": {
-    "message": "Geen enkele oorzaak gevonden."
+    "message": "Geen duidelijke oorzaak gevonden."
   },
   "fix_no_cause_detail": {
     "message": "Mogelijk spelen meerdere onderdelen van Velum mee. De bescherming staat weer aan; u kunt Velum op deze site pauzeren."

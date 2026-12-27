@@ -325,6 +325,8 @@ New:
 - ✅ **Filter updates every 6 hours** instead of once a day
 - ✅ **Accessibility checks:** every page is tested against WCAG 2.2 AA in light and dark (axe-core). Small grey text and
   green, amber and red labels are easier to read, and the keyboard focus ring is clearly visible
+- ✅ **Translations ready for review:** `npm run i18n:sheets` writes every text beside its English for native speakers,
+  with questions about the doubtful ones. Punctuation in French no longer wraps to a line of its own
 - ✅ **Request log:** when one filter stops several requests at the same moment, each of them names it
 
 ## Later

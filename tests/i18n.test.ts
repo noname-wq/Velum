@@ -109,6 +109,19 @@ describe('message files', () => {
     }
   });
 
+  it('keep French punctuation on the line of its word', () => {
+    const fr = JSON.parse(readFileSync('public/_locales/fr/messages.json', 'utf8')) as MessageFile;
+    const breakable = Object.entries(fr).filter(([, { message }]) => / [:;!?»]|« /.test(message));
+    expect(breakable.map(([key]) => key)).toEqual([]);
+  });
+
+  it('are what the questions to native speakers ask about', () => {
+    const questions = JSON.parse(readFileSync('scripts/translation-questions.json', 'utf8')) as Record<string, Record<string, string>>;
+    const { '*': all, ...own } = questions;
+    expect(Object.keys(own).filter((l) => !(LOCALES as readonly string[]).includes(l))).toEqual([]);
+    expect([all!, ...Object.values(own)].flatMap((q) => Object.keys(q)).filter((key) => !(key in en))).toEqual([]);
+  });
+
   it('give plurals every form the language needs', () => {
     for (const [locale, file] of Object.entries(FILES)) {
       const { pluralCategories } = new Intl.PluralRules(locale).resolvedOptions();

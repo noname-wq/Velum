@@ -31,3 +31,6 @@ playwright-report
 
 # Breakage regression suite report (npm run test:breakage)
 breakage-report
+
+# Sheets for native speakers (npm run i18n:sheets)
+translation-review

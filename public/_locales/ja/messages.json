@@ -228,7 +228,7 @@
     "message": "このタブでは Velum のすべてがオフです。"
   },
   "fix_only_this_off": {
-    "message": "これだけがオフです:"
+    "message": "これだけがオフです："
   },
   "fix_off_for_test": {
     "message": "このテストでオフ（{total} 件中 {n} 件）:"
@@ -249,7 +249,7 @@
     "message": "中止して元に戻す"
   },
   "fix_found": {
-    "message": "Velum がこれを止めるとページが動作します:"
+    "message": "Velum がこれを止めるとページが動作します："
   },
   "fix_allow_on": {
     "message": "{host} で許可"
