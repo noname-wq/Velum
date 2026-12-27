@@ -72,6 +72,13 @@ describe('takeBlocks', () => {
     expect(takeBlocks(log).map((e) => e.domain)).toEqual(['tracker.example']);
   });
 
+  it('takes nothing from a private window', () => {
+    const log = newTabLog(1, 'https://www.news.example/', NOW);
+    log.private = true;
+    log.entries.push(entry('https://www.google-analytics.com/g/collect'));
+    expect(takeBlocks(log)).toEqual([]);
+  });
+
   it('ignores pages that are not web pages', () => {
     const log = newTabLog(1, 'chrome://newtab/', NOW);
     log.entries.push(entry('https://www.google-analytics.com/g/collect'));

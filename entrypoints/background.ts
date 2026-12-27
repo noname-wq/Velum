@@ -313,6 +313,13 @@ export default defineBackground(() => {
     // A page's first requests can come before the tab reports the new page, so its
     // window starts with the request for the page itself.
     const requested = new Map<number, number>();
+    // Lifetime counters are kept on disk: pages of private windows never count.
+    const privateTabs = new Set<number>();
+    const notePrivate = (tab: Browser.tabs.Tab) => {
+      if (tab.incognito && tab.id !== undefined) privateTabs.add(tab.id);
+    };
+    const knownTabs = browser.tabs.query({}).then((tabs) => tabs.forEach(notePrivate));
+    browser.tabs.onCreated.addListener(notePrivate);
     browser.webRequest.onBeforeRequest.addListener(
       (d) => {
         if (d.tabId >= 0) requested.set(d.tabId, d.timeStamp);
@@ -321,6 +328,8 @@ export default defineBackground(() => {
       { urls: ['<all_urls>'], types: ['main_frame'] },
     );
     const countLeft = async (tabId: number, until?: number) => {
+      await knownTabs;
+      if (privateTabs.has(tabId)) return;
       const key = navKey(tabId);
       const since = (await browser.storage.session.get(key))[key] as number | undefined;
       if (since === undefined) return;
@@ -334,7 +343,8 @@ export default defineBackground(() => {
         lifetimeTrackers: stats.lifetimeTrackers + counts.trackers,
       });
     };
-    browser.tabs.onUpdated.addListener((tabId, info) => {
+    browser.tabs.onUpdated.addListener((tabId, info, tab) => {
+      notePrivate(tab);
       if (info.status !== 'loading' || !info.url) return;
       // Pages without a request of their own (from the back-forward cache) start now.
       const start = requested.get(tabId) ?? Date.now();
@@ -348,6 +358,7 @@ export default defineBackground(() => {
       requested.delete(tabId);
       enqueue('stats', async () => {
         await countLeft(tabId);
+        privateTabs.delete(tabId);
         await browser.storage.session.remove(navKey(tabId));
       });
     });

@@ -148,11 +148,12 @@ function counts(e: LogEntry): boolean {
 /**
  * Takes the blocks of a tab's log not yet handed to the report, marking them
  * (`inReport`) so a later flush does not count them again. Only third-party
- * requests count: those whose registrable domain is not the page's.
+ * requests count: those whose registrable domain is not the page's. The report
+ * is kept on disk, so pages of private windows give nothing.
  */
 export function takeBlocks(log: TabLog): BlockEvent[] {
   const pageHost = hostOf(log.pageUrl);
-  if (!pageHost) return [];
+  if (!pageHost || log.private) return [];
   const site = siteOf(pageHost);
   const out: BlockEvent[] = [];
   for (const e of log.entries) {

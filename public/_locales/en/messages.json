@@ -1020,7 +1020,7 @@
     "message": "When you reload a page several times, or its scripts fail after Velum blocked some of its requests, the popup suggests “Fix this site”. Worked out on this device and forgotten when the tab closes."
   },
   "settings_privacyReport_text": {
-    "message": "Counts which companies’ trackers Velum blocked, and on how many sites, for the {report}. Kept on this device for five weeks, without the names of the sites you visit. Off: nothing is counted and the report is deleted."
+    "message": "Counts which companies’ trackers Velum blocked, and on how many sites, for the {report}. Kept on this device for five weeks, without the names of the sites you visit. Private windows are never counted. Off: nothing is counted and the report is deleted."
   },
   "settings_showBadgeCount_text": {
     "message": "Number of requests blocked on the current page."
