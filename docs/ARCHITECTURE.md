@@ -7,7 +7,7 @@ Keep it current with each milestone, like the other docs.
 ## 1. Two halves: build time and runtime
 
 ```
-src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,tweaks}/
+src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,html,tweaks}/
 src/lists/tweaks.ts ──┘
                               │                     src/lists/generated/index.json (CompiledIndex, buildId)
                               ▼
@@ -15,9 +15,10 @@ src/lists/tweaks.ts ──┘
 ```
 
 - **Build time** (Node): downloads lists, preprocesses them (`src/lists/preprocess.ts`), splits them into
-  network, cosmetic and scriptlet filters (`scripts/lib/split.ts`), converts network filters to DNR with
+  network, cosmetic, scriptlet and HTML filters (`scripts/lib/split.ts`), converts network filters to DNR with
   `@adguard/dnr-converter`, merges host rules (`scripts/lib/optimize.ts`), and writes the generated files.
-  The build id is a hash of every generated file; filter updates are keyed by it.
+  The build id is a hash of every generated file; filter updates are keyed by it. `public/html/` (HTML
+  filters, section 5b) is left out of Chromium builds by the `build:publicAssets` hook.
 - **Reproducible:** the same downloads compile to the same files. Downloads are cached in `.cache/lists`
   with their fetch times in `fetched.json`; `builtAt` is the newest fetch time, not the time of the run.
   Tailwind reads only `entrypoints/` and `src/` (`source(none)` in `src/ui/app.css`). The Firefox sources
@@ -27,7 +28,16 @@ src/lists/tweaks.ts ──┘
   `fetch(runtime.getURL(...))` and caches them per module. `COMPILED` (`src/lists/compiled.ts`) is the
   index of what this build contains.
 - Code shared by both halves lives in `src/` (for example `generic.ts`, `procedural.ts`, `threats-core.ts`,
-  `updates-core.ts`, `src/lists/syntax.ts`) and must stay free of Node-only APIs.
+  `updates-core.ts`, `scriptlet-calls.ts`, `src/lists/syntax.ts`) and must stay free of Node-only APIs.
+
+**Scriptlet calls** (`src/engine/scriptlet-calls.ts`). The library (`@adguard/scriptlets`) takes arguments by
+position, uBlock Origin's lists also use names (`propsToMatch`, `excludes`) and scriptlets the library knows
+under other names. `resolveCall` is the only place that turns a filter's call into the one that runs, for the
+list compiler, the user's filters, their exceptions and the validator of filter updates. It returns null for a
+form it cannot carry over exactly; the filter is then skipped and counted. AdGuard's own lists use the same
+`+js()` syntax with positional arguments, which pass unchanged. Whether a list may use a scriptlet
+(`isTrustedOnly`) is decided on the resolved name. Scriptlets the library lacks are Velum's own
+(`scripts/scriptlets/velum*.js`), embedded as file text like the library's.
 
 ## 2. Runtime contexts
 
@@ -41,13 +51,16 @@ src/lists/tweaks.ts ──┘
 | Extension pages | `warning/`, `unwrap/` | Targets of DNR redirects; web-accessible with `use_dynamic_url`. |
 | Offscreen document | `entrypoints/offscreen/` | Hidden page that compiles subscriptions for the background, opened for one batch and closed: an offscreen document on Chromium, a frame of the background page on Firefox. |
 
-**Interface language.** Texts are in `public/_locales/<locale>/messages.json` (also the manifest's
-`__MSG_extName__` / `__MSG_extDescription__`). `src/i18n` picks the locale (`settings.language`, else the
-browser's languages, else English), fetches its file and English as a fallback, and answers `t` / `tp`
+**Interface language.** Texts are in `public/_locales/<folder>/messages.json` (also the manifest's
+`__MSG_extName__` / `__MSG_extDescription__`), one folder per entry of `LOCALES` in `src/i18n` (`pt-BR` is
+`pt_BR`, `zh-CN` is `zh_CN`, the names browsers know). `src/i18n` picks the locale (`settings.language`, else the
+browser's languages, else English): `localeFor` serves every region of a language with its one translation,
+except Traditional Chinese, which does not get Simplified. It fetches the locale's file and English as a fallback, and answers `t` / `tp`
 synchronously; the popup, dashboard, DevTools panel, warning and unwrap pages await `initI18n` before
 rendering (static pages fill `data-i18n` elements). The dashboard reloads when the setting changes. The
 zapper cannot read extension files from the page, so `startZapper` sets its `zapper_*` messages in its
-isolated world before injecting it. Text with markup around a value (a link, `<code>`) uses the
+isolated world before injecting it. The clipboard notice runs in the page's world, where no setting can be
+read, so its texts are compiled into the scriptlet and follow the browser's language. Text with markup around a value (a link, `<code>`) uses the
 `Message` component (`src/ui/components/Message.svelte`), which fills `{name}` slots with snippets; messages
 never carry HTML. Module-level tables that hold labels (`NAV`, the profiles) read them through getters,
 because modules load before `initI18n` has run. Reports to list maintainers stay in English, the
@@ -74,7 +87,7 @@ outside the extension, so `npm run screenshots` and the design preview work with
 
 | Key | Shape | Written by | Read by |
 | --- | --- | --- | --- |
-| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on; `language`: `auto`, `en` or `uk`; `levelAllow`: hosts no level blocks) | dashboard, popup | everything |
+| `settings` | `GlobalSettings` (incl. `tweaks`: filter and script tweaks that are on; `language`: `auto` or a locale of `LOCALES`; `clipboardGuard`, `contextMenu`; `levelAllow`: hosts no level blocks) | dashboard, popup | everything |
 | `sites` | `Record<host, SiteSettings>` | popup, dashboard, zapper, Fix this site | background, scopes |
 | `lists` | list-enabled overrides | dashboard | `rulesets.ts` |
 | `stats` | lifetime counters | background | Overview |
@@ -103,7 +116,22 @@ into `storage.local`; section 4 explains how it is laid over the user's choices.
 `nav:<tabId>` (Firefox: per-page counter window), `logLeaving` (Chromium: blocks of pages just left that wait for
 their rule), `matchReads` (Chromium: recent `getMatchedRules` calls), `engineStarted` (the engine was synced since
 the extension started), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
-error counts, dismissal), `consent:<tabId>` (cookie banners of the page: rule, outcome, frame), `pauses` (temporary pauses per host: kind, end time or tab), `webRequestSession` (Firefox only: the session rules).
+error counts, dismissal), `consent:<tabId>` (cookie banners of the page: rule, outcome, frame), `pauses` (temporary pauses per host: kind, end time or tab), `webRequestSession` (Firefox only: the session rules),
+`html:<tabId>` (Firefox only: what HTML filters removed from the tab's pages).
+
+**Parent sites** (`src/storage/site-state.ts`). `sites` is keyed by host, and the rules and scopes made from an
+entry cover the host's subdomains. `siteState(sites, defaultProfile, hostname)` reads what applies to a page the
+way the engine does: paused or not, the level, the auto-reject switch, and which host each comes from. The
+popup shows that host and changes the setting there (`pauseSite`, `resumeSite`, `setSiteProfile`,
+`setSiteAutoReject`); there are no per-subdomain overrides of a parent. A policy for a site holds on its
+subdomains too (`effectiveSites` drops the user's own values there). `SiteSettings.hide` is the exception:
+exact host only.
+
+**Private windows** (`src/engine/private-tabs.ts`). Where the user allows Velum there, nothing about them may
+reach `storage.local`: `TabLog.private` marks the logs of private tabs, and neither `countBlocks` (lifetime
+`stats`) nor `takeBlocks` (privacy report) takes from them. A tab that is already gone counts as private.
+`storage.session` is memory only and works as elsewhere. New code that writes to `storage.local` because of
+what a page did must ask `isPrivateTab` first.
 
 ## 4. Background flows
 
@@ -124,6 +152,22 @@ registrations.
 For each frame: compute `pageScopes`, then inject the user's zapper rules (top frame), cookie auto-reject
 (when in scope), the user's filters (`injectUserCosmetics`, `injectUserScriptlets`), entity and updated scriptlets, site-specific CSS (`insertCSS`, USER origin) and procedural
 selectors. Cookie-notice lists are held back until `autoReject:settled`.
+
+### Quick actions (`src/engine/quick-actions.ts`)
+Keyboard shortcuts (`commands` in the manifest: `_execute_action`, `zap`, `pause`, `log`) and the right-click
+menu (`contextMenus`, while `settings.contextMenu` is on) do what the popup does for the current page. They go
+through the same helpers (`injectZapper`, `pauseSite` / `resumeSite`, `siteState`) and respect the same locks. The
+menu's titles are set by the background in Velum's language and again when it changes; the shortcuts' names on
+the browser's own page follow the browser. Settings lists the keys in effect (`shortcuts-client.ts`) and opens
+the browser's page to change them. Firefox for Android has neither API.
+
+### Clipboard protection
+`prevent-clipboard-write` filters of “uBlock filters” compile to Velum's own scriptlet
+(`scripts/scriptlets/velumPreventClipboardWrite.js`), which shows Velum's notice instead of the list's text.
+`settings.clipboardGuard` off leaves its files unregistered (`isClipboardGuard` in `scriptlets.ts`) and drops the
+calls a filter update brings for a site (`isClipboardGuardCall`). The filter for every site and its exceptions
+change only with a release, so they always belong together. It follows
+the scriptlet scope and is not listed under “On this page”, since it runs on nearly every site.
 
 ### Lazy generic hiding
 `generic.js` sends `generic:keys` batches (classes and ids seen); the background answers with `insertCSS`
@@ -154,7 +198,9 @@ of `pauses` as a change of `sites`, which syncs the engine. The background ends 
 ### Scopes (`src/engine/scopes.ts`)
 `pageScopes(sites, settings)` returns `HostScope`s for cosmetics, scriptlets and auto-reject: above Relaxed,
 minus paused sites, per-site switches, site exceptions in the user's filters (`$elemhide`, `$jsinject`,
-`host#@#+js()`) and running Fix this site tests. **Injection and page activity must
+`host#@#+js()`) and running Fix this site tests. `consentHiding` is the cosmetic scope minus sites where
+auto-reject is switched off: `hidingLists` leaves the cookie-notice lists out there, so a banner Velum does not
+answer stays visible for the user. Like auto-reject, it goes by the site in the address bar. **Injection and page activity must
 both use it**; never compute a scope ad hoc.
 
 ### Backup and sync (`src/storage/backup*.ts`, `sync.ts`)
@@ -276,6 +322,7 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | Filter updates (`updateStaticRules`), the user's filters, pauses, exceptions, levels, privacy and warning rules, session rules | Browser | Engine, same ids and priorities |
 | `$third-party` (`domainType`) | Public Suffix List | The same list, bundled (`siteOf` after `usePublicSuffixes()`) |
 | Request log attribution | Paced `getMatchedRules` reads paired by time and condition | The same pairing over the engine's own matches |
+| HTML filters (`##^`) | Not possible (no API to change a response) | `webRequest.filterResponseData` (section 5b) |
 | Trackers behind CNAME records | Not possible (no DNS API) | Uncloaked through the `dns` API |
 | DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |
 
@@ -291,13 +338,34 @@ secondary columns below `sm` (they stay in the expanded row).
 
 `tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
 through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
-every host, and checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
+every host. `tests/e2e-firefox/all.mjs` runs its parts side by side, each with a Firefox of its own
+(`firefox.mjs` launches it): `html-filters.mjs` (section 5b), `private-windows.mjs` and `run.mjs`, which checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
 warning page, counters and the request log. CNAME uncloaking is checked with hosts that bypass the proxy
 and get their addresses and canonical names from Firefox's DNS override (`nsINativeDNSResolverOverride`). It also opens the real DevTools toolbox from the browser
 chrome (system access, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS`), reads the Velum panel through accessibility and
 checks the log, live updates, “On this page”, “Open in dashboard” and that content scripts are refused.
 The managed-policy checks need unprivileged user namespaces (an overlay on `/etc`): without them they are
 skipped locally and fail the run in CI.
+
+## 5b. Firefox: HTML filters
+
+`example.com##^script:has-text(adblock)` takes elements out of a page before the browser reads it, and
+`##^responseheader(name)` a response header of the document. The compiler writes them to
+`public/html/<rulesetId>.json` (`scripts/lib/html.ts`), the user's own are in `CompiledFilters.html`.
+
+`webrequest.ts` hands every document response to `html-filter.ts` (`useDocumentStage`) after its own rules. On a
+site with filters in scope (`pageScopes().cosmetics`), the response goes through `filterResponseData`: it is held
+until complete, filtered and passed on. Anything but a status 200 `text/html` page of at most 8 MiB that arrives
+within 15 s passes untouched, as does everything when an error occurs.
+
+`html-filter-core.ts` never writes the page out again. `scanTags` finds the tags in the original bytes; a copy with
+every start tag numbered is parsed with `DOMParser` only to run the selectors; the matched elements are cut out of
+the original by position. All other bytes stay as sent, whatever the encoding. When the scan and the parser
+disagree, an element loses its number and stays. `tests/html-filter.test.ts` covers this, and
+`tests/e2e-firefox/html-filters.mjs` checks it in a real Firefox.
+
+What was removed is noted in `html:<tabId>`, since the page no longer shows it, and appears under “On this page”.
+Filter updates do not carry HTML filters.
 
 ## 6. Request log and attribution
 
@@ -382,6 +450,13 @@ Radar lists are CC BY-NC-SA and must not be bundled), so a better map also impro
 sends `insights:clear`, handled in the recorder's queue so a flush in flight cannot restore it.
 
 ## 8. Filter updates
+
+`.github/workflows/filter-updates.yml` runs `scripts/publish-updates.ts` once a day and after each release. A
+deployment replaces the whole site and a file belongs to one build id, so every run brings a file for each release
+still in use (`releasesToServe`: replaced less than 60 days ago, at least 3, at most 10). Each release is compiled
+and diffed with its own code in a git worktree; the list downloads are shared. A release that cannot be built keeps
+its live file, and the `report` job fails after the deployment and names it. The signing key is handed only to
+the signing step.
 
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
 (`updates-core.ts`), then stores it. `syncEngine` applies it: network changes as dynamic rules 1000..9999
@@ -468,7 +543,10 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 | Add a site tweak | `TWEAKS` (and `TWEAK_GROUPS` for a new site) in `src/lists/tweaks.ts`, then `npm run lists`; `tests/tweaks.test.ts` checks it compiles cleanly. A new script tweak also needs `TweakScript`, `SCRIPTS` in `tweaks.ts` and its entrypoint. |
 | Name the owner of a tracking domain | `ENTITIES` in `src/lists/entities.ts` (registrable domains, one company each, sorted; `tests/insights.test.ts` checks it). Never copy from CC BY-NC-SA entity lists. |
 | Add a dashboard page | `entrypoints/dashboard/pages/`, the entry in `routes.ts` (sidebar and palette), its branch in `App.svelte`, demo data for the preview. |
-| Add or change user-facing text | a key in both `public/_locales/en` and `uk` `messages.json` (`{name}` slots, plural forms), `t('key')` / `tp('key', n)` in the code; `npm test` checks they match. |
+| Add or change user-facing text | a key in the `messages.json` of every folder in `public/_locales` (`{name}` slots, plural forms of the language), `t('key')` / `tp('key', n)` in the code; `npm test` checks they match. |
+| Add an interface language | `LOCALES` and `LOCALE_NAMES` in `src/i18n/index.ts`, its folder in `public/_locales` (a name browsers know), `npm run lists` for the clipboard notice, then check the popup and the dashboard at 360 px. |
+| Support a uBlock Origin scriptlet | an entry in `UBO` (`scriptlet-calls.ts`), a file in `scripts/scriptlets/` if the library lacks it, cases in `tests/scriptlets.test.ts` and `tests/e2e/scriptlet-calls.spec.ts`. |
+| Add a quick action | `QUICK_ACTIONS` and its title (`quick-actions.ts`), `commands` in `wxt.config.ts`, `TITLES` in `shortcuts-client.ts`. |
 | Add a message | sender check in the handler, a type guard, a row in the table above. |
 
 ## 12. Tests
@@ -478,7 +556,7 @@ Handlers check `sender` (extension page, top frame) before acting; keep doing so
 - End-to-end tests (`tests/e2e/*.spec.ts`, Playwright) load `.output/chrome-mv3` into real Chromium; build
   first. `tests/e2e/fixtures.ts` launches Chromium with the build and exposes the service worker (`sw`);
   `helpers.ts` picks real filters from the compiled assets, so tests survive upstream list changes.
-- Firefox end-to-end check (`tests/e2e-firefox/run.mjs`, `npm run test:e2e:firefox`): see section 5a.
+- Firefox end-to-end check (`tests/e2e-firefox/`, `npm run test:e2e:firefox`): see sections 5a and 5b.
 - `.github/workflows/ci.yml` runs all of the above on every push to `main` and every pull request. Its
   Firefox job downloads the current release from Mozilla. Both browsers' jobs lift Ubuntu's AppArmor
   restriction on unprivileged user namespaces, which the managed-policy tests need; without it those tests

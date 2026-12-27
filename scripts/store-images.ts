@@ -92,7 +92,7 @@ const { port } = server.address() as { port: number };
 const base = `http://127.0.0.1:${port}`;
 
 // The design tokens and fonts of the build, so compositions use the same colours.
-const stylesheet = /href="(\/assets\/app-[^"]+\.css)"/.exec(await readFile(path.join(BUILD, 'dashboard.html'), 'utf8'))?.[1];
+const stylesheet = /<link rel="stylesheet"[^>]* href="(\/assets\/[^"]+\.css)"/.exec(await readFile(path.join(BUILD, 'dashboard.html'), 'utf8'))?.[1];
 if (!stylesheet) throw new Error('Build the extension first: npm run build');
 
 const browser: Browser = await chromium.launch();

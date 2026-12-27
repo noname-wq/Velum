@@ -288,5 +288,26 @@ no explanation of *why* something was blocked, and dated UX.
   closed without waiting for a release
 - ✅ **Lighter popup:** it loads a quarter less script
 
+## v0.14: Nothing slips through
+Fixes:
+- ✅ **Subdomains:** the popup shows the pause and the level a page inherits from its parent site, names that site,
+  and changes them there. A policy for a site also holds on its subdomains
+- ✅ **Filter updates for earlier releases:** the daily job publishes an update for each release still in use, not
+  only the latest, and runs right after a release, so nobody waits for a store review without fresh filters
+- ✅ **Private windows are not counted:** what Velum blocks in a private window stays out of the privacy report and the
+  lifetime counters, which are kept on disk
+- ✅ **More scriptlets:** more than 99% of the lists' scriptlet filters run, against about 96% before. uBlock Origin's
+  `trusted-*` scriptlets, `rpnt` and `nobab` work, and about 250 filters with named arguments, which loaded but did
+  nothing, now do what they say
+
+New:
+- ✅ **ClickFix protection:** a page that puts a command into the clipboard to have it pasted into a terminal is
+  stopped, and a notice shows what it tried to copy
+- ✅ **Keyboard shortcuts and a right-click menu:** open the popup, hide an element, pause the site, open the request log
+- ✅ **Cookie banners per site** in the popup; where they are switched off, the banner is left to the user
+- ✅ **HTML filters in Firefox** (`##^`): elements are removed from the page before the browser reads it
+- ✅ **Eight more interface languages:** German, French, Spanish, Portuguese (Brazil), Dutch, Turkish, Japanese and
+  Simplified Chinese
+
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

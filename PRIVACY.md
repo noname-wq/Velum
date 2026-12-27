@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 10 December 2026_
+_Last updated: 27 December 2026_
 
 Velum is built to protect your privacy, and it holds itself to the same standard.
 
@@ -43,6 +43,15 @@ with Velum; nothing is looked up online. “Clear report” deletes it and start
 random value, and turning the setting off deletes it and stops counting. The report is not part
 of backups or sync.
 
+### Private windows
+
+Browsers keep extensions out of private (incognito) windows unless you allow them there. If you allow Velum,
+it protects those pages like any other, but writes nothing about them to disk: they are left out of the
+privacy report and of the blocked-request counters. The request log and the other session data described
+below are held in memory only, as everywhere, and are gone when the tab closes. Only choices you make
+yourself in a private window, such as pausing a site for good or hiding an element, are kept like your
+other settings.
+
 ### Request log
 
 To show what a page loaded and which filter blocked what, Velum keeps a log of each tab’s
@@ -80,7 +89,21 @@ their reject or opt-out controls, or calls the platform’s own opt-out function
 website then records your refusal the way it normally would, usually in its own cookie. Velum
 itself stores nothing about which banners it answered, and sends nothing anywhere: the
 consent-platform rules ship inside the extension and are never downloaded at runtime. Turn it off
-in Settings, or for a single site with “Fix this site”.
+in Settings, or for a single site in the popup.
+
+### Clipboard protection
+
+With **Stop “paste this command” scams** on (the default), a small script in the pages you visit checks
+text at the moment a page tries to put it on your clipboard. Text that looks like a command of a known
+scam is kept out, and a notice shows it to you. The script never reads what is already on your clipboard;
+the text it checks stays in the page and is not stored or sent anywhere.
+
+### Pages filtered in Firefox
+
+On sites with HTML filters, Firefox hands Velum the page before showing it, and Velum removes the elements
+the filters name. The page is held in memory for that moment only. What was removed (the filter and a
+count) is kept in session storage for the request log's “On this page” view and deleted when you leave the
+page or close the tab.
 
 ### Clean links, link unwrapping and Global Privacy Control
 
@@ -195,7 +218,7 @@ you open. The issue is published only if you submit it there, under your own acc
 | Permission | Why |
 | --- | --- |
 | `declarativeNetRequest`, `declarativeNetRequestFeedback` (Chromium) | Block requests natively, remove tracking parameters from addresses, skip tracking redirects, send the Global Privacy Control header, and count what was blocked on the current page |
-| `webRequestBlocking` (Firefox) | The same in Firefox, where Velum applies its rules itself: block or replace requests, remove tracking parameters, skip tracking redirects, send the Global Privacy Control header and count what was blocked. Requests are checked in memory and never recorded beyond the session-only request log |
+| `webRequestBlocking` (Firefox) | The same in Firefox, where Velum applies its rules itself: block or replace requests, remove tracking parameters, skip tracking redirects, send the Global Privacy Control header and count what was blocked. Requests are checked in memory and never recorded beyond the session-only request log. Also removes elements from pages before they are shown, on sites with HTML filters |
 | `dns` (Firefox) | Look up the real host behind a site's subdomain (its CNAME record), so trackers disguised as part of the site are blocked too. Lookups go through Firefox's own resolver, as loading the request would; requests that go through a proxy are never looked up, and the answers are kept in memory for a few minutes only. Turn it off in Settings, “Uncover hidden trackers” |
 | `scripting`, host access to all sites | Hide ad and annoyance elements, run the filter lists’ scriptlets (small scripts that neutralise ad, anti-adblock and tracking code), reject cookie banners on the pages you visit, and tell links you clicked from ad tabs a page opened |
 | `privacy` | Turn off hyperlink auditing (link-click pings) and, if you choose, keep WebRTC behind your proxy |
@@ -204,6 +227,7 @@ you open. The issue is published only if you submit it there, under your own acc
 | `tabs` | Show the current site in the popup, reload it when you change settings, and close tabs that pages open to ads |
 | `storage` | Save the settings listed above, and keep them in your browser account's sync storage if you turn sync on |
 | `alarms` | Check for filter updates once a day (only while filter updates are on), refresh subscribed lists and end temporary pauses |
+| `contextMenus` | Add Velum's actions (hide an element, pause the site, open the request log) to the right-click menu; hide them in Settings |
 | `offscreen` (Chromium) | Compile the lists you subscribed to in a short-lived background page, since the service worker cannot hold the filter converter |
 
 Velum never reads page content for any purpose other than applying filters (for example,

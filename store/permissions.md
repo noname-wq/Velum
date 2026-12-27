@@ -21,12 +21,13 @@ The Chromium build (`.output/chrome-mv3`) asks for these permissions. The Firefo
 | `declarativeNetRequest` | Blocks ad, tracker and malicious requests with the filter lists compiled into static rulesets, applies the user's exceptions, pauses and own filters as dynamic rules, removes tracking parameters from addresses, skips click-tracking redirects and sends the Global Privacy Control header. |
 | `declarativeNetRequestFeedback` | Reads which rule matched a request in the user's tab, to show per-page counters and to name the filter and list behind each block in the request log. Nothing is stored beyond the browsing session or sent anywhere. |
 | `webRequest` | Observes (never blocks or changes) requests to build the per-tab request log, which is kept in session storage only and cleared when the tab closes. |
-| `scripting` | Injects element-hiding styles, the filter lists' scriptlets (bundled in the package), the cookie-banner “reject all” script and the element zapper into the pages the user visits. When a tab a page opened matches an ad pop-up filter, checks whether the user clicked a link to it or has used the opened page, so that only ad tabs are closed. |
+| `scripting` | Injects element-hiding styles, the filter lists' scriptlets (bundled in the package), the cookie-banner “reject all” script and the element zapper into the pages the user visits. One of the scriptlets keeps commands of “paste this into a terminal” scams from being written to the clipboard; it never reads the clipboard. When a tab a page opened matches an ad pop-up filter, checks whether the user clicked a link to it or has used the opened page, so that only ad tabs are closed. |
 | `tabs` | Shows the current site and its counters in the popup, reloads a tab when settings change or “Fix this site” tests it, lists open tabs in the request log, and closes tabs that pages open to addresses on ad pop-up filters. |
 | `webNavigation` | Applies site-specific hiding, scriptlets and cookie-banner rejection as soon as a page or frame starts loading, and tells which tabs a page opened, so that ad pop-ups can be closed. |
 | `storage` | Saves settings, per-site choices and the user's own filters on the device, and in the browser account's sync storage only if the user turns sync on. |
 | `alarms` | Checks once a day for signed filter-list updates (only while that setting is on), refreshes the filter lists the user subscribed to, and turns protection back on when a temporary pause ends. |
 | `privacy` | Turns off hyperlink auditing (`<a ping>`) and, if the user chooses, keeps WebRTC behind the user's proxy. Settings are released, not reversed, when switched off. |
+| `contextMenus` | Adds three actions for the current page to the right-click menu: hide an element, pause or resume protection on the site, and open the request log. The user can remove them in Settings. |
 | `offscreen` | Compiles filter lists the user subscribed to in a short-lived offscreen document, because the service worker cannot hold the filter converter. |
 | Host permission `<all_urls>` | A content blocker must act on every site the user visits: hide elements, run scriptlets, reject cookie banners, and apply blocking and redirect rules to requests to any host. |
 
@@ -60,7 +61,9 @@ Privacy policy URL: https://github.com/noname-wq/Velum/blob/main/PRIVACY.md
   `browser_specific_settings.gecko.data_collection_permissions.required: ["none"]`.
 - **`webRequest`, `webRequestBlocking`:** Firefox has no static rulesets for Velum to use, so Velum
   applies the same compiled rules itself, with Chromium's semantics, in a blocking `webRequest`
-  listener. Requests are matched in memory; nothing is recorded beyond the session-only request log.
+  listener. Requests are matched in memory; nothing is recorded beyond the session-only request log. On
+  sites with HTML filters (`##^`), `filterResponseData` removes the elements the filters name from the page
+  before it is shown; the page is held in memory for that moment only and is never stored or sent.
 - **`dns`:** checks the canonical name (CNAME) of request hosts, so trackers disguised as a
   first-party subdomain are blocked. Requests through a proxy are never looked up, answers are kept
   in memory only, and the user can turn it off (Settings, “Uncover hidden trackers”).
