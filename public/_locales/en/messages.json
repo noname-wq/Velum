@@ -1040,6 +1040,36 @@
   "settings_showBadgeCount_text": {
     "message": "Number of requests blocked on the current page."
   },
+  "menu_zap": {
+    "message": "Hide an element on this page"
+  },
+  "menu_pause": {
+    "message": "Pause or resume on this site and reload"
+  },
+  "menu_log": {
+    "message": "Open the request log of this tab"
+  },
+  "settings_shortcuts": {
+    "message": "Keyboard shortcuts and menu"
+  },
+  "settings_shortcuts_change": {
+    "message": "Change shortcuts"
+  },
+  "settings_shortcuts_open_popup": {
+    "message": "Open Velum"
+  },
+  "settings_shortcuts_unset": {
+    "message": "Not set"
+  },
+  "settings_shortcuts_by_hand": {
+    "message": "Open the browser’s add-ons page, choose the gear button, then “Manage Extension Shortcuts”."
+  },
+  "cmd_switch_contextMenu": {
+    "message": "Velum in the right-click menu"
+  },
+  "settings_contextMenu_text": {
+    "message": "Hide an element, pause the site or open its request log from the menu of any page."
+  },
   "settings_blockPings_text": {
     "message": "Stops the hidden request some links send to a tracking address when you click them (hyperlink auditing)."
   },

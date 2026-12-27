@@ -1199,6 +1199,36 @@
   "settings_showBadgeCount_text": {
     "message": "Кількість заблокованих запитів на поточній сторінці."
   },
+  "menu_zap": {
+    "message": "Сховати елемент на цій сторінці"
+  },
+  "menu_pause": {
+    "message": "Призупинити або відновити на цьому сайті й перезавантажити"
+  },
+  "menu_log": {
+    "message": "Відкрити журнал запитів цієї вкладки"
+  },
+  "settings_shortcuts": {
+    "message": "Комбінації клавіш і меню"
+  },
+  "settings_shortcuts_change": {
+    "message": "Змінити комбінації"
+  },
+  "settings_shortcuts_open_popup": {
+    "message": "Відкрити Velum"
+  },
+  "settings_shortcuts_unset": {
+    "message": "Не задано"
+  },
+  "settings_shortcuts_by_hand": {
+    "message": "Відкрийте сторінку додатків браузера, натисніть кнопку з шестернею й виберіть «Керувати комбінаціями клавіш розширень»."
+  },
+  "cmd_switch_contextMenu": {
+    "message": "Velum у контекстному меню"
+  },
+  "settings_contextMenu_text": {
+    "message": "Сховати елемент, призупинити сайт або відкрити журнал його запитів із меню будь-якої сторінки."
+  },
   "welcome_step_protection": {
     "message": "Захист"
   },

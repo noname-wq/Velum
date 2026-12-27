@@ -110,6 +110,8 @@ export default defineConfig({
       'privacy',
       // The daily check for signed filter updates (`src/engine/updates.ts`).
       'alarms',
+      // Velum's items in the right-click menu of pages (`src/engine/quick-actions.ts`).
+      'contextMenus',
       // Chromium: compiles subscribed lists in a short-lived offscreen document
       // (`entrypoints/offscreen`), since the background cannot hold the converter.
       ...(browser === 'firefox' ? [] : ['offscreen']),
@@ -117,6 +119,13 @@ export default defineConfig({
     host_permissions: ['<all_urls>'],
     options_ui: { page: 'dashboard.html', open_in_tab: true },
     action: { default_title: 'Velum' },
+    // Keyboard shortcuts (`src/engine/quick-actions.ts`); the browser lets the user change them.
+    commands: {
+      [browser === 'firefox' ? '_execute_browser_action' : '_execute_action']: { suggested_key: { default: 'Alt+Shift+V' } },
+      zap: { suggested_key: { default: 'Alt+Shift+Z' }, description: '__MSG_menu_zap__' },
+      pause: { suggested_key: { default: 'Alt+Shift+P' }, description: '__MSG_menu_pause__' },
+      log: { description: '__MSG_menu_log__' },
+    },
     // Firefox reads the same rulesets from `rulesets/*.json` in its webRequest engine.
     ...(browser === 'firefox' ? {} : { declarative_net_request: { rule_resources: ruleResources() } }),
     // Chromium: the policies an organisation may set (`src/storage/managed-core.ts`). Firefox

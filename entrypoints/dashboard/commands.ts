@@ -14,6 +14,7 @@ import { listDescription, listGroupName, listName, tweakDescription, tweakGroupN
 import { hasExceptions, hasUserHiding, PROFILES, type GlobalSettings, type SiteSettings, type Theme } from '@/src/storage/settings';
 import type { LoggedTab } from '@/src/engine/request-log-client';
 import { EMPTY_POLICY, listLocked, settingLocked, type Policy } from '@/src/storage/managed-core';
+import { isAndroid } from '@/src/platform/ext';
 import { NAV } from './routes';
 import { t, type MessageKey } from '@/src/i18n';
 
@@ -83,6 +84,8 @@ const SWITCHES: { key: BooleanSetting; keywords: string[] }[] = [
   { key: 'breakageHint', keywords: ['breakage hint', 'fix this site', 'broken page'] },
   { key: 'privacyReport', keywords: ['insights', 'privacy report', 'statistics', 'companies'] },
   { key: 'showBadgeCount', keywords: ['badge', 'counter'] },
+  // Firefox for Android has no right-click menu.
+  ...(isAndroid ? [] : [{ key: 'contextMenu' as const, keywords: ['right-click', 'context menu'] }]),
 ];
 
 /** Settings and Site tweaks show some lists as switches; find them by those names too. */
