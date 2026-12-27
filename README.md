@@ -525,8 +525,9 @@ level, but not while Velum is paused on the site.
 
 ## Known limitations
 
-- About 60 of the lists’ 14,900 scriptlet filters use a scriptlet, or a form of one, that Velum cannot carry
-  over exactly; they are skipped. Eight of them insert HTML that carries code of its own, which Velum never runs.
+- About 115 of the lists’ 14,900 scriptlet filters are skipped. Some 60 use a scriptlet, or a form of one, that Velum
+  cannot carry over exactly; eight of them insert HTML that carries code of its own, which Velum never runs. The others
+  name sites as `example.com>>` (every frame inside that site, whatever its address), which Velum does not support yet.
 - `$badfilter` is applied when the lists are compiled: a filter that “uBlock filters – Unbreak” cancels in another
   list stays cancelled when you switch Unbreak off. `$badfilter` in your own filters cancels only your own.
 - The dangerous-site warning covers whole sites. A single dangerous page or an address pattern on a security list
