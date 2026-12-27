@@ -32,7 +32,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run test:breakage` — breakage regression suite on live sites (`tests/breakage/`; network, build first, `--strict`,
   `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
-- `npm run store:images` — store screenshots and promo tiles in `store/images/` (build first; listings are English only)
+- `npm run store:images` — store screenshots and promo tiles in `store/images/` (build first; the images are English only)
 - `npm run build:firefox:offline` — Firefox build from `.cache/lists` only; the sources zip rebuilds the
   package file for file this way (keep the build reproducible: no run times or absolute paths in generated files)
 
@@ -93,7 +93,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
   `ublock-import-core.ts` (uBlock Origin backup reader and merge),
   `sync.ts` (background)
-- `store/` — store submissions: listing text (English only), permission and privacy answers, Firefox review notes,
+- `store/` — store submissions: listing text (`listing.en.md` and its translations in the interface languages, compared by
+  `tests/store.test.ts`; change all of them together), permission and privacy answers, Firefox review notes,
   generated images; `.github/workflows/publish.yml` submits a release's packages
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, HTML filters, redirect resources), `lib/` (split, optimise, scriptlets, html,
@@ -115,7 +116,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - Update `docs/ARCHITECTURE.md` when a flow, a storage key, a message or a DNR id range changes.
 
 ## Conventions
-- All repo docs, comments and store texts are in English and professionally formatted
+- All repo docs, comments and store texts (except the `store/listing.<language>.md` translations) are in English and professionally formatted
   (README, docs/ROADMAP.md, PRIVACY.md, CONTRIBUTING.md). Keep them current with each milestone.
 - Ruleset ids are `<category>-<listId>` (`rulesetIdFor`); the prefix drives counter categories.
 - Keep the total of default-enabled rules under Chromium's 30k guaranteed static-rule quota.

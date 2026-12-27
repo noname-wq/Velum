@@ -2,7 +2,9 @@
 
 Copy each block into the store field named in its heading. The description is plain text, so it
 pastes unchanged into the Chrome Web Store, Microsoft Edge Add-ons and Firefox Add-ons (which also
-accepts it as is). Keep it in step with the release. Store listings are in English only.
+accepts it as is). Keep it in step with the release and with its translations
+(`listing.<language>.md`), which `tests/store.test.ts` compares with this file. The description and the
+captions are translated; the screenshots are in English.
 
 ## Name
 
@@ -44,7 +46,7 @@ Firefox Add-ons tags: `ad blocker`, `anti-tracker`, `privacy`, `security`, `cont
 Velum blocks ads, trackers and annoyances quietly and fast, and explains what it did. It has no telemetry, no accounts, no “acceptable ads” and no prompts to upgrade or donate. It is free and open source (GPL-3.0).
 
 FAST BY DESIGN
-• Filter lists (EasyList, EasyPrivacy, uBlock filters, AdGuard lists and more) are compiled into the browser's own blocking rules, so the browser matches requests itself.
+• The built-in filter lists (EasyList, EasyPrivacy, uBlock filters, AdGuard lists and more) are compiled into ready-made blocking rules before each release, so your browser does not have to process the raw lists.
 • Element hiding is lazy: only the hiding rules a page can use are applied, which keeps pages light.
 • Small scripts from the filter lists defuse video ads, anti-adblock walls and trackers before the page's own scripts run.
 • Tabs that pages open to known ad addresses are closed by themselves. Links you click stay open.

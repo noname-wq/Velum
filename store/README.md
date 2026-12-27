@@ -7,6 +7,7 @@ reviewers, and a manual workflow that submits each release.
 | File | Contents |
 | --- | --- |
 | [`listing.en.md`](listing.en.md) | Name, short description, description, category, links, screenshot captions |
+| `listing.<language>.md` | The description and the captions in the other nine interface languages |
 | [`permissions.md`](permissions.md) | Single purpose, permission justifications, remote code, data usage answers |
 | [`firefox-review-notes.md`](firefox-review-notes.md) | “Notes to reviewer” for Firefox Add-ons: how to rebuild the package from the sources zip |
 | `images/` | Five 1280×800 screenshots, the 440×280 small promo tile and the 1400×560 marquee tile |
@@ -79,6 +80,9 @@ through the [publishing workflow](#later-versions).
 4. **Source code** (asked after “Submit Version”): yes, upload `velum-<version>-sources.zip`.
 5. **Images** (“Manage Listing” once the version is submitted): screenshots from `images/` with the
    captions from `listing.en.md`.
+6. **Other languages:** pick a language under “Localize for”, then fill in the summary (`extDescription` of
+   that language), the description and the captions from `listing.<language>.md`. Spanish goes under
+   “Español (de España)”. The privacy policy stays in English.
 
 ## Later versions
 
@@ -86,6 +90,9 @@ Push the `v<version>` tag, wait for the release workflow, then run **Publish to 
 repository's Actions tab with the tag, the stores, and “dry run” first. The workflow uploads the
 release's zips and submits them for review; for Firefox it also uploads the sources zip and these
 review notes.
+
+The workflow does not change the listings. After a release, update by hand what changed: the description
+and captions in every language, the screenshots and, on Firefox Add-ons, the text of `PRIVACY.md`.
 
 It reads these repository secrets (Settings › Secrets and variables › Actions). A store whose
 secrets are missing is skipped.
