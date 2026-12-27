@@ -1,0 +1,2405 @@
+{
+  "extName": {
+    "message": "Velum"
+  },
+  "extDescription": {
+    "message": "安静、快速、隐私优先的广告、跟踪器和干扰内容拦截器。"
+  },
+  "close": {
+    "message": "关闭"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "my_filters": {
+    "message": "我的过滤规则"
+  },
+  "protection_level": {
+    "message": "防护级别"
+  },
+  "category_ads": {
+    "message": "广告"
+  },
+  "category_trackers": {
+    "message": "跟踪器"
+  },
+  "category_annoyances": {
+    "message": "干扰内容"
+  },
+  "profile_relaxed": {
+    "message": "宽松"
+  },
+  "profile_relaxed_hint": {
+    "message": "仅拦截请求，从不更改页面。兼容性最高。"
+  },
+  "profile_balanced": {
+    "message": "均衡"
+  },
+  "profile_balanced_hint": {
+    "message": "拦截广告、跟踪器和干扰内容，并隐藏残留部分。"
+  },
+  "profile_strict": {
+    "message": "严格"
+  },
+  "profile_strict_hint": {
+    "message": "还会拦截第三方字体和框架。"
+  },
+  "profile_lockdown": {
+    "message": "锁定"
+  },
+  "profile_lockdown_hint": {
+    "message": "还会拦截第三方脚本。部分网页将无法正常使用。"
+  },
+  "hint_title": {
+    "message": "此网页无法正常使用？"
+  },
+  "hint_not_now": {
+    "message": "暂不"
+  },
+  "hint_reloads_other": {
+    "message": "您在过去几分钟内重新加载了 {count} 次。"
+  },
+  "hint_errors": {
+    "message": "Velum 拦截了 {blocked}之后，网页报告了 {errors}。"
+  },
+  "hint_script_errors_other": {
+    "message": "{count} 个脚本错误"
+  },
+  "hint_blocked_requests_other": {
+    "message": "{count} 个脚本和数据请求"
+  },
+  "popup_open_dashboard": {
+    "message": "打开控制面板"
+  },
+  "popup_protected": {
+    "message": "已防护"
+  },
+  "popup_paused_site": {
+    "message": "已在此网站暂停"
+  },
+  "popup_paused_by": {
+    "message": "已在整个 {site} 暂停"
+  },
+  "popup_protection_toggle": {
+    "message": "此网站上的防护"
+  },
+  "popup_blocked_on_page": {
+    "message": "在此页面已拦截"
+  },
+  "popup_paused_body": {
+    "message": "Velum 不会拦截 {host} 上的任何内容。您可以随时重新开启。"
+  },
+  "pause_length": {
+    "message": "暂停时长"
+  },
+  "pause_10min": {
+    "message": "10 分钟"
+  },
+  "pause_hour": {
+    "message": "1 小时"
+  },
+  "pause_tab": {
+    "message": "此标签页"
+  },
+  "pause_always": {
+    "message": "始终"
+  },
+  "pause_ends_at": {
+    "message": "防护将在 {time} 或您退出浏览器时恢复。"
+  },
+  "pause_ends_tab": {
+    "message": "关闭此标签页后防护将恢复。"
+  },
+  "pause_ends_never": {
+    "message": "在您重新开启防护之前一直暂停。"
+  },
+  "popup_reload_apply": {
+    "message": "重新加载以应用"
+  },
+  "popup_this_site": {
+    "message": "此网站"
+  },
+  "popup_level_from": {
+    "message": "此设置适用于整个 {site}，在这里更改会影响整个网站。"
+  },
+  "popup_site_tweaks": {
+    "message": "{site} 的调整"
+  },
+  "popup_all_tweaks": {
+    "message": "所有调整"
+  },
+  "popup_hide_element": {
+    "message": "隐藏元素"
+  },
+  "popup_hide_element_caption": {
+    "message": "指向并移除"
+  },
+  "popup_fix_caption": {
+    "message": "查找原因"
+  },
+  "popup_request_log": {
+    "message": "请求日志"
+  },
+  "popup_request_log_caption": {
+    "message": "查看加载了什么"
+  },
+  "popup_cookie_banners": {
+    "message": "Cookie 横幅"
+  },
+  "popup_cookies_rejected_hidden": {
+    "message": "拒绝并隐藏"
+  },
+  "popup_cookies_rejected": {
+    "message": "自动拒绝"
+  },
+  "popup_cookies_hidden": {
+    "message": "隐藏"
+  },
+  "popup_cookies_shown": {
+    "message": "已在设置中关闭"
+  },
+  "popup_cookies_shown_on": {
+    "message": "在 {site} 上显示"
+  },
+  "popup_cookies_relaxed": {
+    "message": "“宽松”级别下不可用"
+  },
+  "popup_unsupported_title": {
+    "message": "此处没有可过滤的内容"
+  },
+  "popup_unsupported_body": {
+    "message": "Velum 在普通网页上工作。打开一个网站即可查看它拦截了什么。"
+  },
+  "popup_blocked_since": {
+    "message": "自 {date} 起已拦截 {count} 个"
+  },
+  "fix_title": {
+    "message": "修复此网站"
+  },
+  "fix_subscribed_list": {
+    "message": "您订阅的列表"
+  },
+  "fix_part_cosmetics": {
+    "message": "元素隐藏"
+  },
+  "fix_part_cosmetics_detail": {
+    "message": "页面上隐藏的广告和干扰内容"
+  },
+  "fix_part_scriptlets": {
+    "message": "小脚本"
+  },
+  "fix_part_scriptlets_detail": {
+    "message": "使广告和跟踪器失效的小型脚本"
+  },
+  "fix_part_autoReject": {
+    "message": "自动拒绝 Cookie"
+  },
+  "fix_part_autoReject_detail": {
+    "message": "对 Cookie 横幅自动“全部拒绝”"
+  },
+  "fix_requests_blocked_other": {
+    "message": "已拦截 {count} 个请求"
+  },
+  "fix_requests_blocked_by_other": {
+    "message": "{lists} 已拦截 {count} 个请求"
+  },
+  "fix_intro": {
+    "message": "有什么无法正常使用吗？Velum 会关闭部分防护并多次重新加载网页。每次加载后，请试用网页并告诉 Velum 它是否正常。"
+  },
+  "fix_only_this_tab": {
+    "message": "测试期间仅影响此标签页。"
+  },
+  "fix_nothing_changes": {
+    "message": "除非您确认修复，否则不会有任何更改。"
+  },
+  "fix_reloading": {
+    "message": "正在重新加载…"
+  },
+  "fix_start": {
+    "message": "开始"
+  },
+  "fix_test_n": {
+    "message": "测试 {n}"
+  },
+  "fix_tests_left_other": {
+    "message": "大约还剩 {count} 次测试"
+  },
+  "fix_all_off": {
+    "message": "此标签页中 Velum 已完全关闭。"
+  },
+  "fix_only_this_off": {
+    "message": "仅关闭了这一项："
+  },
+  "fix_off_for_test": {
+    "message": "本次测试关闭（{n}/{total}）："
+  },
+  "fix_and_more_other": {
+    "message": "以及另外 {count} 项"
+  },
+  "fix_works_now": {
+    "message": "网页现在正常了吗？"
+  },
+  "fix_it_works": {
+    "message": "正常了"
+  },
+  "fix_still_broken": {
+    "message": "仍然不正常"
+  },
+  "fix_stop": {
+    "message": "停止并恢复"
+  },
+  "fix_found": {
+    "message": "Velum 停止以下操作后，网页恢复正常："
+  },
+  "fix_allow_on": {
+    "message": "在 {host} 上允许"
+  },
+  "fix_turn_off_on": {
+    "message": "在 {host} 上关闭"
+  },
+  "fix_keep_blocking": {
+    "message": "继续拦截"
+  },
+  "fix_applies_site": {
+    "message": "仅适用于此网站。您可以随时在控制面板的“网站”中撤销。"
+  },
+  "fix_report": {
+    "message": "向列表维护者报告"
+  },
+  "fix_not_velum": {
+    "message": "问题并非由 Velum 引起。"
+  },
+  "fix_not_velum_detail": {
+    "message": "关闭 Velum 后网页同样无法正常使用。防护已重新开启。"
+  },
+  "fix_no_cause": {
+    "message": "未找到单一原因。"
+  },
+  "fix_no_cause_detail": {
+    "message": "可能涉及 Velum 的多个部分。防护已重新开启；您也可以在此网站上暂停 Velum。"
+  },
+  "fix_pause_site": {
+    "message": "在此网站暂停"
+  },
+  "zapper_dialog": {
+    "message": "Velum：隐藏元素"
+  },
+  "zapper_title": {
+    "message": "隐藏元素"
+  },
+  "zapper_close": {
+    "message": "关闭"
+  },
+  "zapper_close_hint": {
+    "message": "关闭 (Esc)"
+  },
+  "zapper_hint": {
+    "message": "指向页面上的内容并点击。按 {esc} 关闭。"
+  },
+  "zapper_precision": {
+    "message": "选择器精度"
+  },
+  "zapper_broad": {
+    "message": "宽泛"
+  },
+  "zapper_precise": {
+    "message": "精确"
+  },
+  "zapper_wider": {
+    "message": "扩大"
+  },
+  "zapper_wider_hint": {
+    "message": "选择外层元素 (↑)"
+  },
+  "zapper_cancel": {
+    "message": "取消"
+  },
+  "zapper_hide": {
+    "message": "隐藏"
+  },
+  "zapper_none_hidden": {
+    "message": "尚未隐藏任何内容"
+  },
+  "zapper_hidden_other": {
+    "message": "此页面已隐藏 {count} 项"
+  },
+  "zapper_matches_this": {
+    "message": "仅匹配此元素"
+  },
+  "zapper_matches_other": {
+    "message": "匹配 {count} 个元素"
+  },
+  "zapper_report": {
+    "message": "报告"
+  },
+  "zapper_report_hint": {
+    "message": "请过滤列表的维护者为所有人隐藏此内容。发送前您会看到报告内容。"
+  },
+  "zapper_undo": {
+    "message": "撤销"
+  },
+  "zapper_undo_hint": {
+    "message": "撤销 (Ctrl+Z)"
+  },
+  "zapper_done": {
+    "message": "完成"
+  },
+  "zapper_no_selector": {
+    "message": "没有选择器能匹配此元素。请尝试“扩大”或选择其他元素。"
+  },
+  "zapper_site_full": {
+    "message": "此网站的隐藏规则已达到 Velum 可保存的上限。"
+  },
+  "zapper_save_failed": {
+    "message": "Velum 无法保存此规则。"
+  },
+  "zapper_reloaded": {
+    "message": "Velum 已更新或重新加载。请关闭此窗口后重试。"
+  },
+  "zapper_report_failed": {
+    "message": "Velum 无法打开报告页面。"
+  },
+  "page_go_back": {
+    "message": "返回"
+  },
+  "page_continue": {
+    "message": "仍然继续"
+  },
+  "page_close_tab": {
+    "message": "关闭标签页"
+  },
+  "warning_title": {
+    "message": "此网站可能有危险"
+  },
+  "warning_doc_title": {
+    "message": "已拦截危险网站：{host} · Velum"
+  },
+  "warning_body": {
+    "message": "Velum 在此网页加载之前就阻止了它。该网站位于传播恶意软件或试图窃取密码和付款信息的地址列表中。没有向它发送任何内容。"
+  },
+  "warning_details": {
+    "message": "详细信息"
+  },
+  "warning_details_body": {
+    "message": "列表可能有误，曾经被入侵的网站有时也已清理干净。仅在您信任此地址时才继续。在您关闭此标签页之前，Velum 会允许它在此加载。"
+  },
+  "warning_report": {
+    "message": "没有危险？报告错误"
+  },
+  "warning_reported_by": {
+    "message": "报告来源：{lists}。"
+  },
+  "unwrap_title": {
+    "message": "无法解析此链接"
+  },
+  "unwrap_body": {
+    "message": "Velum 会跳过跟踪重定向，但找不到此链接的去向。链接尚未打开。"
+  },
+  "unwrap_continue_hint": {
+    "message": "“仍然继续”会按原样打开重定向，因此创建它的网站会看到这次点击。"
+  },
+  "settings_language": {
+    "message": "语言"
+  },
+  "settings_language_text": {
+    "message": "除非您在此选择语言，否则 Velum 会使用浏览器的语言。"
+  },
+  "settings_about": {
+    "message": "关于 Velum"
+  },
+  "settings_about_text": {
+    "message": "Velum 是自由的开源软件，采用 GNU General Public License v3.0 或更高版本授权。"
+  },
+  "about_source": {
+    "message": "源代码"
+  },
+  "about_issues": {
+    "message": "报告错误或建议功能"
+  },
+  "about_privacy": {
+    "message": "隐私政策"
+  },
+  "about_license": {
+    "message": "许可证"
+  },
+  "settings_language_auto": {
+    "message": "与浏览器相同"
+  },
+  "nav_overview": {
+    "message": "概览"
+  },
+  "nav_insights": {
+    "message": "隐私报告"
+  },
+  "nav_lists": {
+    "message": "过滤列表"
+  },
+  "nav_tweaks": {
+    "message": "网站调整"
+  },
+  "nav_sites": {
+    "message": "网站"
+  },
+  "nav_logger": {
+    "message": "请求日志"
+  },
+  "nav_settings": {
+    "message": "设置"
+  },
+  "dash_search": {
+    "message": "搜索"
+  },
+  "dash_sections": {
+    "message": "栏目"
+  },
+  "dash_private_title": {
+    "message": "为隐私而设计"
+  },
+  "dash_private_body": {
+    "message": "没有遥测，没有账户，没有“可接受广告”。一切都留在您的浏览器中。"
+  },
+  "log_page_subtitle": {
+    "message": "标签页的每个请求以及每次拦截背后的过滤规则，还有 Velum 在页面上隐藏和运行的内容。仅保存在内存中，标签页关闭后即清除。"
+  },
+  "cmd_group_go": {
+    "message": "前往"
+  },
+  "cmd_group_actions": {
+    "message": "操作"
+  },
+  "cmd_theme": {
+    "message": "主题：{theme}"
+  },
+  "theme_system": {
+    "message": "跟随系统"
+  },
+  "theme_light": {
+    "message": "浅色"
+  },
+  "theme_dark": {
+    "message": "深色"
+  },
+  "site_default_level": {
+    "message": "默认级别"
+  },
+  "site_paused_until": {
+    "message": "暂停至 {time}"
+  },
+  "site_paused_tab": {
+    "message": "暂停至其标签页关闭"
+  },
+  "site_paused": {
+    "message": "已暂停"
+  },
+  "site_exceptions": {
+    "message": "有例外"
+  },
+  "site_hidden_count": {
+    "message": "已隐藏 {count} 项"
+  },
+  "cmd_check_updates": {
+    "message": "检查过滤规则更新"
+  },
+  "cmd_check_updates_off": {
+    "message": "过滤规则更新已关闭"
+  },
+  "cmd_setup": {
+    "message": "重新运行首次设置"
+  },
+  "cmd_backup": {
+    "message": "备份或恢复设置"
+  },
+  "cmd_backup_hint": {
+    "message": "将设置保存到文件，或从文件加载"
+  },
+  "cmd_sync": {
+    "message": "在浏览器之间同步设置"
+  },
+  "cmd_sync_hint": {
+    "message": "通过您的浏览器账户"
+  },
+  "cmd_default_level": {
+    "message": "默认防护级别：{level}"
+  },
+  "state_on": {
+    "message": "开"
+  },
+  "state_off": {
+    "message": "关"
+  },
+  "state_current": {
+    "message": "当前"
+  },
+  "palette_label": {
+    "message": "命令面板"
+  },
+  "palette_search_label": {
+    "message": "搜索命令、设置、列表和网站"
+  },
+  "palette_placeholder": {
+    "message": "搜索设置、列表、网站和标签页…"
+  },
+  "palette_results": {
+    "message": "结果"
+  },
+  "palette_nothing": {
+    "message": "没有与“{query}”匹配的内容。"
+  },
+  "palette_matches": {
+    "message": "匹配项"
+  },
+  "palette_move": {
+    "message": "移动"
+  },
+  "palette_enter": {
+    "message": "打开或切换"
+  },
+  "cmd_switch_autoReject": {
+    "message": "自动拒绝 Cookie"
+  },
+  "cmd_switch_autoReject_hint": {
+    "message": "对 Cookie 横幅回答“全部拒绝”"
+  },
+  "cmd_switch_cleanLinks": {
+    "message": "清理链接"
+  },
+  "cmd_switch_cleanLinks_hint": {
+    "message": "移除地址中的跟踪标记"
+  },
+  "cmd_switch_unwrapLinks": {
+    "message": "跳过跟踪重定向"
+  },
+  "cmd_switch_unwrapLinks_hint": {
+    "message": "直接打开重定向链接的目标"
+  },
+  "cmd_switch_gpc": {
+    "message": "发送 Global Privacy Control"
+  },
+  "cmd_switch_gpc_hint": {
+    "message": "告诉网站不要出售或共享您的数据"
+  },
+  "cmd_switch_uncloakCname": {
+    "message": "揭露隐藏的跟踪器"
+  },
+  "cmd_switch_uncloakCname_hint": {
+    "message": "拦截藏在网站自身 CNAME 背后的跟踪器"
+  },
+  "cmd_switch_blockPings": {
+    "message": "拦截链接点击 ping"
+  },
+  "cmd_switch_blockPings_hint": {
+    "message": "关闭超链接审计"
+  },
+  "cmd_switch_webrtcProxyOnly": {
+    "message": "让 WebRTC 保持在代理之后"
+  },
+  "cmd_switch_clipboardGuard": {
+    "message": "阻止“粘贴此命令”骗局"
+  },
+  "cmd_switch_webrtcProxyOnly_hint": {
+    "message": "防止实时功能泄露您的 IP 地址"
+  },
+  "cmd_switch_filterUpdates": {
+    "message": "在版本之间更新过滤规则"
+  },
+  "cmd_switch_filterUpdates_hint": {
+    "message": "每天检查已签名的列表更新"
+  },
+  "cmd_switch_breakageHint": {
+    "message": "网页似乎出错时建议修复"
+  },
+  "cmd_switch_breakageHint_hint": {
+    "message": "在此设备上留意重新加载和脚本错误"
+  },
+  "cmd_switch_privacyReport": {
+    "message": "保留隐私报告"
+  },
+  "cmd_switch_privacyReport_hint": {
+    "message": "在此设备上按公司统计拦截的跟踪器"
+  },
+  "cmd_switch_showBadgeCount": {
+    "message": "在工具栏图标上显示计数"
+  },
+  "cmd_switch_showBadgeCount_hint": {
+    "message": "当前页面拦截的请求"
+  },
+  "overview_requests_blocked": {
+    "message": "拦截的请求"
+  },
+  "overview_data_saved": {
+    "message": "节省的数据"
+  },
+  "unit_gb": {
+    "message": "{n} GB"
+  },
+  "unit_mb": {
+    "message": "{n} MB"
+  },
+  "overview_subtitle": {
+    "message": "自 {date} 起 Velum 为您所做的一切。"
+  },
+  "overview_what_blocked": {
+    "message": "拦截了什么"
+  },
+  "overview_share": {
+    "message": "按类别划分的拦截请求占比。"
+  },
+  "overview_others": {
+    "message": "其他"
+  },
+  "overview_time_saved": {
+    "message": "约节省 {minutes} 分钟加载时间。估算在本地完成，绝不会离开您的浏览器。"
+  },
+  "overview_see_report": {
+    "message": "查看本周谁试图跟踪您"
+  },
+  "overview_lists_active": {
+    "message": "已启用的过滤列表"
+  },
+  "overview_sites_paused": {
+    "message": "防护已暂停的网站"
+  },
+  "tweaks_subtitle": {
+    "message": "针对分心和干扰内容的简单开关。下次加载网页时生效。"
+  },
+  "tweaks_on_hosts": {
+    "message": "适用于 {hosts}。"
+  },
+  "tweaks_footer": {
+    "message": "调整会更改网页，因此遵循与元素隐藏相同的规则：在“宽松”级别或已暂停的网站上，以及您在“网站”中关闭了元素隐藏或小脚本的地方都不生效。“修复此网站”会将它们与其余元素隐藏和小脚本一起测试，请求日志会标明每个隐藏元素背后的调整。"
+  },
+  "sites_default": {
+    "message": "默认"
+  },
+  "sites_off_cosmetics": {
+    "message": "元素隐藏已关闭"
+  },
+  "sites_off_scriptlets": {
+    "message": "小脚本已关闭"
+  },
+  "sites_off_autoReject": {
+    "message": "自动拒绝 Cookie 已关闭"
+  },
+  "sites_on_cosmetics": {
+    "message": "在 {host} 上重新开启元素隐藏"
+  },
+  "sites_on_scriptlets": {
+    "message": "在 {host} 上重新开启小脚本"
+  },
+  "sites_on_autoReject": {
+    "message": "在 {host} 上重新开启自动拒绝 Cookie"
+  },
+  "sites_subtitle": {
+    "message": "您暂停过 Velum、选择过防护级别、添加过例外或隐藏过元素的网站。"
+  },
+  "sites_col_site": {
+    "message": "网站"
+  },
+  "sites_col_protection": {
+    "message": "防护"
+  },
+  "sites_col_level": {
+    "message": "级别"
+  },
+  "sites_on": {
+    "message": "开"
+  },
+  "sites_reset": {
+    "message": "重置为默认值"
+  },
+  "sites_reset_host": {
+    "message": "重置 {host}"
+  },
+  "sites_exceptions_on": {
+    "message": "{host} 上的例外"
+  },
+  "sites_exceptions": {
+    "message": "例外："
+  },
+  "sites_allows": {
+    "message": "允许"
+  },
+  "sites_block_again": {
+    "message": "在 {host} 上重新拦截 {allowed}"
+  },
+  "sites_remove_exception": {
+    "message": "移除例外"
+  },
+  "sites_hidden_on": {
+    "message": "{host} 上隐藏的元素"
+  },
+  "sites_hidden": {
+    "message": "已隐藏："
+  },
+  "sites_show_again_on": {
+    "message": "在 {host} 上重新显示 {selector}"
+  },
+  "sites_show_again": {
+    "message": "重新显示"
+  },
+  "sites_empty_title": {
+    "message": "所有网站都使用您的默认设置"
+  },
+  "sites_empty_body": {
+    "message": "暂停 Velum、选择其他防护级别、使用“修复此网站”，或从工具栏弹出窗口隐藏元素后，该网站就会显示在这里。"
+  },
+  "unit_seconds": {
+    "message": "{n} 秒"
+  },
+  "unit_minutes": {
+    "message": "{n} 分钟"
+  },
+  "insights_blocked": {
+    "message": "拦截的跟踪请求"
+  },
+  "insights_companies": {
+    "message": "阻止的公司"
+  },
+  "insights_sites": {
+    "message": "它们尝试跟踪的网站"
+  },
+  "insights_subtitle": {
+    "message": "过去七天谁试图跟踪您。仅在此设备上统计。"
+  },
+  "insights_delete_q": {
+    "message": "删除报告？"
+  },
+  "delete": {
+    "message": "删除"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "insights_clear": {
+    "message": "清除报告"
+  },
+  "insights_off_title": {
+    "message": "隐私报告已关闭"
+  },
+  "insights_off_body": {
+    "message": "Velum 仍在拦截跟踪器，只是不再统计。开启后，它会在此设备上记录拦截了哪些公司的跟踪器以及涉及多少个网站，不包含您访问的网站名称。"
+  },
+  "turn_on": {
+    "message": "开启"
+  },
+  "insights_empty_title": {
+    "message": "暂无内容可报告"
+  },
+  "insights_empty_body": {
+    "message": "在您浏览时，被 Velum 拦截跟踪器的公司会显示在这里，并附上它们试图跟踪您的网站数量。"
+  },
+  "insights_this_week": {
+    "message": "本周"
+  },
+  "insights_per_day": {
+    "message": "每天拦截的跟踪请求。"
+  },
+  "insights_same": {
+    "message": "与前一周大致相同。"
+  },
+  "insights_more": {
+    "message": "比前一周多 {percent}%。"
+  },
+  "insights_fewer": {
+    "message": "比前一周少 {percent}%。"
+  },
+  "insights_time_saved": {
+    "message": "约节省 {time}加载时间"
+  },
+  "insights_per_day_label": {
+    "message": "每天拦截的跟踪请求"
+  },
+  "insights_who": {
+    "message": "谁试图跟踪您"
+  },
+  "insights_who_body": {
+    "message": "按所有者排列，网站最多的在前。所有者未知的域名单独列出。"
+  },
+  "and_more_other": {
+    "message": "以及另外 {count} 个"
+  },
+  "n_sites_other": {
+    "message": "{count} 个网站"
+  },
+  "n_blocked_other": {
+    "message": "拦截 {count} 个"
+  },
+  "show_fewer": {
+    "message": "收起"
+  },
+  "show_all": {
+    "message": "显示全部 {count} 个"
+  },
+  "insights_footer": {
+    "message": "自 {date} 起统计；超过 {days} 天的数据会被删除。仅统计由广告和跟踪器列表拦截的第三方请求。网站以简短的本地哈希值保存，因此报告知道有多少个，但不知道是哪些。节省的数据和时间为粗略估算。这里的任何内容都不会离开您的浏览器。"
+  },
+  "lists_subtitle": {
+    "message": "精选的社区维护列表，编译为浏览器原生规则。"
+  },
+  "lists_search": {
+    "message": "搜索列表"
+  },
+  "lists_active_rules": {
+    "message": "已启用的网络规则"
+  },
+  "lists_budget_left": {
+    "message": "剩余规则配额"
+  },
+  "lists_budget_unlimited": {
+    "message": "无限制"
+  },
+  "lists_budget_unlimited_hint": {
+    "message": "在 Firefox 中，Velum 自行应用规则，因此您开启的每个列表都会生效。"
+  },
+  "lists_scriptlet_sites_hint": {
+    "message": "小脚本在页面内使广告、反拦截或跟踪代码失效的网站"
+  },
+  "lists_scriptlet_sites": {
+    "message": "使用小脚本的网站"
+  },
+  "lists_compiled": {
+    "message": "列表编译时间"
+  },
+  "lists_not_yet": {
+    "message": "尚未"
+  },
+  "lists_updates": {
+    "message": "过滤规则更新"
+  },
+  "lists_updates_off": {
+    "message": "已关闭。列表仅随 Velum 新版本更改。请在设置中开启更新。"
+  },
+  "lists_updated": {
+    "message": "列表已于{when}更新：{lists}中新增 {added} 条规则，替换或移除 {removed} 条。"
+  },
+  "lists_updates_none": {
+    "message": "此版本尚未发布更新。列表编译时间：{date}。"
+  },
+  "lists_updates_daily": {
+    "message": "每天检查一次已签名的列表更新；列表编译时间：{date}。"
+  },
+  "lists_release": {
+    "message": "发布时"
+  },
+  "lists_last_checked": {
+    "message": "上次检查：{when}。"
+  },
+  "lists_skipped": {
+    "message": "{lists} 的网络更改超出更新配额；仍使用其内置规则。"
+  },
+  "lists_checking": {
+    "message": "正在检查…"
+  },
+  "lists_check_now": {
+    "message": "立即检查"
+  },
+  "lists_rejected": {
+    "message": "浏览器拒绝了一项规则更新。"
+  },
+  "lists_over_budget": {
+    "message": "{lists} 的规则配额不足。"
+  },
+  "lists_over_budget_body": {
+    "message": "浏览器限制扩展可使用的规则数量。请关闭一个不太需要的列表以腾出空间。"
+  },
+  "lists_active": {
+    "message": "已启用"
+  },
+  "lists_not_in_build": {
+    "message": "不在此版本中"
+  },
+  "lists_filters_hint": {
+    "message": "编译为原生规则的源过滤规则"
+  },
+  "lists_scriptlets_hint": {
+    "message": "在页面内运行，使广告、反拦截墙和跟踪器失效的小型脚本"
+  },
+  "lists_scriptlets_on": {
+    "message": "{sites}上的 {scriptlets}"
+  },
+  "lists_redirects_hint": {
+    "message": "以无害的替代资源应答而非拦截的请求，使依赖它们的网页继续正常工作"
+  },
+  "lists_homepage": {
+    "message": "主页"
+  },
+  "lists_enable": {
+    "message": "启用 {name}"
+  },
+  "lists_no_match": {
+    "message": "没有与“{query}”匹配的列表。"
+  },
+  "n_in_lists_other": {
+    "message": "{count} 个列表"
+  },
+  "n_filters_other": {
+    "message": "{count} 条过滤规则"
+  },
+  "n_rules_other": {
+    "message": "{count} 条规则"
+  },
+  "n_hiding_rules_other": {
+    "message": "{count} 条元素隐藏规则"
+  },
+  "n_scriptlets_other": {
+    "message": "{count} 个小脚本"
+  },
+  "n_redirects_other": {
+    "message": "{count} 个重定向"
+  },
+  "settings_autoReject_text": {
+    "message": "使用针对常见同意平台的规则，替您对 Cookie 横幅回答“全部拒绝”。在“宽松”级别或已暂停的网站上不生效；可在“网站”中或通过“修复此网站”对单个网站关闭。"
+  },
+  "settings_cleanLinks_text": {
+    "message": "在网页加载之前，从地址中移除 {a}、{b} 和 {c} 等跟踪标记。"
+  },
+  "settings_unwrapLinks_text": {
+    "message": "搜索结果和社交网络中经过点击记录重定向的链接以及 AMP 页面会直接打开目标地址。"
+  },
+  "settings_gpc_text": {
+    "message": "告诉网站您不希望自己的数据被出售或共享。在加利福尼亚州等地，网站必须遵守。"
+  },
+  "settings_uncloakCname_text": {
+    "message": "有些网站通过自己的子域名提供跟踪器，该子域名经由 DNS 别名 (CNAME) 指向跟踪器。Velum 会查找真实主机，如果列表拦截该主机，就拦截该请求。经过代理的请求不作处理，以免查询绕过代理。"
+  },
+  "settings_filterUpdates_text": {
+    "message": "每天检查一次已签名的列表更新，仅在签名验证通过后才应用。下载不携带任何标识符。关闭后，列表仅随 Velum 新版本更改。"
+  },
+  "settings_clipboardGuard_text": {
+    "message": "虚假的“验证您是真人”页面会复制一条命令，并要求您将其粘贴到 Windows“运行”或终端中。Velum 会阻止此类命令进入剪贴板，并向您显示网页试图复制的内容。需要“{list}”列表。"
+  },
+  "clipguard_title": {
+    "message": "Velum 阻止了此网页复制命令"
+  },
+  "clipguard_text": {
+    "message": "要求您将命令粘贴到 Windows“运行”或终端中的网页通常会安装恶意软件。如果您信任此网页，请选择下面的命令并自行复制。"
+  },
+  "clipguard_close": {
+    "message": "关闭"
+  },
+  "settings_breakageHint_text": {
+    "message": "当您多次重新加载网页，或其脚本在 Velum 拦截部分请求后失败时，弹出窗口会建议“修复此网站”。判断在此设备上完成，标签页关闭后即忘记。"
+  },
+  "settings_privacyReport_text": {
+    "message": "为{report}统计 Velum 拦截了哪些公司的跟踪器以及涉及多少个网站。在此设备上保存五周，不包含您访问的网站名称。隐私窗口从不统计。关闭后，不再统计并删除报告。"
+  },
+  "settings_showBadgeCount_text": {
+    "message": "当前页面拦截的请求数量。"
+  },
+  "menu_zap": {
+    "message": "隐藏此页面上的元素"
+  },
+  "menu_pause": {
+    "message": "在此网站暂停或恢复并重新加载"
+  },
+  "menu_log": {
+    "message": "打开此标签页的请求日志"
+  },
+  "settings_shortcuts": {
+    "message": "键盘快捷键和菜单"
+  },
+  "settings_shortcuts_change": {
+    "message": "更改快捷键"
+  },
+  "settings_shortcuts_open_popup": {
+    "message": "打开 Velum"
+  },
+  "settings_shortcuts_unset": {
+    "message": "未设置"
+  },
+  "settings_shortcuts_by_hand": {
+    "message": "打开浏览器的附加组件页面，点击齿轮按钮，然后选择“管理扩展快捷键”。"
+  },
+  "cmd_switch_contextMenu": {
+    "message": "在右键菜单中显示 Velum"
+  },
+  "settings_contextMenu_text": {
+    "message": "从任意页面的菜单中隐藏元素、暂停网站或打开其请求日志。"
+  },
+  "settings_blockPings_text": {
+    "message": "阻止某些链接在您点击时向跟踪地址发送的隐藏请求（超链接审计）。"
+  },
+  "settings_webrtcProxyOnly_text": {
+    "message": "在您使用代理时，防止通话和其他实时功能泄露您的 IP 地址。不使用代理时，部分视频通话可能无法连接。"
+  },
+  "settings_leak_by_extension": {
+    "message": "另一个扩展控制着此浏览器设置，因此 Velum 无法更改。"
+  },
+  "settings_leak_by_policy": {
+    "message": "您的浏览器或组织控制着此设置，因此 Velum 无法更改。"
+  },
+  "settings_hide_cookies": {
+    "message": "隐藏 Cookie 横幅"
+  },
+  "settings_hide_cookies_text": {
+    "message": "隐藏残留在页面上的 Cookie 同意弹窗。"
+  },
+  "settings_subtitle": {
+    "message": "合理的默认值。只需更改您需要的部分。"
+  },
+  "settings_run_setup": {
+    "message": "重新运行设置"
+  },
+  "settings_default_level": {
+    "message": "默认防护级别"
+  },
+  "settings_default_level_text": {
+    "message": "用于所有网站，除非您在弹出窗口中另行选择。"
+  },
+  "settings_privacy": {
+    "message": "隐私"
+  },
+  "settings_privacy_text": {
+    "message": "在所有未暂停 Velum 的网站上生效。"
+  },
+  "settings_leaks": {
+    "message": "防泄露保护"
+  },
+  "settings_leaks_text": {
+    "message": "在所有地方生效的浏览器设置，包括已暂停的网站。"
+  },
+  "settings_appearance": {
+    "message": "外观"
+  },
+  "settings_appearance_text": {
+    "message": "默认跟随您的系统。"
+  },
+  "settings_theme": {
+    "message": "主题"
+  },
+  "welcome_step_protection": {
+    "message": "防护"
+  },
+  "welcome_step_languages": {
+    "message": "语言"
+  },
+  "welcome_step_cookies": {
+    "message": "Cookie 横幅"
+  },
+  "welcome_kicker": {
+    "message": "欢迎使用 Velum"
+  },
+  "welcome_title": {
+    "message": "您已受到防护。现在按您的喜好进行设置。"
+  },
+  "welcome_intro": {
+    "message": "三个快速选择。之后都可以在“设置”和“过滤列表”中更改。"
+  },
+  "welcome_steps": {
+    "message": "设置步骤"
+  },
+  "welcome_strict_title": {
+    "message": "Velum 应该多严格？"
+  },
+  "welcome_strict_body": {
+    "message": "所有网站的默认值。您可以从工具栏图标为单个网站选择其他级别。"
+  },
+  "welcome_recommended": {
+    "message": "推荐"
+  },
+  "welcome_languages_title": {
+    "message": "您阅读哪些语言的内容？"
+  },
+  "welcome_languages_body": {
+    "message": "区域列表会在使用您语言的网站上拦截国际列表遗漏的广告。"
+  },
+  "welcome_suggested": {
+    "message": "建议"
+  },
+  "welcome_network_rules": {
+    "message": "{count} 条网络规则。"
+  },
+  "welcome_no_suggestion": {
+    "message": "国际列表已涵盖您浏览器的语言。如果您还阅读其他语言的网站，请在下方添加区域列表。"
+  },
+  "welcome_other_languages": {
+    "message": "其他语言"
+  },
+  "welcome_show_others": {
+    "message": "显示其他语言（{count}）"
+  },
+  "welcome_over_budget": {
+    "message": "这些列表会增加 {added} 条规则，超过浏览器为 Velum 剩余的数量（{available}）。放不下的列表会保持关闭；“过滤列表”会显示是哪些。"
+  },
+  "welcome_cookies_body": {
+    "message": "Velum 可以替您回答同意弹窗，因此您很少会看到它们。"
+  },
+  "welcome_autoReject_text": {
+    "message": "在常见同意平台上点击“全部拒绝”。从不接受。在“宽松”级别或已暂停的网站上不生效。"
+  },
+  "welcome_hide_text": {
+    "message": "尽可能拒绝之后，隐藏残留在页面上的同意弹窗。"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "welcome_skip": {
+    "message": "跳过并保留默认值"
+  },
+  "continue": {
+    "message": "继续"
+  },
+  "welcome_finish": {
+    "message": "完成设置"
+  },
+  "backup_password_short": {
+    "message": "请至少使用 {n} 个字符"
+  },
+  "backup_password_mismatch": {
+    "message": "两次输入的密码不一致"
+  },
+  "backup_title": {
+    "message": "备份"
+  },
+  "backup_body": {
+    "message": "将您的设置、网站、列表选择和过滤规则保存在一个文件中，以便迁移到其他浏览器或妥善保管。计数器和请求日志保留在此设备上。"
+  },
+  "backup_protect": {
+    "message": "使用密码保护"
+  },
+  "backup_protect_text": {
+    "message": "加密文件 (AES-256)。文件中包含您更改过设置的网站，因此除非需要阅读该文件，否则请保持开启。密码丢失后无法找回。"
+  },
+  "backup_password": {
+    "message": "密码"
+  },
+  "backup_password_label": {
+    "message": "备份密码"
+  },
+  "backup_repeat": {
+    "message": "再次输入密码"
+  },
+  "backup_repeat_label": {
+    "message": "再次输入备份密码"
+  },
+  "backup_preparing": {
+    "message": "正在准备…"
+  },
+  "backup_export": {
+    "message": "导出备份"
+  },
+  "backup_saved_as": {
+    "message": "已保存为 {name}"
+  },
+  "backup_restore": {
+    "message": "从备份恢复"
+  },
+  "backup_restore_text": {
+    "message": "用备份中的内容替换您当前的设置、网站、列表选择和过滤规则。订阅的列表会重新下载。"
+  },
+  "backup_file": {
+    "message": "备份文件"
+  },
+  "backup_choose": {
+    "message": "选择文件…"
+  },
+  "backup_restored": {
+    "message": "已恢复"
+  },
+  "backup_password_of": {
+    "message": "备份的密码"
+  },
+  "backup_opening": {
+    "message": "正在打开…"
+  },
+  "backup_open": {
+    "message": "打开"
+  },
+  "backup_contents": {
+    "message": "备份内容"
+  },
+  "backup_holds": {
+    "message": "此备份包含"
+  },
+  "backup_holds_settings": {
+    "message": "设置，默认防护级别为“{level}”"
+  },
+  "backup_holds_sites_other": {
+    "message": "{count} 个有单独设置的网站"
+  },
+  "backup_holds_paused_other": {
+    "message": "{count} 个已暂停"
+  },
+  "backup_holds_hidden_other": {
+    "message": "{count} 个隐藏的元素"
+  },
+  "backup_holds_lists_other": {
+    "message": "{count} 个与默认值不同的过滤列表"
+  },
+  "backup_holds_filters_other": {
+    "message": "“我的过滤规则”中的 {count} 条规则"
+  },
+  "backup_holds_subscriptions_other": {
+    "message": "{count} 个订阅"
+  },
+  "backup_restoring": {
+    "message": "正在恢复…"
+  },
+  "backup_replace": {
+    "message": "替换我的设置"
+  },
+  "sync_title": {
+    "message": "在浏览器之间同步"
+  },
+  "sync_text": {
+    "message": "让登录了您浏览器账户的每个浏览器保持相同的设置、网站、列表选择和过滤规则。它们存储在浏览器的同步服务中；Velum 没有服务器，也不添加标识符。关闭同步会从账户中移除 Velum 的数据。"
+  },
+  "sync_unavailable": {
+    "message": "此浏览器不向扩展提供同步功能。"
+  },
+  "sync_unavailable_android": {
+    "message": "Android 版 Firefox 仅将同步数据保存在此设备上，因此这里的同步已关闭。备份文件可在设备之间转移您的选择。"
+  },
+  "sync_last": {
+    "message": "上次同步：{when}"
+  },
+  "sync_waiting": {
+    "message": "正在等待同步…"
+  },
+  "sync_now": {
+    "message": "立即同步"
+  },
+  "sync_start": {
+    "message": "开始同步"
+  },
+  "sync_existing": {
+    "message": "您的账户中已有 Velum 设置，同步于{when}。"
+  },
+  "sync_which": {
+    "message": "所有浏览器应使用哪一份？"
+  },
+  "sync_pull": {
+    "message": "使用已同步的设置"
+  },
+  "sync_push": {
+    "message": "用此浏览器的设置替换"
+  },
+  "filters_open_page_first": {
+    "message": "请先在另一个标签页中打开网页。"
+  },
+  "filters_no_page": {
+    "message": "此标签页未显示网页。"
+  },
+  "filters_over_budget": {
+    "message": "{sources} 的网络过滤规则配额不足；其元素隐藏和小脚本仍然生效。"
+  },
+  "filters_rejected": {
+    "message": "浏览器拒绝了 {source} 的网络过滤规则（{reason}）。"
+  },
+  "filters_unsupported_other": {
+    "message": "{count} 个正则表达式对浏览器来说过于复杂，已忽略，例如 {example}。"
+  },
+  "filters_subtitle": {
+    "message": "您自己的规则和订阅的过滤列表，采用 uBlock Origin 和 AdGuard 的语法。"
+  },
+  "filters_use": {
+    "message": "使用我的过滤规则"
+  },
+  "filters_counts": {
+    "message": "{filters}：{network}，{hiding}，{scriptlets}"
+  },
+  "n_network_rules_other": {
+    "message": "{count} 条网络规则"
+  },
+  "n_hiding_short_other": {
+    "message": "{count} 条隐藏规则"
+  },
+  "n_errors_other": {
+    "message": "{count} 个错误"
+  },
+  "filters_hint": {
+    "message": "每行一条过滤规则。以 ! 开头的行是注释。"
+  },
+  "filters_unsaved": {
+    "message": "未保存的更改"
+  },
+  "filters_revert": {
+    "message": "还原"
+  },
+  "filters_saved": {
+    "message": "已保存"
+  },
+  "filters_save_hint": {
+    "message": "保存 (Ctrl+S)"
+  },
+  "filters_saving": {
+    "message": "正在保存…"
+  },
+  "filters_save": {
+    "message": "保存"
+  },
+  "filters_placeholder": {
+    "message": "! 拦截一个请求\n||ads.example.com^\n! 在一个网站上隐藏元素\nexample.com##.promo-banner\n! 允许一个网站\n@@||example.org^$document"
+  },
+  "filters_problems": {
+    "message": "问题"
+  },
+  "filters_line": {
+    "message": "第 {n} 行"
+  },
+  "filters_test_title": {
+    "message": "在网页上测试"
+  },
+  "filters_test_tab": {
+    "message": "要测试的标签页"
+  },
+  "filters_open_page": {
+    "message": "在另一个标签页中打开网页"
+  },
+  "filters_testing": {
+    "message": "正在测试…"
+  },
+  "filters_test": {
+    "message": "测试"
+  },
+  "filters_test_text": {
+    "message": "用标签页的请求和元素检查当前编写的过滤规则，无需保存。网页不会有任何更改。"
+  },
+  "filters_hits_other": {
+    "message": "{count} 条过滤规则在此页面上匹配"
+  },
+  "filters_no_hits": {
+    "message": "您的过滤规则在此页面上均不匹配"
+  },
+  "filters_checked_other": {
+    "message": "（已检查 {count} 个请求和页面元素）。"
+  },
+  "n_requests_other": {
+    "message": "{count} 个请求"
+  },
+  "n_elements_other": {
+    "message": "{count} 个元素"
+  },
+  "filters_runs": {
+    "message": "运行"
+  },
+  "filters_subscriptions": {
+    "message": "订阅"
+  },
+  "filters_subscribed": {
+    "message": "已订阅的列表"
+  },
+  "filters_subscribed_text": {
+    "message": "来自任意地址的过滤列表，每天下载一次，不带 Cookie 或标识符。"
+  },
+  "filters_updating": {
+    "message": "正在更新…"
+  },
+  "filters_update_all": {
+    "message": "全部更新"
+  },
+  "filters_not_applied_other": {
+    "message": "{count} 条过滤规则未应用"
+  },
+  "filters_updated": {
+    "message": "更新于{when}"
+  },
+  "filters_update_failed": {
+    "message": "上次更新失败：{error}"
+  },
+  "filters_update_now": {
+    "message": "立即更新"
+  },
+  "filters_update_name": {
+    "message": "更新 {name}"
+  },
+  "filters_remove": {
+    "message": "移除"
+  },
+  "filters_remove_name": {
+    "message": "移除 {name}"
+  },
+  "filters_address": {
+    "message": "过滤列表的地址"
+  },
+  "filters_adding": {
+    "message": "正在添加…"
+  },
+  "filters_subscribe": {
+    "message": "订阅"
+  },
+  "filters_syntax": {
+    "message": "过滤规则语法"
+  },
+  "filters_syntax_block": {
+    "message": "拦截对某主机及其子域名的请求"
+  },
+  "filters_syntax_path": {
+    "message": "拦截某路径下的脚本；选项跟在 $ 之后 (third-party, image, domain=…)"
+  },
+  "filters_syntax_allow": {
+    "message": "允许某网站上的所有内容"
+  },
+  "filters_syntax_hide": {
+    "message": "在一个网站上隐藏元素（##.promo 会在所有网站隐藏）"
+  },
+  "filters_syntax_procedural": {
+    "message": "按文本、样式或结构隐藏（程序式，需要指定网站）"
+  },
+  "filters_syntax_unhide": {
+    "message": "无论哪个列表隐藏 .promo，都在某网站上停止隐藏"
+  },
+  "filters_syntax_scriptlet": {
+    "message": "运行小脚本；AdGuard 的 #%#//scriptlet(…) 也可以使用"
+  },
+  "filters_footer": {
+    "message": "您的过滤规则遵循与列表相同的规则：在“宽松”级别或已暂停的网站上，页面不会有任何更改，“修复此网站”可以在某个网站上关闭它们。"
+  },
+  "report_missed_title": {
+    "message": "报告漏掉的广告"
+  },
+  "report_missed_lead": {
+    "message": "请列表维护者为所有使用该列表的人隐藏您在此页面上隐藏的内容。"
+  },
+  "report_breakage_title": {
+    "message": "报告出错的网站"
+  },
+  "report_breakage_lead": {
+    "message": "告诉列表维护者是哪条过滤规则导致此网页出错，以便他们为所有人修复。"
+  },
+  "report_dangerous_title": {
+    "message": "报告误列的网站"
+  },
+  "report_dangerous_lead": {
+    "message": "请列表维护者检查此网站，如果安全则将其从列表中移除。"
+  },
+  "report_how_to_start": {
+    "message": "隐藏内容后可从“隐藏元素”开始报告，找到原因后可从“修复此网站”开始，也可以从危险网站警告开始。"
+  },
+  "report_sends_nothing": {
+    "message": "Velum 不会发送任何内容。"
+  },
+  "report_sends_nothing_text": {
+    "message": "它会打开列表的公开问题跟踪页面，并填好这份报告。页面打开时，网页地址和下面的文字会传到那里；只有您在那里用自己的账户提交后，问题才会被登记。"
+  },
+  "report_no_tracker": {
+    "message": "相关列表均没有公开的问题跟踪页面。您自己的过滤规则和订阅的修复应在“我的过滤规则”中进行，或联系订阅的作者。"
+  },
+  "report_list": {
+    "message": "过滤列表"
+  },
+  "report_suggested": {
+    "message": "（建议）"
+  },
+  "report_unknown_scriptlets": {
+    "message": "Velum 无法判断是哪个列表的小脚本导致网页出错。"
+  },
+  "report_unknown_hiding": {
+    "message": "Velum 无法判断是哪个列表的隐藏规则导致网页出错。"
+  },
+  "report_see_log": {
+    "message": "{link}会显示哪些列表对其起作用。"
+  },
+  "report_log_link": {
+    "message": "请求日志中的“此页面”"
+  },
+  "report_page": {
+    "message": "网页地址"
+  },
+  "report_page_ok": {
+    "message": "Velum 已去掉“?”或“#”之后的内容。如果路径中包含隐私信息，请一并缩短。"
+  },
+  "report_page_bad": {
+    "message": "请输入 http 或 https 地址。"
+  },
+  "report_details": {
+    "message": "发生了什么"
+  },
+  "report_details_hint": {
+    "message": "说明您看到的情况；如果网页出错，再说明您当时想做什么。维护者阅读英文。"
+  },
+  "report_suggested_filters": {
+    "message": "建议的过滤规则"
+  },
+  "report_filters_involved": {
+    "message": "相关的过滤规则"
+  },
+  "report_preview": {
+    "message": "预览"
+  },
+  "report_paste": {
+    "message": "跟踪页面的表单无法从 Velum 接收文字：打开表单时会复制文字，请在那里粘贴。"
+  },
+  "report_open_on": {
+    "message": "在 {site} 上打开"
+  },
+  "report_open_tracker": {
+    "message": "打开问题跟踪页面"
+  },
+  "report_copied": {
+    "message": "已复制"
+  },
+  "report_copy": {
+    "message": "复制文字"
+  },
+  "report_page_title": {
+    "message": "向列表维护者报告"
+  },
+  "log_view_requests": {
+    "message": "请求"
+  },
+  "log_view_page": {
+    "message": "此页面"
+  },
+  "log_show_all": {
+    "message": "全部"
+  },
+  "log_blocked": {
+    "message": "已拦截"
+  },
+  "log_allowed": {
+    "message": "已允许"
+  },
+  "log_replaced": {
+    "message": "已替换"
+  },
+  "log_loading": {
+    "message": "正在加载"
+  },
+  "log_failed": {
+    "message": "失败"
+  },
+  "log_kind_user": {
+    "message": "您的"
+  },
+  "log_kind_user_hint": {
+    "message": "由您通过“隐藏元素”隐藏"
+  },
+  "log_kind_specific": {
+    "message": "网站"
+  },
+  "log_kind_specific_hint": {
+    "message": "特定网站的元素隐藏"
+  },
+  "log_kind_procedural": {
+    "message": "程序式"
+  },
+  "log_kind_procedural_hint": {
+    "message": "特定网站的程序式过滤规则（按文本、样式或结构匹配）"
+  },
+  "log_kind_generic": {
+    "message": "通用"
+  },
+  "log_kind_generic_hint": {
+    "message": "适用于所有网站的通用元素隐藏"
+  },
+  "log_kind_html": {
+    "message": "已移除"
+  },
+  "log_kind_html_hint": {
+    "message": "在浏览器读取之前从页面中取出"
+  },
+  "log_your_hidden": {
+    "message": "您隐藏的元素"
+  },
+  "log_empty_title": {
+    "message": "尚无记录"
+  },
+  "log_empty_inspected": {
+    "message": "重新加载网页，其请求会实时显示在这里。"
+  },
+  "log_empty": {
+    "message": "打开或重新加载网页，其请求会实时显示在这里。"
+  },
+  "log_reload": {
+    "message": "重新加载网页"
+  },
+  "log_tab": {
+    "message": "标签页"
+  },
+  "log_exceptions": {
+    "message": "例外"
+  },
+  "log_view": {
+    "message": "视图"
+  },
+  "log_show": {
+    "message": "显示"
+  },
+  "log_scanning": {
+    "message": "正在扫描…"
+  },
+  "log_scan_again": {
+    "message": "重新扫描"
+  },
+  "log_filter_requests": {
+    "message": "按 URL、类型、过滤规则或列表筛选"
+  },
+  "log_filter_page": {
+    "message": "按规则、列表或主机筛选"
+  },
+  "log_col_time": {
+    "message": "时间"
+  },
+  "log_col_result": {
+    "message": "结果"
+  },
+  "log_col_type": {
+    "message": "类型"
+  },
+  "log_col_rule": {
+    "message": "规则"
+  },
+  "log_dropped_other": {
+    "message": "未显示更早的 {count} 个请求。"
+  },
+  "log_exception": {
+    "message": "例外"
+  },
+  "log_filter": {
+    "message": "过滤规则"
+  },
+  "log_copy": {
+    "message": "复制"
+  },
+  "log_best_match_hint": {
+    "message": "按时间与浏览器的匹配报告对应；无法针对此 URL 确认该规则。"
+  },
+  "log_best_match": {
+    "message": "最佳匹配"
+  },
+  "log_requested_by": {
+    "message": "请求来源"
+  },
+  "log_cname": {
+    "message": "真实主机"
+  },
+  "log_cname_hint": {
+    "message": "该请求的地址是某主机的 DNS 别名 (CNAME)，因该主机而被拦截"
+  },
+  "log_in_frame": {
+    "message": "（在框架中）"
+  },
+  "log_method_type": {
+    "message": "方法 · 类型"
+  },
+  "log_no_requests": {
+    "message": "没有匹配的请求。"
+  },
+  "log_scanning_page": {
+    "message": "正在扫描网页…"
+  },
+  "log_no_page": {
+    "message": "此标签页未显示 Velum 可以检查的网页。"
+  },
+  "log_hiding_summary_other": {
+    "message": "{count} 条隐藏规则匹配 {elements}，"
+  },
+  "log_scriptlets_run_other": {
+    "message": "{count} 个小脚本运行"
+  },
+  "log_rules_checked_other": {
+    "message": "已在 {frames}中检查 {count} 条规则"
+  },
+  "n_frames_other": {
+    "message": "{count} 个框架"
+  },
+  "log_frames_skipped": {
+    "message": "（另有 {n} 个未扫描）"
+  },
+  "log_at": {
+    "message": "检查时间：{time}。离开此页面后不会保留任何内容。"
+  },
+  "log_unchanged": {
+    "message": "Velum 未更改此网页：它在此处已暂停、该网站使用“宽松”级别，或已为其关闭元素隐藏和小脚本。"
+  },
+  "log_hiding_off": {
+    "message": "此网站已关闭过滤列表的元素隐藏。"
+  },
+  "log_scriptlets_off": {
+    "message": "此网站已关闭小脚本。"
+  },
+  "log_hidden_elements": {
+    "message": "隐藏的元素"
+  },
+  "log_col_hiding": {
+    "message": "隐藏方式"
+  },
+  "log_col_list": {
+    "message": "列表"
+  },
+  "log_col_elements": {
+    "message": "元素"
+  },
+  "log_in_host": {
+    "message": "在 {host} 中"
+  },
+  "log_copy_filter": {
+    "message": "复制 {filter}"
+  },
+  "log_no_hiding_match": {
+    "message": "没有匹配的隐藏规则。"
+  },
+  "log_no_hiding": {
+    "message": "目前没有隐藏规则与此页面上的内容匹配。"
+  },
+  "log_consent": {
+    "message": "Cookie 横幅"
+  },
+  "log_consent_rejected": {
+    "message": "已拒绝"
+  },
+  "log_consent_rejected_hint": {
+    "message": "Velum 已替您回答“全部拒绝”。"
+  },
+  "log_consent_hidden": {
+    "message": "仅隐藏"
+  },
+  "log_consent_hidden_hint": {
+    "message": "Velum 在没有“全部拒绝”的情况下移走了此横幅。网站没有得到任何回答。"
+  },
+  "log_consent_failed": {
+    "message": "未拒绝"
+  },
+  "log_consent_failed_hint": {
+    "message": "Velum 无法回答此横幅。它可能仍在页面上，或已被过滤列表隐藏。"
+  },
+  "log_consent_passed": {
+    "message": "已部分回答"
+  },
+  "log_consent_passed_hint": {
+    "message": "Velum 回答了一个步骤；横幅尚未确认拒绝。"
+  },
+  "log_consent_answering": {
+    "message": "正在回答"
+  },
+  "log_consent_answering_hint": {
+    "message": "Velum 正在拒绝此横幅中的 Cookie。"
+  },
+  "log_consent_present": {
+    "message": "未显示横幅"
+  },
+  "log_consent_present_hint": {
+    "message": "该网页使用此同意平台，但没有显示横幅，例如因为之前已做过选择。"
+  },
+  "log_consent_by_site": {
+    "message": "针对此网站的规则"
+  },
+  "log_consent_by_text": {
+    "message": "通过文字识别"
+  },
+  "log_consent_none": {
+    "message": "目前未找到 Cookie 横幅。可能已被过滤列表隐藏。"
+  },
+  "log_consent_off": {
+    "message": "自动拒绝在此处不运行：它已关闭、该网站已暂停或使用“宽松”级别。"
+  },
+  "log_consent_trouble": {
+    "message": "网页有问题吗？"
+  },
+  "log_consent_turn_off": {
+    "message": "在 {site} 上停止拒绝"
+  },
+  "log_consent_turn_on": {
+    "message": "重新开启"
+  },
+  "log_consent_turned_off": {
+    "message": "{site} 上的自动拒绝已关闭"
+  },
+  "log_scriptlets": {
+    "message": "小脚本"
+  },
+  "log_col_scriptlet": {
+    "message": "小脚本"
+  },
+  "log_col_runs_in": {
+    "message": "运行于"
+  },
+  "log_this_page": {
+    "message": "此页面"
+  },
+  "log_no_scriptlets_match": {
+    "message": "没有匹配的小脚本。"
+  },
+  "log_no_scriptlets": {
+    "message": "此页面上没有运行小脚本。"
+  },
+  "log_open_dashboard": {
+    "message": "在控制面板中打开"
+  },
+  "n_matched_elements_other": {
+    "message": "{count} 个元素"
+  },
+  "lint_bad_domain": {
+    "message": "不支持的域名 {domain}：请使用主机名 (example.com) 或实体 (example.*)"
+  },
+  "lint_scriptlet_args": {
+    "message": "小脚本参数无效：请为每个参数加引号"
+  },
+  "lint_scriptlet_name_missing": {
+    "message": "缺少小脚本名称"
+  },
+  "lint_scriptlet_off_needs_domain": {
+    "message": "关闭所有小脚本需要指定域名 (example.com#@#+js())"
+  },
+  "lint_scriptlet_form": {
+    "message": "Velum 不支持 {name} 的这些参数"
+  },
+  "lint_scriptlet_unknown": {
+    "message": "未知的小脚本 {name}"
+  },
+  "lint_scriptlet_trusted": {
+    "message": "{name} 只能从您自己的过滤规则运行，不能从订阅的列表运行"
+  },
+  "lint_scriptlet_lift": {
+    "message": "仅取消您过滤规则中的此小脚本；要关闭所有小脚本，请使用 example.com#@#+js()"
+  },
+  "lint_scriptlet_except": {
+    "message": "不支持“除……外的所有网站”形式的小脚本：请改为列出网站"
+  },
+  "lint_js_filter": {
+    "message": "不支持 JavaScript 过滤规则 (#%#)；请使用小脚本"
+  },
+  "lint_css_injection": {
+    "message": "不支持 CSS 注入 (#$#)；请使用 :style() 或 :remove()"
+  },
+  "lint_html_filter": {
+    "message": "HTML 过滤规则 (##^) 仅在 Firefox 中有效"
+  },
+  "lint_html_unsupported": {
+    "message": "Velum 无法运行此 HTML 过滤规则"
+  },
+  "lint_html_needs_domain": {
+    "message": "HTML 过滤规则需要指定网站：example.com##^script"
+  },
+  "lint_selector_missing": {
+    "message": "缺少选择器"
+  },
+  "lint_selector_invalid": {
+    "message": "选择器无效"
+  },
+  "lint_procedural_needs_domain": {
+    "message": "程序式选择器需要域名 (example.com##…)"
+  },
+  "lint_procedural_unsupported": {
+    "message": "不支持的程序式选择器"
+  },
+  "lint_css_invalid": {
+    "message": "CSS 选择器无效"
+  },
+  "lint_no_rule": {
+    "message": "已忽略：浏览器没有对应此过滤规则的规则"
+  },
+  "lint_cannot_express": {
+    "message": "浏览器无法表达此过滤规则"
+  },
+  "filters_err_mine_too_large": {
+    "message": "“我的过滤规则”最多可容纳 1 MB 文本"
+  },
+  "filters_err_address": {
+    "message": "请输入过滤列表的完整地址 (https://…)"
+  },
+  "filters_err_too_many": {
+    "message": "您最多可以订阅 {max} 个列表"
+  },
+  "filters_err_duplicate": {
+    "message": "您已订阅此列表"
+  },
+  "filters_err_preview": {
+    "message": "订阅仅在扩展内部下载"
+  },
+  "filters_err_empty": {
+    "message": "在此地址未找到过滤规则"
+  },
+  "filters_err_not_web_address": {
+    "message": "不是网址"
+  },
+  "filters_err_status": {
+    "message": "服务器返回 {status}"
+  },
+  "filters_err_list_too_large": {
+    "message": "列表大于 10 MB"
+  },
+  "filters_err_web_page": {
+    "message": "此地址是网页，而不是过滤列表"
+  },
+  "backup_err_settings_missing": {
+    "message": "缺少设置"
+  },
+  "backup_err_theme": {
+    "message": "未知主题"
+  },
+  "backup_err_language": {
+    "message": "界面语言格式有误"
+  },
+  "backup_err_level": {
+    "message": "未知防护级别"
+  },
+  "backup_err_tweaks": {
+    "message": "网站调整格式有误"
+  },
+  "backup_err_setting": {
+    "message": "设置“{key}”既不是开也不是关"
+  },
+  "backup_err_site_address": {
+    "message": "“{host}”不是网站地址"
+  },
+  "backup_err_site": {
+    "message": "{host} 的设置格式有误"
+  },
+  "backup_err_site_level": {
+    "message": "{host} 的防护级别未知"
+  },
+  "backup_err_site_allow": {
+    "message": "{host} 的允许请求格式有误"
+  },
+  "backup_err_site_switch": {
+    "message": "{host} 的开关“{key}”格式有误"
+  },
+  "backup_err_site_hide": {
+    "message": "{host} 的隐藏元素格式有误"
+  },
+  "backup_err_sites": {
+    "message": "网站设置格式有误"
+  },
+  "backup_err_too_many_sites": {
+    "message": "超过 {max} 个网站"
+  },
+  "backup_err_lists": {
+    "message": "列表开关格式有误"
+  },
+  "backup_err_subscription": {
+    "message": "某个订阅格式有误"
+  },
+  "backup_err_subscription_id": {
+    "message": "某个订阅的 ID 格式有误"
+  },
+  "backup_err_subscription_url": {
+    "message": "某个订阅的地址不是网址"
+  },
+  "backup_err_subscription_switch": {
+    "message": "某个订阅的开关格式有误"
+  },
+  "backup_err_mine": {
+    "message": "“我的过滤规则”格式有误"
+  },
+  "backup_err_mine_switch": {
+    "message": "“我的过滤规则”的开关格式有误"
+  },
+  "backup_err_mine_too_large": {
+    "message": "“我的过滤规则”大于 1 MB"
+  },
+  "backup_err_subscriptions": {
+    "message": "订阅格式有误"
+  },
+  "backup_err_subscription_same_id": {
+    "message": "两个订阅使用了相同的 ID"
+  },
+  "backup_err_subscription_twice": {
+    "message": "同一列表被订阅了两次"
+  },
+  "backup_err_not_backup": {
+    "message": "不是 Velum 备份"
+  },
+  "backup_err_file_too_large": {
+    "message": "文件过大，不可能是 Velum 备份"
+  },
+  "backup_err_newer": {
+    "message": "此备份由更新版本的 Velum 创建"
+  },
+  "backup_err_encryption": {
+    "message": "备份的加密信息格式有误"
+  },
+  "backup_err_password_needed": {
+    "message": "此备份受密码保护"
+  },
+  "backup_err_password_wrong": {
+    "message": "密码错误或文件已损坏"
+  },
+  "backup_err_damaged": {
+    "message": "备份已损坏"
+  },
+  "sync_err_too_large": {
+    "message": "您的设置过大，无法使用浏览器同步（主要是“我的过滤规则”）；请改用备份文件"
+  },
+  "sync_err_failed": {
+    "message": "同步失败：{error}"
+  },
+  "sync_err_no_answer": {
+    "message": "同步没有响应"
+  },
+  "list_easylist_desc": {
+    "message": "主要的过滤列表，可移除国际网页上的大多数广告。"
+  },
+  "list_ubo_filters_desc": {
+    "message": "由 uBlock Origin 团队维护的修复和补充。"
+  },
+  "list_easyprivacy_desc": {
+    "message": "移除跟踪脚本、网络信标和分析信标。"
+  },
+  "list_ubo_privacy_desc": {
+    "message": "针对跟踪器和指纹识别的额外防护。"
+  },
+  "list_peter_lowe_name": {
+    "message": "Peter Lowe 的列表"
+  },
+  "list_peter_lowe_desc": {
+    "message": "精简的广告和跟踪服务器主机列表。"
+  },
+  "list_urlhaus_desc": {
+    "message": "当前传播恶意软件的域名，来自 URLhaus。"
+  },
+  "list_phishing_desc": {
+    "message": "用于网络钓鱼的域名，来自 OpenPhish、PhishTank 和 IPThreat。"
+  },
+  "list_adguard_cookies_name": {
+    "message": "Cookie 通知"
+  },
+  "list_adguard_cookies_desc": {
+    "message": "隐藏 Cookie 同意横幅。Velum 也会尽可能自动拒绝。"
+  },
+  "list_adguard_popups_name": {
+    "message": "弹窗和新闻邮件"
+  },
+  "list_adguard_popups_desc": {
+    "message": "订阅提示、推送通知请求和覆盖层。"
+  },
+  "list_adguard_mobile_app_name": {
+    "message": "“在应用中打开”横幅"
+  },
+  "list_adguard_mobile_app_desc": {
+    "message": "隐藏催促您安装网站移动应用的横幅。"
+  },
+  "list_adguard_widgets_name": {
+    "message": "聊天和社交小部件"
+  },
+  "list_adguard_widgets_desc": {
+    "message": "客服聊天、分享栏和其他浮动小部件。"
+  },
+  "list_adguard_ukrainian_name": {
+    "message": "乌克兰语"
+  },
+  "list_adguard_ukrainian_desc": {
+    "message": "乌克兰语网站上的广告。"
+  },
+  "list_adguard_german_name": {
+    "message": "德语"
+  },
+  "list_adguard_german_desc": {
+    "message": "德语网站上的广告（包含 EasyList Germany）。"
+  },
+  "list_adguard_french_name": {
+    "message": "法语"
+  },
+  "list_adguard_french_desc": {
+    "message": "法语网站上的广告（包含 Liste FR）。"
+  },
+  "list_adguard_spanish_portuguese_name": {
+    "message": "西班牙语和葡萄牙语"
+  },
+  "list_adguard_spanish_portuguese_desc": {
+    "message": "西班牙语和葡萄牙语网站上的广告。"
+  },
+  "list_adguard_dutch_name": {
+    "message": "荷兰语"
+  },
+  "list_adguard_dutch_desc": {
+    "message": "荷兰语网站上的广告（包含 EasyList Dutch）。"
+  },
+  "list_adguard_turkish_name": {
+    "message": "土耳其语"
+  },
+  "list_adguard_turkish_desc": {
+    "message": "土耳其语网站上的广告。"
+  },
+  "list_adguard_japanese_name": {
+    "message": "日语"
+  },
+  "list_adguard_japanese_desc": {
+    "message": "日语网站上的广告。"
+  },
+  "list_adguard_chinese_name": {
+    "message": "中文"
+  },
+  "list_adguard_chinese_desc": {
+    "message": "中文网站上的广告（包含 EasyList China）。"
+  },
+  "report_note_ublockorigin": {
+    "message": "uBlock Origin 的志愿者仅接受在使用默认列表的 uBlock Origin 中同样出现的问题报告。请先确认这一点，并完整填写表单。"
+  },
+  "report_note_adguardteam": {
+    "message": "在 AdGuard 的表单中，请选择“Other ad blocker”作为产品，并勾选您使用的列表。"
+  },
+  "listgroup_ads_name": {
+    "message": "广告"
+  },
+  "listgroup_trackers_name": {
+    "message": "隐私"
+  },
+  "listgroup_annoyances_name": {
+    "message": "干扰内容"
+  },
+  "listgroup_security_name": {
+    "message": "安全"
+  },
+  "listgroup_regional_name": {
+    "message": "区域"
+  },
+  "listgroup_other_name": {
+    "message": "其他"
+  },
+  "tweakgroup_annoyances": {
+    "message": "所有网站上的干扰内容"
+  },
+  "tweak_newsletters_title": {
+    "message": "隐藏弹窗和新闻邮件提示"
+  },
+  "tweak_newsletters_desc": {
+    "message": "订阅提示、“离开之前”覆盖层以及网页绘制的推送通知请求。"
+  },
+  "tweak_chat_widgets_title": {
+    "message": "隐藏聊天和社交小部件"
+  },
+  "tweak_chat_widgets_desc": {
+    "message": "客服聊天气泡、分享栏和其他浮动小部件。"
+  },
+  "tweak_app_banners_title": {
+    "message": "隐藏“在应用中打开”横幅"
+  },
+  "tweak_app_banners_desc": {
+    "message": "催促您安装网站移动应用的横幅和面板。"
+  },
+  "tweak_push_prompts_title": {
+    "message": "阻止通知请求"
+  },
+  "tweak_push_prompts_desc": {
+    "message": "网站不能再请求显示通知，因此浏览器不会向您询问。您已允许的网站仍会继续发送。"
+  },
+  "tweak_autoplay_title": {
+    "message": "阻止视频自动播放"
+  },
+  "tweak_autoplay_desc": {
+    "message": "视频和音频仅在您按下播放时开始。暂停网页自行启动的媒体，无论是否静音。"
+  },
+  "tweak_youtube_shorts_title": {
+    "message": "隐藏 Shorts"
+  },
+  "tweak_youtube_shorts_desc": {
+    "message": "首页、订阅内容和搜索结果中的 Shorts 栏目，以及 Shorts 标签。"
+  },
+  "tweak_youtube_related_title": {
+    "message": "隐藏视频旁的推荐"
+  },
+  "tweak_youtube_related_desc": {
+    "message": "观看页面上的“接下来播放”栏，只留下视频。"
+  },
+  "tweak_youtube_endscreen_title": {
+    "message": "隐藏视频结尾的推荐"
+  },
+  "tweak_youtube_endscreen_desc": {
+    "message": "遮挡视频最后几秒的卡片，以及播放结束后的推荐墙。"
+  },
+  "tweak_youtube_comments_title": {
+    "message": "隐藏评论"
+  },
+  "tweak_youtube_comments_desc": {
+    "message": "视频下方的评论区。"
+  },
+  "tweak_x_sidebar_title": {
+    "message": "隐藏趋势和“推荐关注”"
+  },
+  "tweak_x_sidebar_desc": {
+    "message": "侧边栏中的热门话题和账户推荐。"
+  },
+  "tweak_x_grok_title": {
+    "message": "隐藏 Grok"
+  },
+  "tweak_x_grok_desc": {
+    "message": "菜单中的 Grok 入口和帖子上的 Grok 按钮。"
+  },
+  "log_rule_update": {
+    "message": "{list}（过滤规则更新）"
+  },
+  "log_rule_threat_bypass": {
+    "message": "您选择打开此危险网站"
+  },
+  "log_rule_unwrap_bypass": {
+    "message": "您选择打开此重定向"
+  },
+  "log_rule_fix_test": {
+    "message": "“修复此网站”测试"
+  },
+  "log_rule_paused": {
+    "message": "Velum 已在此网站暂停"
+  },
+  "log_rule_strict": {
+    "message": "“严格”防护级别"
+  },
+  "log_rule_lockdown": {
+    "message": "“锁定”防护级别"
+  },
+  "log_rule_gpc": {
+    "message": "Global Privacy Control"
+  },
+  "log_rule_clean_links": {
+    "message": "清理链接：已移除跟踪参数"
+  },
+  "log_rule_unwrap": {
+    "message": "解析链接：已跳过跟踪重定向"
+  },
+  "log_rule_threat": {
+    "message": "危险网站：已显示警告"
+  },
+  "log_rule_site_exception": {
+    "message": "您为此网站设置的例外"
+  },
+  "log_rule_yours": {
+    "message": "您的规则"
+  },
+  "log_rule_tweak": {
+    "message": "网站调整：{tweak}"
+  },
+  "log_rule_tweak_removed": {
+    "message": "已移除的调整"
+  },
+  "managed_note": {
+    "message": "由您的组织设置"
+  },
+  "managed_title": {
+    "message": "由您的组织管理"
+  },
+  "managed_text": {
+    "message": "您的组织设置了 Velum 的部分选项。它们在此处和弹出窗口中有标记；如果策略被移除，您自己的选择会恢复。"
+  },
+  "managed_problems": {
+    "message": "部分策略条目无效，已忽略：{entries}"
+  },
+  "managed_sync_off": {
+    "message": "同步已被您的组织关闭。"
+  },
+  "managed_filters_off": {
+    "message": "您的组织已关闭您自己的过滤规则和订阅。"
+  },
+  "managed_subscription": {
+    "message": "由您的组织添加"
+  },
+  "backup_err_level_allow": {
+    "message": "所有防护级别均允许的主机格式有误"
+  },
+  "backup_err_site_level_allow": {
+    "message": "{host} 防护级别允许的主机格式有误"
+  },
+  "fix_allow_level_on": {
+    "message": "在 {host} 上允许其通过该级别"
+  },
+  "popup_level_blocked": {
+    "message": "此级别在页面上拦截的内容"
+  },
+  "popup_level_allow": {
+    "message": "允许"
+  },
+  "popup_level_allow_host": {
+    "message": "允许 {host} 通过 {site} 上的级别"
+  },
+  "popup_level_allowed": {
+    "message": "已允许"
+  },
+  "log_level_lift": {
+    "message": "允许 {host} 通过该级别："
+  },
+  "log_level_allow_on": {
+    "message": "在 {site} 上"
+  },
+  "log_level_allow_everywhere": {
+    "message": "所有网站"
+  },
+  "log_level_allowed_on": {
+    "message": "已在 {site} 上允许"
+  },
+  "log_level_allowed_everywhere": {
+    "message": "已在所有网站允许"
+  },
+  "log_level_reload": {
+    "message": "重新加载网页以应用。"
+  },
+  "sites_level_everywhere": {
+    "message": "所有防护级别均允许"
+  },
+  "sites_level_everywhere_hint": {
+    "message": "“严格”和“锁定”级别从不拦截来自这些主机及其子域名的框架、字体和脚本。过滤列表仍然适用。本地应用 (localhost, 127.0.0.x, [::1]) 之间始终豁免。Cloudflare 的检查 (challenges.cloudflare.com) 始终放行，否则其后的网站将无法打开。"
+  },
+  "sites_level_block_again_everywhere": {
+    "message": "在该级别重新拦截 {allowed}"
+  },
+  "sites_level_add_label": {
+    "message": "要在所有级别允许的主机"
+  },
+  "sites_level_add": {
+    "message": "允许"
+  },
+  "sites_level_add_invalid": {
+    "message": "请输入主机名或地址，例如 player.example.com。"
+  },
+  "sites_level_allows": {
+    "message": "该级别允许"
+  },
+  "sites_level_block_again": {
+    "message": "在 {host} 的级别重新拦截 {allowed}"
+  },
+  "ublock_title": {
+    "message": "从 uBlock Origin 导入"
+  },
+  "ublock_text": {
+    "message": "添加您在 uBlock Origin 中的过滤规则、列表和受信任网站。Velum 中已有的内容不会被移除。要获取文件，请打开 uBlock Origin 的设置并选择备份到文件。"
+  },
+  "ublock_file": {
+    "message": "来自 uBlock Origin 的文件"
+  },
+  "ublock_contents": {
+    "message": "导入将添加的内容"
+  },
+  "ublock_adds": {
+    "message": "将添加以下内容"
+  },
+  "ublock_nothing": {
+    "message": "此文件中没有可添加的新内容"
+  },
+  "ublock_skipped": {
+    "message": "未导入"
+  },
+  "ublock_filters_other": {
+    "message": "向“我的过滤规则”添加 {count} 条规则"
+  },
+  "ublock_filters_off_other": {
+    "message": "{count} 条过滤规则作为注释添加，因为 uBlock Origin 未应用它们"
+  },
+  "ublock_lists": {
+    "message": "要开启的列表：{names}"
+  },
+  "ublock_subscriptions_other": {
+    "message": "{count} 个订阅"
+  },
+  "ublock_sites_other": {
+    "message": "{count} 个受信任网站，已在 Velum 中暂停"
+  },
+  "ublock_skip_lists": {
+    "message": "Velum 未包含的列表：{names}。您可以在“我的过滤规则”中通过地址订阅。"
+  },
+  "ublock_skip_patterns_other": {
+    "message": "{count} 个受信任页面或模式：Velum 只能暂停整个网站"
+  },
+  "ublock_skip_rules_other": {
+    "message": "{count} 条动态过滤规则或单个网站开关"
+  },
+  "ublock_skip_addresses_other": {
+    "message": "{count} 个 Velum 无法使用的列表地址"
+  },
+  "ublock_skip_over_other": {
+    "message": "{count} 个列表超出 {max} 个订阅的上限"
+  },
+  "ublock_add": {
+    "message": "添加到 Velum"
+  },
+  "ublock_adding": {
+    "message": "正在添加…"
+  },
+  "ublock_done": {
+    "message": "已添加"
+  },
+  "ublock_err_not_backup": {
+    "message": "不是 uBlock Origin 备份"
+  },
+  "ublock_err_too_large": {
+    "message": "文件过大，不可能是 uBlock Origin 备份"
+  }
+}

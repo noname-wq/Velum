@@ -1,8 +1,8 @@
 /**
- * Interface language: English and Ukrainian.
+ * Interface language: the one the user picks, or the browser's.
  *
  * Messages live in `public/_locales/<locale>/messages.json` (the WebExtension
- * format, so the manifest can use `__MSG_extName__`), but Velum reads them
+ * format, with `_` in folder names: `pt_BR` holds `pt-BR`, so the manifest can use `__MSG_extName__`), but Velum reads them
  * itself instead of through `browser.i18n.getMessage`: the user can pick a
  * language other than the browser's (`settings.language`), and Ukrainian needs
  * plural forms.
@@ -11,19 +11,32 @@
  *   the language). Never write `$word$`: the browser reads it as a placeholder.
  * - Plurals are separate keys, `<key>_one`, `_few`, `_many`, `_other`, chosen
  *   with `Intl.PluralRules`; `tp(key, n)` passes `n` as `{count}`. English needs
- *   only `_one` and `_other`; a missing form falls back to `_other`.
+ *   only `_one` and `_other`, Japanese and Chinese only `_other`; a missing form
+ *   falls back to `_other`.
  * - Pages call `initI18n` before mounting; `t` is synchronous afterwards. A
  *   missing message falls back to English, then to the key itself.
  */
 import { browser } from 'wxt/browser';
 import type EN from '../../public/_locales/en/messages.json';
 
-export const LOCALES = ['en', 'uk'] as const;
+/** Languages Velum speaks, in the order the language list shows them (by their own names). */
+export const LOCALES = ['de', 'en', 'es', 'fr', 'nl', 'pt-BR', 'tr', 'uk', 'ja', 'zh-CN'] as const;
 export type Locale = (typeof LOCALES)[number];
 export type LanguagePref = 'auto' | Locale;
 export const LANGUAGE_PREFS: readonly LanguagePref[] = ['auto', ...LOCALES];
-/** Each language named in itself, for the language switch. */
-export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', uk: 'Українська' };
+/** Each language named in itself, for the language list. */
+export const LOCALE_NAMES: Record<Locale, string> = {
+  de: 'Deutsch',
+  en: 'English',
+  es: 'Español',
+  fr: 'Français',
+  nl: 'Nederlands',
+  'pt-BR': 'Português (Brasil)',
+  tr: 'Türkçe',
+  uk: 'Українська',
+  ja: '日本語',
+  'zh-CN': '简体中文',
+};
 
 export type MessageKey = keyof typeof EN & string;
 type PluralBase<K> = K extends `${infer B}_other` ? B : never;
@@ -42,12 +55,24 @@ let rules = new Intl.PluralRules('en');
 
 const flatten = (file: MessageFile) => Object.fromEntries(Object.entries(file).map(([k, v]) => [k, v.message]));
 
+/**
+ * The language that serves a browser's language tag. Regions share one
+ * translation (Brazilian Portuguese for `pt-PT`), except Traditional Chinese:
+ * its readers get the next language they prefer, not Simplified Chinese.
+ */
+function localeFor(tag: string): Locale | undefined {
+  const lower = tag.toLowerCase();
+  const base = lower.split('-')[0]!;
+  if (base === 'zh' && !lower.includes('-hans') && /-(hant|tw|hk|mo)\b/.test(lower)) return undefined;
+  return LOCALES.find((l) => l.split('-')[0] === base);
+}
+
 /** The language to show for a preference, given the browser's languages (most preferred first). */
 export function resolveLocale(pref: LanguagePref | undefined, languages: readonly string[]): Locale {
   if (pref && pref !== 'auto') return pref;
   for (const lang of languages) {
-    const base = lang.toLowerCase().split('-')[0];
-    if ((LOCALES as readonly string[]).includes(base!)) return base as Locale;
+    const found = localeFor(lang);
+    if (found) return found;
   }
   return 'en';
 }
@@ -58,7 +83,7 @@ function browserLanguages(): string[] {
 }
 
 async function load(locale: Locale): Promise<Record<string, string>> {
-  const path = `/_locales/${locale}/messages.json`;
+  const path = `/_locales/${locale.replace('-', '_')}/messages.json`;
   const isExt = Boolean((globalThis as { chrome?: { runtime?: { id?: string } } }).chrome?.runtime?.id);
   try {
     // Outside the extension (design preview) the build folder is served as the site root.

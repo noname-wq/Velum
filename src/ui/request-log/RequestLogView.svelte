@@ -328,7 +328,7 @@
           {#if log}<span class="block truncate text-[12px] text-muted" title={log.pageUrl}>{log.pageUrl}</span>{/if}
         </label>
         {/if}
-        <dl class="flex gap-5 text-[12px]">
+        <dl class="flex flex-wrap gap-x-5 gap-y-2 text-[12px]">
           {#each [
             { label: t('log_view_requests'), value: summary.total + (log?.dropped ?? 0), cls: '' },
             { label: t('log_blocked'), value: summary.blocked, cls: 'text-off' },
@@ -375,7 +375,7 @@
     {#if view === 'requests'}
     <!-- Timeline -->
     <section class="overflow-hidden rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset" aria-label={t('log_view_requests')}>
-      <div class="grid grid-cols-[56px_84px_minmax(0,1fr)] sm:grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
+      <div class="grid grid-cols-[56px_98px_minmax(0,1fr)] sm:grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] border-b border-line bg-surface-2 px-4 py-2.5 text-[12px] font-medium text-muted">
         <span>{t('log_col_time')}</span><span>{t('log_col_result')}</span><span class="hidden sm:inline">{t('log_col_type')}</span><span>URL</span><span class="hidden sm:inline">{t('log_col_rule')}</span>
       </div>
       {#if log && log.dropped > 0}
@@ -393,7 +393,7 @@
             onclick={() => (open = open === e.id ? null : e.id)}
             aria-expanded={open === e.id}
             class={[
-              'grid w-full grid-cols-[56px_84px_minmax(0,1fr)] sm:grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] items-center px-4 py-2 text-left text-[12.5px] transition-colors hover:bg-surface-2',
+              'grid w-full grid-cols-[56px_98px_minmax(0,1fr)] sm:grid-cols-[76px_96px_76px_minmax(0,1fr)_minmax(0,200px)] items-center px-4 py-2 text-left text-[12.5px] transition-colors hover:bg-surface-2',
               open === e.id && 'bg-surface-2',
             ]}
           >

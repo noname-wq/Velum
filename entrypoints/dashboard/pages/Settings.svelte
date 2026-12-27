@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { LANGUAGE_PREFS, LOCALE_NAMES, t, type MessageKey } from '@/src/i18n';
+  import { LANGUAGE_PREFS, LOCALE_NAMES, t, type LanguagePref, type MessageKey } from '@/src/i18n';
   import { onMount } from 'svelte';
   import PageHeader from './PageHeader.svelte';
   import BackupSync from './BackupSync.svelte';
@@ -349,7 +349,14 @@
     <p class="mt-0.5 mb-4 text-[13px] text-muted">{t('settings_language_text')}</p>
     <div class="max-w-sm">
       <!-- Velum's pages reload in the new language (App.svelte watches the setting). -->
-      <Segmented label={t('settings_language')} options={LANGUAGES} bind:value={s.language} onchange={(v) => save({ language: v })} />
+      <select
+        aria-label={t('settings_language')}
+        value={s.language}
+        onchange={(e) => save({ language: e.currentTarget.value as LanguagePref })}
+        class="w-full rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-fg ring-1 ring-line outline-none ring-inset focus:ring-2 focus:ring-brand"
+      >
+        {#each LANGUAGES as l (l.id)}<option value={l.id} lang={l.id === 'auto' ? undefined : l.id}>{l.label}</option>{/each}
+      </select>
     </div>
   </section>
 

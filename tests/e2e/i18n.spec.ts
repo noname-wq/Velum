@@ -17,13 +17,18 @@ test('the manifest and its texts come from the locale files', () => {
 test('the language switch in Settings reloads the dashboard in Ukrainian and back', async ({ context, sw }) => {
   const page = await context.newPage();
   await page.goto(`chrome-extension://${new URL(sw.url()).host}/dashboard.html#/settings`);
-  await page.getByRole('radio', { name: 'Українська' }).click();
+  await page.getByRole('combobox', { name: 'Language' }).selectOption({ label: 'Українська' });
   await expect(page.getByRole('heading', { name: 'Мова' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk');
   expect(await sw.evaluate(async () => ((await chrome.storage.local.get('settings')).settings as { language?: string }).language)).toBe('uk');
 
-  await page.getByRole('radio', { name: 'English' }).click();
+  await page.getByRole('combobox', { name: 'Мова' }).selectOption({ label: 'English' });
   await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible();
+
+  // A language with a region in its name (the folder is `pt_BR`).
+  await page.getByRole('combobox', { name: 'Language' }).selectOption({ label: 'Português (Brasil)' });
+  await expect(page.getByRole('heading', { name: 'Idioma', exact: true })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
 });
 
 test('the dashboard, its command palette and the request log speak Ukrainian', async ({ context, sw }) => {

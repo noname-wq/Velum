@@ -1,0 +1,2546 @@
+{
+  "extName": {
+    "message": "Velum"
+  },
+  "extDescription": {
+    "message": "Reklamlar, izleyiciler ve rahatsız edici ögeler için sakin, hızlı ve gizliliği önde tutan engelleyici."
+  },
+  "close": {
+    "message": "Kapat"
+  },
+  "done": {
+    "message": "Bitti"
+  },
+  "my_filters": {
+    "message": "Filtrelerim"
+  },
+  "protection_level": {
+    "message": "Koruma düzeyi"
+  },
+  "category_ads": {
+    "message": "Reklamlar"
+  },
+  "category_trackers": {
+    "message": "İzleyiciler"
+  },
+  "category_annoyances": {
+    "message": "Rahatsız ediciler"
+  },
+  "profile_relaxed": {
+    "message": "Esnek"
+  },
+  "profile_relaxed_hint": {
+    "message": "Yalnızca istekleri engeller, sayfayı hiç değiştirmez. En yüksek uyumluluk."
+  },
+  "profile_balanced": {
+    "message": "Dengeli"
+  },
+  "profile_balanced_hint": {
+    "message": "Reklamları, izleyicileri ve rahatsız edici ögeleri engeller, onlardan kalanı gizler."
+  },
+  "profile_strict": {
+    "message": "Sıkı"
+  },
+  "profile_strict_hint": {
+    "message": "Üçüncü taraf yazı tiplerini ve çerçeveleri de engeller."
+  },
+  "profile_lockdown": {
+    "message": "Tam kilit"
+  },
+  "profile_lockdown_hint": {
+    "message": "Üçüncü taraf betikleri de engeller. Bazı sayfalar çalışmayabilir."
+  },
+  "hint_title": {
+    "message": "Bu sayfa çalışmıyor mu?"
+  },
+  "hint_not_now": {
+    "message": "Şimdi değil"
+  },
+  "hint_reloads_one": {
+    "message": "Son birkaç dakikada sayfayı {count} kez yenilediniz."
+  },
+  "hint_reloads_other": {
+    "message": "Son birkaç dakikada sayfayı {count} kez yenilediniz."
+  },
+  "hint_errors": {
+    "message": "Velum {blocked} engelledikten sonra sayfa {errors} bildirdi."
+  },
+  "hint_script_errors_one": {
+    "message": "bir betik hatası"
+  },
+  "hint_script_errors_other": {
+    "message": "{count} betik hatası"
+  },
+  "hint_blocked_requests_one": {
+    "message": "betik veya veri isteklerinden birini"
+  },
+  "hint_blocked_requests_other": {
+    "message": "betik ve veri isteklerinden {count} tanesini"
+  },
+  "popup_open_dashboard": {
+    "message": "Paneli aç"
+  },
+  "popup_protected": {
+    "message": "Korunuyor"
+  },
+  "popup_paused_site": {
+    "message": "Bu sitede duraklatıldı"
+  },
+  "popup_paused_by": {
+    "message": "{site} sitesinin tamamında duraklatıldı"
+  },
+  "popup_protection_toggle": {
+    "message": "Bu sitede koruma"
+  },
+  "popup_blocked_on_page": {
+    "message": "bu sayfada engellendi"
+  },
+  "popup_paused_body": {
+    "message": "Velum {host} üzerinde hiçbir şeyi engellemiyor. İstediğiniz zaman yeniden açabilirsiniz."
+  },
+  "pause_length": {
+    "message": "Duraklatma süresi"
+  },
+  "pause_10min": {
+    "message": "10 dk"
+  },
+  "pause_hour": {
+    "message": "1 saat"
+  },
+  "pause_tab": {
+    "message": "Bu sekme"
+  },
+  "pause_always": {
+    "message": "Her zaman"
+  },
+  "pause_ends_at": {
+    "message": "Koruma saat {time} olduğunda veya tarayıcıyı kapattığınızda geri gelir."
+  },
+  "pause_ends_tab": {
+    "message": "Koruma bu sekmeyi kapattığınızda geri gelir."
+  },
+  "pause_ends_never": {
+    "message": "Korumayı yeniden açana kadar duraklatılmış kalır."
+  },
+  "popup_reload_apply": {
+    "message": "Uygulamak için yenile"
+  },
+  "popup_this_site": {
+    "message": "bu site"
+  },
+  "popup_level_from": {
+    "message": "{site} sitesinin tamamı için ayarlandı; buradaki değişiklik tüm siteye uygulanır."
+  },
+  "popup_site_tweaks": {
+    "message": "{site} ince ayarları"
+  },
+  "popup_all_tweaks": {
+    "message": "Tüm ince ayarlar"
+  },
+  "popup_hide_element": {
+    "message": "Ögeyi gizle"
+  },
+  "popup_hide_element_caption": {
+    "message": "Göster ve kaldır"
+  },
+  "popup_fix_caption": {
+    "message": "Nedenini bul"
+  },
+  "popup_request_log": {
+    "message": "İstek günlüğü"
+  },
+  "popup_request_log_caption": {
+    "message": "Neyin yüklendiğini gör"
+  },
+  "popup_cookie_banners": {
+    "message": "Çerez bildirimleri"
+  },
+  "popup_cookies_rejected_hidden": {
+    "message": "Reddedilir ve gizlenir"
+  },
+  "popup_cookies_rejected": {
+    "message": "Otomatik reddedilir"
+  },
+  "popup_cookies_hidden": {
+    "message": "Gizlenir"
+  },
+  "popup_cookies_shown": {
+    "message": "Ayarlarda kapalı"
+  },
+  "popup_cookies_shown_on": {
+    "message": "{site} üzerinde gösterilir"
+  },
+  "popup_cookies_relaxed": {
+    "message": "Esnek düzeyde çalışmaz"
+  },
+  "popup_unsupported_title": {
+    "message": "Burada filtrelenecek bir şey yok"
+  },
+  "popup_unsupported_body": {
+    "message": "Velum normal web sayfalarında çalışır. Neyi engellediğini görmek için bir site açın."
+  },
+  "popup_blocked_since": {
+    "message": "{date} tarihinden beri {count} engellendi"
+  },
+  "fix_title": {
+    "message": "Bu siteyi düzelt"
+  },
+  "fix_subscribed_list": {
+    "message": "abone olduğunuz bir liste"
+  },
+  "fix_part_cosmetics": {
+    "message": "Öge gizleme"
+  },
+  "fix_part_cosmetics_detail": {
+    "message": "Sayfada gizlenen reklamlar ve rahatsız edici ögeler"
+  },
+  "fix_part_scriptlets": {
+    "message": "Scriptlet’ler"
+  },
+  "fix_part_scriptlets_detail": {
+    "message": "Reklamları ve izleyicileri etkisiz kılan küçük betikler"
+  },
+  "fix_part_autoReject": {
+    "message": "Çerezleri otomatik reddetme"
+  },
+  "fix_part_autoReject_detail": {
+    "message": "Çerez bildirimlerinde otomatik “tümünü reddet”"
+  },
+  "fix_requests_blocked_one": {
+    "message": "{count} istek engellendi"
+  },
+  "fix_requests_blocked_other": {
+    "message": "{count} istek engellendi"
+  },
+  "fix_requests_blocked_by_one": {
+    "message": "{lists} tarafından {count} istek engellendi"
+  },
+  "fix_requests_blocked_by_other": {
+    "message": "{lists} tarafından {count} istek engellendi"
+  },
+  "fix_intro": {
+    "message": "Bir şey çalışmıyor mu? Velum, korumasının bazı bölümlerini kapatarak sayfayı birkaç kez yeniler. Her yenilemeden sonra sayfayı deneyin ve çalışıp çalışmadığını Velum’a söyleyin."
+  },
+  "fix_only_this_tab": {
+    "message": "Test sırasında yalnızca bu sekme etkilenir."
+  },
+  "fix_nothing_changes": {
+    "message": "Çözümü onaylamadığınız sürece hiçbir şey değişmez."
+  },
+  "fix_reloading": {
+    "message": "Yenileniyor…"
+  },
+  "fix_start": {
+    "message": "Başlat"
+  },
+  "fix_test_n": {
+    "message": "Test {n}"
+  },
+  "fix_tests_left_one": {
+    "message": "yaklaşık {count} test kaldı"
+  },
+  "fix_tests_left_other": {
+    "message": "yaklaşık {count} test kaldı"
+  },
+  "fix_all_off": {
+    "message": "Velum bu sekmede tamamen kapalı."
+  },
+  "fix_only_this_off": {
+    "message": "Yalnızca bu kapalı:"
+  },
+  "fix_off_for_test": {
+    "message": "Bu testte kapalı olanlar ({n}/{total}):"
+  },
+  "fix_and_more_one": {
+    "message": "ve {count} tane daha"
+  },
+  "fix_and_more_other": {
+    "message": "ve {count} tane daha"
+  },
+  "fix_works_now": {
+    "message": "Sayfa şimdi çalışıyor mu?"
+  },
+  "fix_it_works": {
+    "message": "Çalışıyor"
+  },
+  "fix_still_broken": {
+    "message": "Hâlâ bozuk"
+  },
+  "fix_stop": {
+    "message": "Durdur ve geri yükle"
+  },
+  "fix_found": {
+    "message": "Velum şunu bıraktığında sayfa çalışıyor:"
+  },
+  "fix_allow_on": {
+    "message": "{host} üzerinde izin ver"
+  },
+  "fix_turn_off_on": {
+    "message": "{host} üzerinde kapat"
+  },
+  "fix_keep_blocking": {
+    "message": "Engellemeyi sürdür"
+  },
+  "fix_applies_site": {
+    "message": "Yalnızca bu siteye uygulanır. İstediğiniz zaman paneldeki “Siteler” bölümünden geri alabilirsiniz."
+  },
+  "fix_report": {
+    "message": "Listenin sorumlularına bildir"
+  },
+  "fix_not_velum": {
+    "message": "Sorun Velum’dan kaynaklanmıyor."
+  },
+  "fix_not_velum_detail": {
+    "message": "Sayfa Velum kapalıyken de çalışmadı. Koruma yeniden açık."
+  },
+  "fix_no_cause": {
+    "message": "Tek bir neden bulunamadı."
+  },
+  "fix_no_cause_detail": {
+    "message": "Velum’un birden fazla bölümü etkili olabilir. Koruma yeniden açık; bunun yerine Velum’u bu sitede duraklatabilirsiniz."
+  },
+  "fix_pause_site": {
+    "message": "Bu sitede duraklat"
+  },
+  "zapper_dialog": {
+    "message": "Velum: ögeyi gizle"
+  },
+  "zapper_title": {
+    "message": "Ögeyi gizle"
+  },
+  "zapper_close": {
+    "message": "Kapat"
+  },
+  "zapper_close_hint": {
+    "message": "Kapat (Esc)"
+  },
+  "zapper_hint": {
+    "message": "Sayfada bir şeyi gösterip tıklayın. {esc} kapatır."
+  },
+  "zapper_precision": {
+    "message": "Seçici hassasiyeti"
+  },
+  "zapper_broad": {
+    "message": "Geniş"
+  },
+  "zapper_precise": {
+    "message": "Kesin"
+  },
+  "zapper_wider": {
+    "message": "Genişlet"
+  },
+  "zapper_wider_hint": {
+    "message": "Kapsayan ögeyi seç (↑)"
+  },
+  "zapper_cancel": {
+    "message": "Vazgeç"
+  },
+  "zapper_hide": {
+    "message": "Gizle"
+  },
+  "zapper_none_hidden": {
+    "message": "Henüz gizlenen bir şey yok"
+  },
+  "zapper_hidden_one": {
+    "message": "Bu sayfada {count} öge gizlendi"
+  },
+  "zapper_hidden_other": {
+    "message": "Bu sayfada {count} öge gizlendi"
+  },
+  "zapper_matches_this": {
+    "message": "Yalnızca bu ögeyle eşleşiyor"
+  },
+  "zapper_matches_one": {
+    "message": "{count} ögeyle eşleşiyor"
+  },
+  "zapper_matches_other": {
+    "message": "{count} ögeyle eşleşiyor"
+  },
+  "zapper_report": {
+    "message": "Bildir"
+  },
+  "zapper_report_hint": {
+    "message": "Filtre listesinin sorumlularından bunu herkes için gizlemelerini isteyin. Bir şey gönderilmeden önce bildirimi görürsünüz."
+  },
+  "zapper_undo": {
+    "message": "Geri al"
+  },
+  "zapper_undo_hint": {
+    "message": "Geri al (Ctrl+Z)"
+  },
+  "zapper_done": {
+    "message": "Bitti"
+  },
+  "zapper_no_selector": {
+    "message": "Bu ögeyle eşleşen bir seçici yok. “Genişlet”i veya başka bir ögeyi deneyin."
+  },
+  "zapper_site_full": {
+    "message": "Bu sitede zaten Velum’un sakladığı en fazla sayıda gizleme kuralı var."
+  },
+  "zapper_save_failed": {
+    "message": "Velum bu kuralı kaydedemedi."
+  },
+  "zapper_reloaded": {
+    "message": "Velum güncellendi veya yeniden yüklendi. Bunu kapatıp yeniden deneyin."
+  },
+  "zapper_report_failed": {
+    "message": "Velum bildirim sayfasını açamadı."
+  },
+  "page_go_back": {
+    "message": "Geri dön"
+  },
+  "page_continue": {
+    "message": "Yine de devam et"
+  },
+  "page_close_tab": {
+    "message": "Sekmeyi kapat"
+  },
+  "warning_title": {
+    "message": "Bu site tehlikeli olabilir"
+  },
+  "warning_doc_title": {
+    "message": "Tehlikeli site engellendi: {host} · Velum"
+  },
+  "warning_body": {
+    "message": "Velum bu sayfayı yüklenmeden durdurdu. Site, kötü amaçlı yazılım yayan veya parola ve ödeme bilgilerini çalmaya çalışan adresler listesinde. Siteye hiçbir şey gönderilmedi."
+  },
+  "warning_details": {
+    "message": "Ayrıntılar"
+  },
+  "warning_details_body": {
+    "message": "Listeler yanılabilir ve bir zamanlar ele geçirilmiş siteler bazen temizlenir. Yalnızca bu adrese güveniyorsanız devam edin. Velum, sekmeyi kapatana kadar bu sekmede yüklenmesine izin verir."
+  },
+  "warning_report": {
+    "message": "Tehlikeli değil mi? Hatayı bildirin"
+  },
+  "warning_reported_by": {
+    "message": "Bildiren: {lists}."
+  },
+  "unwrap_title": {
+    "message": "Bu bağlantı çözülemedi"
+  },
+  "unwrap_body": {
+    "message": "Velum izleme yönlendirmelerini atlar, ancak bunun nereye gittiğini bulamadı. Bağlantı açılmadı."
+  },
+  "unwrap_continue_hint": {
+    "message": "“Yine de devam et” yönlendirmeyi olduğu gibi açar, yani onu oluşturan site tıklamayı görür."
+  },
+  "settings_language": {
+    "message": "Dil"
+  },
+  "settings_language_text": {
+    "message": "Burada bir dil seçmezseniz Velum tarayıcınızın dilini kullanır."
+  },
+  "settings_about": {
+    "message": "Velum hakkında"
+  },
+  "settings_about_text": {
+    "message": "Velum, GNU General Public License v3.0 veya üzeri lisanslı özgür ve açık kaynaklı bir yazılımdır."
+  },
+  "about_source": {
+    "message": "Kaynak kodu"
+  },
+  "about_issues": {
+    "message": "Hata bildir veya özellik öner"
+  },
+  "about_privacy": {
+    "message": "Gizlilik politikası"
+  },
+  "about_license": {
+    "message": "Lisans"
+  },
+  "settings_language_auto": {
+    "message": "Tarayıcıyla aynı"
+  },
+  "nav_overview": {
+    "message": "Genel bakış"
+  },
+  "nav_insights": {
+    "message": "Gizlilik raporu"
+  },
+  "nav_lists": {
+    "message": "Filtre listeleri"
+  },
+  "nav_tweaks": {
+    "message": "Site ince ayarları"
+  },
+  "nav_sites": {
+    "message": "Siteler"
+  },
+  "nav_logger": {
+    "message": "İstek günlüğü"
+  },
+  "nav_settings": {
+    "message": "Ayarlar"
+  },
+  "dash_search": {
+    "message": "Ara"
+  },
+  "dash_sections": {
+    "message": "Bölümler"
+  },
+  "dash_private_title": {
+    "message": "Tasarımı gereği gizli"
+  },
+  "dash_private_body": {
+    "message": "Telemetri yok, hesap yok, “kabul edilebilir reklam” yok. Her şey tarayıcınızda kalır."
+  },
+  "log_page_subtitle": {
+    "message": "Bir sekmedeki her istek ve her engellemenin ardındaki filtre, ayrıca Velum’un sayfada gizledikleri ve çalıştırdıkları. Yalnızca bellekte tutulur ve sekme kapanınca silinir."
+  },
+  "cmd_group_go": {
+    "message": "Git"
+  },
+  "cmd_group_actions": {
+    "message": "Eylemler"
+  },
+  "cmd_theme": {
+    "message": "Tema: {theme}"
+  },
+  "theme_system": {
+    "message": "Sistem"
+  },
+  "theme_light": {
+    "message": "Açık"
+  },
+  "theme_dark": {
+    "message": "Koyu"
+  },
+  "site_default_level": {
+    "message": "Varsayılan düzey"
+  },
+  "site_paused_until": {
+    "message": "Duraklatıldı, bitiş: {time}"
+  },
+  "site_paused_tab": {
+    "message": "Sekmesi kapanana kadar duraklatıldı"
+  },
+  "site_paused": {
+    "message": "Duraklatıldı"
+  },
+  "site_exceptions": {
+    "message": "istisnalar"
+  },
+  "site_hidden_count": {
+    "message": "{count} gizli"
+  },
+  "cmd_check_updates": {
+    "message": "Filtre güncellemelerini denetle"
+  },
+  "cmd_check_updates_off": {
+    "message": "Filtre güncellemeleri kapalı"
+  },
+  "cmd_setup": {
+    "message": "İlk kurulumu yeniden başlat"
+  },
+  "cmd_backup": {
+    "message": "Ayarları yedekle veya geri yükle"
+  },
+  "cmd_backup_hint": {
+    "message": "Ayarlarınızı bir dosyaya kaydedin veya dosyadan yükleyin"
+  },
+  "cmd_sync": {
+    "message": "Ayarları tarayıcılar arasında eşitle"
+  },
+  "cmd_sync_hint": {
+    "message": "Tarayıcı hesabınızla"
+  },
+  "cmd_default_level": {
+    "message": "Varsayılan koruma düzeyi: {level}"
+  },
+  "state_on": {
+    "message": "Açık"
+  },
+  "state_off": {
+    "message": "Kapalı"
+  },
+  "state_current": {
+    "message": "Geçerli"
+  },
+  "palette_label": {
+    "message": "Komut paleti"
+  },
+  "palette_search_label": {
+    "message": "Komut, ayar, liste ve site ara"
+  },
+  "palette_placeholder": {
+    "message": "Ayar, liste, site ve sekme ara…"
+  },
+  "palette_results": {
+    "message": "Sonuçlar"
+  },
+  "palette_nothing": {
+    "message": "“{query}” ile eşleşen bir şey yok."
+  },
+  "palette_matches": {
+    "message": "Eşleşmeler"
+  },
+  "palette_move": {
+    "message": "gezinmek için"
+  },
+  "palette_enter": {
+    "message": "açmak veya değiştirmek için"
+  },
+  "cmd_switch_autoReject": {
+    "message": "Çerezleri otomatik reddet"
+  },
+  "cmd_switch_autoReject_hint": {
+    "message": "Çerez bildirimlerini “tümünü reddet” ile yanıtla"
+  },
+  "cmd_switch_cleanLinks": {
+    "message": "Bağlantıları temizle"
+  },
+  "cmd_switch_cleanLinks_hint": {
+    "message": "Adreslerden izleme etiketlerini kaldır"
+  },
+  "cmd_switch_unwrapLinks": {
+    "message": "İzleme yönlendirmelerini atla"
+  },
+  "cmd_switch_unwrapLinks_hint": {
+    "message": "Yönlendirme bağlantılarının hedefini doğrudan aç"
+  },
+  "cmd_switch_gpc": {
+    "message": "Global Privacy Control gönder"
+  },
+  "cmd_switch_gpc_hint": {
+    "message": "Sitelere verilerinizi satmamalarını veya paylaşmamalarını söyle"
+  },
+  "cmd_switch_uncloakCname": {
+    "message": "Gizli izleyicileri ortaya çıkar"
+  },
+  "cmd_switch_uncloakCname_hint": {
+    "message": "Sitenin kendi CNAME kaydının ardındaki izleyicileri engelle"
+  },
+  "cmd_switch_blockPings": {
+    "message": "Bağlantı tıklama ping’lerini engelle"
+  },
+  "cmd_switch_blockPings_hint": {
+    "message": "Köprü denetimini kapat"
+  },
+  "cmd_switch_webrtcProxyOnly": {
+    "message": "WebRTC’yi proxy’nizin arkasında tut"
+  },
+  "cmd_switch_clipboardGuard": {
+    "message": "“Bu komutu yapıştırın” dolandırıcılığını durdur"
+  },
+  "cmd_switch_webrtcProxyOnly_hint": {
+    "message": "Gerçek zamanlı özelliklerin IP adresinizi açığa çıkarmasını önle"
+  },
+  "cmd_switch_filterUpdates": {
+    "message": "Filtreleri sürümler arasında güncelle"
+  },
+  "cmd_switch_filterUpdates_hint": {
+    "message": "İmzalı liste güncellemelerini her gün denetle"
+  },
+  "cmd_switch_breakageHint": {
+    "message": "Bir sayfa bozuk göründüğünde çözüm öner"
+  },
+  "cmd_switch_breakageHint_hint": {
+    "message": "Bu cihazda yenilemeleri ve betik hatalarını fark et"
+  },
+  "cmd_switch_privacyReport": {
+    "message": "Gizlilik raporu tut"
+  },
+  "cmd_switch_privacyReport_hint": {
+    "message": "Engellenen izleyicileri bu cihazda şirkete göre say"
+  },
+  "cmd_switch_showBadgeCount": {
+    "message": "Araç çubuğu simgesinde sayıyı göster"
+  },
+  "cmd_switch_showBadgeCount_hint": {
+    "message": "Geçerli sayfada engellenen istekler"
+  },
+  "overview_requests_blocked": {
+    "message": "Engellenen istekler"
+  },
+  "overview_data_saved": {
+    "message": "Tasarruf edilen veri"
+  },
+  "unit_gb": {
+    "message": "{n} GB"
+  },
+  "unit_mb": {
+    "message": "{n} MB"
+  },
+  "overview_subtitle": {
+    "message": "Velum’un {date} tarihinden beri sizin için yaptığı her şey."
+  },
+  "overview_what_blocked": {
+    "message": "Neler engelleniyor"
+  },
+  "overview_share": {
+    "message": "Engellenen isteklerin kategorilere göre payı."
+  },
+  "overview_others": {
+    "message": "Diğer"
+  },
+  "overview_time_saved": {
+    "message": "≈ {minutes} dk yükleme süresi kazanıldı. Tahminler yerel olarak hesaplanır ve tarayıcınızdan asla çıkmaz."
+  },
+  "overview_see_report": {
+    "message": "Bu hafta sizi kimin izlemeye çalıştığını görün"
+  },
+  "overview_lists_active": {
+    "message": "etkin filtre listesi"
+  },
+  "overview_sites_paused": {
+    "message": "korumanın duraklatıldığı site"
+  },
+  "tweaks_subtitle": {
+    "message": "Dikkat dağıtan ve rahatsız eden ögeler için basit anahtarlar. Bir sayfanın sonraki yüklenişinde uygulanır."
+  },
+  "tweaks_on_hosts": {
+    "message": "Siteler: {hosts}."
+  },
+  "tweaks_footer": {
+    "message": "İnce ayarlar sayfaları değiştirir, bu yüzden öge gizlemeyle aynı kurallara uyar: Esnek düzeydeki veya duraklatılmış sitelerde ve “Siteler” bölümünde öge gizlemeyi ya da scriptlet’leri kapattığınız yerlerde çalışmaz. “Bu siteyi düzelt” bunları öge gizleme ve scriptlet’lerin geri kalanıyla birlikte sınar; istek günlüğü de her gizli ögenin ardındaki ince ayarı belirtir."
+  },
+  "sites_default": {
+    "message": "Varsayılan"
+  },
+  "sites_off_cosmetics": {
+    "message": "Öge gizleme kapalı"
+  },
+  "sites_off_scriptlets": {
+    "message": "Scriptlet’ler kapalı"
+  },
+  "sites_off_autoReject": {
+    "message": "Çerez reddetme kapalı"
+  },
+  "sites_on_cosmetics": {
+    "message": "{host} için öge gizlemeyi yeniden aç"
+  },
+  "sites_on_scriptlets": {
+    "message": "{host} için scriptlet’leri yeniden aç"
+  },
+  "sites_on_autoReject": {
+    "message": "{host} için çerezleri otomatik reddetmeyi yeniden aç"
+  },
+  "sites_subtitle": {
+    "message": "Velum’u duraklattığınız, koruma düzeyi seçtiğiniz, istisna eklediğiniz veya öge gizlediğiniz siteler."
+  },
+  "sites_col_site": {
+    "message": "Site"
+  },
+  "sites_col_protection": {
+    "message": "Koruma"
+  },
+  "sites_col_level": {
+    "message": "Düzey"
+  },
+  "sites_on": {
+    "message": "Açık"
+  },
+  "sites_reset": {
+    "message": "Varsayılanlara sıfırla"
+  },
+  "sites_reset_host": {
+    "message": "{host} sitesini sıfırla"
+  },
+  "sites_exceptions_on": {
+    "message": "{host} istisnaları"
+  },
+  "sites_exceptions": {
+    "message": "İstisnalar:"
+  },
+  "sites_allows": {
+    "message": "İzin verilen"
+  },
+  "sites_block_again": {
+    "message": "{host} üzerinde {allowed} adresini yeniden engelle"
+  },
+  "sites_remove_exception": {
+    "message": "İstisnayı kaldır"
+  },
+  "sites_hidden_on": {
+    "message": "{host} üzerinde gizlenen ögeler"
+  },
+  "sites_hidden": {
+    "message": "Gizli:"
+  },
+  "sites_show_again_on": {
+    "message": "{host} üzerinde {selector} ögesini yeniden göster"
+  },
+  "sites_show_again": {
+    "message": "Yeniden göster"
+  },
+  "sites_empty_title": {
+    "message": "Tüm siteler varsayılanlarınızı kullanıyor"
+  },
+  "sites_empty_body": {
+    "message": "Velum’u duraklatın, farklı bir koruma düzeyi seçin, “Bu siteyi düzelt”i kullanın veya araç çubuğu simgesinden bir öge gizleyin; site burada görünür."
+  },
+  "unit_seconds": {
+    "message": "{n} sn"
+  },
+  "unit_minutes": {
+    "message": "{n} dk"
+  },
+  "insights_blocked": {
+    "message": "Engellenen izleme istekleri"
+  },
+  "insights_companies": {
+    "message": "Durdurulan şirketler"
+  },
+  "insights_sites": {
+    "message": "Denedikleri siteler"
+  },
+  "insights_subtitle": {
+    "message": "Son yedi günde sizi kimlerin izlemeye çalıştığı. Yalnızca bu cihazda sayılır."
+  },
+  "insights_delete_q": {
+    "message": "Rapor silinsin mi?"
+  },
+  "delete": {
+    "message": "Sil"
+  },
+  "cancel": {
+    "message": "Vazgeç"
+  },
+  "insights_clear": {
+    "message": "Raporu temizle"
+  },
+  "insights_off_title": {
+    "message": "Gizlilik raporu kapalı"
+  },
+  "insights_off_body": {
+    "message": "Velum izleyicileri engellemeyi sürdürüyor, yalnızca saymıyor. Açıkken, hangi şirketlerin izleyicilerinin kaç sitede engellendiğini ziyaret ettiğiniz sitelerin adları olmadan bu cihazda not eder."
+  },
+  "turn_on": {
+    "message": "Aç"
+  },
+  "insights_empty_title": {
+    "message": "Henüz bildirilecek bir şey yok"
+  },
+  "insights_empty_body": {
+    "message": "Siz gezindikçe, Velum’un izleyicilerini engellediği şirketler ve sizi izlemeye çalıştıkları site sayısı burada görünür."
+  },
+  "insights_this_week": {
+    "message": "Bu hafta"
+  },
+  "insights_per_day": {
+    "message": "Her gün engellenen izleme istekleri."
+  },
+  "insights_same": {
+    "message": "Önceki haftayla hemen hemen aynı."
+  },
+  "insights_more": {
+    "message": "Önceki haftadan %{percent} daha fazla."
+  },
+  "insights_fewer": {
+    "message": "Önceki haftadan %{percent} daha az."
+  },
+  "insights_time_saved": {
+    "message": "≈ {time} yükleme süresi kazanıldı"
+  },
+  "insights_per_day_label": {
+    "message": "Günlük engellenen izleme istekleri"
+  },
+  "insights_who": {
+    "message": "Sizi izlemeye çalışanlar"
+  },
+  "insights_who_body": {
+    "message": "Sahibine göre, en çok siteden başlayarak. Sahibi bilinmeyen alan adları tek tek listelenir."
+  },
+  "and_more_one": {
+    "message": "ve {count} tane daha"
+  },
+  "and_more_other": {
+    "message": "ve {count} tane daha"
+  },
+  "n_sites_one": {
+    "message": "{count} site"
+  },
+  "n_sites_other": {
+    "message": "{count} site"
+  },
+  "n_blocked_one": {
+    "message": "{count} engellendi"
+  },
+  "n_blocked_other": {
+    "message": "{count} engellendi"
+  },
+  "show_fewer": {
+    "message": "Daha az göster"
+  },
+  "show_all": {
+    "message": "Tümünü göster ({count})"
+  },
+  "insights_footer": {
+    "message": "{date} tarihinden beri sayılıyor; {days} günden eski veriler silinir. Yalnızca reklam ve izleyici listelerinin engellediği üçüncü taraf istekler sayılır. Siteler kısa yerel özetler olarak saklanır; rapor kaç site olduğunu bilir ama hangileri olduğunu bilmez. Kazanılan veri ve süre kaba tahminlerdir. Buradaki hiçbir şey tarayıcınızdan çıkmaz."
+  },
+  "lists_subtitle": {
+    "message": "Topluluğun bakımını yaptığı, tarayıcının kendi kurallarına dönüştürülmüş seçme listeler."
+  },
+  "lists_search": {
+    "message": "Liste ara"
+  },
+  "lists_active_rules": {
+    "message": "Etkin ağ kuralları"
+  },
+  "lists_budget_left": {
+    "message": "Kalan kural payı"
+  },
+  "lists_budget_unlimited": {
+    "message": "Sınırsız"
+  },
+  "lists_budget_unlimited_hint": {
+    "message": "Firefox’ta kuralları Velum’un kendisi uygular, bu yüzden açtığınız her liste kullanılır."
+  },
+  "lists_scriptlet_sites_hint": {
+    "message": "Scriptlet’lerin sayfadaki reklam, engelleyici karşıtı veya izleme kodunu etkisiz kıldığı siteler"
+  },
+  "lists_scriptlet_sites": {
+    "message": "Scriptlet’li siteler"
+  },
+  "lists_compiled": {
+    "message": "Liste derlemesi"
+  },
+  "lists_not_yet": {
+    "message": "Henüz değil"
+  },
+  "lists_updates": {
+    "message": "Filtre güncellemeleri"
+  },
+  "lists_updates_off": {
+    "message": "Kapalı. Listeler yalnızca yeni Velum sürümleriyle değişir. Güncellemeleri Ayarlardan açın."
+  },
+  "lists_updated": {
+    "message": "Listeler {when} güncellendi: {lists} içinde {added} kural eklendi, {removed} kural değiştirildi veya kaldırıldı."
+  },
+  "lists_updates_none": {
+    "message": "Bu sürüm için henüz güncelleme yayımlanmadı. Listelerin tarihi: {date}."
+  },
+  "lists_updates_daily": {
+    "message": "İmzalı liste güncellemeleri günde bir kez denetlenir; listelerin tarihi: {date}."
+  },
+  "lists_release": {
+    "message": "yayın"
+  },
+  "lists_last_checked": {
+    "message": "Son denetim {when}."
+  },
+  "lists_skipped": {
+    "message": "{lists} için ağ değişiklikleri güncelleme payına sığmadı; birlikte gelen kuralları kullanılmaya devam ediyor."
+  },
+  "lists_checking": {
+    "message": "Denetleniyor…"
+  },
+  "lists_check_now": {
+    "message": "Şimdi denetle"
+  },
+  "lists_rejected": {
+    "message": "Tarayıcı bir kural güncellemesini reddetti."
+  },
+  "lists_over_budget": {
+    "message": "{lists} için yeterli kural payı yok."
+  },
+  "lists_over_budget_body": {
+    "message": "Tarayıcı, uzantıların kullanabileceği kural sayısını sınırlar. Yer açmak için daha az gereksindiğiniz bir listeyi kapatın."
+  },
+  "lists_active": {
+    "message": "Etkin"
+  },
+  "lists_not_in_build": {
+    "message": "Bu sürümde yok"
+  },
+  "lists_filters_hint": {
+    "message": "Tarayıcının kendi kurallarına dönüştürülen kaynak filtreler"
+  },
+  "lists_scriptlets_hint": {
+    "message": "Reklamları, engelleyici karşıtı duvarları ve izleyicileri etkisiz kılmak için sayfada çalışan küçük betikler"
+  },
+  "lists_scriptlets_on": {
+    "message": "{sites} üzerinde {scriptlets}"
+  },
+  "lists_redirects_hint": {
+    "message": "Engellenmek yerine zararsız bir kaynakla yanıtlanan istekler; böylece onlara dayanan sayfalar çalışmayı sürdürür"
+  },
+  "lists_homepage": {
+    "message": "Ana sayfa"
+  },
+  "lists_enable": {
+    "message": "{name} listesini aç"
+  },
+  "lists_no_match": {
+    "message": "“{query}” ile eşleşen liste yok."
+  },
+  "n_in_lists_one": {
+    "message": "{count} liste"
+  },
+  "n_in_lists_other": {
+    "message": "{count} liste"
+  },
+  "n_filters_one": {
+    "message": "{count} filtre"
+  },
+  "n_filters_other": {
+    "message": "{count} filtre"
+  },
+  "n_rules_one": {
+    "message": "{count} kural"
+  },
+  "n_rules_other": {
+    "message": "{count} kural"
+  },
+  "n_hiding_rules_one": {
+    "message": "{count} öge gizleme kuralı"
+  },
+  "n_hiding_rules_other": {
+    "message": "{count} öge gizleme kuralı"
+  },
+  "n_scriptlets_one": {
+    "message": "{count} scriptlet"
+  },
+  "n_scriptlets_other": {
+    "message": "{count} scriptlet"
+  },
+  "n_redirects_one": {
+    "message": "{count} yönlendirme"
+  },
+  "n_redirects_other": {
+    "message": "{count} yönlendirme"
+  },
+  "settings_autoReject_text": {
+    "message": "Yaygın onay platformlarına yönelik kurallarla çerez bildirimlerini sizin yerinize “tümünü reddet” ile yanıtlar. Esnek düzeydeki veya duraklatılmış sitelerde çalışmaz; bir site için “Siteler” bölümünden veya “Bu siteyi düzelt” ile kapatın."
+  },
+  "settings_cleanLinks_text": {
+    "message": "Sayfa yüklenmeden önce adreslerden {a}, {b} ve {c} gibi izleme etiketlerini kaldırır."
+  },
+  "settings_unwrapLinks_text": {
+    "message": "Arama sonuçlarında ve sosyal ağlarda tıklama kaydeden bir yönlendirmeden geçen bağlantılar ve AMP sayfaları doğrudan hedefi açar."
+  },
+  "settings_gpc_text": {
+    "message": "Sitelere verilerinizin satılmasını veya paylaşılmasını istemediğinizi bildirir. Kaliforniya gibi bazı yerlerde siteler buna uymak zorundadır."
+  },
+  "settings_uncloakCname_text": {
+    "message": "Bazı siteler izleyicileri, bir DNS takma adıyla (CNAME) izleyiciye işaret eden kendi alt alan adından sunar. Velum gerçek ana makineyi bulur ve bir liste onu engelliyorsa isteği engeller. Proxy üzerinden giden isteklere dokunulmaz; böylece hiçbir sorgu proxy’yi atlamaz."
+  },
+  "settings_filterUpdates_text": {
+    "message": "İmzalı liste güncellemelerini günde bir kez denetler ve yalnızca imza doğrulanınca uygular. İndirme hiçbir tanımlayıcı taşımaz. Kapalı: listeler yalnızca yeni Velum sürümleriyle değişir."
+  },
+  "settings_clipboardGuard_text": {
+    "message": "Sahte “insan olduğunuzu doğrulayın” sayfaları bir komut kopyalar ve bunu Windows Çalıştır’a veya bir terminale yapıştırmanızı ister. Velum bu komutları panodan uzak tutar ve sayfanın neyi kopyalamaya çalıştığını gösterir. “{list}” listesi gerekir."
+  },
+  "clipguard_title": {
+    "message": "Velum bu sayfanın bir komut kopyalamasını durdurdu"
+  },
+  "clipguard_text": {
+    "message": "Windows Çalıştır’a veya bir terminale komut yapıştırmanızı isteyen sayfalar genellikle kötü amaçlı yazılım kurar. Bu sayfaya güveniyorsanız aşağıdaki komutu seçip kendiniz kopyalayın."
+  },
+  "clipguard_close": {
+    "message": "Kapat"
+  },
+  "settings_breakageHint_text": {
+    "message": "Bir sayfayı birkaç kez yenilediğinizde veya Velum bazı isteklerini engelledikten sonra betikleri hata verdiğinde açılır pencere “Bu siteyi düzelt”i önerir. Bu cihazda belirlenir ve sekme kapanınca unutulur."
+  },
+  "settings_privacyReport_text": {
+    "message": "{report} için Velum’un hangi şirketlerin izleyicilerini kaç sitede engellediğini sayar. Ziyaret ettiğiniz sitelerin adları olmadan bu cihazda beş hafta tutulur. Gizli pencereler hiç sayılmaz. Kapalı: hiçbir şey sayılmaz ve rapor silinir."
+  },
+  "settings_showBadgeCount_text": {
+    "message": "Geçerli sayfada engellenen istek sayısı."
+  },
+  "menu_zap": {
+    "message": "Bu sayfada bir ögeyi gizle"
+  },
+  "menu_pause": {
+    "message": "Bu sitede duraklat veya sürdür ve sayfayı yenile"
+  },
+  "menu_log": {
+    "message": "Bu sekmenin istek günlüğünü aç"
+  },
+  "settings_shortcuts": {
+    "message": "Klavye kısayolları ve menü"
+  },
+  "settings_shortcuts_change": {
+    "message": "Kısayolları değiştir"
+  },
+  "settings_shortcuts_open_popup": {
+    "message": "Velum’u aç"
+  },
+  "settings_shortcuts_unset": {
+    "message": "Ayarlanmadı"
+  },
+  "settings_shortcuts_by_hand": {
+    "message": "Tarayıcının eklentiler sayfasını açın, dişli simgesine tıklayın ve “Uzantı kısayollarını yönet”i seçin."
+  },
+  "cmd_switch_contextMenu": {
+    "message": "Sağ tıklama menüsünde Velum"
+  },
+  "settings_contextMenu_text": {
+    "message": "Herhangi bir sayfanın menüsünden öge gizleyin, siteyi duraklatın veya istek günlüğünü açın."
+  },
+  "settings_blockPings_text": {
+    "message": "Bazı bağlantıların tıkladığınızda bir izleme adresine gönderdiği gizli isteği durdurur (köprü denetimi)."
+  },
+  "settings_webrtcProxyOnly_text": {
+    "message": "Proxy kullanırken görüşmelerin ve diğer gerçek zamanlı özelliklerin IP adresinizi açığa çıkarmasını önler. Proxy yoksa bazı görüntülü görüşmeler bağlanamayabilir."
+  },
+  "settings_leak_by_extension": {
+    "message": "Bu tarayıcı ayarını başka bir uzantı yönetiyor, bu yüzden Velum değiştiremez."
+  },
+  "settings_leak_by_policy": {
+    "message": "Bu ayarı tarayıcınız veya kuruluşunuz yönetiyor, bu yüzden Velum değiştiremez."
+  },
+  "settings_hide_cookies": {
+    "message": "Çerez bildirimlerini gizle"
+  },
+  "settings_hide_cookies_text": {
+    "message": "Sayfada kalan çerez onayı pencerelerini gizler."
+  },
+  "settings_subtitle": {
+    "message": "Makul varsayılanlar. Yalnızca gerekeni değiştirin."
+  },
+  "settings_run_setup": {
+    "message": "Kurulumu yeniden başlat"
+  },
+  "settings_default_level": {
+    "message": "Varsayılan koruma düzeyi"
+  },
+  "settings_default_level_text": {
+    "message": "Açılır pencerede başka bir düzey seçmedikçe her sitede kullanılır."
+  },
+  "settings_privacy": {
+    "message": "Gizlilik"
+  },
+  "settings_privacy_text": {
+    "message": "Velum’un duraklatılmadığı her sitede çalışır."
+  },
+  "settings_leaks": {
+    "message": "Sızıntı koruması"
+  },
+  "settings_leaks_text": {
+    "message": "Duraklatılmış siteler dahil her yerde geçerli tarayıcı ayarları."
+  },
+  "settings_appearance": {
+    "message": "Görünüm"
+  },
+  "settings_appearance_text": {
+    "message": "Varsayılan olarak sisteminizi izler."
+  },
+  "settings_theme": {
+    "message": "Tema"
+  },
+  "welcome_step_protection": {
+    "message": "Koruma"
+  },
+  "welcome_step_languages": {
+    "message": "Diller"
+  },
+  "welcome_step_cookies": {
+    "message": "Çerez bildirimleri"
+  },
+  "welcome_kicker": {
+    "message": "Velum’a hoş geldiniz"
+  },
+  "welcome_title": {
+    "message": "Zaten korunuyorsunuz. Şimdi kendinize göre ayarlayın."
+  },
+  "welcome_intro": {
+    "message": "Üç hızlı seçim. Her şey sonradan Ayarlar ve Filtre listeleri bölümlerinden değiştirilebilir."
+  },
+  "welcome_steps": {
+    "message": "Kurulum adımları"
+  },
+  "welcome_strict_title": {
+    "message": "Velum ne kadar sıkı olsun?"
+  },
+  "welcome_strict_body": {
+    "message": "Her site için varsayılan. Araç çubuğu simgesinden tek bir site için başka bir düzey seçebilirsiniz."
+  },
+  "welcome_recommended": {
+    "message": "Önerilen"
+  },
+  "welcome_languages_title": {
+    "message": "Hangi dillerde okuyorsunuz?"
+  },
+  "welcome_languages_body": {
+    "message": "Bölgesel listeler, dillerinizdeki sitelerde uluslararası listelerin kaçırdığı reklamları engeller."
+  },
+  "welcome_suggested": {
+    "message": "Öneri"
+  },
+  "welcome_network_rules": {
+    "message": "{count} ağ kuralı."
+  },
+  "welcome_no_suggestion": {
+    "message": "Uluslararası listeler tarayıcınızın dillerini zaten kapsıyor. Başka bir dilde de site okuyorsanız aşağıdan bölgesel bir liste ekleyin."
+  },
+  "welcome_other_languages": {
+    "message": "Diğer diller"
+  },
+  "welcome_show_others": {
+    "message": "Diğer dilleri göster ({count})"
+  },
+  "welcome_over_budget": {
+    "message": "Bu listeler {added} kural ekler; bu, tarayıcının Velum için kalan payından ({available}) fazla. Sığmayan listeler kapalı kalır; hangileri olduğunu “Filtre listeleri” gösterir."
+  },
+  "welcome_cookies_body": {
+    "message": "Velum onay pencerelerini sizin yerinize yanıtlayabilir, böylece onları nadiren görürsünüz."
+  },
+  "welcome_autoReject_text": {
+    "message": "Yaygın onay platformlarında “tümünü reddet”e tıklar. Asla kabul etmez. Esnek düzeydeki veya duraklatılmış sitelerde çalışmaz."
+  },
+  "welcome_hide_text": {
+    "message": "Mümkün olduğunda reddettikten sonra sayfada kalan onay pencerelerini gizler."
+  },
+  "back": {
+    "message": "Geri"
+  },
+  "welcome_skip": {
+    "message": "Atla ve varsayılanları koru"
+  },
+  "continue": {
+    "message": "Devam"
+  },
+  "welcome_finish": {
+    "message": "Kurulumu bitir"
+  },
+  "backup_password_short": {
+    "message": "En az {n} karakter kullanın"
+  },
+  "backup_password_mismatch": {
+    "message": "Parolalar eşleşmiyor"
+  },
+  "backup_title": {
+    "message": "Yedekleme"
+  },
+  "backup_body": {
+    "message": "Ayarlarınız, siteleriniz, liste seçimleriniz ve filtreleriniz tek dosyada; başka bir tarayıcıya taşımak veya saklamak için. Sayaçlar ve istek günlüğü bu cihazda kalır."
+  },
+  "backup_protect": {
+    "message": "Parolayla koru"
+  },
+  "backup_protect_text": {
+    "message": "Dosyayı şifreler (AES-256). Dosya, ayarlarını değiştirdiğiniz siteleri içerir; dosyayı okumanız gerekmiyorsa bunu açık bırakın. Kaybolan parola kurtarılamaz."
+  },
+  "backup_password": {
+    "message": "Parola"
+  },
+  "backup_password_label": {
+    "message": "Yedek parolası"
+  },
+  "backup_repeat": {
+    "message": "Parolayı yinele"
+  },
+  "backup_repeat_label": {
+    "message": "Yedek parolasını yinele"
+  },
+  "backup_preparing": {
+    "message": "Hazırlanıyor…"
+  },
+  "backup_export": {
+    "message": "Yedeği dışa aktar"
+  },
+  "backup_saved_as": {
+    "message": "{name} olarak kaydedildi"
+  },
+  "backup_restore": {
+    "message": "Yedekten geri yükle"
+  },
+  "backup_restore_text": {
+    "message": "Geçerli ayarlarınızı, sitelerinizi, liste seçimlerinizi ve filtrelerinizi yedektekilerle değiştirir. Abone olunan listeler yeniden indirilir."
+  },
+  "backup_file": {
+    "message": "Yedek dosyası"
+  },
+  "backup_choose": {
+    "message": "Dosya seç…"
+  },
+  "backup_restored": {
+    "message": "Geri yüklendi"
+  },
+  "backup_password_of": {
+    "message": "Yedeğin parolası"
+  },
+  "backup_opening": {
+    "message": "Açılıyor…"
+  },
+  "backup_open": {
+    "message": "Aç"
+  },
+  "backup_contents": {
+    "message": "Yedeğin içeriği"
+  },
+  "backup_holds": {
+    "message": "Bu yedekte bulunanlar"
+  },
+  "backup_holds_settings": {
+    "message": "Ayarlar, varsayılan koruma düzeyi “{level}”"
+  },
+  "backup_holds_sites_one": {
+    "message": "Kendi ayarları olan {count} site"
+  },
+  "backup_holds_sites_other": {
+    "message": "Kendi ayarları olan {count} site"
+  },
+  "backup_holds_paused_one": {
+    "message": "{count} duraklatılmış"
+  },
+  "backup_holds_paused_other": {
+    "message": "{count} duraklatılmış"
+  },
+  "backup_holds_hidden_one": {
+    "message": "{count} gizli öge"
+  },
+  "backup_holds_hidden_other": {
+    "message": "{count} gizli öge"
+  },
+  "backup_holds_lists_one": {
+    "message": "Varsayılandan farklı {count} filtre listesi"
+  },
+  "backup_holds_lists_other": {
+    "message": "Varsayılandan farklı {count} filtre listesi"
+  },
+  "backup_holds_filters_one": {
+    "message": "Filtrelerim bölümünde {count} filtre"
+  },
+  "backup_holds_filters_other": {
+    "message": "Filtrelerim bölümünde {count} filtre"
+  },
+  "backup_holds_subscriptions_one": {
+    "message": "{count} abonelik"
+  },
+  "backup_holds_subscriptions_other": {
+    "message": "{count} abonelik"
+  },
+  "backup_restoring": {
+    "message": "Geri yükleniyor…"
+  },
+  "backup_replace": {
+    "message": "Ayarlarımı değiştir"
+  },
+  "sync_title": {
+    "message": "Tarayıcılar arasında eşitle"
+  },
+  "sync_text": {
+    "message": "Tarayıcı hesabınızda oturum açık olan her tarayıcıda aynı ayarları, siteleri, liste seçimlerini ve filtreleri tutar. Bunlar tarayıcınızın eşitleme hizmetinde saklanır; Velum’un sunucusu yoktur ve tanımlayıcı eklemez. Eşitlemeyi kapatmak Velum’un verilerini hesaptan kaldırır."
+  },
+  "sync_unavailable": {
+    "message": "Bu tarayıcı uzantılara eşitleme sunmuyor."
+  },
+  "sync_unavailable_android": {
+    "message": "Android için Firefox eşitleme verilerini yalnızca bu cihazda tutar, bu yüzden eşitleme burada kapalı. Yedek dosyası seçimlerinizi cihazlar arasında taşır."
+  },
+  "sync_last": {
+    "message": "Son eşitleme {when}"
+  },
+  "sync_waiting": {
+    "message": "Eşitleme bekleniyor…"
+  },
+  "sync_now": {
+    "message": "Şimdi eşitle"
+  },
+  "sync_start": {
+    "message": "Eşitlemeyi başlat"
+  },
+  "sync_existing": {
+    "message": "Hesabınızda zaten Velum ayarları var, eşitlenme: {when}."
+  },
+  "sync_which": {
+    "message": "Tüm tarayıcılar hangisini kullansın?"
+  },
+  "sync_pull": {
+    "message": "Eşitlenmiş ayarları kullan"
+  },
+  "sync_push": {
+    "message": "Bu tarayıcınınkilerle değiştir"
+  },
+  "filters_open_page_first": {
+    "message": "Önce başka bir sekmede bir web sayfası açın."
+  },
+  "filters_no_page": {
+    "message": "Bu sekmede web sayfası yok."
+  },
+  "filters_over_budget": {
+    "message": "{sources} ağ filtreleri için yeterli kural payı yok; öge gizleme kuralları ve scriptlet’leri yine de uygulanır."
+  },
+  "filters_rejected": {
+    "message": "Tarayıcı {source} ağ filtrelerini reddetti ({reason})."
+  },
+  "filters_unsupported_one": {
+    "message": "{count} düzenli ifade tarayıcı için fazla karmaşık olduğundan dışarıda bırakıldı, örneğin {example}."
+  },
+  "filters_unsupported_other": {
+    "message": "{count} düzenli ifade tarayıcı için fazla karmaşık olduğundan dışarıda bırakıldı, örneğin {example}."
+  },
+  "filters_subtitle": {
+    "message": "Kendi kurallarınız ve abone olduğunuz filtre listeleri, uBlock Origin ve AdGuard söz diziminde."
+  },
+  "filters_use": {
+    "message": "Filtrelerimi kullan"
+  },
+  "filters_counts": {
+    "message": "{filters}: {network}, {hiding}, {scriptlets}"
+  },
+  "n_network_rules_one": {
+    "message": "{count} ağ kuralı"
+  },
+  "n_network_rules_other": {
+    "message": "{count} ağ kuralı"
+  },
+  "n_hiding_short_one": {
+    "message": "{count} gizleme kuralı"
+  },
+  "n_hiding_short_other": {
+    "message": "{count} gizleme kuralı"
+  },
+  "n_errors_one": {
+    "message": "{count} hata"
+  },
+  "n_errors_other": {
+    "message": "{count} hata"
+  },
+  "filters_hint": {
+    "message": "Her satıra bir filtre. ! ile başlayan satırlar yorumdur."
+  },
+  "filters_unsaved": {
+    "message": "Kaydedilmemiş değişiklikler"
+  },
+  "filters_revert": {
+    "message": "Geri çevir"
+  },
+  "filters_saved": {
+    "message": "Kaydedildi"
+  },
+  "filters_save_hint": {
+    "message": "Kaydet (Ctrl+S)"
+  },
+  "filters_saving": {
+    "message": "Kaydediliyor…"
+  },
+  "filters_save": {
+    "message": "Kaydet"
+  },
+  "filters_placeholder": {
+    "message": "! Bir isteği engelle\n||ads.example.com^\n! Bir sitede bir ögeyi gizle\nexample.com##.promo-banner\n! Bir siteye izin ver\n@@||example.org^$document"
+  },
+  "filters_problems": {
+    "message": "Sorunlar"
+  },
+  "filters_line": {
+    "message": "Satır {n}"
+  },
+  "filters_test_title": {
+    "message": "Bir sayfada sına"
+  },
+  "filters_test_tab": {
+    "message": "Sınanacak sekme"
+  },
+  "filters_open_page": {
+    "message": "Başka bir sekmede bir web sayfası açın"
+  },
+  "filters_testing": {
+    "message": "Sınanıyor…"
+  },
+  "filters_test": {
+    "message": "Sına"
+  },
+  "filters_test_text": {
+    "message": "Filtreleri kaydedilmeden, yazıldıkları gibi sekmenin istekleri ve ögeleriyle karşılaştırır. Sayfada hiçbir şey değişmez."
+  },
+  "filters_hits_one": {
+    "message": "{count} filtre bu sayfada eşleşiyor"
+  },
+  "filters_hits_other": {
+    "message": "{count} filtre bu sayfada eşleşiyor"
+  },
+  "filters_no_hits": {
+    "message": "Filtrelerinizin hiçbiri bu sayfada eşleşmiyor"
+  },
+  "filters_checked_one": {
+    "message": "({count} istek ve sayfanın ögeleri denetlendi)."
+  },
+  "filters_checked_other": {
+    "message": "({count} istek ve sayfanın ögeleri denetlendi)."
+  },
+  "n_requests_one": {
+    "message": "{count} istek"
+  },
+  "n_requests_other": {
+    "message": "{count} istek"
+  },
+  "n_elements_one": {
+    "message": "{count} öge"
+  },
+  "n_elements_other": {
+    "message": "{count} öge"
+  },
+  "filters_runs": {
+    "message": "çalışıyor"
+  },
+  "filters_subscriptions": {
+    "message": "Abonelikler"
+  },
+  "filters_subscribed": {
+    "message": "Abone olunan listeler"
+  },
+  "filters_subscribed_text": {
+    "message": "Herhangi bir adresteki filtre listeleri; çerez veya tanımlayıcı olmadan günde bir kez indirilir."
+  },
+  "filters_updating": {
+    "message": "Güncelleniyor…"
+  },
+  "filters_update_all": {
+    "message": "Tümünü güncelle"
+  },
+  "filters_not_applied_one": {
+    "message": "{count} filtre uygulanmadı"
+  },
+  "filters_not_applied_other": {
+    "message": "{count} filtre uygulanmadı"
+  },
+  "filters_updated": {
+    "message": "Güncellenme: {when}"
+  },
+  "filters_update_failed": {
+    "message": "Son güncelleme başarısız: {error}"
+  },
+  "filters_update_now": {
+    "message": "Şimdi güncelle"
+  },
+  "filters_update_name": {
+    "message": "{name} listesini güncelle"
+  },
+  "filters_remove": {
+    "message": "Kaldır"
+  },
+  "filters_remove_name": {
+    "message": "{name} listesini kaldır"
+  },
+  "filters_address": {
+    "message": "Filtre listesinin adresi"
+  },
+  "filters_adding": {
+    "message": "Ekleniyor…"
+  },
+  "filters_subscribe": {
+    "message": "Abone ol"
+  },
+  "filters_syntax": {
+    "message": "Filtre söz dizimi"
+  },
+  "filters_syntax_block": {
+    "message": "Bir ana makineye ve alt alan adlarına giden istekleri engelle"
+  },
+  "filters_syntax_path": {
+    "message": "Bir yol altındaki betikleri engelle; seçenekler $ işaretinden sonra gelir (third-party, image, domain=…)"
+  },
+  "filters_syntax_allow": {
+    "message": "Bir sitede her şeye izin ver"
+  },
+  "filters_syntax_hide": {
+    "message": "Bir sitede ögeleri gizle (##.promo her yerde gizler)"
+  },
+  "filters_syntax_procedural": {
+    "message": "Metne, stile veya yapıya göre gizle (yordamsal, bir site gerektirir)"
+  },
+  "filters_syntax_unhide": {
+    "message": "Hangi liste gizlerse gizlesin, bir sitede .promo ögesini gizlemeyi bırak"
+  },
+  "filters_syntax_scriptlet": {
+    "message": "Bir scriptlet çalıştır; AdGuard’ın #%#//scriptlet(…) biçimi de çalışır"
+  },
+  "filters_footer": {
+    "message": "Filtreleriniz listelerle aynı kurallara uyar: Esnek düzeyde veya duraklatılmış sitelerde sayfada hiçbir şey değişmez ve “Bu siteyi düzelt” onları bir sitede kapatabilir."
+  },
+  "report_missed_title": {
+    "message": "Kaçırılan reklamı bildir"
+  },
+  "report_missed_lead": {
+    "message": "Listenin sorumlularından bu sayfada gizlediğinizi listeyi kullanan herkes için gizlemelerini isteyin."
+  },
+  "report_breakage_title": {
+    "message": "Bozuk siteyi bildir"
+  },
+  "report_breakage_lead": {
+    "message": "Listenin sorumlularına hangi filtrelerinin bu sayfayı bozduğunu söyleyin; böylece herkes için düzeltebilirler."
+  },
+  "report_dangerous_title": {
+    "message": "Yanlışlıkla listelenen siteyi bildir"
+  },
+  "report_dangerous_lead": {
+    "message": "Listenin sorumlularından bu siteyi incelemelerini ve güvenliyse listeden çıkarmalarını isteyin."
+  },
+  "report_how_to_start": {
+    "message": "Bir şey gizledikten sonra “Ögeyi gizle”den, nedeni bulunca “Bu siteyi düzelt”ten veya tehlikeli site uyarısından bildirim başlatın."
+  },
+  "report_sends_nothing": {
+    "message": "Velum hiçbir şey göndermez."
+  },
+  "report_sends_nothing_text": {
+    "message": "Listenin herkese açık sorun takip sayfası bu bildirimle doldurulmuş olarak açılır. Sayfa adresi ve aşağıdaki metin, sayfa açılınca oraya ulaşır; bildirim ancak orada kendi hesabınızla gönderirseniz kaydedilir."
+  },
+  "report_no_tracker": {
+    "message": "İlgili listelerin hiçbirinin herkese açık sorun takip sayfası yok. Kendi filtreleriniz ve abonelikleriniz için düzeltmeler Filtrelerim bölümüne veya aboneliğin yazarına aittir."
+  },
+  "report_list": {
+    "message": "Filtre listesi"
+  },
+  "report_suggested": {
+    "message": "(önerilen)"
+  },
+  "report_unknown_scriptlets": {
+    "message": "Velum, sayfayı hangi listenin scriptlet’lerinin bozduğunu söyleyemiyor."
+  },
+  "report_unknown_hiding": {
+    "message": "Velum, sayfayı hangi listenin gizleme kurallarının bozduğunu söyleyemiyor."
+  },
+  "report_see_log": {
+    "message": "{link} hangi listelerin etkili olduğunu gösterir."
+  },
+  "report_log_link": {
+    "message": "İstek günlüğündeki “Bu sayfada” bölümü"
+  },
+  "report_page": {
+    "message": "Sayfa adresi"
+  },
+  "report_page_ok": {
+    "message": "Velum “?” veya “#” sonrasını çıkardı. Yol kısmında özel bir şey varsa onu da kısaltın."
+  },
+  "report_page_bad": {
+    "message": "Bir http veya https adresi girin."
+  },
+  "report_details": {
+    "message": "Ne oluyor"
+  },
+  "report_details_hint": {
+    "message": "Ne gördüğünüzü, sayfa bozuksa ne yapmaya çalıştığınızı yazın. Sorumlular İngilizce okur."
+  },
+  "report_suggested_filters": {
+    "message": "Önerilen filtreler"
+  },
+  "report_filters_involved": {
+    "message": "İlgili filtreler"
+  },
+  "report_preview": {
+    "message": "Önizleme"
+  },
+  "report_paste": {
+    "message": "Takip sayfasının formu metni Velum’dan almıyor: formu açtığınızda metin kopyalanır, oraya yapıştırın."
+  },
+  "report_open_on": {
+    "message": "{site} üzerinde aç"
+  },
+  "report_open_tracker": {
+    "message": "Takip sayfasını aç"
+  },
+  "report_copied": {
+    "message": "Kopyalandı"
+  },
+  "report_copy": {
+    "message": "Metni kopyala"
+  },
+  "report_page_title": {
+    "message": "Liste sorumlularına bildir"
+  },
+  "log_view_requests": {
+    "message": "İstekler"
+  },
+  "log_view_page": {
+    "message": "Bu sayfada"
+  },
+  "log_show_all": {
+    "message": "Tümü"
+  },
+  "log_blocked": {
+    "message": "Engellenen"
+  },
+  "log_allowed": {
+    "message": "İzin verilen"
+  },
+  "log_replaced": {
+    "message": "Değiştirildi"
+  },
+  "log_loading": {
+    "message": "Yükleniyor"
+  },
+  "log_failed": {
+    "message": "Başarısız"
+  },
+  "log_kind_user": {
+    "message": "Sizin"
+  },
+  "log_kind_user_hint": {
+    "message": "“Ögeyi gizle” ile sizin gizlediğiniz"
+  },
+  "log_kind_specific": {
+    "message": "Site"
+  },
+  "log_kind_specific_hint": {
+    "message": "Siteye özel öge gizleme"
+  },
+  "log_kind_procedural": {
+    "message": "Yordamsal"
+  },
+  "log_kind_procedural_hint": {
+    "message": "Siteye özel yordamsal filtre (metin, stil veya yapıya göre)"
+  },
+  "log_kind_generic": {
+    "message": "Genel"
+  },
+  "log_kind_generic_hint": {
+    "message": "Her site için genel öge gizleme"
+  },
+  "log_kind_html": {
+    "message": "Kaldırıldı"
+  },
+  "log_kind_html_hint": {
+    "message": "Tarayıcı okumadan önce sayfadan çıkarıldı"
+  },
+  "log_your_hidden": {
+    "message": "Gizlediğiniz ögeler"
+  },
+  "log_empty_title": {
+    "message": "Henüz günlükte bir şey yok"
+  },
+  "log_empty_inspected": {
+    "message": "Sayfayı yenileyin; istekleri gerçekleştikçe burada görünür."
+  },
+  "log_empty": {
+    "message": "Bir web sayfası açın veya yenileyin; istekleri gerçekleştikçe burada görünür."
+  },
+  "log_reload": {
+    "message": "Sayfayı yenile"
+  },
+  "log_tab": {
+    "message": "Sekme"
+  },
+  "log_exceptions": {
+    "message": "İstisnalar"
+  },
+  "log_view": {
+    "message": "Görünüm"
+  },
+  "log_show": {
+    "message": "Göster"
+  },
+  "log_scanning": {
+    "message": "Taranıyor…"
+  },
+  "log_scan_again": {
+    "message": "Yeniden tara"
+  },
+  "log_filter_requests": {
+    "message": "URL, tür, filtre veya listeye göre süz"
+  },
+  "log_filter_page": {
+    "message": "Kural, liste veya ana makineye göre süz"
+  },
+  "log_col_time": {
+    "message": "Zaman"
+  },
+  "log_col_result": {
+    "message": "Sonuç"
+  },
+  "log_col_type": {
+    "message": "Tür"
+  },
+  "log_col_rule": {
+    "message": "Kural"
+  },
+  "log_dropped_one": {
+    "message": "Önceki {count} istek gösterilmiyor."
+  },
+  "log_dropped_other": {
+    "message": "Önceki {count} istek gösterilmiyor."
+  },
+  "log_exception": {
+    "message": "İstisna"
+  },
+  "log_filter": {
+    "message": "Filtre"
+  },
+  "log_copy": {
+    "message": "Kopyala"
+  },
+  "log_best_match_hint": {
+    "message": "Tarayıcının eşleşme raporuyla zamana göre eşlendi; kural bu URL için doğrulanamadı."
+  },
+  "log_best_match": {
+    "message": "En iyi eşleşme"
+  },
+  "log_requested_by": {
+    "message": "İsteyen"
+  },
+  "log_cname": {
+    "message": "Gerçek ana makine"
+  },
+  "log_cname_hint": {
+    "message": "İstek, adresinin DNS takma adı (CNAME) olduğu ana makine nedeniyle engellendi"
+  },
+  "log_in_frame": {
+    "message": "(bir çerçevede)"
+  },
+  "log_method_type": {
+    "message": "Yöntem · tür"
+  },
+  "log_no_requests": {
+    "message": "Eşleşen istek yok."
+  },
+  "log_scanning_page": {
+    "message": "Sayfa taranıyor…"
+  },
+  "log_no_page": {
+    "message": "Bu sekmede Velum’un inceleyebileceği bir web sayfası yok."
+  },
+  "log_hiding_summary_one": {
+    "message": "{count} gizleme kuralı {elements} ile eşleşiyor,"
+  },
+  "log_hiding_summary_other": {
+    "message": "{count} gizleme kuralı {elements} ile eşleşiyor,"
+  },
+  "log_scriptlets_run_one": {
+    "message": "{count} scriptlet çalışıyor"
+  },
+  "log_scriptlets_run_other": {
+    "message": "{count} scriptlet çalışıyor"
+  },
+  "log_rules_checked_one": {
+    "message": "{frames} içinde {count} kural denetlendi"
+  },
+  "log_rules_checked_other": {
+    "message": "{frames} içinde {count} kural denetlendi"
+  },
+  "n_frames_one": {
+    "message": "{count} çerçeve"
+  },
+  "n_frames_other": {
+    "message": "{count} çerçeve"
+  },
+  "log_frames_skipped": {
+    "message": "({n} tanesi daha taranmadı)"
+  },
+  "log_at": {
+    "message": "({time}). Bu sayfadan ayrıldığınızda hiçbir şey saklanmaz."
+  },
+  "log_unchanged": {
+    "message": "Velum bu sayfayı değiştirmiyor: burada duraklatılmış, site Esnek düzeyi kullanıyor veya öge gizleme ve scriptlet’ler bu site için kapalı."
+  },
+  "log_hiding_off": {
+    "message": "Filtre listelerinin öge gizlemesi bu sitede kapalı."
+  },
+  "log_scriptlets_off": {
+    "message": "Scriptlet’ler bu sitede kapalı."
+  },
+  "log_hidden_elements": {
+    "message": "Gizli ögeler"
+  },
+  "log_col_hiding": {
+    "message": "Gizleme"
+  },
+  "log_col_list": {
+    "message": "Liste"
+  },
+  "log_col_elements": {
+    "message": "Ögeler"
+  },
+  "log_in_host": {
+    "message": "{host} içinde"
+  },
+  "log_copy_filter": {
+    "message": "{filter} filtresini kopyala"
+  },
+  "log_no_hiding_match": {
+    "message": "Eşleşen gizleme kuralı yok."
+  },
+  "log_no_hiding": {
+    "message": "Şu anda bu sayfadaki hiçbir şeyle eşleşen gizleme kuralı yok."
+  },
+  "log_consent": {
+    "message": "Çerez bildirimleri"
+  },
+  "log_consent_rejected": {
+    "message": "Reddedildi"
+  },
+  "log_consent_rejected_hint": {
+    "message": "Velum sizin yerinize “tümünü reddet” yanıtını verdi."
+  },
+  "log_consent_hidden": {
+    "message": "Yalnızca gizlendi"
+  },
+  "log_consent_hidden_hint": {
+    "message": "Velum bu bildirimi “tümünü reddet” demeden kaldırdı. Siteye yanıt verilmedi."
+  },
+  "log_consent_failed": {
+    "message": "Reddedilmedi"
+  },
+  "log_consent_failed_hint": {
+    "message": "Velum bu bildirimi yanıtlayamadı. Hâlâ sayfada olabilir veya bir filtre listesi gizlemiş olabilir."
+  },
+  "log_consent_passed": {
+    "message": "Kısmen yanıtlandı"
+  },
+  "log_consent_passed_hint": {
+    "message": "Velum bir adımı yanıtladı; bildirim reddi onaylamadı."
+  },
+  "log_consent_answering": {
+    "message": "Yanıtlanıyor"
+  },
+  "log_consent_answering_hint": {
+    "message": "Velum bu bildirimdeki çerezleri reddediyor."
+  },
+  "log_consent_present": {
+    "message": "Bildirim gösterilmedi"
+  },
+  "log_consent_present_hint": {
+    "message": "Sayfa bu onay platformunu kullanıyor ama bildirim göstermedi; örneğin daha önce bir seçim yapıldığı için."
+  },
+  "log_consent_by_site": {
+    "message": "Bu site için kural"
+  },
+  "log_consent_by_text": {
+    "message": "Metninden tanındı"
+  },
+  "log_consent_none": {
+    "message": "Şimdiye kadar çerez bildirimi bulunmadı. Bir filtre listesi gizlemiş olabilir."
+  },
+  "log_consent_off": {
+    "message": "Otomatik reddetme burada çalışmıyor: kapalı, site duraklatılmış veya Esnek düzeyi kullanıyor."
+  },
+  "log_consent_trouble": {
+    "message": "Sayfada bir sorun mu var?"
+  },
+  "log_consent_turn_off": {
+    "message": "{site} üzerinde reddetmeyi bırak"
+  },
+  "log_consent_turn_on": {
+    "message": "Yeniden aç"
+  },
+  "log_consent_turned_off": {
+    "message": "Otomatik reddetme {site} üzerinde kapalı"
+  },
+  "log_scriptlets": {
+    "message": "Scriptlet’ler"
+  },
+  "log_col_scriptlet": {
+    "message": "Scriptlet"
+  },
+  "log_col_runs_in": {
+    "message": "Çalıştığı yer"
+  },
+  "log_this_page": {
+    "message": "Bu sayfa"
+  },
+  "log_no_scriptlets_match": {
+    "message": "Eşleşen scriptlet yok."
+  },
+  "log_no_scriptlets": {
+    "message": "Bu sayfada çalışan scriptlet yok."
+  },
+  "log_open_dashboard": {
+    "message": "Panelde aç"
+  },
+  "n_matched_elements_one": {
+    "message": "{count} öge"
+  },
+  "n_matched_elements_other": {
+    "message": "{count} öge"
+  },
+  "lint_bad_domain": {
+    "message": "Desteklenmeyen alan adı {domain}: ana makine adı (example.com) veya varlık (example.*) kullanın"
+  },
+  "lint_scriptlet_args": {
+    "message": "Geçersiz scriptlet bağımsız değişkenleri: her birini tırnak içine alın"
+  },
+  "lint_scriptlet_name_missing": {
+    "message": "Scriptlet adı eksik"
+  },
+  "lint_scriptlet_off_needs_domain": {
+    "message": "Tüm scriptlet’leri kapatmak bir alan adı gerektirir (example.com#@#+js())"
+  },
+  "lint_scriptlet_form": {
+    "message": "Velum, {name} için bu bağımsız değişkenleri desteklemiyor"
+  },
+  "lint_scriptlet_unknown": {
+    "message": "Bilinmeyen scriptlet {name}"
+  },
+  "lint_scriptlet_trusted": {
+    "message": "{name} yalnızca kendi filtrelerinizden çalışır, abone olunan listelerden çalışmaz"
+  },
+  "lint_scriptlet_lift": {
+    "message": "Bu scriptlet’i yalnızca filtrelerinizden kaldırır; tüm scriptlet’leri example.com#@#+js() ile kapatın"
+  },
+  "lint_scriptlet_except": {
+    "message": "“Şunlar dışında her yerde” scriptlet’leri desteklenmiyor: bunun yerine siteleri yazın"
+  },
+  "lint_js_filter": {
+    "message": "JavaScript filtreleri (#%#) desteklenmiyor; bir scriptlet kullanın"
+  },
+  "lint_css_injection": {
+    "message": "CSS ekleme (#$#) desteklenmiyor; :style() veya :remove() kullanın"
+  },
+  "lint_html_filter": {
+    "message": "HTML filtreleri (##^) yalnızca Firefox’ta çalışır"
+  },
+  "lint_html_unsupported": {
+    "message": "Velum bu HTML filtresini çalıştıramıyor"
+  },
+  "lint_html_needs_domain": {
+    "message": "HTML filtreleri bir site gerektirir: example.com##^script"
+  },
+  "lint_selector_missing": {
+    "message": "Seçici eksik"
+  },
+  "lint_selector_invalid": {
+    "message": "Geçersiz seçici"
+  },
+  "lint_procedural_needs_domain": {
+    "message": "Yordamsal seçiciler bir alan adı gerektirir (example.com##…)"
+  },
+  "lint_procedural_unsupported": {
+    "message": "Desteklenmeyen yordamsal seçici"
+  },
+  "lint_css_invalid": {
+    "message": "Geçersiz CSS seçicisi"
+  },
+  "lint_no_rule": {
+    "message": "Yok sayıldı: tarayıcıda bu filtre için kural yok"
+  },
+  "lint_cannot_express": {
+    "message": "Tarayıcı bu filtreyi ifade edemiyor"
+  },
+  "filters_err_mine_too_large": {
+    "message": "Filtrelerim en çok 1 MB metin tutabilir"
+  },
+  "filters_err_address": {
+    "message": "Bir filtre listesinin tam adresini girin (https://…)"
+  },
+  "filters_err_too_many": {
+    "message": "En çok {max} listeye abone olabilirsiniz"
+  },
+  "filters_err_duplicate": {
+    "message": "Bu listeye zaten abonesiniz"
+  },
+  "filters_err_preview": {
+    "message": "Abonelikler yalnızca uzantının içinde indirilir"
+  },
+  "filters_err_empty": {
+    "message": "Bu adreste filtre bulunamadı"
+  },
+  "filters_err_not_web_address": {
+    "message": "Web adresi değil"
+  },
+  "filters_err_status": {
+    "message": "Sunucu {status} yanıtını verdi"
+  },
+  "filters_err_list_too_large": {
+    "message": "Liste 10 MB’tan büyük"
+  },
+  "filters_err_web_page": {
+    "message": "Bu adreste filtre listesi değil, web sayfası var"
+  },
+  "backup_err_settings_missing": {
+    "message": "Ayarlar eksik"
+  },
+  "backup_err_theme": {
+    "message": "Bilinmeyen tema"
+  },
+  "backup_err_language": {
+    "message": "Arayüz dili hatalı"
+  },
+  "backup_err_level": {
+    "message": "Bilinmeyen koruma düzeyi"
+  },
+  "backup_err_tweaks": {
+    "message": "Site ince ayarları hatalı"
+  },
+  "backup_err_setting": {
+    "message": "“{key}” ayarı ne açık ne kapalı"
+  },
+  "backup_err_site_address": {
+    "message": "“{host}” bir site adresi değil"
+  },
+  "backup_err_site": {
+    "message": "{host} ayarları hatalı"
+  },
+  "backup_err_site_level": {
+    "message": "{host} için bilinmeyen koruma düzeyi"
+  },
+  "backup_err_site_allow": {
+    "message": "{host} için izin verilen istekler hatalı"
+  },
+  "backup_err_site_switch": {
+    "message": "{host} için “{key}” anahtarı hatalı"
+  },
+  "backup_err_site_hide": {
+    "message": "{host} için gizli ögeler hatalı"
+  },
+  "backup_err_sites": {
+    "message": "Site ayarları hatalı"
+  },
+  "backup_err_too_many_sites": {
+    "message": "{max} siteden fazla"
+  },
+  "backup_err_lists": {
+    "message": "Liste anahtarları hatalı"
+  },
+  "backup_err_subscription": {
+    "message": "Bir abonelik hatalı"
+  },
+  "backup_err_subscription_id": {
+    "message": "Bir aboneliğin kimliği hatalı"
+  },
+  "backup_err_subscription_url": {
+    "message": "Bir aboneliğin adresi web adresi değil"
+  },
+  "backup_err_subscription_switch": {
+    "message": "Bir aboneliğin anahtarı hatalı"
+  },
+  "backup_err_mine": {
+    "message": "Filtrelerim hatalı"
+  },
+  "backup_err_mine_switch": {
+    "message": "Filtrelerim anahtarı hatalı"
+  },
+  "backup_err_mine_too_large": {
+    "message": "Filtrelerim 1 MB’tan büyük"
+  },
+  "backup_err_subscriptions": {
+    "message": "Abonelikler hatalı"
+  },
+  "backup_err_subscription_same_id": {
+    "message": "İki abonelik aynı kimliği taşıyor"
+  },
+  "backup_err_subscription_twice": {
+    "message": "Bir listeye iki kez abone olunmuş"
+  },
+  "backup_err_not_backup": {
+    "message": "Bir Velum yedeği değil"
+  },
+  "backup_err_file_too_large": {
+    "message": "Dosya bir Velum yedeği olamayacak kadar büyük"
+  },
+  "backup_err_newer": {
+    "message": "Bu yedek daha yeni bir Velum sürümüyle oluşturulmuş"
+  },
+  "backup_err_encryption": {
+    "message": "Yedeğin şifreleme bilgileri hatalı"
+  },
+  "backup_err_password_needed": {
+    "message": "Bu yedek parolayla korunuyor"
+  },
+  "backup_err_password_wrong": {
+    "message": "Parola yanlış veya dosya hasarlı"
+  },
+  "backup_err_damaged": {
+    "message": "Yedek hasarlı"
+  },
+  "sync_err_too_large": {
+    "message": "Ayarlarınız tarayıcı eşitlemesi için fazla büyük (çoğunlukla Filtrelerim); bunun yerine yedek dosyası kullanın"
+  },
+  "sync_err_failed": {
+    "message": "Eşitleme başarısız: {error}"
+  },
+  "sync_err_no_answer": {
+    "message": "Eşitleme yanıt vermedi"
+  },
+  "list_easylist_desc": {
+    "message": "Uluslararası sayfalardaki reklamların çoğunu kaldıran ana filtre listesi."
+  },
+  "list_ubo_filters_desc": {
+    "message": "uBlock Origin ekibinin bakımını yaptığı düzeltmeler ve eklemeler."
+  },
+  "list_easyprivacy_desc": {
+    "message": "İzleme betiklerini, web böceklerini ve analiz işaretçilerini kaldırır."
+  },
+  "list_ubo_privacy_desc": {
+    "message": "İzleyicilere ve parmak izi almaya karşı ek koruma."
+  },
+  "list_peter_lowe_name": {
+    "message": "Peter Lowe’un listesi"
+  },
+  "list_peter_lowe_desc": {
+    "message": "Reklam ve izleme sunucularının derli toplu listesi."
+  },
+  "list_urlhaus_desc": {
+    "message": "Şu anda kötü amaçlı yazılım dağıtan alan adları, URLhaus akışından."
+  },
+  "list_phishing_desc": {
+    "message": "Oltalama için kullanılan alan adları; OpenPhish, PhishTank ve IPThreat’ten."
+  },
+  "list_adguard_cookies_name": {
+    "message": "Çerez bildirimleri"
+  },
+  "list_adguard_cookies_desc": {
+    "message": "Çerez onayı bildirimlerini gizler. Velum mümkün olduğunda otomatik olarak da reddeder."
+  },
+  "list_adguard_popups_name": {
+    "message": "Açılır pencereler ve bültenler"
+  },
+  "list_adguard_popups_desc": {
+    "message": "Abonelik çağrıları, bildirim izni istekleri ve kaplamalar."
+  },
+  "list_adguard_mobile_app_name": {
+    "message": "“Uygulamada aç” bildirimleri"
+  },
+  "list_adguard_mobile_app_desc": {
+    "message": "Bir sitenin mobil uygulamasını yüklemeye zorlayan bildirimleri gizler."
+  },
+  "list_adguard_widgets_name": {
+    "message": "Sohbet ve sosyal medya araçları"
+  },
+  "list_adguard_widgets_desc": {
+    "message": "Destek sohbetleri, paylaşım çubukları ve diğer yüzen araçlar."
+  },
+  "list_adguard_ukrainian_name": {
+    "message": "Ukraynaca"
+  },
+  "list_adguard_ukrainian_desc": {
+    "message": "Ukraynaca sitelerdeki reklamlar."
+  },
+  "list_adguard_german_name": {
+    "message": "Almanca"
+  },
+  "list_adguard_german_desc": {
+    "message": "Almanca sitelerdeki reklamlar (EasyList Germany dahil)."
+  },
+  "list_adguard_french_name": {
+    "message": "Fransızca"
+  },
+  "list_adguard_french_desc": {
+    "message": "Fransızca sitelerdeki reklamlar (Liste FR dahil)."
+  },
+  "list_adguard_spanish_portuguese_name": {
+    "message": "İspanyolca ve Portekizce"
+  },
+  "list_adguard_spanish_portuguese_desc": {
+    "message": "İspanyolca ve Portekizce sitelerdeki reklamlar."
+  },
+  "list_adguard_dutch_name": {
+    "message": "Felemenkçe"
+  },
+  "list_adguard_dutch_desc": {
+    "message": "Felemenkçe sitelerdeki reklamlar (EasyList Dutch dahil)."
+  },
+  "list_adguard_turkish_name": {
+    "message": "Türkçe"
+  },
+  "list_adguard_turkish_desc": {
+    "message": "Türkçe sitelerdeki reklamlar."
+  },
+  "list_adguard_japanese_name": {
+    "message": "Japonca"
+  },
+  "list_adguard_japanese_desc": {
+    "message": "Japonca sitelerdeki reklamlar."
+  },
+  "list_adguard_chinese_name": {
+    "message": "Çince"
+  },
+  "list_adguard_chinese_desc": {
+    "message": "Çince sitelerdeki reklamlar (EasyList China dahil)."
+  },
+  "report_note_ublockorigin": {
+    "message": "uBlock Origin gönüllüleri yalnızca varsayılan listeleriyle uBlock Origin’de de görülen sorunların bildirimlerini kabul eder. Önce bunu denetleyin ve formlarını eksiksiz doldurun."
+  },
+  "report_note_adguardteam": {
+    "message": "AdGuard’ın formunda ürün olarak “Other ad blocker” seçin ve kullandığınız listeleri işaretleyin."
+  },
+  "listgroup_ads_name": {
+    "message": "Reklamlar"
+  },
+  "listgroup_trackers_name": {
+    "message": "Gizlilik"
+  },
+  "listgroup_annoyances_name": {
+    "message": "Rahatsız ediciler"
+  },
+  "listgroup_security_name": {
+    "message": "Güvenlik"
+  },
+  "listgroup_regional_name": {
+    "message": "Bölgesel"
+  },
+  "listgroup_other_name": {
+    "message": "Diğer"
+  },
+  "tweakgroup_annoyances": {
+    "message": "Her sitedeki rahatsız edici ögeler"
+  },
+  "tweak_newsletters_title": {
+    "message": "Açılır pencereleri ve bülten çağrılarını gizle"
+  },
+  "tweak_newsletters_desc": {
+    "message": "Abonelik çağrıları, “gitmeden önce” kaplamaları ve sayfanın çizdiği bildirim izni istekleri."
+  },
+  "tweak_chat_widgets_title": {
+    "message": "Sohbet ve sosyal medya araçlarını gizle"
+  },
+  "tweak_chat_widgets_desc": {
+    "message": "Destek sohbeti baloncukları, paylaşım çubukları ve diğer yüzen araçlar."
+  },
+  "tweak_app_banners_title": {
+    "message": "“Uygulamada aç” bildirimlerini gizle"
+  },
+  "tweak_app_banners_desc": {
+    "message": "Bir sitenin mobil uygulamasını yüklemeye zorlayan bildirimler ve paneller."
+  },
+  "tweak_push_prompts_title": {
+    "message": "Bildirim izni isteklerini durdur"
+  },
+  "tweak_push_prompts_desc": {
+    "message": "Siteler artık bildirim gösterme izni isteyemez, bu yüzden tarayıcı size hiç sormaz. Daha önce izin verdiğiniz siteler göndermeyi sürdürür."
+  },
+  "tweak_autoplay_title": {
+    "message": "Videoların otomatik oynatılmasını durdur"
+  },
+  "tweak_autoplay_desc": {
+    "message": "Video ve ses yalnızca siz oynat düğmesine bastığınızda başlar. Sayfanın kendiliğinden başlattığı medyayı, sesi kapalı olsa da olmasa da duraklatır."
+  },
+  "tweak_youtube_shorts_title": {
+    "message": "Shorts’u gizle"
+  },
+  "tweak_youtube_shorts_desc": {
+    "message": "Ana sayfada, aboneliklerde ve arama sonuçlarındaki Shorts bölümleri ve Shorts sekmesi."
+  },
+  "tweak_youtube_related_title": {
+    "message": "Videoların yanındaki önerileri gizle"
+  },
+  "tweak_youtube_related_desc": {
+    "message": "İzleme sayfalarındaki “Sıradaki” sütunu; böylece yalnızca video kalır."
+  },
+  "tweak_youtube_endscreen_title": {
+    "message": "Video sonu önerilerini gizle"
+  },
+  "tweak_youtube_endscreen_desc": {
+    "message": "Videonun son saniyelerini kaplayan kartlar ve bittiğinde çıkan öneri duvarı."
+  },
+  "tweak_youtube_comments_title": {
+    "message": "Yorumları gizle"
+  },
+  "tweak_youtube_comments_desc": {
+    "message": "Videoların altındaki yorum bölümü."
+  },
+  "tweak_x_sidebar_title": {
+    "message": "Gündemleri ve “Kimi takip etmeli” bölümünü gizle"
+  },
+  "tweak_x_sidebar_desc": {
+    "message": "Kenar çubuğundaki gündem konuları ve hesap önerileri."
+  },
+  "tweak_x_grok_title": {
+    "message": "Grok’u gizle"
+  },
+  "tweak_x_grok_desc": {
+    "message": "Menüdeki Grok girişi ve gönderilerdeki Grok düğmeleri."
+  },
+  "log_rule_update": {
+    "message": "{list} (filtre güncellemesi)"
+  },
+  "log_rule_threat_bypass": {
+    "message": "Bu tehlikeli siteyi açmayı siz seçtiniz"
+  },
+  "log_rule_unwrap_bypass": {
+    "message": "Bu yönlendirmeyi açmayı siz seçtiniz"
+  },
+  "log_rule_fix_test": {
+    "message": "“Bu siteyi düzelt” testi"
+  },
+  "log_rule_paused": {
+    "message": "Velum bu sitede duraklatıldı"
+  },
+  "log_rule_strict": {
+    "message": "Sıkı koruma düzeyi"
+  },
+  "log_rule_lockdown": {
+    "message": "Tam kilit koruma düzeyi"
+  },
+  "log_rule_gpc": {
+    "message": "Global Privacy Control"
+  },
+  "log_rule_clean_links": {
+    "message": "Bağlantı temizleme: izleme parametreleri kaldırıldı"
+  },
+  "log_rule_unwrap": {
+    "message": "Bağlantı çözme: izleme yönlendirmesi atlandı"
+  },
+  "log_rule_threat": {
+    "message": "Tehlikeli site: uyarı gösterildi"
+  },
+  "log_rule_site_exception": {
+    "message": "Bu site için istisnanız"
+  },
+  "log_rule_yours": {
+    "message": "Kurallarınız"
+  },
+  "log_rule_tweak": {
+    "message": "Site ince ayarı: {tweak}"
+  },
+  "log_rule_tweak_removed": {
+    "message": "kaldırılmış ince ayar"
+  },
+  "managed_note": {
+    "message": "Kuruluşunuz tarafından ayarlandı"
+  },
+  "managed_title": {
+    "message": "Kuruluşunuz tarafından yönetiliyor"
+  },
+  "managed_text": {
+    "message": "Kuruluşunuz Velum’un bazı ayarlarını belirliyor. Bunlar burada ve açılır pencerede işaretlidir; ilke kaldırılırsa kendi seçimleriniz geri gelir."
+  },
+  "managed_problems": {
+    "message": "Bazı ilke girdileri geçerli olmadığı için yok sayıldı: {entries}"
+  },
+  "managed_sync_off": {
+    "message": "Eşitleme kuruluşunuz tarafından kapatıldı."
+  },
+  "managed_filters_off": {
+    "message": "Kuruluşunuz kendi filtrelerinizi ve aboneliklerinizi kapattı."
+  },
+  "managed_subscription": {
+    "message": "Kuruluşunuz tarafından eklendi"
+  },
+  "backup_err_level_allow": {
+    "message": "Her koruma düzeyinde izin verilen ana makineler hatalı"
+  },
+  "backup_err_site_level_allow": {
+    "message": "{host} koruma düzeyinde izin verilen ana makineler hatalı"
+  },
+  "fix_allow_level_on": {
+    "message": "{host} düzeyinde geçmesine izin ver"
+  },
+  "popup_level_blocked": {
+    "message": "Bu düzeyin sayfada engelledikleri"
+  },
+  "popup_level_allow": {
+    "message": "İzin ver"
+  },
+  "popup_level_allow_host": {
+    "message": "{site} düzeyinde {host} ana makinesine izin ver"
+  },
+  "popup_level_allowed": {
+    "message": "İzin verildi"
+  },
+  "log_level_lift": {
+    "message": "{host} ana makinesinin düzeyden geçmesine izin ver:"
+  },
+  "log_level_allow_on": {
+    "message": "{site} üzerinde"
+  },
+  "log_level_allow_everywhere": {
+    "message": "Her yerde"
+  },
+  "log_level_allowed_on": {
+    "message": "{site} üzerinde izin verildi"
+  },
+  "log_level_allowed_everywhere": {
+    "message": "Her yerde izin verildi"
+  },
+  "log_level_reload": {
+    "message": "Uygulamak için sayfayı yenileyin."
+  },
+  "sites_level_everywhere": {
+    "message": "Her koruma düzeyinde izin verilenler"
+  },
+  "sites_level_everywhere_hint": {
+    "message": "Bu ana makinelerden ve alt alan adlarından gelen çerçeveler, yazı tipleri ve betikler Sıkı ve Tam kilit düzeylerince hiç engellenmez. Filtre listeleri yine uygulanır. Yerel uygulamalar (localhost, 127.0.0.x, [::1]) kendi aralarında her zaman muaftır. Cloudflare denetimi (challenges.cloudflare.com) her zaman geçer, çünkü ardındaki siteler açılmazdı."
+  },
+  "sites_level_block_again_everywhere": {
+    "message": "Düzeyde {allowed} adresini yeniden engelle"
+  },
+  "sites_level_add_label": {
+    "message": "Her düzeyde izin verilecek ana makine"
+  },
+  "sites_level_add": {
+    "message": "İzin ver"
+  },
+  "sites_level_add_invalid": {
+    "message": "player.example.com gibi bir ana makine adı veya adres girin."
+  },
+  "sites_level_allows": {
+    "message": "Düzeyin izin verdikleri"
+  },
+  "sites_level_block_again": {
+    "message": "{host} düzeyinde {allowed} adresini yeniden engelle"
+  },
+  "ublock_title": {
+    "message": "uBlock Origin’den içe aktar"
+  },
+  "ublock_text": {
+    "message": "uBlock Origin’deki filtrelerinizi, listelerinizi ve güvenilen sitelerinizi ekler. Velum’da zaten olan hiçbir şey silinmez. Dosyayı almak için uBlock Origin ayarlarını açın ve dosyaya yedeklemeyi seçin."
+  },
+  "ublock_file": {
+    "message": "uBlock Origin dosyası"
+  },
+  "ublock_contents": {
+    "message": "İçe aktarmanın ekleyecekleri"
+  },
+  "ublock_adds": {
+    "message": "Şunlar eklenecek"
+  },
+  "ublock_nothing": {
+    "message": "Bu dosyadan eklenecek yeni bir şey yok"
+  },
+  "ublock_skipped": {
+    "message": "İçe aktarılmadı"
+  },
+  "ublock_filters_one": {
+    "message": "Filtrelerim bölümüne {count} filtre"
+  },
+  "ublock_filters_other": {
+    "message": "Filtrelerim bölümüne {count} filtre"
+  },
+  "ublock_filters_off_one": {
+    "message": "uBlock Origin uygulamadığı için yorum olarak {count} filtre"
+  },
+  "ublock_filters_off_other": {
+    "message": "uBlock Origin uygulamadığı için yorum olarak {count} filtre"
+  },
+  "ublock_lists": {
+    "message": "Açılacak listeler: {names}"
+  },
+  "ublock_subscriptions_one": {
+    "message": "{count} abonelik"
+  },
+  "ublock_subscriptions_other": {
+    "message": "{count} abonelik"
+  },
+  "ublock_sites_one": {
+    "message": "{count} güvenilen site, Velum’da duraklatılmış"
+  },
+  "ublock_sites_other": {
+    "message": "{count} güvenilen site, Velum’da duraklatılmış"
+  },
+  "ublock_skip_lists": {
+    "message": "Velum’da bulunmayan listeler: {names}. Filtrelerim bölümünden adresleriyle abone olabilirsiniz."
+  },
+  "ublock_skip_patterns_one": {
+    "message": "{count} güvenilen sayfa veya desen: Velum yalnızca sitelerin tamamını duraklatır"
+  },
+  "ublock_skip_patterns_other": {
+    "message": "{count} güvenilen sayfa veya desen: Velum yalnızca sitelerin tamamını duraklatır"
+  },
+  "ublock_skip_rules_one": {
+    "message": "{count} dinamik filtreleme kuralı veya site anahtarı"
+  },
+  "ublock_skip_rules_other": {
+    "message": "{count} dinamik filtreleme kuralı veya site anahtarı"
+  },
+  "ublock_skip_addresses_one": {
+    "message": "Velum’un kullanamadığı {count} liste adresi"
+  },
+  "ublock_skip_addresses_other": {
+    "message": "Velum’un kullanamadığı {count} liste adresi"
+  },
+  "ublock_skip_over_one": {
+    "message": "{max} abonelik sınırını aşan {count} liste"
+  },
+  "ublock_skip_over_other": {
+    "message": "{max} abonelik sınırını aşan {count} liste"
+  },
+  "ublock_add": {
+    "message": "Velum’a ekle"
+  },
+  "ublock_adding": {
+    "message": "Ekleniyor…"
+  },
+  "ublock_done": {
+    "message": "Eklendi"
+  },
+  "ublock_err_not_backup": {
+    "message": "Bir uBlock Origin yedeği değil"
+  },
+  "ublock_err_too_large": {
+    "message": "Dosya bir uBlock Origin yedeği olamayacak kadar büyük"
+  }
+}

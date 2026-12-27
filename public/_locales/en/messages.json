@@ -867,7 +867,7 @@
     "message": "Show all {count}"
   },
   "insights_footer": {
-    "message": "Counting since {date}; days older than {days} are deleted. Only third-party requests blocked by ad and tracker lists count. Sites are kept as short local hashes, so the report knows how many there were but not which. Data and time saved are rough estimates. Nothing here leaves your browser."
+    "message": "Counting since {date}; counts older than {days} days are deleted. Only third-party requests blocked by ad and tracker lists count. Sites are kept as short local hashes, so the report knows how many there were but not which. Data and time saved are rough estimates. Nothing here leaves your browser."
   },
   "lists_subtitle": {
     "message": "Curated, community-maintained lists, compiled into native browser rules."

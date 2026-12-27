@@ -73,7 +73,7 @@
         <span class="bg-cat-annoyances" style:width="{(other / stats.lifetimeBlocked) * 100}%"></span>
       {/if}
     </div>
-    <div class="mt-4 flex gap-6 text-[13px]">
+    <div class="mt-4 flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
       <span class="flex items-center gap-2"><span class="size-2.5 rounded-sm bg-cat-ads"></span>{t('category_ads')} <b class="font-semibold tabular-nums">{fmt(stats.lifetimeAds)}</b></span>
       <span class="flex items-center gap-2"><span class="size-2.5 rounded-sm bg-cat-trackers"></span>{t('category_trackers')} <b class="font-semibold tabular-nums">{fmt(stats.lifetimeTrackers)}</b></span>
       <span class="flex items-center gap-2"><span class="size-2.5 rounded-sm bg-cat-annoyances"></span>{t('overview_others')} <b class="font-semibold tabular-nums">{fmt(other)}</b></span>
