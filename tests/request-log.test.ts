@@ -138,6 +138,16 @@ describe('request log', () => {
     expect(log.entries.map((e) => e.rule?.at)).toEqual([T0 + 10, T0 + 20]);
   });
 
+  it('names every request that one rule blocks in the same millisecond', () => {
+    const log = newTabLog(1, 'https://news.example/', T0);
+    upsertEntry(log, entry('a', 10, 'https://ads.com/1', 'failed'));
+    attribute(log, [match(1, 10)], ruleOf);
+    upsertEntry(log, entry('b', 10, 'https://ads.com/2', 'failed'));
+    upsertEntry(log, entry('c', 10, 'https://ads.com/3', 'failed'));
+    attribute(log, [match(1, 10), match(1, 10)], ruleOf);
+    expect(log.entries.map((e) => e.outcome)).toEqual(['blocked', 'blocked', 'failed']);
+  });
+
   it('falls back to the closest match in time for blocks it cannot confirm', () => {
     const log = newTabLog(1, 'https://news.example/', T0);
     upsertEntry(log, entry('a', 10, 'https://unknown.org/x', 'blocked'));
