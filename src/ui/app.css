@@ -29,6 +29,9 @@
   --color-warn-soft: var(--v-warn-soft);
   --color-off: var(--v-off);
   --color-off-soft: var(--v-off-soft);
+  --text-color-ok: var(--v-ok-text);
+  --text-color-warn: var(--v-warn-text);
+  --text-color-off: var(--v-off-text);
   --color-cat-ads: var(--v-cat-ads);
   --color-cat-trackers: var(--v-cat-trackers);
   --color-cat-annoyances: var(--v-cat-annoyances);
@@ -49,7 +52,8 @@
   }
 
   :focus-visible {
-    outline: none;
+    /* Drawn where the system replaces colours and drops shadows (forced colours). */
+    outline: 2px solid transparent;
     box-shadow: var(--v-ring);
   }
 

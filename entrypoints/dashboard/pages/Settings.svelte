@@ -280,7 +280,7 @@
         <div class="text-[14px] font-medium">{t('cmd_switch_privacyReport')}</div>
         <div class="text-[13px] text-muted">
           <Message key="settings_privacyReport_text" slots={{ report: reportLink }} />
-          {#snippet reportLink()}<a href="#/insights" class="text-brand hover:underline">{t('nav_insights')}</a>{/snippet}
+          {#snippet reportLink()}<a href="#/insights" class="text-brand underline">{t('nav_insights')}</a>{/snippet}
         </div>
         {#if lk('privacyReport')}<ManagedNote class="mt-1" />{/if}
       </div>

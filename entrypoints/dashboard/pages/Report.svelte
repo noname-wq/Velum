@@ -171,7 +171,7 @@
             <span class="text-[12.5px] text-subtle">
               {t(request.part === 'scriptlets' ? 'report_unknown_scriptlets' : 'report_unknown_hiding')}
               {#if request.tab !== undefined}<Message key="report_see_log" slots={{ link: logLink }} />{/if}
-              {#snippet logLink()}<a class="text-brand hover:underline" href="#/logger?tab={request.tab}">{t('report_log_link')}</a>{/snippet}
+              {#snippet logLink()}<a class="text-brand underline" href="#/logger?tab={request.tab}">{t('report_log_link')}</a>{/snippet}
             </span>
           {/if}
         </label>

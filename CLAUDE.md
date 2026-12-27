@@ -136,7 +136,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   plural forms). The clipboard notice's texts are compiled into its scriptlet from all of them. Catalogue texts go through `src/lists/texts.ts` (English stays in the catalogue; the
   messages must match it). Engine errors are `TextError(key, vars)`; errors and lint problems stored by the
   background or the offscreen document keep their `Text` (`errorText`, `Problem.text`) beside the English. Markup inside a sentence goes through `Message.svelte` slots, never HTML in messages.
-- Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components.
+- Design: use tokens from `src/ui/tokens.css`; no raw hex colours in components. Text colours keep 4.5:1 on their surfaces
+  (`tests/contrast.test.ts`); `text-ok/warn/off` are darker shades than the fills `bg-ok/warn/off`. A new page or state goes
+  into `tests/e2e/accessibility.spec.ts` (axe-core, WCAG 2.2 AA).
 - Firefox for Android runs the Firefox build: `isAndroid` (`src/platform/ext.ts`) is the only switch (sync off,
   `mobile:` variant via `markMobile()`). Layouts must fit 360 px: use `sm:`/`md:`/`lg:` breakpoints, no fixed
   multi-column grids or widths without a narrow fallback.

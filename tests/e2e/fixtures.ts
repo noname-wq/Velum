@@ -3,7 +3,8 @@
 import { test as base, chromium, type BrowserContext, type Worker } from '@playwright/test';
 import path from 'node:path';
 
-const EXTENSION = path.resolve('.output/chrome-mv3');
+/** `VELUM_OUT_DIR`: where the build went, as in `wxt.config.ts`. */
+const EXTENSION = path.resolve(process.env.VELUM_OUT_DIR ?? '.output', 'chrome-mv3');
 
 /**
  * Chromium with the production build of Velum loaded (run `npm run build` first).

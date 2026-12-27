@@ -223,7 +223,7 @@
               {#if c.hint}<span class="block truncate text-[12px] text-muted">{c.hint}</span>{/if}
             </span>
             {#if !section.group}
-              <span class="shrink-0 text-[11.5px] text-subtle">{groupLabel(c.group)}</span>
+              <span class={['shrink-0 text-[11.5px]', i === active ? 'text-muted' : 'text-subtle']}>{groupLabel(c.group)}</span>
             {/if}
             {#if c.locked}
               <span class="shrink-0 text-subtle" title={t('managed_note')}><Icon name="building" size={14} /></span>

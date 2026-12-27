@@ -340,7 +340,7 @@
           {/if}
         </div>
         <div class="min-w-0 flex-1">
-          <div class="truncate text-[14px] font-semibold" title={tab.hostname}>{tab.hostname}</div>
+          <h1 class="truncate text-[14px] font-semibold" title={tab.hostname}>{tab.hostname}</h1>
           <div class="flex items-center gap-1.5 text-[12px] text-muted">
             <span class={['size-1.5 rounded-full', enabled ? 'bg-ok' : 'bg-off']}></span>
             {enabled ? t('popup_protected') : pausedAt && pausedAt !== tab.hostname ? t('popup_paused_by', { site: pausedAt }) : t('popup_paused_site')}
@@ -377,7 +377,7 @@
           {#each tParts('popup_paused_body') as part, i (i)}{#if i % 2}<span class="font-medium text-fg">{pausedAt ?? tab.hostname}</span>{:else}{part}{/if}{/each}
         </p>
         {#if !pauseLocked}
-          <h3 class="mt-3 mb-1.5 text-[12px] font-medium text-muted">{t('pause_length')}</h3>
+          <h2 class="mt-3 mb-1.5 text-[12px] font-medium text-muted">{t('pause_length')}</h2>
           <Segmented label={t('pause_length')} options={PAUSE_OPTIONS} value={pause?.kind ?? 'always'} onchange={onPauseLength} />
           <p class="mt-1.5 text-[12px] text-muted" aria-live="polite">{pauseEnds}</p>
         {/if}
@@ -395,7 +395,7 @@
     </section>
 
     <!-- Protection level -->
-    <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset" class:opacity-60={!enabled}>
+    <section class="rounded-2xl bg-surface p-3 shadow-card ring-1 ring-line ring-inset">
       <div class="mb-2 flex items-center justify-between px-1">
         <h2 class="text-[12px] font-semibold tracking-wide text-muted uppercase">{t('protection_level')}</h2>
         <span class="min-w-0 truncate rounded-md bg-surface-2 px-1.5 py-0.5 text-[10.5px] font-medium text-subtle">{profileInherited ? profileAt : t('popup_this_site')}</span>

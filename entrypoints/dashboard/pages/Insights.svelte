@@ -84,7 +84,7 @@
         <button
           type="button"
           onclick={clear}
-          class="rounded-xl bg-off px-3.5 py-1.5 text-[13px] font-medium text-on-brand transition-colors hover:opacity-90"
+          class="rounded-xl bg-(--v-off-text) px-3.5 py-1.5 text-[13px] font-medium text-on-brand transition-colors hover:opacity-90"
         >{t('delete')}</button>
         <button
           type="button"
