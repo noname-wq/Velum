@@ -1,7 +1,7 @@
 /**
  * Filter updates between releases, background side (see `updates-core.ts`).
  *
- * - Checking: once a day (an alarm) and on “Check now”, the background asks
+ * - Checking: every 6 hours (an alarm) and on “Check now”, the background asks
  *   for `<UPDATE_URL><buildId>.json`. The request carries no cookies, no
  *   referrer and no identifier beyond the build id, which every installation
  *   of a release shares. A file that does not verify against the bundled
@@ -44,7 +44,8 @@ export const UPDATE_PUBLIC_KEY: string = typeof __VELUM_UPDATE_KEY__ === 'string
 /** `storage.local`: outcome of the last check and of applying the update (`UpdateStatus`). */
 export const UPDATE_STATUS_KEY = 'filterUpdateStatus';
 const ALARM = 'velum-filter-updates';
-export const CHECK_INTERVAL_MINUTES = 24 * 60;
+/** As often as updates are published (`.github/workflows/filter-updates.yml`). */
+export const CHECK_INTERVAL_MINUTES = 6 * 60;
 
 export type UpdateOutcome =
   /** A newer update was verified and stored. */
@@ -222,18 +223,19 @@ async function applyPlan(
   }
 }
 
-/** Keeps the daily check scheduled while updates are on. */
+/** Keeps the regular check scheduled while updates are on. */
 export async function scheduleUpdateChecks(enabled: boolean): Promise<void> {
   if (!enabled || !updatesAvailable()) {
     await browser.alarms.clear(ALARM);
     return;
   }
-  if (await browser.alarms.get(ALARM)) return;
-  // The first check runs a few minutes after install or startup, then daily.
+  // Chromium keeps alarms across versions of Velum: one with another interval is replaced.
+  if ((await browser.alarms.get(ALARM))?.periodInMinutes === CHECK_INTERVAL_MINUTES) return;
+  // The first check runs a few minutes after install or startup.
   await browser.alarms.create(ALARM, { delayInMinutes: 5, periodInMinutes: CHECK_INTERVAL_MINUTES });
 }
 
-/** Daily checks and “Check now” from the dashboard. `run` serialises with the engine sync. */
+/** Regular checks and “Check now” from the dashboard. `run` serialises with the engine sync. */
 export function startFilterUpdates(run: (job: () => Promise<void>) => Promise<void>): void {
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === ALARM) void run(async () => void (await checkForUpdates()));

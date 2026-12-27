@@ -8,7 +8,7 @@ Velum is built to protect your privacy, and it holds itself to the same standard
 
 **Velum does not collect, transmit, sell or share any personal data.** It has no analytics,
 no accounts and no servers that receive anything about you. The only request it makes on its own
-is a daily download of signed filter-list updates, which carries no identifiers and can be turned
+is a download of signed filter-list updates every 6 hours, which carries no identifiers and can be turned
 off (see [Filter updates](#filter-updates)). If you subscribe to filter lists by address, Velum
 downloads those too (see [Subscribed lists](#subscribed-lists)). Your settings leave the device
 only when you export a backup or turn on browser sync (see [Backups and sync](#backups-and-sync)).
@@ -177,8 +177,8 @@ subscribe to filter lists, which Velum then downloads like lists you subscribe t
 
 ### Filter updates
 
-Filter lists change every day, so between releases Velum downloads the changes to its bundled lists
-once a day (and when you click “Check now” under Filter lists) from
+Filter lists change several times a day, so between releases Velum downloads the changes to its bundled
+lists every 6 hours (and when you click “Check now” under Filter lists) from
 `https://noname-wq.github.io/Velum/updates/v1/`, a static file host (GitHub Pages). The request:
 
 - asks for one file named after the version of the lists bundled with your copy of Velum (the
@@ -227,7 +227,7 @@ you open. The issue is published only if you submit it there, under your own acc
 | `webRequest` | Observe requests to build the request log described above (in Firefox, also to apply the rules, see `webRequestBlocking`) |
 | `tabs` | Show the current site in the popup, reload it when you change settings, and close tabs that pages open to ads |
 | `storage` | Save the settings listed above, and keep them in your browser account's sync storage if you turn sync on |
-| `alarms` | Check for filter updates once a day (only while filter updates are on), refresh subscribed lists and end temporary pauses |
+| `alarms` | Check for filter updates every 6 hours (only while filter updates are on), refresh subscribed lists and end temporary pauses |
 | `contextMenus` | Add Velum's actions (hide an element, pause the site, open the request log) to the right-click menu; hide them in Settings |
 | `offscreen` (Chromium) | Compile the lists you subscribed to in a short-lived background page, since the service worker cannot hold the filter converter |
 
@@ -244,7 +244,7 @@ files are served from a per-session address, so websites cannot use them to dete
 ## Network requests made by Velum
 
 Filter lists and cookie-banner rules are downloaded when the extension is **built** and ship
-inside the package. At runtime Velum makes one kind of request on its own: the daily check for
+inside the package. At runtime Velum makes one kind of request on its own: the regular check for
 signed filter updates described under [Filter updates](#filter-updates), which you can turn off.
 Lists you subscribe to are downloaded from the addresses you chose (see
 [Subscribed lists](#subscribed-lists)).

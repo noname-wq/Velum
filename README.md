@@ -322,7 +322,7 @@ the end-to-end tests in Chromium and Firefox on every push to `main` and every p
 **Releases and filter updates.** Pushing a `v*` tag runs `.github/workflows/release.yml`, which
 compiles the lists once and publishes the Chrome and Firefox packages together with
 `baseline.json.gz`, the snapshot filter updates are diffed against. `.github/workflows/filter-updates.yml`
-then publishes the signed updates to GitHub Pages every day and right after a release: one file for each
+then publishes the signed updates to GitHub Pages every 6 hours and right after a release: one file for each
 release still in use (replaced less than 60 days ago; at least three, at most ten), each compiled with that
 release's own code (`scripts/publish-updates.ts`). It needs
 **Settings → Pages → Source: GitHub Actions** and the private key from `keygen` as the repository
@@ -476,10 +476,10 @@ auto-reject has answered the banner (or found none, after about two seconds), be
 banner cannot be answered.
 
 **How filter updates work.** Every build carries a build id, a hash of the compiled lists it
-bundles. A release publishes a snapshot of those lists next to its packages. Once a day, and after each
+bundles. A release publishes a snapshot of those lists next to its packages. Every 6 hours, and after each
 release, a workflow compiles the current upstream lists with the compiler of every release still in use,
 diffs them against that release's snapshot and publishes one file per release on GitHub Pages,
-`updates/v1/<buildId>.json`, signed with an Ed25519 key that exists only as a CI secret. The extension checks once a day (and on “Check
+`updates/v1/<buildId>.json`, signed with an Ed25519 key that exists only as a CI secret. The extension checks every 6 hours (and on “Check
 now” under Filter lists), verifies the signature with the public key bundled in the package and
 validates every field before anything changes; a file that fails either check is ignored. Network
 changes are applied per list, all or nothing, within a budget of 5,000 dynamic rules (at most 100

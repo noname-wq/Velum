@@ -630,7 +630,7 @@
     "message": "Filters bijwerken tussen versies"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "Dagelijks zoeken naar ondertekende lijstupdates"
+    "message": "Elke 6 uur zoeken naar ondertekende lijstupdates"
   },
   "cmd_switch_breakageHint": {
     "message": "Een oplossing voorstellen als een pagina kapot lijkt"
@@ -911,8 +911,8 @@
   "lists_updates_none": {
     "message": "Er zijn nog geen updates voor deze versie. Datum van de lijsten: {date}."
   },
-  "lists_updates_daily": {
-    "message": "Ondertekende lijstupdates worden eenmaal per dag gezocht; datum van de lijsten: {date}."
+  "lists_updates_regular": {
+    "message": "Ondertekende lijstupdates worden elke 6 uur gezocht; datum van de lijsten: {date}."
   },
   "lists_release": {
     "message": "uitgave"
@@ -1017,7 +1017,7 @@
     "message": "Sommige sites leveren trackers vanaf een eigen subdomein dat via een DNS-alias (CNAME) naar de tracker wijst. Velum zoekt de werkelijke host op en blokkeert het verzoek als een lijst die host blokkeert. Verzoeken via een proxy blijven ongemoeid, zodat geen opzoeking die omzeilt."
   },
   "settings_filterUpdates_text": {
-    "message": "Zoekt eenmaal per dag naar ondertekende lijstupdates en past ze pas toe als de handtekening klopt. De download bevat geen identificatie. Uit: lijsten veranderen alleen met nieuwe versies van Velum."
+    "message": "Zoekt elke 6 uur naar ondertekende lijstupdates en past ze pas toe als de handtekening klopt. De download bevat geen identificatie. Uit: lijsten veranderen alleen met nieuwe versies van Velum."
   },
   "settings_clipboardGuard_text": {
     "message": "Neppagina’s met ‘bevestig dat u een mens bent’ kopiëren een opdracht en vragen u die te plakken in Uitvoeren van Windows of een terminal. Velum houdt zulke opdrachten van het klembord en toont wat de pagina probeerde te kopiëren. Heeft de lijst ‘{list}’ nodig."

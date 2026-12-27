@@ -630,7 +630,7 @@
     "message": "Actualizar filtros entre versiones"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "Buscar cada día actualizaciones firmadas de las listas"
+    "message": "Buscar cada 6 horas actualizaciones firmadas de las listas"
   },
   "cmd_switch_breakageHint": {
     "message": "Proponer una solución cuando una página parece rota"
@@ -911,8 +911,8 @@
   "lists_updates_none": {
     "message": "Aún no hay actualizaciones publicadas para esta versión. Fecha de las listas: {date}."
   },
-  "lists_updates_daily": {
-    "message": "Las actualizaciones firmadas se buscan una vez al día; fecha de las listas: {date}."
+  "lists_updates_regular": {
+    "message": "Las actualizaciones firmadas se buscan cada 6 horas; fecha de las listas: {date}."
   },
   "lists_release": {
     "message": "publicación"
@@ -1017,7 +1017,7 @@
     "message": "Algunos sitios sirven rastreadores desde un subdominio propio que apunta al rastreador mediante un alias DNS (CNAME). Velum busca el host real y bloquea la solicitud si una lista bloquea ese host. Las solicitudes que pasan por un proxy no se tocan, para que ninguna consulta lo esquive."
   },
   "settings_filterUpdates_text": {
-    "message": "Busca una vez al día actualizaciones firmadas de las listas y las aplica solo tras verificar la firma. La descarga no lleva identificadores. Desactivado: las listas solo cambian con versiones nuevas de Velum."
+    "message": "Busca cada 6 horas actualizaciones firmadas de las listas y las aplica solo tras verificar la firma. La descarga no lleva identificadores. Desactivado: las listas solo cambian con versiones nuevas de Velum."
   },
   "settings_clipboardGuard_text": {
     "message": "Páginas falsas de «verifica que eres humano» copian un comando y te piden pegarlo en Ejecutar de Windows o en una terminal. Velum mantiene esos comandos fuera del portapapeles y te muestra lo que la página intentó copiar. Necesita la lista «{list}»."

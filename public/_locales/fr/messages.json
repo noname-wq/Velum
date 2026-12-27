@@ -630,7 +630,7 @@
     "message": "Mettre à jour les filtres entre les versions"
   },
   "cmd_switch_filterUpdates_hint": {
-    "message": "Rechercher chaque jour des mises à jour signées des listes"
+    "message": "Rechercher toutes les 6 heures des mises à jour signées des listes"
   },
   "cmd_switch_breakageHint": {
     "message": "Proposer une solution quand une page semble en panne"
@@ -911,8 +911,8 @@
   "lists_updates_none": {
     "message": "Aucune mise à jour n’est encore publiée pour cette version. Date des listes : {date}."
   },
-  "lists_updates_daily": {
-    "message": "Les mises à jour signées sont recherchées une fois par jour ; date des listes : {date}."
+  "lists_updates_regular": {
+    "message": "Les mises à jour signées sont recherchées toutes les 6 heures ; date des listes : {date}."
   },
   "lists_release": {
     "message": "publication"
@@ -1017,7 +1017,7 @@
     "message": "Certains sites servent des traqueurs depuis leur propre sous-domaine, qui pointe vers le traqueur par un alias DNS (CNAME). Velum cherche l’hôte réel et bloque la requête si une liste bloque cet hôte. Les requêtes passant par un proxy sont laissées telles quelles, pour qu’aucune recherche ne le contourne."
   },
   "settings_filterUpdates_text": {
-    "message": "Recherche une fois par jour des mises à jour signées des listes et ne les applique qu’après vérification de la signature. Le téléchargement ne contient aucun identifiant. Désactivé : les listes ne changent qu’avec les nouvelles versions de Velum."
+    "message": "Recherche toutes les 6 heures des mises à jour signées des listes et ne les applique qu’après vérification de la signature. Le téléchargement ne contient aucun identifiant. Désactivé : les listes ne changent qu’avec les nouvelles versions de Velum."
   },
   "settings_clipboardGuard_text": {
     "message": "De fausses pages « vérifiez que vous êtes humain » copient une commande et vous demandent de la coller dans la fenêtre Exécuter de Windows ou un terminal. Velum tient ces commandes hors du presse-papiers et vous montre ce que la page a tenté de copier. Nécessite la liste « {list} »."

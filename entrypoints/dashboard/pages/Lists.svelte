@@ -139,7 +139,7 @@
       {:else if updates.outcome === 'unavailable'}
         {t('lists_updates_none', { date: builtOn ?? t('lists_release') })}
       {:else}
-        {t('lists_updates_daily', { date: builtOn ?? t('lists_release') })}
+        {t('lists_updates_regular', { date: builtOn ?? t('lists_release') })}
       {/if}
       {#if updatesOn && updates.checkedAt}
         <span class="text-subtle">{t('lists_last_checked', { when: ago(updates.checkedAt) })}</span>
