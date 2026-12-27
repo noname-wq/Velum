@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LOCALES } from '../src/i18n';
+import { outdatedLines, readListing, readMessages, readRecords, recordOf, TRANSLATIONS, untouchedLines } from '../scripts/lib/store-listing';
 
 // Firefox Add-ons rejects “Notes to Reviewer” longer than 3000 characters, both in the
 // submission form and through the API (`.github/workflows/publish.yml`). The form counts
@@ -33,47 +33,73 @@ const NAMED = [
   'popup_hide_element',
 ];
 
-function listing(locale: string) {
-  const text = readFileSync(`store/listing.${locale}.md`, 'utf8');
-  const description = /## Description\n\n```text\n(.*?)\n```/s.exec(text)?.[1] ?? '';
-  return {
-    description,
-    // Paragraphs in order, each as its number of bullets.
-    shape: description.split('\n\n').map((block) => block.split('\n').filter((line) => line.startsWith('• ')).length),
-    urls: description.match(/https:\/\/[\x21-\x7e]+/g),
-    captions: [...text.matchAll(/^\| `(screenshot-[^`]+)` \| (.+) \|$/gm)].map(([, file, caption]) => ({ file: file!, caption: caption! })),
-  };
-}
-
-/** Every translated listing with the interface language whose words it uses; Spanish has a listing per country. */
-const TRANSLATIONS: [listing: string, locale: string][] = [
-  ...LOCALES.filter((locale) => locale !== 'en').map((locale): [string, string] => [locale, locale]),
-  ['es-AR', 'es'],
-  ['es-CL', 'es'],
-  ['es-MX', 'es'],
-];
+/** Paragraphs of a description in order, each as its number of lines and of bullets. */
+const shapeOf = (description: string) =>
+  description.split('\n\n').map((block) => {
+    const lines = block.split('\n');
+    return { lines: lines.length, bullets: lines.filter((line) => line.startsWith('• ')).length };
+  });
+const urlsOf = (description: string) => description.match(/https:\/\/[\x21-\x7e]+/g);
 
 describe('store listing translations', () => {
-  const english = listing('en');
+  const english = readListing('en');
+  const records = readRecords();
 
   it('reads the English listing', () => {
-    expect(english.shape.filter((n) => n > 0)).toHaveLength(7);
+    expect(shapeOf(english.description).filter((block) => block.bullets > 0)).toHaveLength(7);
     expect(english.captions).toHaveLength(5);
+    expect(readFileSync('store/listing.en.md', 'utf8')).toContain(`\`\`\`text\n${english.summary}\n\`\`\``);
   });
 
   for (const [name, locale] of TRANSLATIONS) {
     it(`${name} says the same as the English listing`, () => {
-      const translated = listing(name);
-      const messages = JSON.parse(readFileSync(`public/_locales/${locale.replace('-', '_')}/messages.json`, 'utf8')) as Record<
-        string,
-        { message: string }
-      >;
-      expect(translated.shape).toEqual(english.shape);
-      expect(translated.urls).toEqual(english.urls);
+      const translated = readListing(name);
+      const messages = readMessages(locale);
+      expect(shapeOf(translated.description)).toEqual(shapeOf(english.description));
+      expect(urlsOf(translated.description)).toEqual(urlsOf(english.description));
       expect(translated.captions.map((c) => c.file)).toEqual(english.captions.map((c) => c.file));
       for (const { caption } of translated.captions) expect(caption.length).toBeLessThanOrEqual(AMO_CAPTION_LIMIT);
-      expect(messages.extDescription!.message.length).toBeLessThanOrEqual(AMO_SUMMARY_LIMIT);
-      expect(NAMED.map((key) => messages[key]!.message).filter((name) => !translated.description.includes(name))).toEqual([]);
+      expect(translated.summary.length).toBeLessThanOrEqual(AMO_SUMMARY_LIMIT);
+      expect(NAMED.map((key) => messages[key]!.message).filter((word) => !translated.description.includes(word))).toEqual([]);
+    });
+
+    it(`${name} was translated from the current English listing`, () => {
+      const outdated = outdatedLines(records[name], english.lines).map((i) => english.lines[i]);
+      expect(outdated, `translate these lines again in store/listing.${name}.md, then run: npm run store:translated -- ${name}`).toEqual([]);
     });
   }
+
+  it('records only listings that exist', () => {
+    expect(Object.keys(records).filter((name) => !TRANSLATIONS.has(name))).toEqual([]);
+  });
+});
+
+describe('out-of-date translations', () => {
+  const english = ['Fast.', 'Private.', 'Free.'];
+  const german = ['Schnell.', 'Privat.', 'Kostenlos.'];
+  const record = recordOf(english, german);
+
+  it('are none while the English text stays the same', () => {
+    expect(outdatedLines(record, english)).toEqual([]);
+  });
+
+  it('are the lines that changed, were added or were never translated', () => {
+    expect(outdatedLines(record, ['Fast.', 'Very private.', 'Free.'])).toEqual([1]);
+    expect(outdatedLines(record, ['Fast.', 'Open source.', 'Private.', 'Free.'])).toEqual([1]);
+    expect(outdatedLines(undefined, english)).toEqual([0, 1, 2]);
+  });
+
+  it('are the lines that moved, but not those around a removed one', () => {
+    expect(outdatedLines(record, ['Private.', 'Fast.', 'Free.'])).toEqual([0, 1]);
+    expect(outdatedLines(record, ['Fast.', 'Free.'])).toEqual([]);
+  });
+
+  it('cannot be recorded as translated while they read as before', () => {
+    const changed = ['Fast.', 'Very private.', 'Free.'];
+    expect(untouchedLines(record, changed, german)).toEqual([1]);
+    expect(untouchedLines(record, changed, ['Schnell.', 'Sehr privat.', 'Kostenlos.'])).toEqual([]);
+    const moved = ['Private.', 'Fast.', 'Free.'];
+    expect(untouchedLines(record, moved, german)).toEqual([0, 1]);
+    expect(untouchedLines(record, moved, ['Privat.', 'Schnell.', 'Kostenlos.'])).toEqual([]);
+  });
 });

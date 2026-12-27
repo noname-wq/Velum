@@ -33,6 +33,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
   `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
 - `npm run screenshots` — regenerate `docs/screenshots/*` from the design preview
 - `npm run store:images` — store screenshots and promo tiles in `store/images/` (build first; the images are English only)
+- `npm run store:translated` — store listings whose translation is older than the English text; `-- <name>…` records the
+  ones translated again (never record a language without translating the changed lines first)
 - `npm run build:firefox:offline` — Firefox build from `.cache/lists` only; the sources zip rebuilds the
   package file for file this way (keep the build reproducible: no run times or absolute paths in generated files)
 
@@ -94,7 +96,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `ublock-import-core.ts` (uBlock Origin backup reader and merge),
   `sync.ts` (background)
 - `store/` — store submissions: listing text (`listing.en.md` and its translations in the interface languages
-  and the Spanish of es-AR, es-CL and es-MX, compared by `tests/store.test.ts`; change all of them together), permission and privacy answers, Firefox review notes,
+  and the Spanish of es-AR, es-CL and es-MX, compared by `tests/store.test.ts`; change all of them together:
+  `translations.json` keeps the English lines each was translated from, written by `npm run store:translated`), permission and privacy answers, Firefox review notes,
   generated images; `.github/workflows/publish.yml` submits a release's packages
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, HTML filters, redirect resources), `lib/` (split, optimise, scriptlets, html,

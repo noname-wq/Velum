@@ -8,6 +8,7 @@ reviewers, and a manual workflow that submits each release.
 | --- | --- |
 | [`listing.en.md`](listing.en.md) | Name, short description, description, category, links, screenshot captions |
 | `listing.<language>.md` | The description and the captions in the other nine interface languages and in the Spanish of Argentina, Chile and Mexico |
+| `translations.json` | Fingerprints of the English lines each translation was made from, see [Changing the texts](#changing-the-texts) |
 | [`permissions.md`](permissions.md) | Single purpose, permission justifications, remote code, data usage answers |
 | [`firefox-review-notes.md`](firefox-review-notes.md) | “Notes to reviewer” for Firefox Add-ons: how to rebuild the package from the sources zip |
 | `images/` | Five 1280×800 screenshots, the 440×280 small promo tile and the 1400×560 marquee tile |
@@ -18,6 +19,21 @@ Regenerate the images after a visible change to the popup or the dashboard:
 ```bash
 npm run build && npm run store:images
 ```
+
+## Changing the texts
+
+`listing.en.md` comes first; every translation says the same, line by line. After a change to the English
+description, a caption or the short description (`extDescription`), `npm test` fails and names the lines to
+translate again in each language:
+
+```bash
+npm run store:translated            # what is out of date, in every language
+npm run store:translated -- de fr   # German and French are translated again
+```
+
+The second command refuses a language while a changed line still has its old translation. Add
+`--unchanged` when the old wording still says the same, for example after a typing error in English.
+Then update the pages of the stores by hand.
 
 ## Packages
 
