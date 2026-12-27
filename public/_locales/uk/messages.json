@@ -1886,6 +1886,12 @@
   "log_kind_html_hint": {
     "message": "Прибрано зі сторінки ще до того, як її прочитав браузер"
   },
+  "log_kind_replace": {
+    "message": "Змінено"
+  },
+  "log_kind_replace_hint": {
+    "message": "Текст сторінки або її скриптів змінено ще до того, як його прочитав браузер"
+  },
   "log_your_hidden": {
     "message": "Ваші приховані елементи"
   },
@@ -2212,6 +2218,12 @@
   },
   "lint_html_needs_domain": {
     "message": "Фільтрам HTML потрібен сайт: example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "Фільтри {name} працюють лише у Firefox"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum не може виконати цей фільтр {name}"
   },
   "lint_selector_missing": {
     "message": "Не вказано селектор"

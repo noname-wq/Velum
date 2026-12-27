@@ -47,7 +47,8 @@ site in one click and choose how strict each site should be, without learning fi
   (`$redirect`) instead of failing.
 - **HTML filters in Firefox.** Filters that take elements out of a page before the browser reads it (`##^`),
   such as an anti-adblock script written into the page itself, work in Firefox, from the bundled lists and
-  your own. The rest of the page reaches the browser byte for byte as the site sent it.
+  your own. The rest of the page reaches the browser byte for byte as the site sent it. Filters that change
+  the text of a page, a script or an answer to one (`$replace`) work there too.
 - **Ad tabs closed.** A tab that a page opens to an address on a pop-up filter (`$popup`) is closed,
   even when it starts blank or passes through a redirect first. Links you click yourself are never
   closed. The page’s request log shows what was closed and by which filter.
@@ -351,6 +352,7 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables),
                              public/scriptlets/lib/<scriptlet>.js (code-only runners for updates)
                            → HTML filters → public/html/*.json (Firefox builds only)
+                           → $replace, $redirect-rule, $cname → public/modifiers/*.json (Firefox builds only)
                            → build id (a hash of every generated file)
 scripts/updates.ts         release snapshot + today's lists → diff → signed <buildId>.json
 scripts/publish-updates.ts the same for every release still in use, each with its own code
@@ -381,6 +383,7 @@ src/engine                 network rules (DNR on Chromium, Velum's blocking webR
                            Firefox, one API: net.ts), ruleset budget, cosmetic, procedural and scriptlet engines,
                            cookie auto-reject (rule selection, page snippets),
                            HTML filters (Firefox: elements cut out of the page's response),
+                           modifiers (Firefox: $replace edits responses, $redirect-rule, $cname),
                            request log (recorder, rule matcher, attribution, page activity),
                            “Fix this site” (bisection, test and site exceptions),
                            breakage hint (reloads and script errors → “Fix this site”),
@@ -536,8 +539,8 @@ level, but not while Velum is paused on the site.
   after start-up may load without them.
 - Not supported yet: generic procedural filters, `:matches-attr()`, `:watch-attr()`, `:others()`,
   CSS injection (`#$#`) and raw JavaScript rules (`#%#`).
-- HTML filters (`##^`) need Firefox: no Chromium API lets an extension change a page before it is read. A
-  page they apply to appears once it has arrived in full. Filter updates do not carry them; the filters of
+- HTML filters (`##^`) and `$replace` need Firefox: no Chromium API lets an extension change a response before
+  it is read. `$redirect-rule` and `$cname` also work only there. A page they apply to appears once it has arrived in full. Filter updates do not carry them; the filters of
   the release stay in use until the next one.
 - Generic element hiding keyed by a class or id is applied a moment after the element appears
   (after the background answers the page’s first report), so a matching element may show

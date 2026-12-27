@@ -34,6 +34,7 @@ import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type Sou
 import { converterFilter, isBadfilter } from '../lists/network-options';
 import { CHROMIUM_MV3_ENV, evalCondition, FIREFOX_ENV } from '../lists/preprocess';
 import { isSupportedHtmlFilter } from './html-filter-core';
+import type { ModifierData } from './modifiers-core';
 import { t, type MessageKey, type Text } from '../i18n';
 import {
   COSMETIC_ONLY_OPTIONS,
@@ -69,7 +70,8 @@ export const MINE = 'mine';
 /** Version of the compiled format; data in another format is compiled again. */
 export const USER_FORMAT = 1;
 /**
- * Raised when filters start to work that the compiler left out before (1: `$from=`). My filters compiled
+ * Raised when filters start to work that the compiler left out before (1: `$from=`, and in Firefox
+ * `$replace`, `$redirect-rule` and `$cname`). My filters compiled
  * with a lower one stay in use until they are compiled again.
  */
 export const USER_SYNTAX = 1;
@@ -155,6 +157,8 @@ export interface CompiledFilters {
   procedural: Record<string, string[]>;
   /** host (or `entity.*`) → HTML filters (the text after `##^`); Firefox only (`html-filter.ts`). */
   html?: Record<string, string[]>;
+  /** `$replace`, `$redirect-rule` and `$cname` filters; Firefox only (`modifiers.ts`). */
+  modifiers?: ModifierData;
   /** Generic hiding: `.class`, `#id` or `ANY_KEY` → selectors (see `generic.ts`). */
   generic: Record<string, string[]>;
   /** host (or `entity.*`, `''` for every site) → selectors lifted there, from every list. */
@@ -444,7 +448,7 @@ export interface Conversion {
 }
 
 /** A problem's message and its key. */
-const lintText = (key: MessageKey, vars?: Text['vars']): Pick<Problem, 'message' | 'text'> => ({
+export const lintText = (key: MessageKey, vars?: Text['vars']): Pick<Problem, 'message' | 'text'> => ({
   message: t(key, vars),
   text: vars ? { key, vars } : { key },
 });
@@ -734,11 +738,14 @@ export function userScriptletCalls(view: UserView, hostname: string): { rulesetI
   return out;
 }
 
+/** Filters behind modifier rules: the converter may make several rules of one. */
+const modifierSources = (d: ModifierData) => new Set([...d.replace, ...d.redirects, ...d.noUncloak].map((f) => f.source)).size;
+
 /** Counts for the dashboard. */
 export function compiledCounts(data: CompiledFilters) {
   const size = (m: Record<string, unknown[]>) => Object.values(m).reduce((n, l) => n + l.length, 0);
   return {
-    network: data.network.length + (data.popups?.length ?? 0),
+    network: data.network.length + (data.popups?.length ?? 0) + (data.modifiers ? modifierSources(data.modifiers) : 0),
     hiding: size(data.specific) + size(data.procedural) + size(data.generic) + size(data.html ?? {}),
     scriptlets: size(data.scriptlets),
   };

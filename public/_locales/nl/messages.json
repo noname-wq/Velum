@@ -1688,6 +1688,12 @@
   "log_kind_html_hint": {
     "message": "Uit de pagina gehaald voordat de browser die las"
   },
+  "log_kind_replace": {
+    "message": "Gewijzigd"
+  },
+  "log_kind_replace_hint": {
+    "message": "Tekst van de pagina of de scripts ervan gewijzigd voordat de browser die las"
+  },
   "log_your_hidden": {
     "message": "Uw verborgen elementen"
   },
@@ -1978,6 +1984,12 @@
   },
   "lint_html_needs_domain": {
     "message": "HTML-filters hebben een site nodig: example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "{name}-filters werken alleen in Firefox"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum kan dit {name}-filter niet uitvoeren"
   },
   "lint_selector_missing": {
     "message": "Selector ontbreekt"

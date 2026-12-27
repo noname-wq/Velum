@@ -1688,6 +1688,12 @@
   "log_kind_html_hint": {
     "message": "Taken out of the page before the browser read it"
   },
+  "log_kind_replace": {
+    "message": "Changed"
+  },
+  "log_kind_replace_hint": {
+    "message": "Text of the page or its scripts changed before the browser read it"
+  },
   "log_your_hidden": {
     "message": "Your hidden elements"
   },
@@ -1978,6 +1984,12 @@
   },
   "lint_html_needs_domain": {
     "message": "HTML filters need a site: example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "{name} filters work only in Firefox"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum cannot run this {name} filter"
   },
   "lint_selector_missing": {
     "message": "Selector missing"

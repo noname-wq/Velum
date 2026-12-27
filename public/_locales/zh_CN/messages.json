@@ -1589,6 +1589,12 @@
   "log_kind_html_hint": {
     "message": "在浏览器读取之前从页面中取出"
   },
+  "log_kind_replace": {
+    "message": "已修改"
+  },
+  "log_kind_replace_hint": {
+    "message": "在浏览器读取之前修改了页面或其脚本的文本"
+  },
   "log_your_hidden": {
     "message": "您隐藏的元素"
   },
@@ -1861,6 +1867,12 @@
   },
   "lint_html_needs_domain": {
     "message": "HTML 过滤规则需要指定网站：example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "{name} 过滤规则仅在 Firefox 中有效"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum 无法运行此 {name} 过滤规则"
   },
   "lint_selector_missing": {
     "message": "缺少选择器"

@@ -7,7 +7,7 @@ Keep it current with each milestone, like the other docs.
 ## 1. Two halves: build time and runtime
 
 ```
-src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,skips,html,tweaks}/
+src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,skips,html,modifiers,tweaks}/
 src/lists/tweaks.ts ──┘
                               │                     src/lists/generated/index.json (CompiledIndex, buildId)
                               ▼
@@ -22,8 +22,8 @@ src/lists/tweaks.ts ──┘
   Only lists that are on by default cancel filters of others. `src/lists/network-options.ts` tells filters apart
   whatever their spelling (`filterKey`) and rewrites uBlock Origin's options the converter does not know
   (`converterFilter`: `from=`, `reason=`), for the user's filters too.
-  The build id is a hash of every generated file; filter updates are keyed by it. `public/html/` (HTML
-  filters, section 5b) is left out of Chromium builds by the `build:publicAssets` hook.
+  The build id is a hash of every generated file; filter updates are keyed by it. `public/html/`
+  and `public/modifiers/` (section 5b) are left out of Chromium builds by the `build:publicAssets` hook.
 - **Reproducible:** the same downloads compile to the same files. Downloads are cached in `.cache/lists`
   with their fetch times in `fetched.json`; `builtAt` is the newest fetch time, not the time of the run.
   Tailwind reads only `entrypoints/` and `src/` (`source(none)` in `src/ui/app.css`). The Firefox sources
@@ -125,7 +125,7 @@ into `storage.local`; section 4 explains how it is laid over the user's choices.
 their rule), `matchReads` (Chromium: recent `getMatchedRules` calls), `engineStarted` (the engine was synced since
 the extension started), `hint:<tabId>` (breakage hint signals: host, recent reloads, script
 error counts, dismissal), `consent:<tabId>` (cookie banners of the page: rule, outcome, frame), `pauses` (temporary pauses per host: kind, end time or tab), `webRequestSession` (Firefox only: the session rules),
-`html:<tabId>` (Firefox only: what HTML filters removed from the tab's pages).
+`html:<tabId>` (Firefox only: what HTML and `$replace` filters changed in the tab's pages).
 
 **Parent sites** (`src/storage/site-state.ts`). `sites` is keyed by host, and the rules and scopes made from an
 entry cover the host's subdomains. `siteState(sites, defaultProfile, hostname)` reads what applies to a page the
@@ -343,6 +343,7 @@ session rules ──────┘   decide()            ├─ onBeforeSendHea
 | `$third-party` (`domainType`) | Public Suffix List | The same list, bundled (`siteOf` after `usePublicSuffixes()`) |
 | Request log attribution | Paced `getMatchedRules` reads paired by time and condition | The same pairing over the engine's own matches |
 | HTML filters (`##^`) | Not possible (no API to change a response) | `webRequest.filterResponseData` (section 5b) |
+| `$replace`, `$redirect-rule`, `$cname` | Not possible (the first needs the response, the second the decision on a request, the third DNS) | `modifiers.ts` (section 5b) |
 | Trackers behind CNAME records | Not possible (no DNS API) | Uncloaked through the `dns` API |
 | DevTools panel | Reads `storage.session` and runs `scripting` itself | Reads the log, the open tabs and page activity through the background (`log:*` messages, `velum:log-watch` port; DevTools pages get only content-script APIs) |
 
@@ -359,7 +360,7 @@ secondary columns below `sm` (they stay in the expanded row).
 `tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
 through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
 every host. `tests/e2e-firefox/all.mjs` runs its parts side by side, each with a Firefox of its own
-(`firefox.mjs` launches it): `html-filters.mjs` (section 5b), `private-windows.mjs` and `run.mjs`, which checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
+(`firefox.mjs` launches it): `html-filters.mjs` and `modifiers.mjs` (section 5b), `private-windows.mjs` and `run.mjs`, which checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
 warning page, counters and the request log. CNAME uncloaking is checked with hosts that bypass the proxy
 and get their addresses and canonical names from Firefox's DNS override (`nsINativeDNSResolverOverride`). It also opens the real DevTools toolbox from the browser
 chrome (system access, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS`), reads the Velum panel through accessibility and
@@ -367,15 +368,15 @@ checks the log, live updates, “On this page”, “Open in dashboard” and th
 The managed-policy checks need unprivileged user namespaces (an overlay on `/etc`): without them they are
 skipped locally and fail the run in CI.
 
-## 5b. Firefox: HTML filters
+## 5b. Firefox: HTML filters and modifiers
 
 `example.com##^script:has-text(adblock)` takes elements out of a page before the browser reads it, and
 `##^responseheader(name)` a response header of the document. The compiler writes them to
 `public/html/<rulesetId>.json` (`scripts/lib/html.ts`), the user's own are in `CompiledFilters.html`.
 
 `webrequest.ts` hands every document response to `html-filter.ts` (`useDocumentStage`) after its own rules. On a
-site with filters in scope (`pageScopes().cosmetics`), the response goes through `filterResponseData`: it is held
-until complete, filtered and passed on. Anything but a status 200 `text/html` page of at most 8 MiB that arrives
+site with filters in scope (`pageScopes().cosmetics`), the response goes through `filterResponseData`
+(`response-body.ts`): it is held until complete, filtered and passed on. Anything but a status 200 `text/html` page of at most 8 MiB that arrives
 within 15 s passes untouched, as does everything when an error occurs.
 
 `html-filter-core.ts` never writes the page out again. `scanTags` finds the tags in the original bytes; a copy with
@@ -385,7 +386,25 @@ disagree, an element loses its number and stays. `tests/html-filter.test.ts` cov
 `tests/e2e-firefox/html-filters.mjs` checks it in a real Firefox.
 
 What was removed is noted in `html:<tabId>`, since the page no longer shows it, and appears under “On this page”.
-Filter updates do not carry HTML filters.
+
+**Modifiers** (`modifiers-core.ts`, `modifiers.ts`) are three kinds of uBlock Origin network filters that no DNR rule can
+express. `modifiers-compile.ts` reads them for the list compiler and My filters: the address part goes through the DNR
+converter as an ordinary filter and only its condition is kept. The compiler takes them from the list text as its `!#if`
+blocks read in Firefox and writes `public/modifiers/<rulesetId>.json`; the user's own are in `CompiledFilters.modifiers`.
+`webrequest.ts` asks one `ModifierIndex` (`useModifiers`) about each request:
+
+- `$replace=/pattern/text/flags` edits the text of a response. Only lists that may use `trusted-*` scriptlets and My
+  filters can do that. It follows the scope of scriptlets (`pageScopes().scriptlets`) of the page that made the request.
+  UTF-8 is edited as text; other encodings byte by byte, by filters in plain ASCII only.
+- `$redirect-rule=name` gives a request the resource of that name if something else blocks it; it blocks nothing itself.
+  The log shows such a request as replaced, with the rule that blocked it.
+- `@@||site^$cname` keeps requests of a site's pages from being blocked under their canonical name.
+
+Exceptions (`@@…$replace`, `@@…$redirect-rule`, with or without a value) apply across lists. A page may have HTML filters
+and `$replace` filters: `editResponse` collects both and opens one stream, `$replace` first. Edits are noted in
+`html:<tabId>` with the kind `replace`. `tests/modifiers.test.ts` and `tests/e2e-firefox/modifiers.mjs` cover them.
+
+Filter updates carry neither HTML filters nor modifiers.
 
 ## 6. Request log and attribution
 

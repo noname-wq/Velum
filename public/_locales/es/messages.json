@@ -1688,6 +1688,12 @@
   "log_kind_html_hint": {
     "message": "Quitado de la página antes de que el navegador la leyera"
   },
+  "log_kind_replace": {
+    "message": "Modificado"
+  },
+  "log_kind_replace_hint": {
+    "message": "Texto de la página o de sus scripts modificado antes de que el navegador lo leyera"
+  },
   "log_your_hidden": {
     "message": "Tus elementos ocultos"
   },
@@ -1978,6 +1984,12 @@
   },
   "lint_html_needs_domain": {
     "message": "Los filtros HTML necesitan un sitio: example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "Los filtros {name} solo funcionan en Firefox"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum no puede ejecutar este filtro {name}"
   },
   "lint_selector_missing": {
     "message": "Falta el selector"

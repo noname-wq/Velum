@@ -148,6 +148,14 @@ describe('request log', () => {
     expect(log.entries.map((e) => e.outcome)).toEqual(['blocked', 'blocked', 'failed']);
   });
 
+  it('names the block rule of a request that got a resource instead (Firefox)', () => {
+    const log = newTabLog(1, 'https://news.example/', T0);
+    upsertEntry(log, entry('a', 10, 'https://ads.com/x', 'redirected'));
+    upsertEntry(log, entry('b', 10, 'https://site.org/x', 'redirected'));
+    attribute(log, [match(1, 10), match(2, 10)], ruleOf);
+    expect(log.entries.map((e) => [e.outcome, e.rule?.ruleId])).toEqual([['redirected', 1], ['redirected', undefined]]);
+  });
+
   it('falls back to the closest match in time for blocks it cannot confirm', () => {
     const log = newTabLog(1, 'https://news.example/', T0);
     upsertEntry(log, entry('a', 10, 'https://unknown.org/x', 'blocked'));

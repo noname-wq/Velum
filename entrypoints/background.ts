@@ -36,6 +36,7 @@ import { startConsentLog } from '@/src/engine/consent-log';
 import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine/auto-reject';
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { startReports } from '@/src/engine/report';
+import { startModifiers, syncModifiers } from '@/src/engine/modifiers';
 import { startUnwrapBypass, syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
 import { isSkippedBy, syncUrlSkips } from '@/src/engine/url-skip';
 import { syncLeakSettings } from '@/src/engine/leaks';
@@ -98,6 +99,7 @@ export default defineBackground(() => {
   if (USES_WEBREQUEST) {
     startWebRequestEngine();
     startHtmlFilters();
+    startModifiers();
   }
 
   // ── Serialised jobs ───────────────────────────────────────────────────────
@@ -162,6 +164,7 @@ export default defineBackground(() => {
           syncScriptlets(enabled, scope.scriptlets, settings.clipboardGuard),
           syncTweakScripts(settings.tweaks, scope.scriptlets),
           USES_WEBREQUEST ? syncHtmlFilters(enabled) : null,
+          USES_WEBREQUEST ? syncModifiers(enabled) : null,
         ]);
       })
       .catch((err) => console.error('[velum] content scripts', err));

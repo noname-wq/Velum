@@ -34,6 +34,8 @@ export interface CompiledList {
   skipFilters?: number;
   /** HTML filters in `html/<rulesetId>.json` (Firefox only, `src/engine/html-filter.ts`). */
   htmlFilters?: number;
+  /** `$replace`, `$redirect-rule` and `$cname` filters in `modifiers/<rulesetId>.json` (Firefox only). */
+  modifiers?: number;
   /** Hosts in `threats/<rulesetId>.json` (security lists): pages there show a warning. */
   threatHosts?: number;
   /** Sites where this list's generic cosmetic filters are disabled. */

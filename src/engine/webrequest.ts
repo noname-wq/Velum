@@ -28,6 +28,8 @@ import { browser } from 'wxt/browser';
 import { COMPILED } from '../lists/compiled';
 import { useWebRequestEngine, type NetApi } from './net';
 import { CATALOG } from '../lists/catalog';
+import type { ModifierIndex, ReplaceFilter, Sourced } from './modifiers-core';
+import { rewriteBody, type BodyChange } from './response-body';
 import {
   applyRuleUpdate,
   canUncloak,
@@ -84,7 +86,7 @@ let isReady = false;
 const frames = new FrameAllowances();
 const matched = new Map<number, MatchedRule[]>();
 /** Requests waiting for their header stages. */
-const pending = new Map<string, { req: NetRequest; headers: Entry[]; allowPriority: number }>();
+const pending = new Map<string, { req: NetRequest; headers: Entry[]; allowPriority: number; replace: Sourced<ReplaceFilter>[] }>();
 const PENDING_MAX = 5000;
 
 let badgeOn = false;
@@ -146,7 +148,7 @@ async function load(): Promise<void> {
     : { enabled: defaultEnabled(), disabled: {} };
   dynamicIndex = new RuleIndex(DYNAMIC_RULESET, dynamicRules);
   sessionIndex = new RuleIndex(SESSION_RULESET, sessionRules);
-  await Promise.all(staticState.enabled.map(loadRuleset));
+  await Promise.all([...staticState.enabled.map(loadRuleset), modifiersLoaded]);
   indexStatic();
   rebuild();
   isReady = true;
@@ -186,6 +188,32 @@ function note(tabId: number, e: { rulesetId: string; ruleId: number; action: str
 export function notePopup(openerTabId: number, rulesetId: string, timeStamp: number): void {
   note(openerTabId, { rulesetId, ruleId: 0, action: 'block' }, timeStamp);
   countForBadge(openerTabId);
+}
+
+// ── Filters that change a response or a block (`modifiers.ts`) ──────────────
+type ReplaceStage = (d: ResponseDetails, req: NetRequest, filters: Sourced<ReplaceFilter>[], headers: HttpHeader[]) => Promise<BodyChange | null>;
+let modifiers: ModifierIndex | null = null;
+let modifiersLoaded: Promise<void> | null = null;
+let replaceStage: ReplaceStage | null = null;
+
+/** Takes the `$replace`, `$redirect-rule` and `$cname` filters in effect; requests wait for a promise at start-up only. */
+export function useModifiers(index: ModifierIndex | Promise<ModifierIndex>, stage: ReplaceStage): void {
+  replaceStage = stage;
+  if (!(index instanceof Promise)) {
+    modifiers = index;
+    return;
+  }
+  modifiersLoaded = index.then(
+    (loaded) => void (modifiers ??= loaded),
+    (err) => console.error('[velum] modifier filters', err),
+  );
+}
+
+/** The answer to a blocked request: nothing, or the resource a `$redirect-rule` names. */
+function blocked(d: Details, req: NetRequest): BlockingResponse {
+  countForBadge(d.tabId);
+  const path = req.type === 'main_frame' ? null : modifiers?.redirectFor(req);
+  return path ? { redirectUrl: extensionUrl(path) } : { cancel: true };
 }
 
 // ── CNAME uncloaking ────────────────────────────────────────────────────────
@@ -310,10 +338,7 @@ function onRequest(d: Details): BlockingResponse | Promise<BlockingResponse> {
   else if (decision.inherited && isDoc) note(d.tabId, { ...decision.inherited, action: 'allowAllRequests' }, d.timeStamp);
 
   const type = winner?.rule.action.type;
-  if (type === 'block') {
-    countForBadge(d.tabId);
-    return { cancel: true };
-  }
+  if (type === 'block') return blocked(d, req);
   if (winner && (type === 'redirect' || type === 'upgradeScheme')) {
     const target = redirectTarget(winner, req, extensionUrl);
     if (target) {
@@ -343,20 +368,21 @@ function uncloak(d: Details, req: NetRequest, inherited: AllowAllFrame | null, n
   const cname = cloakedBy(req.host, name);
   if (!cname) return null;
   const block = uncloakedBlock(indexes, uncloakedRequest(req, cname), inherited);
-  if (!block) return null;
+  if (!block || modifiers?.exceptsUncloaking(req)) return null;
   note(d.tabId, matchOf(block), d.timeStamp, cname);
-  countForBadge(d.tabId);
-  return { cancel: true };
+  return blocked(d, req);
 }
 
 /** A request that goes ahead: its document's allowAllRequests, and the header stages it waits for. */
 function goAhead(d: Details, req: NetRequest, decision: Decision): BlockingResponse {
   for (const h of decision.headers) note(d.tabId, matchOf(h), d.timeStamp);
   if ((req.type === 'main_frame' || req.type === 'sub_frame') && d.tabId >= 0) frames.set(d.tabId, d.frameId, decision.frameAllowAll);
+  // Nothing changes on paused sites and those a filter excepts as a whole.
+  const replace = decision.inherited || decision.frameAllowAll ? [] : (modifiers?.replaceFor(req) ?? []);
   // Keep the request for the header stages only when a rule waits there.
-  if (decision.headers.length || (hasResponseRules && indexes.some((i) => i.responseMatches(req).length))) {
+  if (replace.length || decision.headers.length || (hasResponseRules && indexes.some((i) => i.responseMatches(req).length))) {
     if (pending.size >= PENDING_MAX) pending.delete(pending.keys().next().value!);
-    pending.set(d.requestId, { req, headers: decision.headers, allowPriority: decision.allowPriority });
+    pending.set(d.requestId, { req, headers: decision.headers, allowPriority: decision.allowPriority, replace });
   }
   return {};
 }
@@ -390,22 +416,45 @@ function onHeaders(d: Details): { cancel?: boolean; responseHeaders?: HttpHeader
   return headers ? { responseHeaders: headers } : {};
 }
 
-type DocumentStage = (d: Details & { statusCode?: number }, headers: HttpHeader[]) => Promise<HttpHeader[] | null>;
+export type ResponseDetails = Details & { statusCode?: number };
+/** What the HTML filters change in a document. */
+export interface DocumentEdit {
+  headers: HttpHeader[] | null;
+  change?: BodyChange;
+}
+type DocumentStage = (d: ResponseDetails, headers: HttpHeader[]) => Promise<DocumentEdit | null>;
 let documentStage: DocumentStage | null = null;
 
 /** Hands document responses that go ahead to the HTML filters (`html-filter.ts`); they may change headers and body. */
 export const useDocumentStage = (stage: DocumentStage): void => void (documentStage = stage);
 
-function onHeadersReceived(d: Details): ReturnType<typeof onHeaders> | Promise<ReturnType<typeof onHeaders>> {
+function onHeadersReceived(d: ResponseDetails): ReturnType<typeof onHeaders> | Promise<ReturnType<typeof onHeaders>> {
+  const waiting = pending.get(d.requestId);
   const result = onHeaders(d);
-  if (result.cancel || !documentStage || !d.responseHeaders || (d.type !== 'main_frame' && d.type !== 'sub_frame')) return result;
-  return documentStage(d, result.responseHeaders ?? d.responseHeaders).then(
+  const isDocument = d.type === 'main_frame' || d.type === 'sub_frame';
+  if (result.cancel || !d.responseHeaders || !((isDocument && documentStage) || waiting?.replace.length)) return result;
+  return editResponse(d, result.responseHeaders ?? d.responseHeaders, isDocument, waiting).then(
     (headers) => (headers ? { responseHeaders: headers } : result),
     (err) => {
-      console.error('[velum] HTML filters', err);
+      console.error('[velum] response filters', err);
       return result;
     },
   );
+}
+
+/** Applies `$replace` and HTML filters to one response, in that order. Returns the headers when they change. */
+async function editResponse(
+  d: ResponseDetails,
+  headers: HttpHeader[],
+  isDocument: boolean,
+  waiting: { req: NetRequest; replace: Sourced<ReplaceFilter>[] } | undefined,
+): Promise<HttpHeader[] | null> {
+  // First: a new page clears the record of what was changed in the last one.
+  const html = isDocument && documentStage ? await documentStage(d, headers) : null;
+  const text = waiting?.replace.length && replaceStage ? await replaceStage(d, waiting.req, waiting.replace, headers) : null;
+  const changes = [text, html?.change].filter((c): c is BodyChange => !!c);
+  if (changes.length) rewriteBody(d.requestId, changes);
+  return html?.headers ?? null;
 }
 
 /**

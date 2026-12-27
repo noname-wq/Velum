@@ -101,9 +101,9 @@ the text it checks stays in the page and is not stored or sent anywhere.
 
 ### Pages filtered in Firefox
 
-On sites with HTML filters, Firefox hands Velum the page before showing it, and Velum removes the elements
-the filters name. The page is held in memory for that moment only. What was removed (the filter and a
-count) is kept in session storage for the request log's “On this page” view and deleted when you leave the
+Some filters change what a site sends: HTML filters remove elements from a page, and `$replace` filters change
+the text of a page, a script or an answer to one. On sites with such filters, Firefox hands Velum the response
+before the page reads it. It is held in memory for that moment only. What was changed (the filter and a count) is kept in session storage for the request log's “On this page” view and deleted when you leave the
 page or close the tab.
 
 ### Clean links, link unwrapping and Global Privacy Control

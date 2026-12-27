@@ -464,11 +464,24 @@ try {
   urls = await load('http://test.velum/cname.html');
   check('CNAME: a tracker behind a first-party name is blocked', !urls.some((u) => u.includes('metrics.velum-test.org')), urls.join(', '));
   check('CNAME: aliases of the same site and unlisted hosts load', urls.some((u) => u.includes('edge.velum-test.org')) && urls.some((u) => u.includes('assets.velum-test.org')));
+  const mine = async (text) => {
+    // The editor compiles on saving; without it, the background compiles what has no compiled data.
+    await ext(`const { userFilters } = await browser.storage.local.get('userFilters');
+      await browser.storage.local.remove('userFilterData:mine');
+      await browser.storage.local.set({ userFilters: { subscriptions: [], ...userFilters, enabled: true, text: ${JSON.stringify(text)} } });`);
+    await sleep(3000);
+  };
   check('CNAME: requests through a proxy are not looked up', urls.includes('http://proxied.velum-test.org/c.js'));
   await sleep(1000);
   const cnameLog = JSON.parse((await ext(`const k = 'log:${tabId.value}'; return JSON.stringify((await browser.storage.session.get(k))[k]);`)).value);
   const cloaked = cnameLog.entries.find((e) => e.url.includes('metrics.velum-test.org'));
   check('CNAME: request log names the list and the real host', cloaked?.outcome === 'blocked' && cloaked?.rule?.rulesetId === 'trackers-easyprivacy' && cloaked?.rule?.cname === 'metrics.google-analytics.com', JSON.stringify(cloaked?.rule ?? cloaked?.outcome));
+  await mine('@@||test.velum^$cname');
+  urls = await load('http://test.velum/cname.html');
+  check('CNAME: a filter excepts a site', urls.some((u) => u.includes('metrics.velum-test.org')), urls.join(', '));
+  await mine('');
+  urls = await load('http://test.velum/cname.html');
+  check('CNAME: …until it is removed', !urls.some((u) => u.includes('metrics.velum-test.org')));
   await ext(`const s = (await browser.storage.local.get('settings')).settings ?? {}; await browser.storage.local.set({ settings: { ...s, uncloakCname: false } });`);
   await sleep(1500);
   urls = await load('http://test.velum/cname.html');

@@ -18,6 +18,7 @@ public/redirects
 public/threats
 public/popups
 public/skips
+public/modifiers
 public/html
 public/tweaks
 src/lists/generated

@@ -1589,6 +1589,12 @@
   "log_kind_html_hint": {
     "message": "ブラウザーが読む前にページから取り除いたもの"
   },
+  "log_kind_replace": {
+    "message": "変更"
+  },
+  "log_kind_replace_hint": {
+    "message": "ブラウザーが読む前にページやスクリプトの文字列を変更したもの"
+  },
   "log_your_hidden": {
     "message": "自分で非表示にした要素"
   },
@@ -1861,6 +1867,12 @@
   },
   "lint_html_needs_domain": {
     "message": "HTML フィルターにはサイトの指定が必要です: example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "{name} フィルターは Firefox でのみ動作します"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum はこの {name} フィルターを実行できません"
   },
   "lint_selector_missing": {
     "message": "セレクターがありません"

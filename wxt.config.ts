@@ -46,7 +46,7 @@ export default defineConfig({
       'breakage-report/**',
       'test-results/**',
       'playwright-report/**',
-      'public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,skips,html,tweaks}/**',
+      'public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,skips,html,modifiers,tweaks}/**',
       'src/lists/generated/**',
       'docs/screenshots/**',
       'store/images/**',
@@ -56,8 +56,8 @@ export default defineConfig({
     // Cookie auto-reject rules (DuckDuckGo Autoconsent, MPL-2.0) ship with the
     // extension and are read by the background; nothing is fetched at runtime.
     'build:publicAssets': (wxt, files) => {
-      // HTML filters need Firefox's response filters (`src/engine/html-filter.ts`).
-      if (wxt.config.browser !== 'firefox') files.splice(0, files.length, ...files.filter((f) => !/^html[\\/]/.test(f.relativeDest)));
+      // HTML and modifier filters need Firefox's response filters (`src/engine/html-filter.ts`, `modifiers.ts`).
+      if (wxt.config.browser !== 'firefox') files.splice(0, files.length, ...files.filter((f) => !/^(?:html|modifiers)[\\/]/.test(f.relativeDest)));
       const rules = require.resolve('@duckduckgo/autoconsent/rules/compact-rules.json');
       files.push(
         { absoluteSrc: rules, relativeDest: 'autoconsent/rules.json' },

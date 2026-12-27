@@ -7,7 +7,7 @@ BUILD FROM THE SOURCES ZIP (Linux or macOS, Node.js 24 LTS (24.22.1 or later), n
 4. .output/firefox-mv2/ is identical, file for file, to the submitted package.
 Step 3 compiles the lists kept in .cache/lists/ (as downloaded for this release) with scripts/build-lists.ts, then builds with WXT and Vite. No network is needed after npm ci.
 
-GENERATED FILES: rulesets/, sources/ (network rules from the lists, via @adguard/dnr-converter), cosmetic/ (hiding selectors), scriptlets/ (@adguard/scriptlets code and Velum's own from scripts/scriptlets/, embedded verbatim, arguments as JSON), html/ (HTML filters), redirects/ (stand-in resources from @adguard/scriptlets), threats/ (malware and phishing hosts), popups/ (filters for ad tabs), autoconsent/ (@duckduckgo/autoconsent rules, copied unchanged).
+GENERATED FILES: rulesets/, sources/ (network rules from the lists, via @adguard/dnr-converter), cosmetic/ (hiding selectors), scriptlets/ (@adguard/scriptlets code and Velum's own from scripts/scriptlets/, embedded verbatim, arguments as JSON), html/, modifiers/ (HTML and $replace filters), redirects/ (stand-ins from @adguard/scriptlets), threats/ (malware hosts), popups/ (ad tabs), skips/ (redirectors), autoconsent/ (@duckduckgo/autoconsent rules, copied unchanged).
 
 REMOTE CODE: NONE. Velum makes two kinds of requests of its own, both for data only:
 - An optional filter update every 6 hours: Ed25519-signed, verified with the bundled key and validated before use.
@@ -22,7 +22,7 @@ LINTER WARNINGS (0 errors)
 - UNSAFE_VAR_ASSIGNMENT: zapper.js builds its panel from a constant template with HTML-escaped messages; chunks/fix-core-*.js is Svelte's compiled template code; optimizely.js is @adguard/scriptlets code.
 - KEY_FIREFOX_*_UNSUPPORTED_BY_MIN_VERSION: Firefox 128-139 ignore data_collection_permissions.
 
-PERMISSIONS: webRequest/webRequestBlocking (Velum's network engine and session-only request log; filterResponseData removes elements named by HTML filters), dns (CNAME uncloaking, never for proxied requests, can be switched off), scripting + <all_urls> (hiding, scriptlets, cookie-banner rejection), privacy (link pings, optional WebRTC limit), tabs, webNavigation, storage, alarms, contextMenus.
+PERMISSIONS: webRequest/webRequestBlocking (Velum's network engine and session-only request log; filterResponseData applies HTML and $replace filters), dns (CNAME uncloaking, never for proxied requests, can be switched off), scripting + <all_urls> (hiding, scriptlets, cookie-banner rejection), privacy (link pings, optional WebRTC limit), tabs, webNavigation, storage, alarms, contextMenus.
 
 No data is collected (data_collection_permissions: none).
 
