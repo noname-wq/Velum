@@ -231,7 +231,7 @@
     "message": "これだけがオフです："
   },
   "fix_off_for_test": {
-    "message": "このテストでオフ（{total} 件中 {n} 件）:"
+    "message": "このテストでオフ（{total} 件中 {n} 件）："
   },
   "fix_and_more_other": {
     "message": "ほか {count} 件"
@@ -714,7 +714,7 @@
     "message": "{host} の例外"
   },
   "sites_exceptions": {
-    "message": "例外:"
+    "message": "例外："
   },
   "sites_allows": {
     "message": "許可"
@@ -729,7 +729,7 @@
     "message": "{host} で非表示の要素"
   },
   "sites_hidden": {
-    "message": "非表示:"
+    "message": "非表示："
   },
   "sites_show_again_on": {
     "message": "{host} で {selector} を再び表示"
@@ -2316,7 +2316,7 @@
     "message": "許可済み"
   },
   "log_level_lift": {
-    "message": "{host} をレベルで通す:"
+    "message": "{host} をレベルで通す："
   },
   "log_level_allow_on": {
     "message": "{site} で"
