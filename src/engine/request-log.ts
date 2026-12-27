@@ -94,6 +94,11 @@ function loadDynamic(): Promise<Map<number, Rule>> {
 
 async function resolveRules(matches: RuleMatch[]): Promise<(m: RuleMatch) => Rule | undefined> {
   const dynamic = (m: RuleMatch) => m.update || m.user;
+  // A rule added since the copy was taken, such as a filter the user just wrote.
+  if (dynamicRules) {
+    const known = await dynamicRules.rules;
+    if (matches.some((m) => (dynamic(m) || m.rulesetId.startsWith('_')) && !known.has(m.ruleId))) dynamicRules = null;
+  }
   const ids = [...new Set(matches.map((m) => (dynamic(m) ? '_dynamic' : m.rulesetId)))];
   const tables = new Map(
     await Promise.all(

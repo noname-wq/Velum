@@ -239,8 +239,17 @@ export function attribute(
   notBefore = 0,
 ): number {
   const key = (m: { rulesetId: string; ruleId: number }, at: number) => `${m.rulesetId}:${m.ruleId}:${at}`;
-  const used = new Set(log.entries.flatMap((e) => (e.rule ? [key(e.rule, e.rule.at)] : [])));
   const pool = [...matches].sort((a, b) => a.timeStamp - b.timeStamp);
+  // One rule may match several requests in the same millisecond, so matches are taken one by one.
+  const used = new Set<RuleMatch>();
+  const taken = new Map<string, number>();
+  for (const { rule } of log.entries) if (rule) taken.set(key(rule, rule.at), (taken.get(key(rule, rule.at)) ?? 0) + 1);
+  for (const m of pool) {
+    const left = taken.get(key(m, m.timeStamp)) ?? 0;
+    if (!left) continue;
+    taken.set(key(m, m.timeStamp), left - 1);
+    used.add(m);
+  }
 
   let assigned = 0;
   for (const entry of log.entries) {
@@ -255,7 +264,7 @@ export function attribute(
     let best: { m: RuleMatch; rule: Rule | undefined; exact: boolean; dt: number } | null = null;
     for (const m of pool) {
       const dt = Math.abs(m.timeStamp - entry.t);
-      if (dt > MATCH_WINDOW_MS || used.has(key(m, m.timeStamp))) continue;
+      if (dt > MATCH_WINDOW_MS || used.has(m)) continue;
       const rule = ruleOf(m);
       if (!rule || !compatible(entry.outcome, entry, rule.action.type)) continue;
       // A CNAME block matched the canonical name, checked as its origin only.
@@ -270,7 +279,7 @@ export function attribute(
       if (!best.exact) continue;
       entry.outcome = 'blocked';
     }
-    used.add(key(best.m, best.m.timeStamp));
+    used.add(best.m);
     const domain = best.rule ? matchedRequestDomain(best.rule.condition, best.m.cname ?? host) : undefined;
     entry.rule = {
       rulesetId: best.m.rulesetId,
