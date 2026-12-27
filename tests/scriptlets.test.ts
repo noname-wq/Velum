@@ -4,13 +4,14 @@ import {
   emitScriptletFiles,
   emptyScriptletSet,
   mergeExceptions,
-  resolveScriptletName,
+  scriptletFunction,
   shardKey,
   splitAdgArgs,
   splitUboArgs,
   type ScriptletSet,
 } from '../scripts/lib/scriptlets';
 import { checkRedirects, REDIRECTS_PATH } from '../scripts/lib/redirects';
+import { isKnownScriptlet, isTrustedOnly, resolveCall } from '../src/engine/scriptlet-calls';
 import { hostMatchPatterns, relevantPaused } from '../src/engine/scriptlets';
 
 const COSMETIC_RE = /^([^\s/|$#]*)(#@?#|#@?%#)(.*)$/;
@@ -46,10 +47,100 @@ describe('scriptlet arguments', () => {
   });
 
   it('resolves uBO names through AdGuard aliases', () => {
-    expect(resolveScriptletName('set', 'ubo')).toBe('ubo-set');
-    expect(resolveScriptletName('nostif.js', 'ubo')).toBe('ubo-nostif');
-    expect(resolveScriptletName('no-such-scriptlet', 'ubo')).toBeNull();
-    expect(resolveScriptletName('set-constant', 'adg')).toBe('set-constant');
+    expect(ubo('set, a, 1')).toEqual(['ubo-set', 'a', '1']);
+    expect(ubo('nostif.js, x')).toEqual(['ubo-nostif', 'x']);
+    expect(ubo('no-such-scriptlet')).toBeNull();
+    expect(resolveCall('set-constant', ['a', '1'], 'adg', bundled)).toEqual(['set-constant', 'a', '1']);
+  });
+});
+
+const bundled = (name: string) => scriptletFunction(name) !== undefined;
+const ubo = (inner: string) => {
+  const [name = '', ...args] = splitUboArgs(inner);
+  return resolveCall(name, args, 'ubo', bundled);
+};
+
+describe('uBlock Origin calls the library would misread', () => {
+  it.each([
+    // Named arguments become positional ones.
+    ['json-prune-fetch-response, ads, , propsToMatch, /api', ['ubo-json-prune-fetch-response', 'ads', '', '/api']],
+    ['json-prune-xhr-response, ads, id, propsToMatch, /api, stackToMatch, x', ['ubo-json-prune-xhr-response', 'ads', 'id', '/api', 'x']],
+    ['json-edit-fetch-response, .items.*[?.ad==true], propsToMatch, /feed', ['ubo-json-edit-fetch-response', '.items.*[?.ad==true]', '', '/feed']],
+    ['set-cookie, seen, 1, , reload, 1', ['set-cookie-reload', 'seen', '1', '/']],
+    ['aeld, click, atob, protect, 1', ['ubo-aeld', 'click', 'atob']],
+    // Assignments need the trusted scriptlets, with strings and objects marked as JSON.
+    ['trusted-json-edit, ..showAds=false', ['trusted-json-set', 'JSON.parse', '..showAds=json:false']],
+    ['trusted-json-edit, .a.*[?.b=="c"]', ['ubo-json-edit', '.a.*[?.b=="c"]']],
+    ['trusted-json-edit-fetch-response, .mode="0", propsToMatch, /s', ['trusted-json-set-fetch-response', '.mode=json:"0"', '', '', '/s']],
+    ['trusted-json-edit-xhr-response, $+={"off":true}, propsToMatch, /s', ['trusted-json-set-xhr-response', '$+={"off":true}', '', '', '/s']],
+    // Options go to Velum's own implementation under their names.
+    ['rmnt, script, adblock, excludes, __next', ['ubo-remove-node-text', 'script', 'adblock', 'excludes', '__next']],
+    ['rpnt, script, a, b, condition, c, stay', ['ubo-trusted-replace-node-text', 'script', 'a', 'b', 'condition', 'c', 'stay', '1']],
+    ['trusted-rpfr, \'"adSlots"\', \'"no_ads"\', player?', ['trusted-replace-fetch-response', '"adSlots"', '"no_ads"', 'player?']],
+    ['trusted-replace-xhr-response, a, , /player', ['ubo-trusted-replace-xhr-response', 'a', '', '/player']],
+    ['trusted-set, a.b, json:"visible"', ['trusted-set-constant', 'a.b', '"visible"']],
+    ['trusted-set, a.b, \'{"value": "iPhone"}\'', ['trusted-set-constant', 'a.b', '"iPhone"']],
+    ['trusted-set, a.b, noopFunc', ['ubo-set-constant', 'a.b', 'noopFunc']],
+    ['trusted-set-cookie, c, 1, , , domain, .example.com', ['trusted-set-cookie', 'c', '1', '', '/', 'example.com']],
+    ['trusted-set-cookie, c.d, , 0', ['ubo-remove-cookie', '/^c\\.d$/']],
+    ['trusted-set-local-storage-item, k, emptyArr', ['trusted-set-local-storage-item', 'k', '[]']],
+    ['trusted-replace-argument, eval, 0, repl:/a/b/', ['trusted-replace-argument', 'eval', '0', 'replace:/a/b/']],
+    ['trusted-replace-argument, eval, 0, , condition, ad', ['trusted-replace-argument', 'eval', '0', 'json:""', 'ad']],
+    ['trusted-suppress-native-method, eval, \'"adsBlocked"\'', ['trusted-suppress-native-method', 'eval', '"adsBlocked"', 'prevent']],
+    ['trusted-suppress-native-method, eval, \'"/chp_?ad/"\', abort', ['trusted-suppress-native-method', 'eval', '/chp_?ad/', 'abort']],
+    ['set, Math.random, 1, as, function', ['ubo-set', 'Math.random', '1', 'asFunction']],
+    ['set, a.b, false, runAt, interactive', ['ubo-set', 'a.b', 'false']],
+    ['json-edit, ..ad_wall, matches, /ad_wall/', ['ubo-json-edit', '..ad_wall']],
+    ['nobab', ['prevent-bab']],
+    ['prevent-xhr, ads_', ['ubo-no-xhr-if', 'ads_']],
+    // AdGuard's own positional arguments in uBlock Origin syntax stay as they are.
+    ['set-cookie, a, 1, /, .example.com', ['set-cookie', 'a', '1', '/', 'example.com']],
+    ['remove-node-text, #text, a, .parent', ['remove-node-text', '#text', 'a', '.parent']],
+    ['addEventListener-defuser, load, a, , , true', ['ubo-aeld', 'load', 'a', '', '', 'true']],
+  ])('%s', (inner, call) => {
+    expect(ubo(inner)).toEqual(call);
+    expect(bundled(call[0]!)).toBe(true);
+  });
+
+  it.each([
+    'json-prune-fetch-response, ads, , propsToMatch, !/api',
+    'json-edit, .a=1',
+    'json-edit, .a, matches, b',
+    'trusted-json-edit, .a[?..b=="c"]',
+    'trusted-json-edit, .a=repl({"regex":"b"})',
+    'rmnt, script, a, unknownOption, b',
+    'trusted-set, a.b, plain text',
+    'trusted-set, a.b, json:9999999999',
+    'trusted-set-cookie, a=b;, 1',
+    'trusted-set-cookie, a, 1, , /some/path',
+    'trusted-set-local-storage-item, k, $remove$',
+    'trusted-replace-argument, String.prototype.includes, this, json:"a"',
+    'trusted-replace-argument, eval, 0, add:1',
+    'trusted-replace-outbound-text, atob, a, b, condition, c',
+    'trusted-suppress-native-method, Storage.prototype.setItem, unquoted',
+    'trusted-suppress-native-method, Node.prototype.removeChild, /^\\[object HTMLImageElement\\]$/',
+    'trusted-click-element, 1000, #next',
+    'trusted-prevent-xhr, ads, length:100',
+    'trusted-create-html, body, <b></b>',
+  ])('leaves out %s', (inner) => expect(ubo(inner)).toBeNull());
+
+  it('asks for trust by what a scriptlet does, not by the name in the filter', () => {
+    expect(isTrustedOnly(ubo('rpnt, script, a, b')![0])).toBe(true);
+    expect(isTrustedOnly(ubo('rmnt, script, a')![0])).toBe(false);
+    expect(collect(['a.com##+js(rpnt, script, a, b)']).skipped.untrusted).toBe(1);
+    expect(collect(['a.com##+js(rpnt, script, a, b)'], true).specific.get('a.com')?.size).toBe(1);
+  });
+
+  it('translates exceptions the same way', () => {
+    const line = '##+js(trusted-json-edit, ..showAds=false)';
+    const set = collect([`a.com${line}`, `b.com${line.replace('##', '#@#')}`], true);
+    expect(set.exceptions.get('b.com')).toEqual(set.specific.get('a.com'));
+  });
+
+  it('tells an unsupported form from an unknown name', () => {
+    expect(isKnownScriptlet('trusted-set', 'ubo', bundled)).toBe(true);
+    expect(isKnownScriptlet('set', 'ubo', bundled)).toBe(true);
+    expect(isKnownScriptlet('no-such-scriptlet', 'ubo', bundled)).toBe(false);
   });
 });
 
@@ -77,6 +168,14 @@ describe('collectScriptlet', () => {
     expect(set.exceptions.get('b.com')).toEqual(new Set(['["ubo-set","x","1"]']));
     expect(set.exceptions.get('c.com')).toEqual(new Set(['*']));
     expect(set.exceptions.get('')).toEqual(new Set(['["ubo-nowebrtc"]']));
+  });
+
+  it('reads * as every site and leaves out whole endings', () => {
+    const set = collect(['*,~edu,~localhost,~bad.example##+js(prevent-clipboard-write, /^mshta /i, domAlert, Beware)'], true);
+    const key = '["ubo-trusted-prevent-clipboard-write","/^mshta /i","domAlert","Beware"]';
+    expect([...set.generic]).toEqual([key]);
+    for (const host of ['edu', 'localhost', 'bad.example']) expect(set.exceptions.get(host)).toEqual(new Set([key]));
+    expect(set.skipped).toEqual({ unsupported: 0, untrusted: 0, invalid: 0 });
   });
 
   it('allows trusted-* scriptlets only from trusted lists', () => {

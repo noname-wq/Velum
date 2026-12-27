@@ -10,7 +10,6 @@ import {
   MINE,
   parseFilters,
   planUserRules,
-  resolveScriptlet,
   subscriptionUrl,
   USER_RULE_BASE,
   userGenericOff,
@@ -138,7 +137,7 @@ describe('parsing the user’s filters', () => {
 
   it('allows trusted scriptlets only in My filters', () => {
     const line = 'example.com##+js(trusted-set-cookie, a, b)';
-    expect(parseFilters(line, options(true)).scriptlets).toEqual({ 'example.com': [['ubo-trusted-set-cookie', 'a', 'b']] });
+    expect(parseFilters(line, options(true)).scriptlets).toEqual({ 'example.com': [['trusted-set-cookie', 'a', 'b', '', '/']] });
     const sub = parseFilters(line, options(false));
     expect(sub.scriptlets).toEqual({});
     expect(sub.problems[0]?.message).toMatch(/only from your own filters/);
@@ -263,10 +262,19 @@ describe('lookups', () => {
 });
 
 describe('helpers', () => {
-  it('resolves scriptlet names as uBlock Origin and AdGuard write them', () => {
-    expect(resolveScriptlet('set-constant.js', 'ubo', NAMES)).toBe('ubo-set-constant');
-    expect(resolveScriptlet('set-constant', 'adg', NAMES)).toBe('set-constant');
-    expect(resolveScriptlet('nope', 'ubo', NAMES)).toBeNull();
+  it('refuses trusted scriptlets to subscriptions, under any name', () => {
+    const names = new Set([...NAMES, 'ubo-trusted-replace-node-text']);
+    const parse = (text: string, trusted: boolean) => parseFilters(text, { ...options(trusted), scriptletNames: names });
+    const rpnt = 'example.com##+js(rpnt, script, a, b)';
+    expect(parse(rpnt, false).scriptlets).toEqual({});
+    expect(parse(rpnt, false).problems[0]?.text?.key).toBe('lint_scriptlet_trusted');
+    expect(parse(rpnt, true).scriptlets['example.com']).toEqual([['ubo-trusted-replace-node-text', 'script', 'a', 'b']]);
+  });
+
+  it('says when only the arguments of a scriptlet are not supported', () => {
+    const keys = (text: string) => parseFilters(text, options()).problems.map((p) => p.text?.key);
+    expect(keys('example.com##+js(set-constant, a, 1, as, thing)')).toEqual(['lint_scriptlet_form']);
+    expect(keys('example.com##+js(nope)')).toEqual(['lint_scriptlet_unknown']);
   });
 
   it('accepts only plain web addresses for subscriptions', () => {

@@ -42,6 +42,10 @@
           "type": "boolean",
           "description": "Keep WebRTC on the proxied interface."
         },
+        "clipboardGuard": {
+          "type": "boolean",
+          "description": "Keep commands of paste-into-a-terminal scams out of the clipboard."
+        },
         "filterUpdates": {
           "type": "boolean",
           "description": "Download signed filter updates between releases."

@@ -620,6 +620,9 @@
   "cmd_switch_webrtcProxyOnly": {
     "message": "Keep WebRTC behind your proxy"
   },
+  "cmd_switch_clipboardGuard": {
+    "message": "Stop “paste this command” scams"
+  },
   "cmd_switch_webrtcProxyOnly_hint": {
     "message": "Stop real-time features from revealing your IP address"
   },
@@ -1015,6 +1018,18 @@
   },
   "settings_filterUpdates_text": {
     "message": "Checks once a day for signed list updates and applies them only after the signature checks out. The download carries no identifiers. Off: lists change only with new versions of Velum."
+  },
+  "settings_clipboardGuard_text": {
+    "message": "Fake “verify you are human” pages copy a command and ask you to paste it into Windows Run or a terminal. Velum keeps such commands out of the clipboard and shows you what the page tried to copy. Needs the “{list}” list."
+  },
+  "clipguard_title": {
+    "message": "Velum stopped this page from copying a command"
+  },
+  "clipguard_text": {
+    "message": "Pages that ask you to paste a command into Windows Run or a terminal usually install malware. If you trust this page, select the command below and copy it yourself."
+  },
+  "clipguard_close": {
+    "message": "Close"
   },
   "settings_breakageHint_text": {
     "message": "When you reload a page several times, or its scripts fail after Velum blocked some of its requests, the popup suggests “Fix this site”. Worked out on this device and forgotten when the tab closes."
@@ -1897,6 +1912,9 @@
   },
   "lint_scriptlet_off_needs_domain": {
     "message": "Turning off every scriptlet needs a domain (example.com#@#+js())"
+  },
+  "lint_scriptlet_form": {
+    "message": "Velum does not support these arguments of {name}"
   },
   "lint_scriptlet_unknown": {
     "message": "Unknown scriptlet {name}"

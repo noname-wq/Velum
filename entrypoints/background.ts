@@ -151,7 +151,7 @@ export default defineBackground(() => {
         const [scope, user] = await Promise.all([pageScopes(sites, settings), activeUserView()]);
         await Promise.all([
           syncGenericCosmetics(enabled, scope.cosmetics, user),
-          syncScriptlets(enabled, scope.scriptlets),
+          syncScriptlets(enabled, scope.scriptlets, settings.clipboardGuard),
           syncTweakScripts(settings.tweaks, scope.scriptlets),
         ]);
       })
@@ -268,8 +268,8 @@ export default defineBackground(() => {
         ? engine.enabled.filter((id) => !CONSENT_RULESETS.includes(id))
         : hidingLists(engine.enabled, scope, await siteOfFrame(tabId, frameId, hostname));
       await Promise.all([
-        scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled) : null,
-        scriptlets ? injectUpdatedScriptlets(frame, hostname, engine.enabled) : null,
+        scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled, settings.clipboardGuard) : null,
+        scriptlets ? injectUpdatedScriptlets(frame, hostname, engine.enabled, settings.clipboardGuard) : null,
         cosmetics ? injectSpecific(frame, hostname, hiding) : null,
         cosmetics ? injectProcedural(frame, hostname, hiding) : null,
       ]);

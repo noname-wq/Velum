@@ -27,6 +27,7 @@ import { ANY_KEY, genericKey } from './generic';
 import type { ScriptletCall } from './page-activity-core';
 import { scriptletHostKeys } from './page-activity-core';
 import { splitAdgArgs, splitUboArgs } from './scriptlet-args';
+import { isKnownScriptlet, isTrustedOnly, resolveCall } from './scriptlet-calls';
 import { EXTENDED_SYNTAX, type SelectorChecks } from './selectors';
 import { isPlainSelector, validateRule, type DynamicRule, type NetRule } from './updates-core';
 import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from './popups-core';
@@ -207,22 +208,12 @@ export interface ParsedFilters extends Omit<CompiledFilters, 'format' | 'compile
   problems: Problem[];
 }
 
-const isTrustedOnly = (name: string) => /^(?:ubo-)?trusted-/.test(name);
-
 function push<T>(map: Record<string, T[]>, key: string, value: T, same: (a: T, b: T) => boolean = (a, b) => a === b) {
   const list = (map[key] ??= []);
   if (!list.some((v) => same(v, value))) list.push(value);
 }
 
 const sameCall = (a: ScriptletCall, b: ScriptletCall) => JSON.stringify(a) === JSON.stringify(b);
-
-/** Resolves a scriptlet name as written to the name the bundled runners know it by. */
-export function resolveScriptlet(raw: string, syntax: 'ubo' | 'adg', names: ReadonlySet<string>): string | null {
-  const name = raw.trim();
-  if (!name) return null;
-  const candidates = syntax === 'ubo' ? [`ubo-${name.replace(/\.js$/, '')}`, `ubo-${name.replace(/\.js$/, '')}.js`] : [name];
-  return candidates.find((c) => names.has(c)) ?? null;
-}
 
 /**
  * Parses the user's filter text. Cosmetic and scriptlet filters are compiled
@@ -299,16 +290,17 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
           continue;
         }
         const [rawName = '', ...args] = parts;
-        const name = resolveScriptlet(rawName, ubo ? 'ubo' : 'adg', options.scriptletNames);
-        if (!name) {
-          problem('lint_scriptlet_unknown', { name: rawName.trim() });
+        const known = (name: string) => options.scriptletNames.has(name);
+        const call = resolveCall(rawName, args, ubo ? 'ubo' : 'adg', known);
+        if (!call) {
+          const form = isKnownScriptlet(rawName, ubo ? 'ubo' : 'adg', known);
+          problem(form ? 'lint_scriptlet_form' : 'lint_scriptlet_unknown', { name: rawName.trim() });
           continue;
         }
-        if (!exception && isTrustedOnly(name) && !options.trusted) {
+        if (!exception && isTrustedOnly(call[0]) && !options.trusted) {
           problem('lint_scriptlet_trusted', { name: rawName.trim() });
           continue;
         }
-        const call: ScriptletCall = [name, ...args];
         if (exception) {
           if (!positives.length) push(out.scriptletExcept, '', call, sameCall);
           for (const h of positives) push(out.scriptletExcept, h, call, sameCall);

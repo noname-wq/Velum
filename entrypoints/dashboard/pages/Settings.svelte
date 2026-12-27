@@ -234,6 +234,16 @@
   <section class="divide-y divide-line rounded-2xl bg-surface shadow-card ring-1 ring-line ring-inset">
     <div class="flex items-center gap-4 px-6 py-4">
       <div class="flex-1">
+        <div class="text-[14px] font-medium">{t('cmd_switch_clipboardGuard')}</div>
+        <div class="text-[13px] text-muted">
+          {t('settings_clipboardGuard_text', { list: 'uBlock filters' })}
+        </div>
+        {#if lk('clipboardGuard')}<ManagedNote class="mt-1" />{/if}
+      </div>
+      <Toggle label={t('cmd_switch_clipboardGuard')} checked={s.clipboardGuard} disabled={lk('clipboardGuard')} onchange={(v) => save({ clipboardGuard: v })} />
+    </div>
+    <div class="flex items-center gap-4 px-6 py-4">
+      <div class="flex-1">
         <div class="text-[14px] font-medium">{t('cmd_switch_filterUpdates')}</div>
         <div class="text-[13px] text-muted">
           {t('settings_filterUpdates_text')}

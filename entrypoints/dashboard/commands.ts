@@ -78,6 +78,7 @@ const SWITCHES: { key: BooleanSetting; keywords: string[] }[] = [
   ...(import.meta.env.FIREFOX ? [{ key: 'uncloakCname' as const, keywords: ['cname', 'cloaked trackers', 'dns'] }] : []),
   { key: 'blockPings', keywords: ['hyperlink auditing', 'ping', 'leak protection'] },
   { key: 'webrtcProxyOnly', keywords: ['ip leak', 'webrtc', 'leak protection'] },
+  { key: 'clipboardGuard', keywords: ['clickfix', 'clipboard', 'malware', 'copied commands', 'scam'] },
   { key: 'filterUpdates', keywords: ['automatic updates', 'filter updates'] },
   { key: 'breakageHint', keywords: ['breakage hint', 'fix this site', 'broken page'] },
   { key: 'privacyReport', keywords: ['insights', 'privacy report', 'statistics', 'companies'] },
