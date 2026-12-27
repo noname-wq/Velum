@@ -13,7 +13,8 @@
  *   memory budget per regex.
  * - Link unwrapping: `redirect` rules for known tracking redirectors (to
  *   the `unwrap.html` page, which goes on to the destination) and AMP
- *   addresses (straight to the publisher's page). See `unwrap.ts`.
+ *   addresses (straight to the publisher's page). See `unwrap.ts`, and
+ *   `url-skip-core.ts` for the redirectors that filter lists name.
  * - Global Privacy Control: one `modifyHeaders` rule that sends `Sec-GPC: 1`,
  *   plus `gpc.js`, registered in the page's main world, which exposes
  *   `navigator.globalPrivacyControl` (https://w3c.github.io/gpc/).
@@ -23,6 +24,7 @@ import { net } from './net';
 import { USER_PRIORITY } from './dnr';
 import { excludePatterns } from './host-patterns';
 import { AMP_REWRITES, isUnwrapMessage, REDIRECTORS, UNWRAP_PAGE } from './unwrap';
+import { SKIP_PRIORITY } from './url-skip-core';
 
 export const GPC_RULE_ID = 4;
 /** Clean-links rules take ids `CLEAN_LINKS_RULE_BASE..CLEAN_LINKS_RULE_BASE + 19`. */
@@ -197,15 +199,22 @@ export const isUnwrapBypassRule = (ruleId: number) =>
 /**
  * The rule that lets one redirector address through in one tab: `allow` at
  * the unwrap rules' priority (an `allow` wins a tie with a `redirect`), for
- * that exact address and the top frame only.
+ * addresses that begin with that one and the top frame only. A regular
+ * expression would name it exactly, but Chrome refuses one as long as many of
+ * these addresses are.
  */
-export function unwrapBypassRule(id: number, tabId: number, url: string): Browser.declarativeNetRequest.Rule {
+export function unwrapBypassRule(
+  id: number,
+  tabId: number,
+  url: string,
+  priority = USER_PRIORITY - 1,
+): Browser.declarativeNetRequest.Rule {
   return {
     id,
-    priority: USER_PRIORITY - 1,
+    priority,
     action: { type: 'allow' },
     condition: {
-      regexFilter: `^${escapeRe(url.split('#')[0]!)}$`,
+      urlFilter: `|${url.split('#')[0]!}`,
       isUrlFilterCaseSensitive: true,
       tabIds: [tabId],
       resourceTypes: ['main_frame'],
@@ -238,9 +247,10 @@ async function unwrapBypassOf(tabId: number) {
 /**
  * Answers “Continue anyway” on the unwrap page: lets that tab open the
  * redirector address once more without being unwrapped. Only addresses of a
- * known redirector are accepted, so the rule cannot lift anything else.
+ * known redirector are accepted, so the rule cannot lift anything else;
+ * `isSkippedBy` knows those that a list's `$urlskip` filters name.
  */
-export function startUnwrapBypass(): void {
+export function startUnwrapBypass(isSkippedBy: (rulesetId: string, url: string) => Promise<boolean>): void {
   browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {
     if (!isUnwrapMessage(msg)) return;
     const tabId = sender.tab?.id;
@@ -250,12 +260,13 @@ export function startUnwrapBypass(): void {
       sender.frameId !== 0 ||
       sender.id !== browser.runtime.id ||
       !isUnwrapPage(sender.url) ||
-      !REDIRECTORS.some((r) => new RegExp(r.pattern).test(bare))
+      (msg.rulesetId === undefined && !REDIRECTORS.some((r) => new RegExp(r.pattern).test(bare)))
     ) {
       sendResponse(false);
       return;
     }
     void queueUnwrapBypass(async () => {
+      if (msg.rulesetId !== undefined && !(await isSkippedBy(msg.rulesetId, bare))) return false;
       const { rules, rule } = await unwrapBypassOf(tabId);
       const used = new Set(rules.map((r) => r.id));
       let id = rule?.id ?? UNWRAP_BYPASS_RULE_MAX;
@@ -263,7 +274,7 @@ export function startUnwrapBypass(): void {
       if (id < UNWRAP_BYPASS_RULE_MIN) return false;
       await net().updateSessionRules({
         removeRuleIds: [id],
-        addRules: [unwrapBypassRule(id, tabId, msg.url)],
+        addRules: [unwrapBypassRule(id, tabId, bare, msg.rulesetId === undefined ? undefined : SKIP_PRIORITY)],
       });
       return true;
     }).then(sendResponse, () => sendResponse(false));

@@ -18,15 +18,16 @@ const valueOf = (option: string) => (option.includes('=') ? option.slice(option.
 /**
  * Splits a network filter into its pattern and options, at the same `$` as the
  * DNR converter: the last one that is not escaped and does not end a regular
- * expression. Null when it has no options, or none that can be read safely.
+ * expression, unless no options follow it (a value may hold one too:
+ * `urlskip=/([^/]+$)/`). Null when it has no options, or none that can be read safely.
  */
 export function filterOptions(filter: string): { pattern: string; options: string[] } | null {
-  let at = filter.length;
-  do at = filter.lastIndexOf('$', at - 1);
-  while (at > 0 && (filter[at + 1] === '/' || filter[at - 1] === '\\'));
-  if (at < 0 || filter[at + 1] === '/' || at === filter.length - 1) return null;
-  const options = filter.slice(at + 1).trim().split(OPTION_COMMA);
-  return options.every((o) => OPTION_NAME.test(nameOf(o))) ? { pattern: filter.slice(0, at), options } : null;
+  for (let at = filter.lastIndexOf('$'); at >= 0; at = at ? filter.lastIndexOf('$', at - 1) : -1) {
+    if (filter[at + 1] === '/' || filter[at - 1] === '\\' || at === filter.length - 1) continue;
+    const options = filter.slice(at + 1).trim().split(OPTION_COMMA);
+    if (options.every((o) => OPTION_NAME.test(nameOf(o)))) return { pattern: filter.slice(0, at), options };
+  }
+  return null;
 }
 
 /**

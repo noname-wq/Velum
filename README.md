@@ -344,7 +344,7 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                            → network filters → DNR converter → optimiser → public/rulesets/*.json
                              (source filter per rule → public/sources/*.json, for the request log)
                              ($popup filters → public/popups/*.json, security-list hosts → public/threats/*.json)
-                             ($redirect targets → public/redirects/*)
+                             ($redirect targets → public/redirects/*, $urlskip filters → public/skips/*.json)
                            → cosmetic filters → public/cosmetic/*.css (static generic),
                              *.generic.json (lazy generic + site exceptions), *.json (per-site),
                              *.procedural.json (per-site procedural)

@@ -174,6 +174,20 @@ try {
     check('policy: the user\'s stored sites are untouched', !stored.value.includes('managed.velum'), stored.value);
   }
 
+  // `.php?*&ued=http$doc,to=awin1.com,urlskip=?ued` (uBlock filters – Privacy).
+  const address = async () => (await send('browsingContext.getTree', { root: tab })).contexts[0].url;
+  const goSkip = async (url) => {
+    seen.length = 0;
+    await send('browsingContext.navigate', { context: tab, url, wait: 'none' });
+    await sleep(2500);
+    return seen.map((s) => s.url);
+  };
+  let skipped = await goSkip(`http://www.awin1.com/cread.php?a=1&ued=${encodeURIComponent('http://test.velum/page.html?skipped=1')}`);
+  check('a redirector that a list names is skipped', skipped.includes('http://test.velum/page.html?skipped=1') && !skipped.some((u) => u.includes('awin1.com')), skipped[0]);
+  const noDestination = `http://www.awin1.com/cread.php?ref=${'x'.repeat(3000)}&ued=https%3A`;
+  skipped = await goSkip(noDestination);
+  check('…and opened as it is when it carries no destination', skipped.filter((u) => u === noDestination).length === 1 && (await address()) === noDestination, (await address()).slice(0, 80));
+
   urls = await load('http://test.velum/page.html?utm_source=news&id=3');
   check('clean links removed utm_source from the page address', urls.includes('http://test.velum/page.html?id=3'), urls[0]);
   check('list block rule stops the ad script', !urls.some((u) => u.includes('000491b06a.com/ad.js')));

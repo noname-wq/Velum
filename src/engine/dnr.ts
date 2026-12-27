@@ -15,6 +15,7 @@
  *   50..59         — malicious-site warning: dangerous hosts → `warning.html` (`threats.ts`)
  *   1000..9999     — filter updates: list rules added or changed since the release (`updates.ts`)
  *   10000..29999   — the user's own filters: “My filters” and subscriptions (`user-filters.ts`)
+ *   30000..30999   — redirectors named by the lists' `$urlskip` filters (`url-skip.ts`)
  *   100000 + n     — per-site exceptions made with “Fix this site” (one rule per site)
  *
  * Session rules (cleared when the browser quits) hold the temporary

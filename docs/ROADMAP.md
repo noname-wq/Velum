@@ -317,6 +317,9 @@ New:
   by default use ≈26,000 rules, against ≈25,000 before
 - ✅ **`from=` in filters:** uBlock Origin's other name for `domain=` works in the bundled lists, My filters and
   subscriptions
+- ✅ **More tracking redirects skipped:** about 240 redirectors of newsletters, shops and affiliate networks that
+  uBlock Origin's lists name (`$urlskip`), beside the 13 Velum knows itself
+- ✅ **Filter updates every 6 hours** instead of once a day
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

@@ -37,6 +37,7 @@ import { autoRejectRules, injectAutoReject, startAutoReject } from '@/src/engine
 import { injectUserHiding, startZapper } from '@/src/engine/zapper';
 import { startReports } from '@/src/engine/report';
 import { startUnwrapBypass, syncGpcScript, syncPrivacyRules } from '@/src/engine/privacy';
+import { isSkippedBy, syncUrlSkips } from '@/src/engine/url-skip';
 import { syncLeakSettings } from '@/src/engine/leaks';
 import { startInsights, syncInsights } from '@/src/engine/insights';
 import { startThreatWarnings, syncThreatRules } from '@/src/engine/threats';
@@ -122,6 +123,7 @@ export default defineBackground(() => {
       syncPausedSites(pausedHosts(sites)),
       syncSiteExceptions(siteAllowances(sites)),
       syncLevels(levelScopes(sites, settings), levelExceptions(sites, settings)),
+      syncUrlSkips(engine.enabled, settings.unwrapLinks),
       syncPrivacyRules({ cleanLinks: settings.cleanLinks, unwrapLinks: settings.unwrapLinks, gpc: settings.gpc }),
       syncGpcScript(settings.gpc, pausedHosts(sites)),
       syncBreakageProbe(settings.breakageHint, pausedHosts(sites)),
@@ -221,7 +223,7 @@ export default defineBackground(() => {
 
   // ── Malicious-site warning (“Continue anyway” from the warning page) ──────
   startThreatWarnings();
-  startUnwrapBypass();
+  startUnwrapBypass(isSkippedBy);
 
   // ── Element zapper (the user's own hiding rules, per site) ────────────────
   startZapper();

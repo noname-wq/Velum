@@ -14,6 +14,7 @@ import {
   UNWRAP_RULE_BASE,
   unwrapBypassRule,
 } from '../src/engine/privacy';
+import { matchesCondition, type RuleCondition } from '../src/engine/dnr-match';
 import { AMP_REWRITES, REDIRECTORS, unwrapTarget } from '../src/engine/unwrap';
 import { USER_PRIORITY } from '../src/engine/dnr';
 
@@ -166,8 +167,9 @@ describe('link unwrapping', () => {
       expect(() => new RE2(r.condition.regexFilter!, 'u', RE2_MAX_MEMORY)).not.toThrow();
   });
 
-  it('lets one exact redirector address through in one tab', () => {
-    const url = 'https://www.youtube.com/redirect?event=x&q=https%3A&v=(1)';
+  it('lets one redirector address through in one tab, however long', () => {
+    const matches = (address: string) => matchesCondition(rule.condition as RuleCondition, { url: address, type: 'main_frame' });
+    const url = `https://www.youtube.com/redirect?event=${'x'.repeat(4000)}&q=https%3A&v=(1)`;
     const rule = unwrapBypassRule(2_099_999_999, 7, `${url}#frag`);
     expect(isUnwrapBypassRule(rule.id)).toBe(true);
     expect(isUnwrapBypassRule(2 ** 31 - 1)).toBe(false);
@@ -175,9 +177,7 @@ describe('link unwrapping', () => {
     expect(rule.action.type).toBe('allow');
     expect(rule.priority).toBe(USER_PRIORITY - 1);
     expect(rule.condition).toMatchObject({ tabIds: [7], resourceTypes: ['main_frame'] });
-    const re = new RegExp(rule.condition.regexFilter!);
-    expect(re.test(url)).toBe(true);
-    expect(re.test(`${url}&more=1`)).toBe(false);
-    expect(re.test(url.replace('(1)', 'x1)'))).toBe(false);
+    expect(matches(url)).toBe(true);
+    expect(matches(url.replace('(1)', '(2)'))).toBe(false);
   });
 });

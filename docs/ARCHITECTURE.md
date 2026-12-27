@@ -7,7 +7,7 @@ Keep it current with each milestone, like the other docs.
 ## 1. Two halves: build time and runtime
 
 ```
-src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,html,tweaks}/
+src/lists/catalog.ts ──► scripts/build-lists.ts ──► public/{rulesets,sources,cosmetic,scriptlets,redirects,threats,popups,skips,html,tweaks}/
 src/lists/tweaks.ts ──┘
                               │                     src/lists/generated/index.json (CompiledIndex, buildId)
                               ▼
@@ -180,6 +180,18 @@ the scriptlet scope and is not listed under “On this page”, since it runs on
 ### Lazy generic hiding
 `generic.js` sends `generic:keys` batches (classes and ids seen); the background answers with `insertCSS`
 of the selectors filed under those keys (`lazyGenericSelectors`).
+
+### Redirectors that the lists name (`url-skip-core.ts`, `url-skip.ts`)
+`$urlskip` filters say where in a tracking redirector's address its destination is (`$urlskip=?url -base64`).
+The compiler keeps them in `public/skips/<rulesetId>.json` as a condition and steps (`scripts/lib/url-skips.ts`).
+There are more of them than Chromium's budget for regular-expression rules allows, and only such a rule can hand an
+address to `unwrap.html`. So a match takes two rules, both before any request is made: the filter's own rule puts
+`velum-skip-<rulesetId>` into the address as a user name, and rule 30999 sends every address marked so to
+`unwrap.html#<rulesetId>:<url>`. The page finds the destination with that list's filters. When there is none, it asks
+the background to let the address through (`unwrap:proceed` with `rulesetId`) and opens it, without a stop. These
+rules sit at `USER_PRIORITY - 3` and `- 2`, so a let-through never lifts the malicious-site warning at `- 1`.
+They follow the lists that are on and `settings.unwrapLinks`, cover pages opened with GET only, and change with
+releases, not with filter updates.
 
 ### Tabs that pages open (`popups-core.ts`, `popups.ts`)
 `$popup` filters are never DNR rules, because a rule cannot tell a new tab from a link followed in place. Both
