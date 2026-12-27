@@ -48,9 +48,9 @@
   };
 </script>
 
-<div class="mx-auto max-w-6xl p-3">
+<main class="mx-auto max-w-6xl p-3">
   <header class="mb-3 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2 text-[13px] font-semibold"><Logo size={18} />{t('nav_logger')}</div>
+    <h1 class="flex items-center gap-2 text-[13px] font-semibold"><Logo size={18} />{t('nav_logger')}</h1>
     {#if isExtension && tabId !== null}
       <button
         type="button"
@@ -64,4 +64,4 @@
   {#if ready}
     {#key tabId}<RequestLogView {tabId} inspected onreload={devtools ? reload : undefined} />{/key}
   {/if}
-</div>
+</main>

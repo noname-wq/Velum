@@ -323,6 +323,9 @@ New:
   stand-ins only for requests that are blocked anyway (`$redirect-rule`); sites can be excepted from CNAME uncloaking
   (`$cname`). They work in the bundled lists and My filters
 - ✅ **Filter updates every 6 hours** instead of once a day
+- ✅ **Accessibility checks:** every page is tested against WCAG 2.2 AA in light and dark (axe-core). Small grey text and
+  green, amber and red labels are easier to read, and the keyboard focus ring is clearly visible
+- ✅ **Request log:** when one filter stops several requests at the same moment, each of them names it
 
 ## Later
 - Safari (macOS and iOS), which needs an Xcode build and an Apple developer account

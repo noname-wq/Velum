@@ -21,16 +21,20 @@
   --v-line: oklch(0.91 0.008 285);
   --v-line-strong: oklch(0.84 0.01 285);
   --v-fg: oklch(0.21 0.02 285);
-  --v-muted: oklch(0.5 0.02 285);
-  --v-subtle: oklch(0.64 0.015 285);
+  /* Text colours reach 4.5:1 on every surface they are used on (tests/contrast.test.ts). */
+  --v-muted: oklch(0.45 0.02 285);
+  --v-subtle: oklch(0.515 0.015 285);
 
-  /* Status */
+  /* Status: fills and dots, their soft backgrounds, and a darker shade for text */
   --v-ok: oklch(0.62 0.15 160);
   --v-ok-soft: oklch(0.95 0.045 160);
   --v-warn: oklch(0.72 0.16 70);
   --v-warn-soft: oklch(0.96 0.05 80);
   --v-off: oklch(0.6 0.19 25);
   --v-off-soft: oklch(0.95 0.035 25);
+  --v-ok-text: oklch(0.5 0.15 160);
+  --v-warn-text: oklch(0.535 0.16 70);
+  --v-off-text: oklch(0.54 0.19 25);
 
   /* Data categories */
   --v-cat-ads: oklch(0.6 0.19 285);
@@ -38,7 +42,7 @@
   --v-cat-annoyances: oklch(0.74 0.15 70);
 
   --v-shadow: 0 1px 2px oklch(0.2 0.02 285 / 0.06), 0 4px 16px oklch(0.2 0.02 285 / 0.06);
-  --v-ring: 0 0 0 3px oklch(0.55 0.2 285 / 0.25);
+  --v-ring: 0 0 0 2px oklch(0.55 0.2 285 / 0.8);
 }
 
 :root[data-theme='dark'] {
@@ -57,7 +61,7 @@
   --v-line-strong: oklch(0.36 0.018 285);
   --v-fg: oklch(0.95 0.006 285);
   --v-muted: oklch(0.72 0.015 285);
-  --v-subtle: oklch(0.58 0.015 285);
+  --v-subtle: oklch(0.645 0.015 285);
 
   --v-ok: oklch(0.74 0.15 160);
   --v-ok-soft: oklch(0.3 0.06 160);
@@ -65,7 +69,10 @@
   --v-warn-soft: oklch(0.32 0.06 75);
   --v-off: oklch(0.7 0.17 25);
   --v-off-soft: oklch(0.3 0.07 25);
+  --v-ok-text: var(--v-ok);
+  --v-warn-text: var(--v-warn);
+  --v-off-text: var(--v-off);
 
   --v-shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 24px oklch(0 0 0 / 0.25);
-  --v-ring: 0 0 0 3px oklch(0.68 0.17 285 / 0.35);
+  --v-ring: 0 0 0 2px oklch(0.68 0.17 285 / 0.8);
 }
