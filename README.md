@@ -42,7 +42,7 @@ site in one click and choose how strict each site should be, without learning fi
   run in a small content script that is injected only on sites that have them.
 - **Scriptlets and redirects.** The lists’ ≈47,000 site scriptlets (`+js(…)`) defuse video ads,
   anti-adblock walls and trackers from inside the page, before the page’s own scripts run. uBlock Origin’s
-  own scriptlets and argument forms are translated, its `trusted-*` ones included, so more than 98% of the
+  own scriptlets and argument forms are translated, its `trusted-*` ones included, so more than 99% of the
   lists’ scriptlet filters run. Requests that pages depend on are answered with harmless stand-ins
   (`$redirect`) instead of failing.
 - **HTML filters in Firefox.** Filters that take elements out of a page before the browser reads it (`##^`),
@@ -525,9 +525,8 @@ level, but not while Velum is paused on the site.
 
 ## Known limitations
 
-- Fewer than 2% of the lists’ scriptlet filters use a scriptlet, or a form of one, that Velum cannot carry
-  over exactly; they are skipped. About a third of those are in “uBlock filters – Quick fixes”, some of its
-  YouTube filters among them.
+- About 60 of the lists’ 14,900 scriptlet filters use a scriptlet, or a form of one, that Velum cannot carry
+  over exactly; they are skipped. Eight of them insert HTML that carries code of its own, which Velum never runs.
 - `$badfilter` is applied when the lists are compiled: a filter that “uBlock filters – Unbreak” cancels in another
   list stays cancelled when you switch Unbreak off. `$badfilter` in your own filters cancels only your own.
 - The dangerous-site warning covers whole sites. A single dangerous page or an address pattern on a security list
