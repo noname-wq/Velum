@@ -35,6 +35,8 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm run store:images` — store screenshots and promo tiles in `store/images/` (build first; the images are English only)
 - `npm run store:translated` — store listings whose translation is older than the English text; `-- <name>…` records the
   ones translated again (never record a language without translating the changed lines first)
+- `npm run i18n:sheets` — CSV sheets for native speakers in git-ignored `translation-review/`; questions about doubtful texts
+  are in `scripts/translation-questions.json` (remove one when it is answered)
 - `npm run build:firefox:offline` — Firefox build from `.cache/lists` only; the sources zip rebuilds the
   package file for file this way (keep the build reproducible: no run times or absolute paths in generated files)
 

@@ -72,7 +72,10 @@ category and, where useful, key `selectors` and the other domains it serves its 
 - **Translations.** The languages other than English and Ukrainian have not been reviewed by native
   speakers, so corrections are very welcome, even of a single word. Edit
   `public/_locales/<language>/messages.json`: change only the `message` texts, keep `{name}` slots as they
-  are, and run `npm test`. A new language needs its folder there and an entry in `LOCALES` and
+  are, and run `npm test`. `npm run i18n:sheets -- <language>` writes every text beside its English into a
+  CSV file for a spreadsheet, with our questions about doubtful ones first
+  (`scripts/translation-questions.json`); a reviewer can fill in the last two columns and attach the file to an
+  issue. A new language needs its folder there and an entry in `LOCALES` and
   `LOCALE_NAMES` (`src/i18n/index.ts`). The texts of the store pages are in `store/listing.<language>.md`;
   [`store/README.md`](store/README.md#changing-the-texts) says how to change them.
 

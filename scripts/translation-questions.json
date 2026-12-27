@@ -1,0 +1,72 @@
+{
+  "*": {
+    "category_annoyances": "Short name for things that annoy but are not ads: cookie banners, newsletter pop-ups, chat widgets. Is this what a speaker would call them?",
+    "profile_relaxed": "The four levels go from mildest to strictest: Relaxed, Balanced, Strict, Lockdown. Do the four names read as one scale?",
+    "profile_lockdown": "The strictest level; some pages stop working at it. Does the name say so?",
+    "popup_blocked_on_page": "Stands under a large number: “37 / blocked on this page”.",
+    "popup_reload_apply": "A button that fills the width of the popup.",
+    "pause_length": "Heading above the choices “10 min”, “1 hour”, “This tab”, “Always”. Do heading and choices fit together?",
+    "fix_title": "“Fix this site” is the main feature of Velum: a guided test that finds which part of it breaks a page. Is the name inviting and clear?",
+    "fix_found": "Followed by the part of Velum that broke the page, such as “Blocking requests to cdn.example”.",
+    "fix_allow_level_on": "“The level” is the protection level (Strict, Lockdown). The button lets one blocked address through on the site {host}, although the level would block it. Is it clear that {host} is the site, not the address?",
+    "popup_level_allow_host": "Read out by screen readers. {host} is the address let through, {site} the site it is let through on.",
+    "zapper_wider": "Button that selects the element around the chosen one, so that more is hidden.",
+    "unwrap_title": "A link went through an address that only counts clicks, and Velum could not find the real destination in it.",
+    "nav_tweaks": "Switches that change known sites: hide YouTube Shorts, stop autoplay. “Adjustments” or “improvements” rather than settings of the site.",
+    "log_kind_procedural": "Kind of a hiding rule that a script applies step by step, beside “Site” and “Generic”. Expert term.",
+    "clipguard_title": "Title of the notice shown when Velum stopped a page from putting a harmful command on the clipboard."
+  },
+  "de": {
+    "popup_open_dashboard": "The dashboard is called “Übersicht” here, and so is its first page (nav_overview). Would “Dashboard” or “Einstellungsseite” be clearer?",
+    "profile_lockdown": "Is “Abriegelung” natural for a protection level, or would “Maximal” fit better?",
+    "popup_cookies_rejected_hidden": "Shortened to fit, with “verborgen” where the other texts say “ausgeblendet”.",
+    "fix_still_broken": "Is “kaputt” too casual beside “Sie”?",
+    "category_annoyances": "“Störendes” is a noun made for this. Is it understood without context?"
+  },
+  "es": {
+    "profile_lockdown": "“Máximo” instead of a literal “Bloqueo”, which would sound like blocking in general. Does it work?",
+    "popup_cookie_banners": "“Avisos de cookies”: right in Spain and in Latin America alike? The interface has one Spanish for all.",
+    "fix_report": "“Informar a quienes mantienen la lista”: natural, or too long for a button?",
+    "report_missed_title": "“Informar de” is common in Spain, “Reportar” in Latin America."
+  },
+  "fr": {
+    "zapper_undo": "“Annuler” stands both for “Cancel” (drop the selection) and for “Undo” (bring the last hidden element back), in the same panel. Which word would tell them apart?",
+    "profile_lockdown": "Is “Verrouillé” clear as the strictest level, beside “Strict”?",
+    "category_annoyances": "“Nuisances” is strong in French. Better: “Éléments gênants”?",
+    "unwrap_body": "“Pistage” here, “traqueurs” elsewhere. Should they match?"
+  },
+  "ja": {
+    "profile_relaxed": "「ゆるめ」 is casual beside 「厳格」 and 「最大」. Would 「控えめ」 read better?",
+    "category_annoyances": "「煩わしい要素」 as a category name next to 「広告」 and 「トラッカー」.",
+    "fix_part_scriptlets": "「スクリプトレット」 is a term of ad blockers. Is it known, or should it stay “Scriptlet”?",
+    "log_kind_procedural": "「手続き型」 comes from programming languages. Is it right for a hiding rule?",
+    "warning_report": "「危険ではありませんか？」 can be read as “Isn’t it dangerous?”; meant is “You think it is not dangerous?”."
+  },
+  "nl": {
+    "nav_logger": "“Verzoekenlogboek” is long. Is “Verzoeken” or “Netwerklogboek” more natural?",
+    "category_annoyances": "“Ergernissen” as a category beside “Advertenties” and “Trackers”.",
+    "profile_lockdown": "Is “Vergrendeld” clear as the strictest level?",
+    "fix_no_cause": "Said that no cause at all was found; now “Geen duidelijke oorzaak gevonden.”. Right?",
+    "popup_hide_element_caption": "Shortened to “Aanwijzen, weghalen”, without a verb form that matches the other captions."
+  },
+  "pt-BR": {
+    "report_open_tracker": "“Rastreador de problemas” uses the word that elsewhere means trackers that follow people. Better: “página de problemas”?",
+    "category_annoyances": "“Incômodos” as a category beside “Anúncios” and “Rastreadores”.",
+    "zapper_report": "“Relatar” and “relato” against “Informado por” and “Avisar” for the same act.",
+    "profile_lockdown": "“Máximo” instead of a literal translation. Does it work?"
+  },
+  "tr": {
+    "nav_tweaks": "“İnce ayarlar” (fine-tuning) for tweaks. Is it natural for switches such as “Hide YouTube Shorts”?",
+    "popup_level_allow_host": "“Ana makine” for “host” is technical. Would “adres” do?",
+    "fix_allow_level_on": "Can be read as “allow it at the level of {host}”; meant is “let it through on {host}, despite the level”.",
+    "log_kind_procedural": "“Yordamsal” is rare. Would users of filter lists understand it?",
+    "profile_lockdown": "Is “Tam kilit” clear as the strictest level?"
+  },
+  "zh-CN": {
+    "fix_part_scriptlets": "“小脚本” for “scriptlet”. Do users of ad blockers know it, or should it stay in English?",
+    "category_annoyances": "“干扰内容” as a category beside “广告” and “跟踪器”.",
+    "my_filters": "“过滤规则” for filters and “过滤列表” for filter lists. Is the pair clear?",
+    "fix_allow_level_on": "“通过该级别” is a literal translation of “through the level”. Is it understood?",
+    "profile_lockdown": "“锁定” may read as “the setting is locked”; meant is the strictest protection level."
+  }
+}

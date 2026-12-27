@@ -2082,7 +2082,7 @@
     "message": "Зараз жодне правило приховування нічого не знаходить на цій сторінці."
   },
   "log_consent": {
-    "message": "Cookie-банери"
+    "message": "Банери cookie"
   },
   "log_consent_rejected": {
     "message": "Відхилено"

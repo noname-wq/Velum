@@ -24,7 +24,8 @@
     "screenshots": "tsx scripts/screenshots.ts",
     "build:firefox:offline": "tsx scripts/build-lists.ts --offline && wxt build -b firefox",
     "store:images": "tsx scripts/store-images.ts",
-    "store:translated": "tsx scripts/store-translated.ts"
+    "store:translated": "tsx scripts/store-translated.ts",
+    "i18n:sheets": "tsx scripts/translation-sheets.ts"
   },
   "devDependencies": {
     "@adguard/dnr-converter": "^3.0.1",

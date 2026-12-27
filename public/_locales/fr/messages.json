@@ -51,7 +51,7 @@
     "message": "Bloque aussi les scripts tiers. Certaines pages ne fonctionneront plus."
   },
   "hint_title": {
-    "message": "Cette page ne fonctionne pas ?"
+    "message": "Cette page ne fonctionne pas ?"
   },
   "hint_not_now": {
     "message": "Pas maintenant"
@@ -129,7 +129,7 @@
     "message": "ce site"
   },
   "popup_level_from": {
-    "message": "Défini pour tout {site} : un changement ici s’applique donc au site entier."
+    "message": "Défini pour tout {site} : un changement ici s’applique donc au site entier."
   },
   "popup_site_tweaks": {
     "message": "Ajustements pour {site}"
@@ -204,7 +204,7 @@
     "message": "Refus automatique des cookies"
   },
   "fix_part_autoReject_detail": {
-    "message": "« Tout refuser » automatique sur les bandeaux cookies"
+    "message": "« Tout refuser » automatique sur les bandeaux cookies"
   },
   "fix_requests_blocked_one": {
     "message": "{count} requête bloquée"
@@ -219,7 +219,7 @@
     "message": "{count} requêtes bloquées par {lists}"
   },
   "fix_intro": {
-    "message": "Quelque chose ne marche pas ? Velum va recharger la page plusieurs fois en désactivant des parties de sa protection. Après chaque rechargement, essayez la page et dites à Velum si elle fonctionne."
+    "message": "Quelque chose ne marche pas ? Velum va recharger la page plusieurs fois en désactivant des parties de sa protection. Après chaque rechargement, essayez la page et dites à Velum si elle fonctionne."
   },
   "fix_only_this_tab": {
     "message": "Seul cet onglet est concerné pendant le test."
@@ -246,10 +246,10 @@
     "message": "Velum est entièrement désactivé dans cet onglet."
   },
   "fix_only_this_off": {
-    "message": "Seul ceci est désactivé :"
+    "message": "Seul ceci est désactivé :"
   },
   "fix_off_for_test": {
-    "message": "Désactivé pour ce test ({n} sur {total}) :"
+    "message": "Désactivé pour ce test ({n} sur {total}) :"
   },
   "fix_and_more_one": {
     "message": "et {count} autre"
@@ -258,7 +258,7 @@
     "message": "et {count} autres"
   },
   "fix_works_now": {
-    "message": "La page fonctionne-t-elle maintenant ?"
+    "message": "La page fonctionne-t-elle maintenant ?"
   },
   "fix_it_works": {
     "message": "Elle fonctionne"
@@ -270,7 +270,7 @@
     "message": "Arrêter et rétablir"
   },
   "fix_found": {
-    "message": "La page fonctionne quand Velum arrête ceci :"
+    "message": "La page fonctionne quand Velum arrête ceci :"
   },
   "fix_allow_on": {
     "message": "L’autoriser sur {host}"
@@ -282,7 +282,7 @@
     "message": "Continuer à bloquer"
   },
   "fix_applies_site": {
-    "message": "S’applique à ce site seulement. Vous pouvez l’annuler à tout moment sous « Sites » dans le tableau de bord."
+    "message": "S’applique à ce site seulement. Vous pouvez l’annuler à tout moment sous « Sites » dans le tableau de bord."
   },
   "fix_report": {
     "message": "Le signaler aux mainteneurs de la liste"
@@ -297,13 +297,13 @@
     "message": "Aucune cause unique trouvée."
   },
   "fix_no_cause_detail": {
-    "message": "Plusieurs parties de Velum sont peut-être en jeu. La protection est rétablie ; vous pouvez mettre Velum en pause sur ce site."
+    "message": "Plusieurs parties de Velum sont peut-être en jeu. La protection est rétablie ; vous pouvez mettre Velum en pause sur ce site."
   },
   "fix_pause_site": {
     "message": "Mettre en pause sur ce site"
   },
   "zapper_dialog": {
-    "message": "Velum : masquer un élément"
+    "message": "Velum : masquer un élément"
   },
   "zapper_title": {
     "message": "Masquer un élément"
@@ -372,7 +372,7 @@
     "message": "Terminé"
   },
   "zapper_no_selector": {
-    "message": "Aucun sélecteur ne correspond à cet élément. Essayez « Élargir » ou un autre élément."
+    "message": "Aucun sélecteur ne correspond à cet élément. Essayez « Élargir » ou un autre élément."
   },
   "zapper_site_full": {
     "message": "Ce site a déjà le nombre maximal de règles de masquage conservées par Velum."
@@ -399,7 +399,7 @@
     "message": "Ce site est peut-être dangereux"
   },
   "warning_doc_title": {
-    "message": "Site dangereux bloqué : {host} · Velum"
+    "message": "Site dangereux bloqué : {host} · Velum"
   },
   "warning_body": {
     "message": "Velum a arrêté cette page avant son chargement. Le site figure sur une liste d’adresses qui diffusent des logiciels malveillants ou tentent de voler mots de passe et données de paiement. Rien ne lui a été envoyé."
@@ -411,7 +411,7 @@
     "message": "Les listes peuvent se tromper, et les sites compromis un jour sont parfois nettoyés. Continuez seulement si vous faites confiance à cette adresse. Velum la laissera se charger dans cet onglet jusqu’à sa fermeture."
   },
   "warning_report": {
-    "message": "Pas dangereux ? Signaler une erreur"
+    "message": "Pas dangereux ? Signaler une erreur"
   },
   "warning_reported_by": {
     "message": "Signalé par {lists}."
@@ -423,7 +423,7 @@
     "message": "Velum évite les redirections de pistage, mais n’a pas pu trouver où mène celle-ci. Elle n’a pas été ouverte."
   },
   "unwrap_continue_hint": {
-    "message": "« Continuer quand même » ouvre la redirection telle quelle : le site qui l’a créée verra donc le clic."
+    "message": "« Continuer quand même » ouvre la redirection telle quelle : le site qui l’a créée verra donc le clic."
   },
   "settings_language": {
     "message": "Langue"
@@ -483,7 +483,7 @@
     "message": "Privé par conception"
   },
   "dash_private_body": {
-    "message": "Pas de télémétrie, pas de compte, pas de « publicités acceptables ». Tout reste dans votre navigateur."
+    "message": "Pas de télémétrie, pas de compte, pas de « publicités acceptables ». Tout reste dans votre navigateur."
   },
   "log_page_subtitle": {
     "message": "Chaque requête d’un onglet et le filtre derrière chaque blocage, plus ce que Velum masque et exécute sur la page. Conservé en mémoire seulement et effacé à la fermeture de l’onglet."
@@ -495,7 +495,7 @@
     "message": "Actions"
   },
   "cmd_theme": {
-    "message": "Thème : {theme}"
+    "message": "Thème : {theme}"
   },
   "theme_system": {
     "message": "Système"
@@ -546,7 +546,7 @@
     "message": "Par votre compte de navigateur"
   },
   "cmd_default_level": {
-    "message": "Niveau de protection par défaut : {level}"
+    "message": "Niveau de protection par défaut : {level}"
   },
   "state_on": {
     "message": "Activé"
@@ -570,7 +570,7 @@
     "message": "Résultats"
   },
   "palette_nothing": {
-    "message": "Rien ne correspond à « {query} »."
+    "message": "Rien ne correspond à « {query} »."
   },
   "palette_matches": {
     "message": "Correspondances"
@@ -585,7 +585,7 @@
     "message": "Refuser les cookies automatiquement"
   },
   "cmd_switch_autoReject_hint": {
-    "message": "Répondre « tout refuser » aux bandeaux cookies"
+    "message": "Répondre « tout refuser » aux bandeaux cookies"
   },
   "cmd_switch_cleanLinks": {
     "message": "Nettoyer les liens"
@@ -621,7 +621,7 @@
     "message": "Garder WebRTC derrière votre proxy"
   },
   "cmd_switch_clipboardGuard": {
-    "message": "Arrêter les arnaques « collez cette commande »"
+    "message": "Arrêter les arnaques « collez cette commande »"
   },
   "cmd_switch_webrtcProxyOnly_hint": {
     "message": "Empêcher les fonctions en temps réel de révéler votre adresse IP"
@@ -693,7 +693,7 @@
     "message": "Sur {hosts}."
   },
   "tweaks_footer": {
-    "message": "Les ajustements modifient les pages et suivent donc les mêmes règles que le masquage d’éléments : ni sur les sites au niveau Souple ou en pause, ni là où vous avez désactivé le masquage ou les scriptlets sous « Sites ». « Réparer ce site » les teste avec le reste du masquage et des scriptlets, et le journal des requêtes nomme l’ajustement derrière chaque élément masqué."
+    "message": "Les ajustements modifient les pages et suivent donc les mêmes règles que le masquage d’éléments : ni sur les sites au niveau Souple ou en pause, ni là où vous avez désactivé le masquage ou les scriptlets sous « Sites ». « Réparer ce site » les teste avec le reste du masquage et des scriptlets, et le journal des requêtes nomme l’ajustement derrière chaque élément masqué."
   },
   "sites_default": {
     "message": "Par défaut"
@@ -741,7 +741,7 @@
     "message": "Exceptions sur {host}"
   },
   "sites_exceptions": {
-    "message": "Exceptions :"
+    "message": "Exceptions :"
   },
   "sites_allows": {
     "message": "Autorise"
@@ -756,7 +756,7 @@
     "message": "Éléments masqués sur {host}"
   },
   "sites_hidden": {
-    "message": "Masqués :"
+    "message": "Masqués :"
   },
   "sites_show_again_on": {
     "message": "Afficher à nouveau {selector} sur {host}"
@@ -768,7 +768,7 @@
     "message": "Tous les sites utilisent vos valeurs par défaut"
   },
   "sites_empty_body": {
-    "message": "Mettez Velum en pause, choisissez un autre niveau de protection, utilisez « Réparer ce site » ou masquez un élément depuis l’icône de la barre d’outils, et le site apparaîtra ici."
+    "message": "Mettez Velum en pause, choisissez un autre niveau de protection, utilisez « Réparer ce site » ou masquez un élément depuis l’icône de la barre d’outils, et le site apparaîtra ici."
   },
   "unit_seconds": {
     "message": "{n} s"
@@ -789,7 +789,7 @@
     "message": "Qui a essayé de vous suivre ces sept derniers jours. Compté sur cet appareil seulement."
   },
   "insights_delete_q": {
-    "message": "Supprimer le rapport ?"
+    "message": "Supprimer le rapport ?"
   },
   "delete": {
     "message": "Supprimer"
@@ -867,7 +867,7 @@
     "message": "Tout afficher ({count})"
   },
   "insights_footer": {
-    "message": "Compté depuis le {date} ; les données de plus de {days} jours sont supprimées. Seules comptent les requêtes tierces bloquées par les listes de publicités et de traqueurs. Les sites sont conservés sous forme de courtes empreintes locales : le rapport sait combien il y en a eu, mais pas lesquels. Les données et le temps économisés sont des estimations grossières. Rien de tout cela ne quitte votre navigateur."
+    "message": "Compté depuis le {date} ; les données de plus de {days} jours sont supprimées. Seules comptent les requêtes tierces bloquées par les listes de publicités et de traqueurs. Les sites sont conservés sous forme de courtes empreintes locales : le rapport sait combien il y en a eu, mais pas lesquels. Les données et le temps économisés sont des estimations grossières. Rien de tout cela ne quitte votre navigateur."
   },
   "lists_subtitle": {
     "message": "Listes choisies, entretenues par la communauté et converties en règles natives du navigateur."
@@ -885,7 +885,7 @@
     "message": "Sans limite"
   },
   "lists_budget_unlimited_hint": {
-    "message": "Dans Firefox, Velum applique lui-même ses règles : toutes les listes activées sont donc utilisées."
+    "message": "Dans Firefox, Velum applique lui-même ses règles : toutes les listes activées sont donc utilisées."
   },
   "lists_scriptlet_sites_hint": {
     "message": "Sites où des scriptlets neutralisent dans la page le code de publicité, d’anti-bloqueur ou de pistage"
@@ -906,13 +906,13 @@
     "message": "Désactivées. Les listes ne changent qu’avec les nouvelles versions de Velum. Activez les mises à jour dans les réglages."
   },
   "lists_updated": {
-    "message": "Listes mises à jour {when} : {added} règles ajoutées, {removed} remplacées ou retirées, dans {lists}."
+    "message": "Listes mises à jour {when} : {added} règles ajoutées, {removed} remplacées ou retirées, dans {lists}."
   },
   "lists_updates_none": {
-    "message": "Aucune mise à jour n’est encore publiée pour cette version. Date des listes : {date}."
+    "message": "Aucune mise à jour n’est encore publiée pour cette version. Date des listes : {date}."
   },
   "lists_updates_regular": {
-    "message": "Les mises à jour signées sont recherchées toutes les 6 heures ; date des listes : {date}."
+    "message": "Les mises à jour signées sont recherchées toutes les 6 heures ; date des listes : {date}."
   },
   "lists_release": {
     "message": "publication"
@@ -921,7 +921,7 @@
     "message": "Dernière vérification {when}."
   },
   "lists_skipped": {
-    "message": "Les changements réseau de {lists} dépassaient le budget de mise à jour ; leurs règles fournies restent utilisées."
+    "message": "Les changements réseau de {lists} dépassaient le budget de mise à jour ; leurs règles fournies restent utilisées."
   },
   "lists_checking": {
     "message": "Vérification…"
@@ -963,7 +963,7 @@
     "message": "Activer {name}"
   },
   "lists_no_match": {
-    "message": "Aucune liste ne correspond à « {query} »."
+    "message": "Aucune liste ne correspond à « {query} »."
   },
   "n_in_lists_one": {
     "message": "{count} liste"
@@ -1002,7 +1002,7 @@
     "message": "{count} redirections"
   },
   "settings_autoReject_text": {
-    "message": "Répond « tout refuser » aux bandeaux cookies à votre place, grâce à des règles pour les plateformes de consentement courantes. Ni sur les sites au niveau Souple ni sur ceux en pause ; désactivez-le pour un site sous « Sites » ou avec « Réparer ce site »."
+    "message": "Répond « tout refuser » aux bandeaux cookies à votre place, grâce à des règles pour les plateformes de consentement courantes. Ni sur les sites au niveau Souple ni sur ceux en pause ; désactivez-le pour un site sous « Sites » ou avec « Réparer ce site »."
   },
   "settings_cleanLinks_text": {
     "message": "Retire des adresses les marqueurs de pistage comme {a}, {b} et {c} avant le chargement de la page."
@@ -1017,10 +1017,10 @@
     "message": "Certains sites servent des traqueurs depuis leur propre sous-domaine, qui pointe vers le traqueur par un alias DNS (CNAME). Velum cherche l’hôte réel et bloque la requête si une liste bloque cet hôte. Les requêtes passant par un proxy sont laissées telles quelles, pour qu’aucune recherche ne le contourne."
   },
   "settings_filterUpdates_text": {
-    "message": "Recherche toutes les 6 heures des mises à jour signées des listes et ne les applique qu’après vérification de la signature. Le téléchargement ne contient aucun identifiant. Désactivé : les listes ne changent qu’avec les nouvelles versions de Velum."
+    "message": "Recherche toutes les 6 heures des mises à jour signées des listes et ne les applique qu’après vérification de la signature. Le téléchargement ne contient aucun identifiant. Désactivé : les listes ne changent qu’avec les nouvelles versions de Velum."
   },
   "settings_clipboardGuard_text": {
-    "message": "De fausses pages « vérifiez que vous êtes humain » copient une commande et vous demandent de la coller dans la fenêtre Exécuter de Windows ou un terminal. Velum tient ces commandes hors du presse-papiers et vous montre ce que la page a tenté de copier. Nécessite la liste « {list} »."
+    "message": "De fausses pages « vérifiez que vous êtes humain » copient une commande et vous demandent de la coller dans la fenêtre Exécuter de Windows ou un terminal. Velum tient ces commandes hors du presse-papiers et vous montre ce que la page a tenté de copier. Nécessite la liste « {list} »."
   },
   "clipguard_title": {
     "message": "Velum a empêché cette page de copier une commande"
@@ -1032,10 +1032,10 @@
     "message": "Fermer"
   },
   "settings_breakageHint_text": {
-    "message": "Quand vous rechargez une page plusieurs fois, ou que ses scripts échouent après que Velum a bloqué certaines de ses requêtes, la fenêtre de Velum propose « Réparer ce site ». Déterminé sur cet appareil et oublié à la fermeture de l’onglet."
+    "message": "Quand vous rechargez une page plusieurs fois, ou que ses scripts échouent après que Velum a bloqué certaines de ses requêtes, la fenêtre de Velum propose « Réparer ce site ». Déterminé sur cet appareil et oublié à la fermeture de l’onglet."
   },
   "settings_privacyReport_text": {
-    "message": "Compte, pour le {report}, les entreprises dont Velum a bloqué les traqueurs et sur combien de sites. Conservé cinq semaines sur cet appareil, sans le nom des sites que vous visitez. Les fenêtres privées ne sont jamais comptées. Désactivé : rien n’est compté et le rapport est supprimé."
+    "message": "Compte, pour le {report}, les entreprises dont Velum a bloqué les traqueurs et sur combien de sites. Conservé cinq semaines sur cet appareil, sans le nom des sites que vous visitez. Les fenêtres privées ne sont jamais comptées. Désactivé : rien n’est compté et le rapport est supprimé."
   },
   "settings_showBadgeCount_text": {
     "message": "Nombre de requêtes bloquées sur la page actuelle."
@@ -1062,7 +1062,7 @@
     "message": "Non défini"
   },
   "settings_shortcuts_by_hand": {
-    "message": "Ouvrez la page des modules du navigateur, cliquez sur la roue dentée, puis sur « Gérer les raccourcis d’extensions »."
+    "message": "Ouvrez la page des modules du navigateur, cliquez sur la roue dentée, puis sur « Gérer les raccourcis d’extensions »."
   },
   "cmd_switch_contextMenu": {
     "message": "Velum dans le menu contextuel"
@@ -1077,10 +1077,10 @@
     "message": "Empêche les appels et autres fonctions en temps réel de révéler votre adresse IP quand vous utilisez un proxy. Sans proxy, certains appels vidéo peuvent ne pas aboutir."
   },
   "settings_leak_by_extension": {
-    "message": "Une autre extension contrôle ce réglage du navigateur : Velum ne peut pas le modifier."
+    "message": "Une autre extension contrôle ce réglage du navigateur : Velum ne peut pas le modifier."
   },
   "settings_leak_by_policy": {
-    "message": "Votre navigateur ou votre organisation contrôle ce réglage : Velum ne peut pas le modifier."
+    "message": "Votre navigateur ou votre organisation contrôle ce réglage : Velum ne peut pas le modifier."
   },
   "settings_hide_cookies": {
     "message": "Masquer les bandeaux cookies"
@@ -1143,7 +1143,7 @@
     "message": "Étapes de configuration"
   },
   "welcome_strict_title": {
-    "message": "Quel niveau de rigueur pour Velum ?"
+    "message": "Quel niveau de rigueur pour Velum ?"
   },
   "welcome_strict_body": {
     "message": "La valeur par défaut pour tous les sites. Vous pouvez choisir un autre niveau pour un site depuis l’icône de la barre d’outils."
@@ -1152,7 +1152,7 @@
     "message": "Recommandé"
   },
   "welcome_languages_title": {
-    "message": "Quelles langues lisez-vous ?"
+    "message": "Quelles langues lisez-vous ?"
   },
   "welcome_languages_body": {
     "message": "Les listes régionales bloquent, sur les sites dans vos langues, les publicités qui échappent aux listes internationales."
@@ -1173,13 +1173,13 @@
     "message": "Afficher les autres langues ({count})"
   },
   "welcome_over_budget": {
-    "message": "Ces listes ajoutent {added} règles, plus que ce qu’il reste à Velum dans le navigateur ({available}). Les listes en trop restent désactivées ; la page « Listes de filtres » indique lesquelles."
+    "message": "Ces listes ajoutent {added} règles, plus que ce qu’il reste à Velum dans le navigateur ({available}). Les listes en trop restent désactivées ; la page « Listes de filtres » indique lesquelles."
   },
   "welcome_cookies_body": {
-    "message": "Velum peut répondre aux demandes de consentement à votre place : vous les verrez rarement."
+    "message": "Velum peut répondre aux demandes de consentement à votre place : vous les verrez rarement."
   },
   "welcome_autoReject_text": {
-    "message": "Clique sur « tout refuser » sur les plateformes de consentement courantes. N’accepte jamais. Ni sur les sites au niveau Souple ni sur ceux en pause."
+    "message": "Clique sur « tout refuser » sur les plateformes de consentement courantes. N’accepte jamais. Ni sur les sites au niveau Souple ni sur ceux en pause."
   },
   "welcome_hide_text": {
     "message": "Masque les demandes de consentement restées sur la page, après refus quand c’est possible."
@@ -1212,7 +1212,7 @@
     "message": "Protéger par un mot de passe"
   },
   "backup_protect_text": {
-    "message": "Chiffre le fichier (AES-256). Il contient les sites dont vous avez modifié les réglages : laissez cette option activée, sauf si vous devez lire le fichier. Un mot de passe perdu ne peut pas être récupéré."
+    "message": "Chiffre le fichier (AES-256). Il contient les sites dont vous avez modifié les réglages : laissez cette option activée, sauf si vous devez lire le fichier. Un mot de passe perdu ne peut pas être récupéré."
   },
   "backup_password": {
     "message": "Mot de passe"
@@ -1266,7 +1266,7 @@
     "message": "Cette sauvegarde contient"
   },
   "backup_holds_settings": {
-    "message": "Réglages, avec le niveau de protection par défaut « {level} »"
+    "message": "Réglages, avec le niveau de protection par défaut « {level} »"
   },
   "backup_holds_sites_one": {
     "message": "{count} site avec ses propres réglages"
@@ -1314,13 +1314,13 @@
     "message": "Synchroniser entre navigateurs"
   },
   "sync_text": {
-    "message": "Garde les mêmes réglages, sites, choix de listes et filtres dans tous les navigateurs connectés à votre compte de navigateur. Ils sont stockés par le service de synchronisation du navigateur ; Velum n’a pas de serveur et n’ajoute aucun identifiant. Désactiver la synchronisation retire les données de Velum du compte."
+    "message": "Garde les mêmes réglages, sites, choix de listes et filtres dans tous les navigateurs connectés à votre compte de navigateur. Ils sont stockés par le service de synchronisation du navigateur ; Velum n’a pas de serveur et n’ajoute aucun identifiant. Désactiver la synchronisation retire les données de Velum du compte."
   },
   "sync_unavailable": {
     "message": "Ce navigateur ne propose pas la synchronisation aux extensions."
   },
   "sync_unavailable_android": {
-    "message": "Firefox pour Android garde les données de synchronisation sur cet appareil seulement : la synchronisation est donc désactivée ici. Un fichier de sauvegarde transfère vos choix d’un appareil à l’autre."
+    "message": "Firefox pour Android garde les données de synchronisation sur cet appareil seulement : la synchronisation est donc désactivée ici. Un fichier de sauvegarde transfère vos choix d’un appareil à l’autre."
   },
   "sync_last": {
     "message": "Dernière synchronisation {when}"
@@ -1338,7 +1338,7 @@
     "message": "Votre compte contient déjà des réglages de Velum, synchronisés {when}."
   },
   "sync_which": {
-    "message": "Lesquels tous les navigateurs doivent-ils utiliser ?"
+    "message": "Lesquels tous les navigateurs doivent-ils utiliser ?"
   },
   "sync_pull": {
     "message": "Utiliser les réglages synchronisés"
@@ -1353,7 +1353,7 @@
     "message": "Cet onglet n’affiche pas de page web."
   },
   "filters_over_budget": {
-    "message": "Budget de règles insuffisant pour les filtres réseau de {sources} ; leur masquage d’éléments et leurs scriptlets s’appliquent quand même."
+    "message": "Budget de règles insuffisant pour les filtres réseau de {sources} ; leur masquage d’éléments et leurs scriptlets s’appliquent quand même."
   },
   "filters_rejected": {
     "message": "Le navigateur a refusé les filtres réseau de {source} ({reason})."
@@ -1371,7 +1371,7 @@
     "message": "Utiliser mes filtres"
   },
   "filters_counts": {
-    "message": "{filters} : {network}, {hiding}, {scriptlets}"
+    "message": "{filters} : {network}, {hiding}, {scriptlets}"
   },
   "n_network_rules_one": {
     "message": "{count} règle réseau"
@@ -1392,7 +1392,7 @@
     "message": "{count} erreurs"
   },
   "filters_hint": {
-    "message": "Un filtre par ligne. Les lignes commençant par ! sont des commentaires."
+    "message": "Un filtre par ligne. Les lignes commençant par ! sont des commentaires."
   },
   "filters_unsaved": {
     "message": "Modifications non enregistrées"
@@ -1494,7 +1494,7 @@
     "message": "Mise à jour {when}"
   },
   "filters_update_failed": {
-    "message": "Échec de la dernière mise à jour : {error}"
+    "message": "Échec de la dernière mise à jour : {error}"
   },
   "filters_update_now": {
     "message": "Mettre à jour maintenant"
@@ -1524,7 +1524,7 @@
     "message": "Bloquer les requêtes vers un hôte et ses sous-domaines"
   },
   "filters_syntax_path": {
-    "message": "Bloquer les scripts sous un chemin ; les options suivent $ (third-party, image, domain=…)"
+    "message": "Bloquer les scripts sous un chemin ; les options suivent $ (third-party, image, domain=…)"
   },
   "filters_syntax_allow": {
     "message": "Tout autoriser sur un site"
@@ -1539,10 +1539,10 @@
     "message": "Ne plus masquer .promo sur un site, quelle que soit la liste qui le masque"
   },
   "filters_syntax_scriptlet": {
-    "message": "Exécuter un scriptlet ; #%#//scriptlet(…) d’AdGuard fonctionne aussi"
+    "message": "Exécuter un scriptlet ; #%#//scriptlet(…) d’AdGuard fonctionne aussi"
   },
   "filters_footer": {
-    "message": "Vos filtres suivent les mêmes règles que les listes : rien ne change sur la page au niveau Souple ou sur les sites en pause, et « Réparer ce site » peut les désactiver sur un site."
+    "message": "Vos filtres suivent les mêmes règles que les listes : rien ne change sur la page au niveau Souple ou sur les sites en pause, et « Réparer ce site » peut les désactiver sur un site."
   },
   "report_missed_title": {
     "message": "Signaler une publicité oubliée"
@@ -1563,13 +1563,13 @@
     "message": "Demandez aux mainteneurs de la liste de vérifier ce site et de le retirer s’il est sûr."
   },
   "report_how_to_start": {
-    "message": "Commencez un signalement depuis « Masquer un élément » après avoir masqué quelque chose, depuis « Réparer ce site » une fois la cause trouvée, ou depuis un avertissement de site dangereux."
+    "message": "Commencez un signalement depuis « Masquer un élément » après avoir masqué quelque chose, depuis « Réparer ce site » une fois la cause trouvée, ou depuis un avertissement de site dangereux."
   },
   "report_sends_nothing": {
     "message": "Velum n’envoie rien."
   },
   "report_sends_nothing_text": {
-    "message": "Le gestionnaire public de tickets de la liste s’ouvre avec ce signalement déjà rempli. L’adresse de la page et le texte ci-dessous lui parviennent à l’ouverture ; le ticket n’est créé que si vous l’envoyez là-bas, avec votre propre compte."
+    "message": "Le gestionnaire public de tickets de la liste s’ouvre avec ce signalement déjà rempli. L’adresse de la page et le texte ci-dessous lui parviennent à l’ouverture ; le ticket n’est créé que si vous l’envoyez là-bas, avec votre propre compte."
   },
   "report_no_tracker": {
     "message": "Aucune des listes concernées n’a de gestionnaire public de tickets. Les corrections de vos propres filtres et abonnements se font dans Mes filtres ou auprès de l’auteur de l’abonnement."
@@ -1590,13 +1590,13 @@
     "message": "{link} montre quelles listes agissent dessus."
   },
   "report_log_link": {
-    "message": "« Sur cette page » dans le journal des requêtes"
+    "message": "« Sur cette page » dans le journal des requêtes"
   },
   "report_page": {
     "message": "Adresse de la page"
   },
   "report_page_ok": {
-    "message": "Velum a retiré tout ce qui suit « ? » ou « # ». Raccourcissez aussi le chemin s’il contient quelque chose de privé."
+    "message": "Velum a retiré tout ce qui suit « ? » ou « # ». Raccourcissez aussi le chemin s’il contient quelque chose de privé."
   },
   "report_page_bad": {
     "message": "Saisissez une adresse http ou https."
@@ -1617,7 +1617,7 @@
     "message": "Aperçu"
   },
   "report_paste": {
-    "message": "Le formulaire ne reçoit pas le texte de Velum : il est copié à l’ouverture du formulaire, collez-le là-bas."
+    "message": "Le formulaire ne reçoit pas le texte de Velum : il est copié à l’ouverture du formulaire, collez-le là-bas."
   },
   "report_open_on": {
     "message": "Ouvrir sur {site}"
@@ -1662,7 +1662,7 @@
     "message": "À vous"
   },
   "log_kind_user_hint": {
-    "message": "Masqué par vous avec « Masquer un élément »"
+    "message": "Masqué par vous avec « Masquer un élément »"
   },
   "log_kind_specific": {
     "message": "Site"
@@ -1761,7 +1761,7 @@
     "message": "Copier"
   },
   "log_best_match_hint": {
-    "message": "Associée au rapport du navigateur d’après l’heure ; la règle n’a pas pu être confirmée pour cette URL."
+    "message": "Associée au rapport du navigateur d’après l’heure ; la règle n’a pas pu être confirmée pour cette URL."
   },
   "log_best_match": {
     "message": "Meilleure correspondance"
@@ -1821,7 +1821,7 @@
     "message": "à {time}. Rien n’est conservé quand vous quittez cette page."
   },
   "log_unchanged": {
-    "message": "Velum ne modifie pas cette page : il est en pause ici, le site utilise le niveau Souple, ou le masquage d’éléments et les scriptlets y sont désactivés."
+    "message": "Velum ne modifie pas cette page : il est en pause ici, le site utilise le niveau Souple, ou le masquage d’éléments et les scriptlets y sont désactivés."
   },
   "log_hiding_off": {
     "message": "Le masquage d’éléments par les listes de filtres est désactivé sur ce site."
@@ -1860,13 +1860,13 @@
     "message": "Refusé"
   },
   "log_consent_rejected_hint": {
-    "message": "Velum a répondu « tout refuser » pour vous."
+    "message": "Velum a répondu « tout refuser » pour vous."
   },
   "log_consent_hidden": {
     "message": "Seulement masqué"
   },
   "log_consent_hidden_hint": {
-    "message": "Velum a écarté ce bandeau sans « tout refuser ». Le site n’a reçu aucune réponse."
+    "message": "Velum a écarté ce bandeau sans « tout refuser ». Le site n’a reçu aucune réponse."
   },
   "log_consent_failed": {
     "message": "Non refusé"
@@ -1878,7 +1878,7 @@
     "message": "Réponse partielle"
   },
   "log_consent_passed_hint": {
-    "message": "Velum a répondu à une étape ; le bandeau n’a pas confirmé le refus."
+    "message": "Velum a répondu à une étape ; le bandeau n’a pas confirmé le refus."
   },
   "log_consent_answering": {
     "message": "Réponse en cours"
@@ -1902,10 +1902,10 @@
     "message": "Aucun bandeau cookies trouvé pour l’instant. Une liste de filtres en a peut-être masqué un."
   },
   "log_consent_off": {
-    "message": "Le refus automatique ne s’exécute pas ici : il est désactivé, le site est en pause ou utilise le niveau Souple."
+    "message": "Le refus automatique ne s’exécute pas ici : il est désactivé, le site est en pause ou utilise le niveau Souple."
   },
   "log_consent_trouble": {
-    "message": "Un problème avec la page ?"
+    "message": "Un problème avec la page ?"
   },
   "log_consent_turn_off": {
     "message": "Ne plus refuser sur {site}"
@@ -1944,10 +1944,10 @@
     "message": "{count} éléments"
   },
   "lint_bad_domain": {
-    "message": "Domaine non pris en charge {domain} : utilisez des noms d’hôte (example.com) ou des entités (example.*)"
+    "message": "Domaine non pris en charge {domain} : utilisez des noms d’hôte (example.com) ou des entités (example.*)"
   },
   "lint_scriptlet_args": {
-    "message": "Arguments de scriptlet invalides : mettez chaque argument entre guillemets"
+    "message": "Arguments de scriptlet invalides : mettez chaque argument entre guillemets"
   },
   "lint_scriptlet_name_missing": {
     "message": "Nom du scriptlet manquant"
@@ -1965,16 +1965,16 @@
     "message": "{name} ne s’exécute que depuis vos propres filtres, pas depuis les listes abonnées"
   },
   "lint_scriptlet_lift": {
-    "message": "Lève ce scriptlet pour vos filtres seulement ; désactivez tous les scriptlets avec example.com#@#+js()"
+    "message": "Lève ce scriptlet pour vos filtres seulement ; désactivez tous les scriptlets avec example.com#@#+js()"
   },
   "lint_scriptlet_except": {
-    "message": "Les scriptlets « partout sauf » ne sont pas pris en charge : nommez plutôt les sites"
+    "message": "Les scriptlets « partout sauf » ne sont pas pris en charge : nommez plutôt les sites"
   },
   "lint_js_filter": {
-    "message": "Les filtres JavaScript (#%#) ne sont pas pris en charge ; utilisez un scriptlet"
+    "message": "Les filtres JavaScript (#%#) ne sont pas pris en charge ; utilisez un scriptlet"
   },
   "lint_css_injection": {
-    "message": "L’injection de CSS (#$#) n’est pas prise en charge ; utilisez :style() ou :remove()"
+    "message": "L’injection de CSS (#$#) n’est pas prise en charge ; utilisez :style() ou :remove()"
   },
   "lint_html_filter": {
     "message": "Les filtres HTML (##^) ne fonctionnent que dans Firefox"
@@ -1983,7 +1983,7 @@
     "message": "Velum ne peut pas exécuter ce filtre HTML"
   },
   "lint_html_needs_domain": {
-    "message": "Les filtres HTML exigent un site : example.com##^script"
+    "message": "Les filtres HTML exigent un site : example.com##^script"
   },
   "lint_firefox_filter": {
     "message": "Les filtres {name} ne fonctionnent que dans Firefox"
@@ -2007,7 +2007,7 @@
     "message": "Sélecteur CSS invalide"
   },
   "lint_no_rule": {
-    "message": "Ignoré : le navigateur n’a pas de règle pour ce filtre"
+    "message": "Ignoré : le navigateur n’a pas de règle pour ce filtre"
   },
   "lint_cannot_express": {
     "message": "Le navigateur ne peut pas exprimer ce filtre"
@@ -2058,10 +2058,10 @@
     "message": "Les ajustements de sites sont mal formés"
   },
   "backup_err_setting": {
-    "message": "Le réglage « {key} » n’est ni activé ni désactivé"
+    "message": "Le réglage « {key} » n’est ni activé ni désactivé"
   },
   "backup_err_site_address": {
-    "message": "« {host} » n’est pas une adresse de site"
+    "message": "« {host} » n’est pas une adresse de site"
   },
   "backup_err_site": {
     "message": "Les réglages de {host} sont mal formés"
@@ -2073,7 +2073,7 @@
     "message": "Les requêtes autorisées de {host} sont mal formées"
   },
   "backup_err_site_switch": {
-    "message": "L’interrupteur « {key} » de {host} est mal formé"
+    "message": "L’interrupteur « {key} » de {host} est mal formé"
   },
   "backup_err_site_hide": {
     "message": "Les éléments masqués de {host} sont mal formés"
@@ -2139,10 +2139,10 @@
     "message": "La sauvegarde est endommagée"
   },
   "sync_err_too_large": {
-    "message": "Vos réglages sont trop volumineux pour la synchronisation du navigateur (surtout Mes filtres) ; utilisez plutôt un fichier de sauvegarde"
+    "message": "Vos réglages sont trop volumineux pour la synchronisation du navigateur (surtout Mes filtres) ; utilisez plutôt un fichier de sauvegarde"
   },
   "sync_err_failed": {
-    "message": "Échec de la synchronisation : {error}"
+    "message": "Échec de la synchronisation : {error}"
   },
   "sync_err_no_answer": {
     "message": "La synchronisation n’a pas répondu"
@@ -2193,7 +2193,7 @@
     "message": "Invitations à s’abonner, demandes de notifications et superpositions."
   },
   "list_adguard_mobile_app_name": {
-    "message": "Bandeaux « ouvrir dans l’application »"
+    "message": "Bandeaux « ouvrir dans l’application »"
   },
   "list_adguard_mobile_app_desc": {
     "message": "Masque les bandeaux qui poussent à installer l’application mobile d’un site."
@@ -2256,7 +2256,7 @@
     "message": "Les bénévoles d’uBlock Origin n’acceptent que les problèmes qui se produisent aussi dans uBlock Origin avec ses listes par défaut. Vérifiez-le d’abord et remplissez leur formulaire en entier."
   },
   "report_note_adguardteam": {
-    "message": "Dans le formulaire d’AdGuard, choisissez « Other ad blocker » comme produit et cochez les listes que vous utilisez."
+    "message": "Dans le formulaire d’AdGuard, choisissez « Other ad blocker » comme produit et cochez les listes que vous utilisez."
   },
   "listgroup_ads_name": {
     "message": "Publicités"
@@ -2283,7 +2283,7 @@
     "message": "Masquer les fenêtres surgissantes et les invitations aux newsletters"
   },
   "tweak_newsletters_desc": {
-    "message": "Invitations à s’abonner, superpositions « avant de partir » et demandes de notifications dessinées par la page."
+    "message": "Invitations à s’abonner, superpositions « avant de partir » et demandes de notifications dessinées par la page."
   },
   "tweak_chat_widgets_title": {
     "message": "Masquer les widgets de chat et de réseaux sociaux"
@@ -2292,7 +2292,7 @@
     "message": "Bulles de chat d’assistance, barres de partage et autres widgets flottants."
   },
   "tweak_app_banners_title": {
-    "message": "Masquer les bandeaux « ouvrir dans l’application »"
+    "message": "Masquer les bandeaux « ouvrir dans l’application »"
   },
   "tweak_app_banners_desc": {
     "message": "Bandeaux et panneaux qui poussent à installer l’application mobile d’un site."
@@ -2301,7 +2301,7 @@
     "message": "Arrêter les demandes de notifications"
   },
   "tweak_push_prompts_desc": {
-    "message": "Les sites ne peuvent plus demander à afficher des notifications : le navigateur ne vous sollicite donc jamais. Les sites déjà autorisés continuent d’en envoyer."
+    "message": "Les sites ne peuvent plus demander à afficher des notifications : le navigateur ne vous sollicite donc jamais. Les sites déjà autorisés continuent d’en envoyer."
   },
   "tweak_autoplay_title": {
     "message": "Arrêter la lecture automatique des vidéos"
@@ -2319,7 +2319,7 @@
     "message": "Masquer les recommandations à côté des vidéos"
   },
   "tweak_youtube_related_desc": {
-    "message": "La colonne « À suivre » des pages de lecture, pour ne garder que la vidéo."
+    "message": "La colonne « À suivre » des pages de lecture, pour ne garder que la vidéo."
   },
   "tweak_youtube_endscreen_title": {
     "message": "Masquer les suggestions en fin de vidéo"
@@ -2334,7 +2334,7 @@
     "message": "La section des commentaires sous les vidéos."
   },
   "tweak_x_sidebar_title": {
-    "message": "Masquer les tendances et « Qui suivre »"
+    "message": "Masquer les tendances et « Qui suivre »"
   },
   "tweak_x_sidebar_desc": {
     "message": "Les sujets tendance et les suggestions de comptes dans la barre latérale."
@@ -2355,7 +2355,7 @@
     "message": "Vous avez choisi d’ouvrir cette redirection"
   },
   "log_rule_fix_test": {
-    "message": "Test de « Réparer ce site »"
+    "message": "Test de « Réparer ce site »"
   },
   "log_rule_paused": {
     "message": "Velum est en pause sur ce site"
@@ -2370,13 +2370,13 @@
     "message": "Global Privacy Control"
   },
   "log_rule_clean_links": {
-    "message": "Nettoyage des liens : paramètres de pistage retirés"
+    "message": "Nettoyage des liens : paramètres de pistage retirés"
   },
   "log_rule_unwrap": {
-    "message": "Résolution des liens : redirection de pistage évitée"
+    "message": "Résolution des liens : redirection de pistage évitée"
   },
   "log_rule_threat": {
-    "message": "Site dangereux : avertissement affiché"
+    "message": "Site dangereux : avertissement affiché"
   },
   "log_rule_site_exception": {
     "message": "Votre exception pour ce site"
@@ -2385,7 +2385,7 @@
     "message": "Vos règles"
   },
   "log_rule_tweak": {
-    "message": "Ajustement de site : {tweak}"
+    "message": "Ajustement de site : {tweak}"
   },
   "log_rule_tweak_removed": {
     "message": "ajustement supprimé"
@@ -2397,10 +2397,10 @@
     "message": "Géré par votre organisation"
   },
   "managed_text": {
-    "message": "Votre organisation définit certains réglages de Velum. Ils sont signalés ici et dans la fenêtre de Velum ; si la stratégie est retirée, vos propres choix reviennent."
+    "message": "Votre organisation définit certains réglages de Velum. Ils sont signalés ici et dans la fenêtre de Velum ; si la stratégie est retirée, vos propres choix reviennent."
   },
   "managed_problems": {
-    "message": "Certaines entrées de la stratégie ont été ignorées car elles ne sont pas valides : {entries}"
+    "message": "Certaines entrées de la stratégie ont été ignorées car elles ne sont pas valides : {entries}"
   },
   "managed_sync_off": {
     "message": "La synchronisation est désactivée par votre organisation."
@@ -2433,7 +2433,7 @@
     "message": "Autorisé"
   },
   "log_level_lift": {
-    "message": "Laisser passer {host} au niveau de protection :"
+    "message": "Laisser passer {host} au niveau de protection :"
   },
   "log_level_allow_on": {
     "message": "Sur {site}"
@@ -2508,7 +2508,7 @@
     "message": "{count} filtres en commentaire, car uBlock Origin ne les appliquait pas"
   },
   "ublock_lists": {
-    "message": "Listes à activer : {names}"
+    "message": "Listes à activer : {names}"
   },
   "ublock_subscriptions_one": {
     "message": "{count} abonnement"
@@ -2523,13 +2523,13 @@
     "message": "{count} sites de confiance, mis en pause dans Velum"
   },
   "ublock_skip_lists": {
-    "message": "Listes que Velum n’inclut pas : {names}. Vous pouvez vous y abonner par leur adresse dans Mes filtres."
+    "message": "Listes que Velum n’inclut pas : {names}. Vous pouvez vous y abonner par leur adresse dans Mes filtres."
   },
   "ublock_skip_patterns_one": {
-    "message": "{count} page ou motif de confiance : Velum ne met en pause que des sites entiers"
+    "message": "{count} page ou motif de confiance : Velum ne met en pause que des sites entiers"
   },
   "ublock_skip_patterns_other": {
-    "message": "{count} pages ou motifs de confiance : Velum ne met en pause que des sites entiers"
+    "message": "{count} pages ou motifs de confiance : Velum ne met en pause que des sites entiers"
   },
   "ublock_skip_rules_one": {
     "message": "{count} règle de filtrage dynamique ou interrupteur par site"
