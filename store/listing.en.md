@@ -83,7 +83,7 @@ SEE AND CONTROL EVERYTHING
 • In English, Ukrainian, German, French, Spanish, Portuguese (Brazil), Dutch, Turkish, Japanese and Simplified Chinese.
 
 ALWAYS CURRENT, ALWAYS YOURS
-• Filter lists update daily between releases through a small file that is signed and checked before it is applied. The download carries no identifiers and can be switched off.
+• Filter lists update every 6 hours between releases through a small file that is signed and checked before it is applied. The download carries no identifiers and can be switched off.
 • Import your filters, lists and trusted sites from a uBlock Origin backup.
 • Export your settings to a password-encrypted backup, or keep them in sync through your browser account. Velum has no server.
 • Organisations can set and lock Velum's settings through the browser's enterprise policies.

@@ -47,7 +47,7 @@ ALLES SEHEN UND STEUERN
 • Auf Deutsch, Englisch, Ukrainisch, Französisch, Spanisch, Portugiesisch (Brasilien), Niederländisch, Türkisch, Japanisch und vereinfachtem Chinesisch.
 
 IMMER AKTUELL, IMMER IHRES
-• Die Filterlisten werden zwischen den Versionen täglich über eine kleine Datei aktualisiert, die signiert ist und vor der Anwendung geprüft wird. Der Abruf enthält keine Kennungen und lässt sich ausschalten.
+• Die Filterlisten werden zwischen den Versionen alle 6 Stunden über eine kleine Datei aktualisiert, die signiert ist und vor der Anwendung geprüft wird. Der Abruf enthält keine Kennungen und lässt sich ausschalten.
 • Importieren Sie Ihre Filter, Listen und vertrauenswürdigen Websites aus einer Sicherung von uBlock Origin.
 • Exportieren Sie Ihre Einstellungen in eine mit Passwort verschlüsselte Sicherung oder halten Sie sie über Ihr Browser-Konto synchron. Velum hat keinen Server.
 • Organisationen können die Einstellungen von Velum über die Unternehmensrichtlinien des Browsers festlegen und sperren.

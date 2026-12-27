@@ -47,7 +47,7 @@ HER ŞEYİ GÖRÜN VE YÖNETİN
 • Türkçe, İngilizce, Ukraynaca, Almanca, Fransızca, İspanyolca, Portekizce (Brezilya), Felemenkçe, Japonca ve Basitleştirilmiş Çince.
 
 HER ZAMAN GÜNCEL, HER ZAMAN SİZİN
-• Filtre listeleri, sürümler arasında her gün, imzalı olan ve uygulanmadan önce denetlenen küçük bir dosyayla güncellenir. İndirme hiçbir tanımlayıcı taşımaz ve kapatılabilir.
+• Filtre listeleri, sürümler arasında 6 saatte bir, imzalı olan ve uygulanmadan önce denetlenen küçük bir dosyayla güncellenir. İndirme hiçbir tanımlayıcı taşımaz ve kapatılabilir.
 • Filtrelerinizi, listelerinizi ve güvenilen sitelerinizi bir uBlock Origin yedeğinden içe aktarın.
 • Ayarlarınızı parolayla şifrelenmiş bir yedeğe aktarın veya tarayıcı hesabınız üzerinden eşitleyin. Velum’un sunucusu yoktur.
 • Kuruluşlar, Velum’un ayarlarını tarayıcının kurumsal ilkeleriyle belirleyip kilitleyebilir.
