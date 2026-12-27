@@ -7,7 +7,7 @@ reviewers, and a manual workflow that submits each release.
 | File | Contents |
 | --- | --- |
 | [`listing.en.md`](listing.en.md) | Name, short description, description, category, links, screenshot captions |
-| `listing.<language>.md` | The description and the captions in the other nine interface languages |
+| `listing.<language>.md` | The description and the captions in the other nine interface languages and in Mexican Spanish |
 | [`permissions.md`](permissions.md) | Single purpose, permission justifications, remote code, data usage answers |
 | [`firefox-review-notes.md`](firefox-review-notes.md) | “Notes to reviewer” for Firefox Add-ons: how to rebuild the package from the sources zip |
 | `images/` | Five 1280×800 screenshots, the 440×280 small promo tile and the 1400×560 marquee tile |
@@ -81,8 +81,9 @@ through the [publishing workflow](#later-versions).
 5. **Images** (“Manage Listing” once the version is submitted): screenshots from `images/` with the
    captions from `listing.en.md`.
 6. **Other languages:** pick a language under “Localize for”, then fill in the summary (`extDescription` of
-   that language), the description and the captions from `listing.<language>.md`. Spanish goes under
-   “Español (de España)”. The privacy policy stays in English.
+   that language), the description and the captions from `listing.<language>.md`. `es` goes under
+   “Español (de España)”, `es-MX` under “Español (de México)” with the summary of `es`. The privacy
+   policy stays in English.
 
 ## Later versions
 
