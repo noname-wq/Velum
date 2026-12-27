@@ -62,8 +62,9 @@ Privacy policy URL: https://github.com/noname-wq/Velum/blob/main/PRIVACY.md
 - **`webRequest`, `webRequestBlocking`:** Firefox has no static rulesets for Velum to use, so Velum
   applies the same compiled rules itself, with Chromium's semantics, in a blocking `webRequest`
   listener. Requests are matched in memory; nothing is recorded beyond the session-only request log. On
-  sites with HTML filters (`##^`), `filterResponseData` removes the elements the filters name from the page
-  before it is shown; the page is held in memory for that moment only and is never stored or sent.
+  sites with HTML filters (`##^`) or `$replace` filters, `filterResponseData` removes the elements or changes
+  the text the filters name before the page reads the response; it is held in memory for that moment only and
+  is never stored or sent.
 - **`dns`:** checks the canonical name (CNAME) of request hosts, so trackers disguised as a
   first-party subdomain are blocked. Requests through a proxy are never looked up, answers are kept
   in memory only, and the user can turn it off (Settings, “Uncover hidden trackers”).

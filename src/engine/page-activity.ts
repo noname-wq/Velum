@@ -208,7 +208,7 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
   if (import.meta.env.FIREFOX) {
     const key = htmlHitsKey(tabId);
     const removed = (await browser.storage.session.get(key))[key] as HidingHit[] | undefined;
-    for (const h of removed ?? []) hiding.set(`html\n${h.rulesetId}\n${h.filter}`, h);
+    for (const h of removed ?? []) hiding.set(`${h.kind}\n${h.rulesetId}\n${h.filter}`, h);
   }
 
   return {

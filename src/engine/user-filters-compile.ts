@@ -12,6 +12,7 @@ import { TextError } from '../i18n';
 import { selectorChecks } from './selectors';
 import {
   compiledFrom,
+  lintText,
   listTitle,
   MAX_LIST_BYTES,
   parseFilters,
@@ -19,7 +20,10 @@ import {
   userEnv,
   type CompiledFilters,
   type Conversion,
+  type NetworkLine,
+  type ParsedFilters,
 } from './user-filters-core';
+import { isModifier, modifierData, readModifier } from './modifiers-compile';
 import { applyConditionals, resolveIncludes } from '../lists/preprocess';
 
 /** Where `$redirect` resources are served from (`scripts/lib/redirects.ts`). */
@@ -87,6 +91,33 @@ async function convert(filters: string[]): Promise<Conversion> {
   return { rules, errors };
 }
 
+/**
+ * Takes `$replace`, `$redirect-rule` and `$cname` filters out of the network
+ * filters and compiles them where they work: in Firefox. Subscribed lists may
+ * not edit responses, as they may not use `trusted-*` scriptlets.
+ */
+async function compileModifiers(parsed: ParsedFilters, trusted: boolean): Promise<void> {
+  const lines = parsed.networkLines.filter((l) => isModifier(l.filter));
+  if (!lines.length) return;
+  parsed.networkLines = parsed.networkLines.filter((l) => !lines.includes(l));
+  const nameIn = (filter: string) => `$${/[$,](replace|redirect-rule|cname)\b/i.exec(filter)![1]!.toLowerCase()}`;
+  const problem = (l: NetworkLine, key: 'lint_firefox_filter' | 'lint_scriptlet_trusted' | 'lint_filter_unsupported') =>
+    parsed.problems.push({ line: l.line, filter: l.source, ...lintText(key, { name: nameIn(l.filter) }), level: 'error' });
+  const read = lines.flatMap((l) => {
+    const modifier = import.meta.env.FIREFOX ? readModifier(l.filter) : null;
+    if (!import.meta.env.FIREFOX) problem(l, 'lint_firefox_filter');
+    else if (!modifier) problem(l, 'lint_filter_unsupported');
+    else if (modifier.kind === 'replace' && !trusted) problem(l, 'lint_scriptlet_trusted');
+    else return [{ l, modifier: { ...modifier, source: l.source } }];
+    return [];
+  });
+  if (!read.length) return;
+  const { rules } = await convert([...new Set(read.map(({ modifier }) => modifier.filter))]);
+  const { data, missing } = modifierData(read.map(({ modifier }) => modifier), rules);
+  parsed.modifiers = data;
+  for (const { l, modifier } of read) if (missing.includes(modifier)) problem(l, 'lint_filter_unsupported');
+}
+
 export interface CompileOptions {
   /** May use `trusted-*` scriptlets: My filters, never subscriptions. */
   trusted: boolean;
@@ -96,6 +127,7 @@ export interface CompileOptions {
 /** Compiles filter text. Every filter Velum cannot apply as written is reported in `problems`. */
 export async function compileFilters(text: string, options: CompileOptions): Promise<CompiledFilters> {
   const parsed = parseFilters(text, { trusted: options.trusted, checks, scriptletNames: await scriptletNames(), firefox: import.meta.env.FIREFOX });
+  await compileModifiers(parsed, options.trusted);
   const conversion = await convert(parsed.networkLines.map((l) => l.filter));
   const popups = await convert(parsed.popupLines.map((l) => l.filter));
   return compiledFrom(parsed, conversion, Date.now(), options.title, popups);

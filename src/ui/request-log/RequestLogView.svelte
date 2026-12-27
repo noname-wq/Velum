@@ -189,6 +189,7 @@
     procedural: { label: t('log_kind_procedural'), hint: t('log_kind_procedural_hint') },
     generic: { label: t('log_kind_generic'), hint: t('log_kind_generic_hint') },
     html: { label: t('log_kind_html'), hint: t('log_kind_html_hint') },
+    replace: { label: t('log_kind_replace'), hint: t('log_kind_replace_hint') },
   };
   const hitList = (h: { rulesetId?: string }) =>
     h.rulesetId ? describeList(h.rulesetId) : { list: t('log_your_hidden'), category: 'velum' as const };
@@ -205,7 +206,7 @@
   const consentHits = $derived(shownConsent(activity?.consent.hits ?? []));
   const topFrame = $derived(activity?.frames.find((f) => f.frameId === 0) ?? null);
   const otherHosts = (h: { hosts: string[] }) => h.hosts.filter((x) => x !== topFrame?.host);
-  const hiddenElements = $derived((activity?.hiding ?? []).reduce((n, h: HidingHit) => n + h.count, 0));
+  const hiddenElements = $derived((activity?.hiding ?? []).reduce((n, h: HidingHit) => n + (h.kind === 'replace' ? 0 : h.count), 0));
 
   const entries = $derived.by(() => {
     const q = query.trim().toLowerCase();

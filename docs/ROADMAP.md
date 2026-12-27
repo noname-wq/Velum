@@ -319,6 +319,9 @@ New:
   subscriptions
 - ✅ **More tracking redirects skipped:** about 240 redirectors of newsletters, shops and affiliate networks that
   uBlock Origin's lists name (`$urlskip`), beside the 13 Velum knows itself
+- ✅ **Filters that edit responses in Firefox** (`$replace`), such as those uBlock Origin's lists use on YouTube, and
+  stand-ins only for requests that are blocked anyway (`$redirect-rule`); sites can be excepted from CNAME uncloaking
+  (`$cname`). They work in the bundled lists and My filters
 - ✅ **Filter updates every 6 hours** instead of once a day
 
 ## Later

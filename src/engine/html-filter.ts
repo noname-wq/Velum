@@ -4,29 +4,23 @@
  *
  * Every document response passes `onDocument` (called by `webrequest.ts`). Only
  * sites with filters of the enabled lists or of the user go further; their
- * response is held until it is complete, filtered and passed on. Filters follow
- * the scope of element hiding (`pageScopes`). What was removed is kept per tab in
- * `html:<tabId>` (`storage.session`) for “On this page” in the request log, since
- * the page itself no longer shows it.
+ * response is held until it is complete, filtered and passed on
+ * (`response-body.ts`, which also records what was removed for the request log).
+ * Filters follow the scope of element hiding (`pageScopes`).
  */
 import { browser } from 'wxt/browser';
 import { COMPILED } from '../lists/compiled';
 import { kv } from '../platform/ext';
 import { getSettings, getSites } from '../storage/settings';
-import { cutElements, headerOf, joinBytes, type HtmlFilterData } from './html-filter-core';
+import { cutElements, headerOf, type HtmlFilterData } from './html-filter-core';
 import { hostCandidates, inScope } from './host-patterns';
-import { addHidingHit, htmlHitsKey, type HidingHit } from './page-activity-core';
+import { forgetEdits, noteEdit, type BodyChange } from './response-body';
 import { ENGINE_KEY, type EngineStatus } from './rulesets';
 import { pageScopes, webHostname } from './scopes';
 import { liftedOn, type UserView } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
-import { useDocumentStage } from './webrequest';
+import { useDocumentStage, type DocumentEdit, type ResponseDetails } from './webrequest';
 import type { HttpHeader } from './webrequest-core';
-
-/** Larger pages pass unfiltered. */
-const MAX_PAGE = 8 * 1024 * 1024;
-/** A page still being sent after this long passes unfiltered: some never end. */
-const MAX_WAIT_MS = 15_000;
 
 interface SourcedFilter {
   rulesetId: string;
@@ -96,70 +90,15 @@ function filtersFor({ filters, except, user }: Index, hostname: string): Sourced
 
 // ── Responses ───────────────────────────────────────────────────────────────
 
-interface DocumentResponse {
-  requestId: string;
-  tabId: number;
-  type: string;
-  url: string;
-  statusCode?: number;
-}
-
-interface StreamFilter {
-  ondata: ((e: { data: ArrayBuffer }) => void) | null;
-  onstop: (() => void) | null;
-  onerror: (() => void) | null;
-  write(data: Uint8Array): void;
-  close(): void;
-  disconnect(): void;
-}
-
 const headerValue = (headers: readonly HttpHeader[], name: string) =>
   headers.find((h) => h.name.toLowerCase() === name)?.value ?? '';
 
-/** Passes a response through `change`, which sees all of it at once. */
-function rewrite(requestId: string, change: (page: Uint8Array) => Uint8Array | null): void {
-  const filter = (browser.webRequest as unknown as { filterResponseData(id: string): StreamFilter }).filterResponseData(requestId);
-  let held: Uint8Array[] = [];
-  let size = 0;
-  let timer: ReturnType<typeof setTimeout> | null = null;
-  const passOn = () => {
-    filter.ondata = null;
-    filter.onstop = null;
-    for (const part of held) filter.write(part);
-    held = [];
-    filter.disconnect();
-  };
-  filter.ondata = ({ data }) => {
-    held.push(new Uint8Array(data));
-    size += data.byteLength;
-    if (size > MAX_PAGE) {
-      if (timer !== null) clearTimeout(timer);
-      passOn();
-    } else timer ??= setTimeout(passOn, MAX_WAIT_MS);
-  };
-  filter.onstop = () => {
-    if (timer !== null) clearTimeout(timer);
-    const page = joinBytes(held);
-    let changed: Uint8Array | null = null;
-    try {
-      changed = change(page);
-    } catch (err) {
-      console.error('[velum] HTML filters', err);
-    }
-    filter.write(changed ?? page);
-    filter.close();
-  };
-  filter.onerror = () => {
-    if (timer !== null) clearTimeout(timer);
-  };
-}
-
 /**
- * Applies the HTML filters of a document's site. Returns the response headers
- * when a filter removed some, else null.
+ * The HTML filters of a document's site: the response headers when a filter
+ * removes some, and the change to the page.
  */
-async function onDocument(d: DocumentResponse, headers: HttpHeader[]): Promise<HttpHeader[] | null> {
-  if (d.type === 'main_frame') clearHits(d.tabId);
+async function onDocument(d: ResponseDetails, headers: HttpHeader[]): Promise<DocumentEdit | null> {
+  if (d.type === 'main_frame') forgetEdits(d.tabId);
   const host = webHostname(d.url);
   if (!host || d.tabId < 0) return null;
   const found = filtersFor(await currentIndex(), host);
@@ -176,8 +115,9 @@ async function onDocument(d: DocumentResponse, headers: HttpHeader[]): Promise<H
   const contentType = headerValue(headers, 'content-type');
   const isPage = d.statusCode === 200 && /^\s*text\/html\b/i.test(contentType);
   const isDownload = /^\s*attachment\b/i.test(headerValue(headers, 'content-disposition'));
+  let change: BodyChange | undefined;
   if (elements.length && isPage && !isDownload) {
-    rewrite(d.requestId, (page) => {
+    change = (page) => {
       const cut = cutElements(
         page,
         contentType,
@@ -188,34 +128,17 @@ async function onDocument(d: DocumentResponse, headers: HttpHeader[]): Promise<H
         if (n) note(d.tabId, host, elements[i]!, n);
       });
       return cut?.page ?? null;
-    });
+    };
   }
-  return kept;
+  return { headers: kept, change };
 }
-
-// ── For the request log ─────────────────────────────────────────────────────
-
-/** Tab → what was removed from its page. The Firefox background page lives as long as the browser. */
-const hits = new Map<number, Map<string, HidingHit>>();
-let writes: Promise<unknown> = Promise.resolve();
-const store = (job: () => Promise<unknown>) => {
-  writes = writes.then(job).catch(() => {});
-};
 
 function note(tabId: number, host: string, f: SourcedFilter, count: number): void {
-  const page = hits.get(tabId) ?? new Map<string, HidingHit>();
-  hits.set(tabId, page);
-  const filter = `${f.host}##^${f.selector}`;
-  addHidingHit(page, { kind: 'html', rulesetId: f.rulesetId, selector: f.selector, filter, count }, host);
-  store(() => browser.storage.session.set({ [htmlHitsKey(tabId)]: [...page.values()] }));
-}
-
-function clearHits(tabId: number): void {
-  if (hits.delete(tabId)) store(() => browser.storage.session.remove(htmlHitsKey(tabId)));
+  noteEdit(tabId, host, { kind: 'html', rulesetId: f.rulesetId, selector: f.selector, filter: `${f.host}##^${f.selector}`, count });
 }
 
 /** Call once from the background, right after `startWebRequestEngine`. */
 export function startHtmlFilters(): void {
   useDocumentStage(onDocument);
-  browser.tabs.onRemoved.addListener(clearHits);
+  browser.tabs.onRemoved.addListener(forgetEdits);
 }

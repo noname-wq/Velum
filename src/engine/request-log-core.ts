@@ -204,7 +204,8 @@ function compatible(outcome: Outcome, entry: LogEntry, action: string): boolean 
     case 'failed':
       return action === 'block';
     case 'redirected':
-      return action === 'redirect' || action === 'upgradeScheme';
+      // Firefox: a blocked request that got the resource of a `$redirect-rule` filter instead.
+      return action === 'redirect' || action === 'upgradeScheme' || action === 'block';
     case 'allowed':
       return action === 'allow' || (action === 'allowAllRequests' && (entry.type === 'main_frame' || entry.type === 'sub_frame'));
     default:
@@ -270,6 +271,7 @@ export function attribute(
       // A CNAME block matched the canonical name, checked as its origin only.
       const at = m.cname ? { ...req, url: uncloakedUrl(entry.url, m.cname) } : req;
       const exact = matchesCondition(rule.condition, at) || rule.action.type === 'allowAllRequests';
+      if (!exact && entry.outcome === 'redirected' && rule.action.type === 'block') continue;
       if (!exact && (m.unsure || (entry.outcome !== 'blocked' && entry.outcome !== 'redirected'))) continue;
       if (!best || (exact && !best.exact) || (exact === best.exact && dt < best.dt)) best = { m, rule, exact, dt };
     }

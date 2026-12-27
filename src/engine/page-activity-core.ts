@@ -11,10 +11,13 @@
 import type { PageConsent } from './consent-log-core';
 import type { ScriptletCall } from './scriptlet-calls';
 
-/** `html`: taken out of the page before the browser read it (Firefox, `html-filter.ts`). */
-export type HidingKind = 'specific' | 'generic' | 'procedural' | 'html' | 'user';
+/**
+ * `html`: taken out of the page before the browser read it; `replace`: text of a response changed
+ * (both Firefox only, `response-body.ts`).
+ */
+export type HidingKind = 'specific' | 'generic' | 'procedural' | 'html' | 'replace' | 'user';
 
-/** `storage.session`: what HTML filters removed from the page in a tab (`HidingHit[]`). */
+/** `storage.session`: what HTML and `$replace` filters changed in the page of a tab (`HidingHit[]`). */
 export const htmlHitsKey = (tabId: number) => `html:${tabId}`;
 
 /** A hiding rule that matches elements on the page now. */
@@ -173,7 +176,7 @@ export const hidingFilter = (selector: string, host: string | null) => `${host ?
 
 // ── Merging ─────────────────────────────────────────────────────────────────
 
-const KIND_ORDER: Record<HidingKind, number> = { user: 0, html: 1, specific: 2, procedural: 3, generic: 4 };
+const KIND_ORDER: Record<HidingKind, number> = { user: 0, html: 1, replace: 2, specific: 3, procedural: 4, generic: 5 };
 
 /** Adds a frame's hit, merging it with the same rule from other frames. */
 export function addHidingHit(hits: Map<string, HidingHit>, hit: Omit<HidingHit, 'hosts'>, host: string): void {

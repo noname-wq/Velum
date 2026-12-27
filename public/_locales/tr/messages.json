@@ -1688,6 +1688,12 @@
   "log_kind_html_hint": {
     "message": "Tarayıcı okumadan önce sayfadan çıkarıldı"
   },
+  "log_kind_replace": {
+    "message": "Değiştirildi"
+  },
+  "log_kind_replace_hint": {
+    "message": "Sayfanın veya betiklerinin metni, tarayıcı okumadan önce değiştirildi"
+  },
   "log_your_hidden": {
     "message": "Gizlediğiniz ögeler"
   },
@@ -1978,6 +1984,12 @@
   },
   "lint_html_needs_domain": {
     "message": "HTML filtreleri bir site gerektirir: example.com##^script"
+  },
+  "lint_firefox_filter": {
+    "message": "{name} filtreleri yalnızca Firefox’ta çalışır"
+  },
+  "lint_filter_unsupported": {
+    "message": "Velum bu {name} filtresini çalıştıramaz"
   },
   "lint_selector_missing": {
     "message": "Seçici eksik"

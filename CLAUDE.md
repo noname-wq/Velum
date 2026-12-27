@@ -27,7 +27,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm test` — vitest unit tests (`tests/*.test.ts`)
 - `npm run test:e2e` — Playwright, real Chromium with `.output/chrome-mv3` loaded (build first)
 - `npm run test:e2e:firefox` — real Firefox with `.output/firefox-mv2` through WebDriver BiDi (`npm run build:firefox` first);
-  `tests/e2e-firefox/all.mjs` runs `run.mjs`, `html-filters.mjs` and `private-windows.mjs` side by side, each in a
+  `tests/e2e-firefox/all.mjs` runs `run.mjs`, `html-filters.mjs`, `modifiers.mjs` and `private-windows.mjs` side by side, each in a
   Firefox of its own
 - `npm run test:breakage` — breakage regression suite on live sites (`tests/breakage/`; network, build first, `--strict`,
   `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
@@ -65,6 +65,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines
   (`scriptlet-calls.ts`: which bundled scriptlet a filter's call runs, shared with the compiler),
   HTML filters on Firefox (`html-filter-core.ts` cuts elements out of a page's bytes, `html-filter.ts` background),
+  `$replace`, `$redirect-rule` and `$cname` on Firefox (`modifiers-core.ts` model and lookups, `modifiers-compile.ts` reader
+  for both compilers, `modifiers.ts` background), response editing for both (`response-body.ts`),
   quick actions (`quick-actions.ts` keyboard shortcuts and right-click menu, `shortcuts-client.ts` Settings),
   private windows (`private-tabs.ts`),
   request log (`request-log.ts` recorder, `request-log-core.ts` model + attribution,
@@ -106,7 +108,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `publish-updates.ts` (signed filter updates; the latter for every release in use), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
-  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/skips/` (`$urlskip` filters), `public/html/` (HTML filters, Firefox builds only), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
+  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/skips/` (`$urlskip` filters), `public/html/` (HTML filters) and `public/modifiers/` (`$replace`, `$redirect-rule`, `$cname`; both Firefox builds only), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
 ## Working efficiently
@@ -218,6 +220,9 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
 - HTML filters (`##^`, Firefox only): never serialise the page; cut matched elements out of the original bytes by
   position. They follow the element-hiding scope, and any doubt or error passes the page untouched. `public/html/`
   stays out of the Chromium build.
+- Modifiers (`$replace`, `$redirect-rule`, `$cname`, Firefox only) never become DNR rules: `isModifier` takes them out for both
+  compilers. `$replace` can do anything to a page, so only lists with `trusted: true` and My filters may use it, and it
+  follows the scriptlet scope. All edits of one response go through one stream (`rewriteBody`); never open a second one.
 - Temporary pauses (`pauses` in `storage.session`) are laid over the sites in `getSites`; never write them into
   `sites`. Read whether a site is paused with `getSites` / `getSite`, never `getStoredSites`.
 - Element hiding and scriptlets take a `HostScope` (`all` minus hosts, or only hosts): Relaxed
