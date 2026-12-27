@@ -45,9 +45,11 @@ function listing(locale: string) {
   };
 }
 
-/** Every translated listing with the interface language whose words it uses; Mexico has a listing of its own. */
+/** Every translated listing with the interface language whose words it uses; Spanish has a listing per country. */
 const TRANSLATIONS: [listing: string, locale: string][] = [
   ...LOCALES.filter((locale) => locale !== 'en').map((locale): [string, string] => [locale, locale]),
+  ['es-AR', 'es'],
+  ['es-CL', 'es'],
   ['es-MX', 'es'],
 ];
 

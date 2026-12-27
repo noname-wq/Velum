@@ -93,8 +93,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   backup file crypto, sync chunks), `backup.ts` (read/apply, shared), `backup-client.ts` (dashboard),
   `ublock-import-core.ts` (uBlock Origin backup reader and merge),
   `sync.ts` (background)
-- `store/` — store submissions: listing text (`listing.en.md` and its translations in the interface languages and Mexican Spanish, compared by
-  `tests/store.test.ts`; change all of them together), permission and privacy answers, Firefox review notes,
+- `store/` — store submissions: listing text (`listing.en.md` and its translations in the interface languages
+  and the Spanish of es-AR, es-CL and es-MX, compared by `tests/store.test.ts`; change all of them together), permission and privacy answers, Firefox review notes,
   generated images; `.github/workflows/publish.yml` submits a release's packages
 - `scripts/` — build-time tooling: `build-lists.ts` (lists → DNR rulesets, cosmetic CSS/JSON,
   scriptlet scripts, HTML filters, redirect resources), `lib/` (split, optimise, scriptlets, html,
