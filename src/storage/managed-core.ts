@@ -17,7 +17,7 @@
 import { CATALOG } from '../lists/catalog';
 import { MAX_SUBSCRIPTIONS, subscriptionUrl } from '../engine/subscription-url';
 import type { Subscription, UserFilterSettings } from '../engine/user-filters-core';
-import { isHostname } from './hostname';
+import { coveredBy, isHostname } from './hostname';
 import { MAX_LEVEL_ALLOW } from '../engine/levels-core';
 import type { GlobalSettings, Profile, SiteSettings } from './settings';
 
@@ -220,10 +220,13 @@ export const settingLocked = (p: Policy, key: keyof GlobalSettings): boolean =>
 
 export const listLocked = (p: Policy, id: string): boolean => p.lists[id] !== undefined;
 
-/** Whether a site's field is set by the policy (pausing is locked everywhere while `allowPause` is false). */
+/**
+ * Whether a site's field is set by the policy, on the host or on a parent domain
+ * (pausing is locked everywhere while `allowPause` is false).
+ */
 export function siteLocked(p: Policy, host: string, field: ManagedSiteField): boolean {
   if (field === 'enabled' && !p.allowPause) return true;
-  return p.sites[host]?.[field] !== undefined;
+  return Object.entries(p.sites).some(([h, s]) => coveredBy(host, h) && s[field] !== undefined);
 }
 
 // ── Merge ───────────────────────────────────────────────────────────────────
@@ -242,6 +245,8 @@ export function effectiveLists(stored: Record<string, boolean>, p: Policy): Reco
   return { ...stored, ...p.lists };
 }
 
+const SWITCHES = ['cosmetics', 'scriptlets', 'autoReject'] as const;
+
 export function effectiveSites(stored: Record<string, SiteSettings>, p: Policy): Record<string, SiteSettings> {
   const managed = Object.entries(p.sites);
   if (!managed.length && p.allowPause) return stored;
@@ -251,11 +256,23 @@ export function effectiveSites(stored: Record<string, SiteSettings>, p: Policy):
     const site: SiteSettings = { enabled: true, ...out[host] };
     if (m.enabled !== undefined) site.enabled = m.enabled;
     if (m.profile !== undefined) site.profile = m.profile;
-    for (const key of ['cosmetics', 'scriptlets', 'autoReject'] as const) {
+    for (const key of SWITCHES) {
       if (m[key] === false) site[key] = false;
       else if (m[key] === true) delete site[key];
     }
     if (m.levelAllow?.length) site.levelAllow = union(site.levelAllow, m.levelAllow);
+    out[host] = site;
+  }
+  // What a policy sets for a site holds on its subdomains too: the user's own choices there give way.
+  for (const [host, s] of Object.entries(out)) {
+    const above = managed.filter(([h]) => h !== host && coveredBy(host, h)).map(([, m]) => m);
+    if (!above.length) continue;
+    const own = p.sites[host];
+    const sets = (key: 'enabled' | 'profile' | (typeof SWITCHES)[number]) => own?.[key] === undefined && above.some((m) => m[key] !== undefined);
+    const site: SiteSettings = { ...s };
+    if (sets('enabled')) site.enabled = true;
+    if (sets('profile')) delete site.profile;
+    for (const key of SWITCHES) if (sets(key)) delete site[key];
     out[host] = site;
   }
   return out;

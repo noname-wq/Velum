@@ -7,3 +7,6 @@ export function isHostname(v: unknown): v is string {
     (/^[a-z0-9_-]+(\.[a-z0-9_-]+)*\.?$/.test(v) || /^\[[0-9a-f:.]+\]$/.test(v))
   );
 }
+
+/** Whether `host` is `domain` or one of its subdomains. */
+export const coveredBy = (host: string, domain: string): boolean => host === domain || host.endsWith(`.${domain}`);

@@ -108,7 +108,7 @@
           }
         }
       },
-      "description": "Per-site settings set and locked, by hostname (exact host)."
+      "description": "Per-site settings set and locked, by hostname. They hold on the site's subdomains too."
     },
     "allowPause": {
       "type": "boolean",

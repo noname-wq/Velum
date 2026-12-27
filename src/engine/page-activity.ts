@@ -27,7 +27,7 @@ import { inScope } from './host-patterns';
 import { userScriptletCalls } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
 import { loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
-import { pageScopes, webHostname } from './scopes';
+import { hidingLists, pageScopes, webHostname } from './scopes';
 import { consentKey, type ConsentState, type PageConsent } from './consent-log-core';
 import { logRelay } from './request-log-relay-core';
 import {
@@ -173,6 +173,7 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
     scriptlets: active && inScope(host, scope.scriptlets),
   }));
 
+  const hidingFrom = hidingLists(enabled, scope, topHost);
   const hiding = new Map<string, HidingHit>();
   const scriptlets = new Map<string, ScriptletHit>();
   let checked = 0;
@@ -181,7 +182,7 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
       // The user's own rules apply to the top frame of their host only.
       const user = f.frameId === 0 ? userHidingFor(sites, f.host) : [];
       const [found, calls] = await Promise.all([
-        f.cosmetics || user.length ? frameHiding(tabId, f.frameId, f.host, enabled, f.cosmetics, user) : null,
+        f.cosmetics || user.length ? frameHiding(tabId, f.frameId, f.host, hidingFrom, f.cosmetics, user) : null,
         f.scriptlets ? frameScriptlets(f.host, enabled) : null,
       ]);
       checked += found?.checked ?? 0;

@@ -86,6 +86,9 @@
   "popup_paused_site": {
     "message": "Paused on this site"
   },
+  "popup_paused_by": {
+    "message": "Paused for all of {site}"
+  },
   "popup_protection_toggle": {
     "message": "Protection on this site"
   },
@@ -125,6 +128,9 @@
   "popup_this_site": {
     "message": "this site"
   },
+  "popup_level_from": {
+    "message": "Set for all of {site}, so a change here applies to the whole site."
+  },
   "popup_site_tweaks": {
     "message": "{site} tweaks"
   },
@@ -156,10 +162,16 @@
     "message": "Rejected automatically"
   },
   "popup_cookies_hidden": {
-    "message": "Hidden on all sites"
+    "message": "Hidden"
   },
   "popup_cookies_shown": {
-    "message": "Shown"
+    "message": "Off in Settings"
+  },
+  "popup_cookies_shown_on": {
+    "message": "Shown on {site}"
+  },
+  "popup_cookies_relaxed": {
+    "message": "Not at the Relaxed level"
   },
   "popup_unsupported_title": {
     "message": "Nothing to filter here"
