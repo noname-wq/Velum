@@ -112,8 +112,13 @@ test('tracking redirects and AMP addresses go straight to the destination', asyn
 
   // A matched redirector whose destination cannot be decoded stops on Velum's page.
   const broken = await context.newPage();
-  await broken.goto('https://www.bing.com/ck/a?u=a1aHR0c%25%25&ntb=1');
+  const long = `https://www.bing.com/ck/a?p=${'x'.repeat(3000)}&u=a1aHR0c%25%25&ntb=1`;
+  await broken.goto(long);
   await expect(broken.getByRole('heading', { name: 'This link could not be unwrapped' })).toBeVisible();
+  // “Continue anyway” opens it as it is.
+  await context.route('https://www.bing.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>bing</title>' }));
+  await broken.getByRole('button', { name: 'Continue anyway' }).click();
+  await expect(broken).toHaveURL(long);
 });
 
 test('link-click pings are blocked by default and WebRTC is limited on request', async ({ context, sw }) => {
@@ -152,4 +157,45 @@ test('link-click pings are blocked by default and WebRTC is limited on request',
 
   await dash.getByRole('switch', { name: 'Keep WebRTC behind your proxy' }).click();
   await expect.poll(webrtcPolicy).toBe('default');
+});
+
+// `.php?*&ued=http$doc,to=awin1.com,urlskip=?ued` in uBlock filters – Privacy, whose hosts lead to the local server.
+test('redirectors that the lists name are skipped, and let through when they carry no destination', async ({ context, sw }) => {
+  const skipIds = () =>
+    sw.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).map((r) => r.id).filter((id) => id >= 30_000 && id < 31_000));
+  await expect.poll(async () => (await skipIds()).length).toBeGreaterThan(200);
+  const port = new URL(site).port;
+  const go = `http://www.awin1.com:${port}/cread.php?awinmid=1`;
+  const dest = `${site}/story?id=7&ref=a`;
+  const page = await context.newPage();
+  await page.goto(`${site}/start`);
+
+  seen.length = 0;
+  await page.goto(`${go}&ued=${encodeURIComponent(dest)}`).catch(() => {});
+  await expect(page).toHaveURL(dest);
+  expect(seen.some((s) => s.path.startsWith('/cread.php'))).toBe(false);
+  await page.goBack();
+  await expect(page).toHaveURL(`${site}/start`);
+
+  // No destination in it: opened as it is, without a stop and without Velum's mark, however long it is.
+  const empty = `${go}&clickref=${'x'.repeat(3000)}&ued=https%3A`;
+  seen.length = 0;
+  await page.goto(`${empty}#part`).catch(() => {});
+  await expect(page).toHaveURL(`${empty}#part`);
+  expect(await page.title()).toBe('shop');
+  expect(seen.filter((s) => s.path.startsWith('/cread.php'))).toHaveLength(1);
+
+  // The request log names the address, not the marked one.
+  const id = new URL(sw.url()).host;
+  const logs = () =>
+    sw.evaluate(async () =>
+      Object.entries(await chrome.storage.session.get(null)).filter(([k]) => k.startsWith('log:')).map(([, v]) => JSON.stringify(v)).join('\n'),
+    );
+  await expect.poll(logs).toContain('/cread.php');
+  expect(await logs()).not.toContain('velum-skip-');
+
+  const dash = await context.newPage();
+  await dash.goto(`chrome-extension://${id}/dashboard.html#/settings`);
+  await dash.getByRole('switch', { name: 'Skip tracking redirects' }).click();
+  await expect.poll(skipIds).toEqual([]);
 });

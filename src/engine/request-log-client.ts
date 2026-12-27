@@ -14,6 +14,7 @@ import { PAUSED_REQUESTS_RULE_ID, PAUSED_SITES_RULE_ID, SITE_EXCEPTION_RULE_BASE
 import { levelOfRule } from './levels-core';
 import { GPC_RULE_ID, isCleanLinksRule, isUnwrapBypassRule, isUnwrapRule } from './privacy';
 import { isThreatBypassRule, isThreatRule } from './threats';
+import { isSkipRule } from './url-skip-core';
 import { categorize, type Category } from './categories';
 import { filterText, logKey, type LogEntry, type RuleRef, type TabLog } from './request-log-core';
 import { changedLogTabs, LOG_WATCH_PORT, logRelay, type LogRelayMessage } from './request-log-relay-core';
@@ -192,7 +193,7 @@ export async function describeRule(rule: RuleRef): Promise<RuleInfo> {
               ? t('log_rule_gpc')
               : isCleanLinksRule(rule.ruleId)
                 ? t('log_rule_clean_links')
-                : isUnwrapRule(rule.ruleId)
+                : isUnwrapRule(rule.ruleId) || isSkipRule(rule.ruleId)
                   ? t('log_rule_unwrap')
                   : isThreatRule(rule.ruleId)
                     ? t('log_rule_threat')

@@ -80,7 +80,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `zapper-client.ts` popup), reports to list maintainers (`report-core.ts` issue text, tracker addresses and the
   `#/report` route; `report.ts` background for the zapper), privacy report (`insights-core.ts` model and weekly summary,
   `insights.ts` background recorder, `insights-client.ts` dashboard), privacy (`privacy.ts`: clean links, link unwrapping and Global Privacy Control rules;
-  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `threats-core.ts` / `threats.ts`:
+  `unwrap.ts`: redirector and AMP patterns, shared with the unwrap page; `url-skip-core.ts` / `url-skip.ts`: `$urlskip` filters; `threats-core.ts` / `threats.ts`:
   malicious-site warning; `popups-core.ts` / `popups.ts`: `$popup` filters, closing ad tabs; `leaks.ts`: hyperlink auditing
   and WebRTC IP handling through the `privacy` API), the user's filters (`user-filters-core.ts` parser, lint, rule
   budget and lookups; `user-filters-compile.ts` page-side compiler with the DNR converter; `user-filters-data.ts`
@@ -106,7 +106,7 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `publish-updates.ts` (signed filter updates; the latter for every release in use), `screenshots.ts`
 - Generated, git-ignored: `public/rulesets/`, `public/sources/` (source filter per rule),
   `public/cosmetic/` (`.css` static generic, `.generic.json` lazy generic, `.json` per-site), `public/scriptlets/`,
-  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/html/` (HTML filters, Firefox builds only), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
+  `public/redirects/`, `public/threats/` (security-list hosts), `public/popups/` (`$popup` filters), `public/skips/` (`$urlskip` filters), `public/html/` (HTML filters, Firefox builds only), `public/tweaks/` (compiled filter tweaks), `src/lists/generated/index.json` (an empty index is created on
   `npm install` so the project type-checks before lists compile)
 
 ## Working efficiently
@@ -158,7 +158,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   10..29 = clean links (tracking-parameter redirects, split to fit Chrome's RE2 memory budget), 30..49 = link unwrapping
   (redirectors → `unwrap.html#<url>`, AMP → publisher), 50..59 = malicious-site warning (security-list hosts →
   `warning.html#<url>`), 100..999 = level rules of sites with level exceptions (`levels-core.ts`: 100..549 Strict, 550..999 Lockdown),
-  1000..9999 = filter updates, 10000..29999 = the user's filters (My filters, then subscriptions), 100000+n = per-site
+  1000..9999 = filter updates, 10000..29999 = the user's filters (My filters, then subscriptions), 30000..30999 = redirectors named by `$urlskip`
+  filters (30999 sends the marked addresses to `unwrap.html`), 100000+n = per-site
   exceptions; session rule id = tab id for “Fix this site” tests, and ids counting down from 2^31 - 1 for
   “Continue anyway” on the warning page, and from 2_099_999_999 down for “Continue anyway” on the unwrap page
   (tab ids can be large; never derive these from the tab id). Privacy rules use `USER_PRIORITY - 1`,
@@ -172,7 +173,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   would fire again). `unwrap.html` is web-accessible with `use_dynamic_url`; Chrome resolves
   `runtime.getURL` in `regexSubstitution` to the per-session address. Redirector filters match the whole address
   (`pattern.*`): Chrome (and Velum's Firefox engine) replaces only the matched part, Firefox's own DNR the whole URL. “Continue anyway”
-  is a session `allow` rule for that exact address in that tab (main frame only), removed when the tab closes.
+  is a session `allow` rule for addresses beginning with that one in that tab (main frame only), removed when the tab closes.
+- `$urlskip` filters (`url-skip-core.ts`) mark a matched address with a user name (`velum-skip-<rulesetId>`), and one regex
+  rule sends marked addresses to the unwrap page. They may match addresses without a destination: the page then lets
+  them through by itself. Keep them below `USER_PRIORITY - 1`, so that this never lifts the malicious-site warning.
 - Network rules go through `net()` (`src/engine/net.ts`), never `browser.declarativeNetRequest`: on Firefox
   they are applied by Velum's blocking `webRequest` engine with Chromium's DNR semantics (same ids and
   priorities; ties allow > allowAllRequests > block > upgradeScheme > redirect; `allowAllRequests` carried

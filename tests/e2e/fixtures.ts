@@ -19,7 +19,7 @@ export const test = base.extend<{ extensionPath: string; context: BrowserContext
         `--disable-extensions-except=${extensionPath}`,
         `--load-extension=${extensionPath}`,
         // Hosts served by a test's own local HTTP server (see `privacy.spec.ts`).
-        '--host-resolver-rules=MAP *.velum-local.test 127.0.0.1',
+        '--host-resolver-rules=MAP *.velum-local.test 127.0.0.1, MAP *.awin1.com 127.0.0.1',
       ],
     });
     await use(context);

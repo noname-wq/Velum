@@ -113,8 +113,9 @@ and `gclid`) from the address of a page or frame before it loads. The browser do
 from a fixed list built into Velum; no address is stored or sent anywhere.
 
 With **Skip tracking redirects** on, a link that passes through a known click-logging redirect
-(for example `google.com/url?q=…` or `l.facebook.com/l.php?u=…`) is sent by the browser to a page
-inside Velum instead, which reads the destination from the address and opens it. The redirect
+(for example `google.com/url?q=…` or `l.facebook.com/l.php?u=…`, and those that the filter lists you
+use name) is sent by the browser to a page inside Velum instead, which reads the destination from the
+address and opens it. The redirect
 service never receives the request. AMP addresses on Google and the AMP cache are opened on the
 publisher’s own site. Nothing is stored or sent anywhere.
 

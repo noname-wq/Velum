@@ -162,10 +162,13 @@ export const UNWRAP_PAGE = '/unwrap.html';
 export interface UnwrapMessage {
   type: 'unwrap:proceed';
   url: string;
+  /** The list whose `$urlskip` filter matched the address, if one did (`url-skip-core.ts`). */
+  rulesetId?: string;
 }
 
 export const isUnwrapMessage = (m: unknown): m is UnwrapMessage =>
   typeof m === 'object' &&
   m !== null &&
   (m as UnwrapMessage).type === 'unwrap:proceed' &&
-  typeof (m as UnwrapMessage).url === 'string';
+  typeof (m as UnwrapMessage).url === 'string' &&
+  ['string', 'undefined'].includes(typeof (m as UnwrapMessage).rulesetId);

@@ -9,7 +9,8 @@ describe('options of a network filter', () => {
     expect(filterOptions('/^https:\\/\\/a\\.com\\/x$/$script,3p')).toEqual({ pattern: '/^https:\\/\\/a\\.com\\/x$/', options: ['script', '3p'] });
     expect(filterOptions('||a.com^$removeparam=/^utm$/')).toEqual({ pattern: '||a.com^', options: ['removeparam=/^utm$/'] });
     expect(filterOptions('$script,3p')).toEqual({ pattern: '', options: ['script', '3p'] });
-    for (const f of ['||a.com^', '/^https:\\/\\/a\\.com\\/x$/', '||a.com/$', '||a.com/?p=\\$x', '||a.com/$doc,urlskip=/([^/]+$)/ -base64']) expect(filterOptions(f), f).toBeNull();
+    expect(filterOptions('||a.com/$doc,urlskip=/([^/]+$)/ -base64')).toEqual({ pattern: '||a.com/', options: ['doc', 'urlskip=/([^/]+$)/ -base64'] });
+    for (const f of ['||a.com^', '/^https:\\/\\/a\\.com\\/x$/', '||a.com/$', '||a.com/?p=\\$x']) expect(filterOptions(f), f).toBeNull();
   });
 
   it('keep commas that belong to a value', () => {

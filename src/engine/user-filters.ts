@@ -14,6 +14,7 @@
  */
 import { browser } from 'wxt/browser';
 import { net } from './net';
+import { regexSupported } from './regex-support';
 import {
   isUserRule,
   planUserRules,
@@ -40,24 +41,6 @@ export const MANAGED_SOURCES_KEY = 'managedSources';
 const OFFSCREEN_URL = 'offscreen.html';
 
 // ── Network rules ───────────────────────────────────────────────────────────
-
-const regexVerdicts = new Map<string, Promise<boolean>>();
-
-/** Whether the browser can run a regular-expression filter (cached per expression). */
-function regexSupported(regex: string, caseSensitive: boolean): Promise<boolean> {
-  const dnr = net();
-  if (typeof dnr.isRegexSupported !== 'function') return Promise.resolve(true);
-  const key = `${caseSensitive ? 1 : 0}${regex}`;
-  let p = regexVerdicts.get(key);
-  if (!p) {
-    p = dnr
-      .isRegexSupported({ regex, isCaseSensitive: caseSensitive })
-      .then((r) => r.isSupported)
-      .catch(() => false);
-    regexVerdicts.set(key, p);
-  }
-  return p;
-}
 
 const validRule = (rule: unknown) => {
   try {

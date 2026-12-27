@@ -12,6 +12,7 @@
  *   public/scriptlets/lib/<fn>.js, index.json     code-only scriptlet runners (filter updates)
  *   public/redirects/*                            `$redirect` resources
  *   public/threats/<rulesetId>.json               hosts of security lists (malicious-site warning)
+ *   public/skips/<rulesetId>.json                `$urlskip` filters (redirectors to skip, `src/engine/url-skip-core.ts`)
  *   public/popups/<rulesetId>.json               `$popup` filters (tabs opened by pages, `src/engine/popups.ts`)
  *   public/html/<rulesetId>.json                 HTML filters (Firefox only, `src/engine/html-filter.ts`)
  *   public/tweaks/index.json                      compiled filter tweaks (`src/lists/tweaks.ts`)
@@ -30,6 +31,7 @@ import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelect
 import type { LazyGeneric } from '../src/engine/generic';
 import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from '../src/engine/popups-core';
 import { blockedHosts } from '../src/engine/threats-core';
+import { isUrlSkip, splitUrlSkip, urlSkips, type UrlSkip } from './lib/url-skips';
 import { converterFilter, isTrackerPage } from '../src/lists/network-options';
 import { applyConditionals, CHROMIUM_MV3_ENV, FIREFOX_ENV, resolveIncludes } from '../src/lists/preprocess';
 import { cancelledBy, withoutCancelled } from './lib/badfilter';
@@ -51,6 +53,7 @@ const SCRIPTLETS_DIR = path.join(ROOT, 'public/scriptlets');
 const REDIRECTS_DIR = path.join(ROOT, `public${REDIRECTS_PATH}`);
 const THREATS_DIR = path.join(ROOT, 'public/threats');
 const POPUPS_DIR = path.join(ROOT, 'public/popups');
+const SKIPS_DIR = path.join(ROOT, 'public/skips');
 const HTML_DIR = path.join(ROOT, 'public/html');
 const TWEAKS_DIR = path.join(ROOT, 'public/tweaks');
 const INDEX_FILE = path.join(ROOT, 'src/lists/generated/index.json');
@@ -212,8 +215,16 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
   /** What the converter is given for a filter (`$script,popup` without its pop-up part, `$from=` as `$domain=`) → the filter in the list. */
   const mixed = new Map<string, string>();
   const popupFilters = new Map<string, string>();
+  const skipFilters: UrlSkip[] = [];
   let trackerPages = 0;
+  let unusedSkips = 0;
   for (const filter of split.network) {
+    if (isUrlSkip(filter)) {
+      const skip = splitUrlSkip(filter);
+      if (skip) skipFilters.push(skip);
+      else unusedSkips++;
+      continue;
+    }
     if (isTrackerPage(filter)) {
       trackerPages++;
       continue;
@@ -226,6 +237,10 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
 
   const converted = await convertFilters(network, index + 1);
   const { popups, errors: popupErrors } = await compilePopups(popupFilters, network, index + 1);
+  const skips = skipFilters.length
+    ? urlSkips(skipFilters, (await convertFilters([...new Set(skipFilters.map((s) => s.page))], index + 1)).rules)
+    : [];
+  unusedSkips += skipFilters.length - skips.length;
   const named = converted.rules.map((r) => (r.source && mixed.has(r.source) ? { ...r, source: mixed.get(r.source)! } : r));
   const redirected = await resolveRedirects(named);
   for (const f of redirected.used) shared.redirects.add(f);
@@ -275,6 +290,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
     html.count || Object.keys(html.except).length
       ? writeFile(path.join(HTML_DIR, `${rulesetId}.json`), JSON.stringify({ filters: html.filters, except: html.except }))
       : null,
+    skips.length ? writeFile(path.join(SKIPS_DIR, `${rulesetId}.json`), JSON.stringify(skips)) : null,
     popups.length ? writeFile(path.join(POPUPS_DIR, `${rulesetId}.json`), JSON.stringify(popups)) : null,
     threatHosts.length ? writeFile(path.join(THREATS_DIR, `${rulesetId}.json`), JSON.stringify(threatHosts)) : null,
   ]);
@@ -283,6 +299,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
   const skipped =
     converted.errors +
     popupErrors +
+    unusedSkips +
     trackerPages +
     cosmetic.skipped.procedural +
     cosmetic.skipped.script +
@@ -298,6 +315,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
       ` · ${String(specific.count).padStart(5)} site-specific · ${String(procedural.count).padStart(4)} procedural` +
       ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files)` +
       (popups.length ? ` · ${popups.length} pop-up` : '') +
+      (skips.length ? ` · ${skips.length} redirectors` : '') +
       (html.count ? ` · ${html.count} HTML (Firefox${html.skipped ? `, ${html.skipped} skipped` : ''})` : '') +
       (threatHosts.length ? ` · ${threatHosts.length} dangerous hosts` : '') +
       ` · ${skipped} skipped`,
@@ -320,6 +338,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, html
     scriptletCalls: scriptlets.calls,
     scriptletFiles: scriptlets.files.length,
     popupRules: popups.length,
+    ...(skips.length ? { skipFilters: skips.length } : {}),
     ...(html.count || Object.keys(html.except).length ? { htmlFilters: html.count + Object.keys(html.except).length } : {}),
     threatHosts: threatHosts.length,
     genericHideHosts: [...cosmetic.genericHideHosts].sort(),
@@ -390,7 +409,7 @@ async function buildId(): Promise<string> {
     }
     return out;
   };
-  const dirs = [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, HTML_DIR, TWEAKS_DIR];
+  const dirs = [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, SKIPS_DIR, HTML_DIR, TWEAKS_DIR];
   const files = (await Promise.all(dirs.map(walk))).flat().sort();
   for (const f of files) {
     hash.update(path.relative(ROOT, f).split(path.sep).join('/'));
@@ -405,11 +424,11 @@ async function buildId(): Promise<string> {
 async function main() {
   await useNodeRegexValidator();
   if (!only) {
-    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, HTML_DIR]) {
+    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, SKIPS_DIR, HTML_DIR]) {
       await rm(dir, { recursive: true, force: true });
     }
   }
-  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, THREATS_DIR, POPUPS_DIR, HTML_DIR]) await mkdir(dir, { recursive: true });
+  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, THREATS_DIR, POPUPS_DIR, SKIPS_DIR, HTML_DIR]) await mkdir(dir, { recursive: true });
   await mkdir(path.dirname(INDEX_FILE), { recursive: true });
 
   const lists = CATALOG.filter((l) => l.url && (!only || only.includes(l.id)));
