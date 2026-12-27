@@ -47,7 +47,7 @@ TODO A LA VISTA Y BAJO CONTROL
 • En español, inglés, ucraniano, alemán, francés, portugués (Brasil), neerlandés, turco, japonés y chino simplificado.
 
 SIEMPRE AL DÍA, SIEMPRE TUYO
-• Las listas de filtros se actualizan a diario entre versiones con un pequeño archivo firmado que se comprueba antes de aplicarse. La descarga no lleva identificadores y se puede desactivar.
+• Las listas de filtros se actualizan cada 6 horas entre versiones con un pequeño archivo firmado que se comprueba antes de aplicarse. La descarga no lleva identificadores y se puede desactivar.
 • Importa tus filtros, listas y sitios de confianza desde una copia de seguridad de uBlock Origin.
 • Exporta tus ajustes a una copia cifrada con contraseña o mantenlos sincronizados con la cuenta de tu navegador. Velum no tiene servidor.
 • Las organizaciones pueden fijar y bloquear los ajustes de Velum mediante las políticas empresariales del navegador.

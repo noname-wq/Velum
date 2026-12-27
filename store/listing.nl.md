@@ -47,7 +47,7 @@ ALLES ZIEN EN BEHEREN
 • In het Nederlands, Engels, Oekraïens, Duits, Frans, Spaans, Portugees (Brazilië), Turks, Japans en vereenvoudigd Chinees.
 
 ALTIJD ACTUEEL, ALTIJD VAN U
-• Filterlijsten worden tussen versies dagelijks bijgewerkt met een klein bestand dat is ondertekend en vóór gebruik wordt gecontroleerd. De download bevat geen identificatiegegevens en kan worden uitgeschakeld.
+• Filterlijsten worden tussen versies elke 6 uur bijgewerkt met een klein bestand dat is ondertekend en vóór gebruik wordt gecontroleerd. De download bevat geen identificatiegegevens en kan worden uitgeschakeld.
 • Importeer uw filters, lijsten en vertrouwde sites uit een back-up van uBlock Origin.
 • Exporteer uw instellingen naar een back-up die met een wachtwoord is versleuteld, of houd ze gesynchroniseerd via uw browseraccount. Velum heeft geen server.
 • Organisaties kunnen de instellingen van Velum vastleggen en vergrendelen via het bedrijfsbeleid van de browser.
