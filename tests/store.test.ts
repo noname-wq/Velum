@@ -45,6 +45,12 @@ function listing(locale: string) {
   };
 }
 
+/** Every translated listing with the interface language whose words it uses; Mexico has a listing of its own. */
+const TRANSLATIONS: [listing: string, locale: string][] = [
+  ...LOCALES.filter((locale) => locale !== 'en').map((locale): [string, string] => [locale, locale]),
+  ['es-MX', 'es'],
+];
+
 describe('store listing translations', () => {
   const english = listing('en');
 
@@ -53,9 +59,9 @@ describe('store listing translations', () => {
     expect(english.captions).toHaveLength(5);
   });
 
-  for (const locale of LOCALES.filter((l) => l !== 'en')) {
-    it(`${locale} says the same as the English listing`, () => {
-      const translated = listing(locale);
+  for (const [name, locale] of TRANSLATIONS) {
+    it(`${name} says the same as the English listing`, () => {
+      const translated = listing(name);
       const messages = JSON.parse(readFileSync(`public/_locales/${locale.replace('-', '_')}/messages.json`, 'utf8')) as Record<
         string,
         { message: string }
