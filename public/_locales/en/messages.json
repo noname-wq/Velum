@@ -1682,6 +1682,12 @@
   "log_kind_generic_hint": {
     "message": "Generic element hiding, for every site"
   },
+  "log_kind_html": {
+    "message": "Removed"
+  },
+  "log_kind_html_hint": {
+    "message": "Taken out of the page before the browser read it"
+  },
   "log_your_hidden": {
     "message": "Your hidden elements"
   },
@@ -1965,7 +1971,13 @@
     "message": "CSS injection (#$#) is not supported; use :style() or :remove()"
   },
   "lint_html_filter": {
-    "message": "HTML filters (##^) are not supported"
+    "message": "HTML filters (##^) work only in Firefox"
+  },
+  "lint_html_unsupported": {
+    "message": "Velum cannot run this HTML filter"
+  },
+  "lint_html_needs_domain": {
+    "message": "HTML filters need a site: example.com##^script"
   },
   "lint_selector_missing": {
     "message": "Selector missing"

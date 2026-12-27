@@ -390,6 +390,24 @@ function onHeaders(d: Details): { cancel?: boolean; responseHeaders?: HttpHeader
   return headers ? { responseHeaders: headers } : {};
 }
 
+type DocumentStage = (d: Details & { statusCode?: number }, headers: HttpHeader[]) => Promise<HttpHeader[] | null>;
+let documentStage: DocumentStage | null = null;
+
+/** Hands document responses that go ahead to the HTML filters (`html-filter.ts`); they may change headers and body. */
+export const useDocumentStage = (stage: DocumentStage): void => void (documentStage = stage);
+
+function onHeadersReceived(d: Details): ReturnType<typeof onHeaders> | Promise<ReturnType<typeof onHeaders>> {
+  const result = onHeaders(d);
+  if (result.cancel || !documentStage || !d.responseHeaders || (d.type !== 'main_frame' && d.type !== 'sub_frame')) return result;
+  return documentStage(d, result.responseHeaders ?? d.responseHeaders).then(
+    (headers) => (headers ? { responseHeaders: headers } : result),
+    (err) => {
+      console.error('[velum] HTML filters', err);
+      return result;
+    },
+  );
+}
+
 /**
  * Adds the blocking listeners. Call first thing in the background, so
  * Firefox holds back requests made at browser start until they are in place.
@@ -408,7 +426,7 @@ export function startWebRequestEngine(): void {
   void whenReady();
   wr.onBeforeRequest.addListener((d) => (isReady ? onRequest(d) : whenReady().then(() => onRequest(d))), filter, ['blocking']);
   wr.onBeforeSendHeaders.addListener(onSendHeaders, filter, ['blocking', 'requestHeaders']);
-  wr.onHeadersReceived.addListener(onHeaders, filter, ['blocking', 'responseHeaders']);
+  wr.onHeadersReceived.addListener(onHeadersReceived, filter, ['blocking', 'responseHeaders']);
   const done = (d: Details) => void pending.delete(d.requestId);
   wr.onCompleted.addListener(done, filter);
   wr.onErrorOccurred.addListener(done, filter);

@@ -61,6 +61,25 @@ async function compile(text: string, trusted = true): Promise<CompiledFilters> {
 }
 
 describe('parsing the user’s filters', () => {
+  it('takes HTML filters for Firefox, with their exceptions', () => {
+    const lines = [
+      '!#if cap_html_filtering',
+      'a.com,~b.a.com##^script:has-text(x)',
+      '!#endif',
+      'c.com#@#^script:has-text(x)',
+      '##^script',
+      'd.com##^script:remove()',
+    ].join('\n');
+    const p = parseFilters(lines, { ...options(true), firefox: true });
+    expect(p.html).toEqual({ 'a.com': ['script:has-text(x)'] });
+    expect(p.lifted).toEqual({ 'b.a.com': ['^script:has-text(x)'], 'c.com': ['^script:has-text(x)'] });
+    expect(p.problems.map((x) => x.text?.key)).toEqual(['lint_html_needs_domain', 'lint_html_unsupported']);
+    // Chromium has no way to run them.
+    const chromium = parseFilters(lines, options(true));
+    expect(chromium.html).toBeUndefined();
+    expect(chromium.problems.every((x) => x.text?.key === 'lint_html_filter')).toBe(true);
+  });
+
   it('compiles `$popup` filters apart from the network rules', async () => {
     const data = await compile(['||pop.example^$popup,3p', '||mixed.example^$script,popup', '@@||shop.example^$document'].join('\n'));
     expect(data.problems).toEqual([]);

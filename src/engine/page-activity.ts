@@ -31,6 +31,7 @@ import { hidingLists, pageScopes, webHostname } from './scopes';
 import { consentKey, type ConsentState, type PageConsent } from './consent-log-core';
 import { logRelay } from './request-log-relay-core';
 import {
+  htmlHitsKey,
   addHidingHit,
   addScriptletHit,
   hidingFilter,
@@ -203,6 +204,12 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
       for (const c of calls ?? []) addScriptletHit(scriptlets, c, f.host);
     }),
   );
+
+  if (import.meta.env.FIREFOX) {
+    const key = htmlHitsKey(tabId);
+    const removed = (await browser.storage.session.get(key))[key] as HidingHit[] | undefined;
+    for (const h of removed ?? []) hiding.set(`html\n${h.rulesetId}\n${h.filter}`, h);
+  }
 
   return {
     pageUrl: top.url,

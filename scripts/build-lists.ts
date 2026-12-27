@@ -13,6 +13,7 @@
  *   public/redirects/*                            `$redirect` resources
  *   public/threats/<rulesetId>.json               hosts of security lists (malicious-site warning)
  *   public/popups/<rulesetId>.json               `$popup` filters (tabs opened by pages, `src/engine/popups.ts`)
+ *   public/html/<rulesetId>.json                 HTML filters (Firefox only, `src/engine/html-filter.ts`)
  *   public/tweaks/index.json                      compiled filter tweaks (`src/lists/tweaks.ts`)
  *   src/lists/generated/index.json                metadata read by wxt.config.ts and the runtime,
  *                                                 with the build id filter updates are keyed by
@@ -29,12 +30,13 @@ import type { CompiledIndex, CompiledList, ScriptletRegistration, SpecificSelect
 import type { LazyGeneric } from '../src/engine/generic';
 import { pageExceptionHost, pageExceptionRule, popupRuleOf, splitPopup, type SourcedPopupRule } from '../src/engine/popups-core';
 import { blockedHosts } from '../src/engine/threats-core';
-import { applyConditionals, CHROMIUM_MV3_ENV, resolveIncludes } from '../src/lists/preprocess';
+import { applyConditionals, CHROMIUM_MV3_ENV, FIREFOX_ENV, resolveIncludes } from '../src/lists/preprocess';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
 import { isSupportedProcedural, isValidSelector, splitList, toHidingCss, type SplitResult } from './lib/split';
 import { compileTweaks, TWEAKS_FILE } from '../src/engine/tweaks-core';
 import { setMessages } from '../src/i18n';
 import en from '../public/_locales/en/messages.json' with { type: 'json' };
+import { collectHtmlFilters, type HtmlFilters } from './lib/html';
 import { emitRunners, emitScriptletFiles, mergeExceptions, OWN_SCRIPTLET_NAMES } from './lib/scriptlets';
 import { REDIRECTS_PATH, redirectSourceDir, resolveRedirects } from './lib/redirects';
 
@@ -47,6 +49,7 @@ const SCRIPTLETS_DIR = path.join(ROOT, 'public/scriptlets');
 const REDIRECTS_DIR = path.join(ROOT, `public${REDIRECTS_PATH}`);
 const THREATS_DIR = path.join(ROOT, 'public/threats');
 const POPUPS_DIR = path.join(ROOT, 'public/popups');
+const HTML_DIR = path.join(ROOT, 'public/html');
 const TWEAKS_DIR = path.join(ROOT, 'public/tweaks');
 const INDEX_FILE = path.join(ROOT, 'src/lists/generated/index.json');
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
@@ -96,7 +99,15 @@ const loadFetchedTimes = () =>
     .catch((): Record<string, number> => ({})));
 let fetchedSaved = Promise.resolve();
 
-async function fetchText(url: string): Promise<string> {
+/** Each list is read once per run, though it is resolved for both browsers. */
+const texts = new Map<string, Promise<string>>();
+const fetchText = (url: string) => {
+  let text = texts.get(url);
+  if (!text) texts.set(url, (text = download(url)));
+  return text;
+};
+
+async function download(url: string): Promise<string> {
   const file = cacheFile(url);
   const cached = await stat(file).catch(() => null);
   const fresh = cached && Date.now() - cached.mtimeMs < CACHE_TTL_MS;
@@ -127,9 +138,9 @@ async function fetchedAt(url: string): Promise<number> {
 }
 
 /** Downloads a list, applies `!#if` blocks and inlines `!#include`s. */
-async function loadList(list: FilterList): Promise<string> {
-  const top = applyConditionals(await fetchText(list.url), CHROMIUM_MV3_ENV);
-  return resolveIncludes(top, list.url, async (url) => applyConditionals(await fetchText(url), CHROMIUM_MV3_ENV));
+async function loadList(list: FilterList, env = CHROMIUM_MV3_ENV): Promise<string> {
+  const top = applyConditionals(await fetchText(list.url), env);
+  return resolveIncludes(top, list.url, async (url) => applyConditionals(await fetchText(url), env));
 }
 
 // ── Compile one list ────────────────────────────────────────────────────────
@@ -192,7 +203,7 @@ async function compilePopups(filters: Map<string, string>, network: string[], fi
   return { popups, errors };
 }
 
-async function compile(list: FilterList, index: number, split: SplitResult, shared: Shared): Promise<CompiledList> {
+async function compile(list: FilterList, index: number, split: SplitResult, html: HtmlFilters, shared: Shared): Promise<CompiledList> {
   const rulesetId = rulesetIdFor(list);
   const { cosmetic } = split;
   const network: string[] = [];
@@ -254,6 +265,9 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
       ? writeFile(path.join(SCRIPTLETS_DIR, `${rulesetId}.json`), JSON.stringify(registrations))
       : null,
     ...scriptlets.files.map((f) => writeFile(path.join(ROOT, 'public', f.file), f.code)),
+    html.count || Object.keys(html.except).length
+      ? writeFile(path.join(HTML_DIR, `${rulesetId}.json`), JSON.stringify({ filters: html.filters, except: html.except }))
+      : null,
     popups.length ? writeFile(path.join(POPUPS_DIR, `${rulesetId}.json`), JSON.stringify(popups)) : null,
     threatHosts.length ? writeFile(path.join(THREATS_DIR, `${rulesetId}.json`), JSON.stringify(threatHosts)) : null,
   ]);
@@ -276,6 +290,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
       ` · ${String(specific.count).padStart(5)} site-specific · ${String(procedural.count).padStart(4)} procedural` +
       ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files)` +
       (popups.length ? ` · ${popups.length} pop-up` : '') +
+      (html.count ? ` · ${html.count} HTML (Firefox${html.skipped ? `, ${html.skipped} skipped` : ''})` : '') +
       (threatHosts.length ? ` · ${threatHosts.length} dangerous hosts` : '') +
       ` · ${skipped} skipped`,
   );
@@ -297,6 +312,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, shar
     scriptletCalls: scriptlets.calls,
     scriptletFiles: scriptlets.files.length,
     popupRules: popups.length,
+    ...(html.count || Object.keys(html.except).length ? { htmlFilters: html.count + Object.keys(html.except).length } : {}),
     threatHosts: threatHosts.length,
     genericHideHosts: [...cosmetic.genericHideHosts].sort(),
     elemHideHosts: [...cosmetic.elemHideHosts].sort(),
@@ -366,7 +382,7 @@ async function buildId(): Promise<string> {
     }
     return out;
   };
-  const dirs = [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, TWEAKS_DIR];
+  const dirs = [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, HTML_DIR, TWEAKS_DIR];
   const files = (await Promise.all(dirs.map(walk))).flat().sort();
   for (const f of files) {
     hash.update(path.relative(ROOT, f).split(path.sep).join('/'));
@@ -381,11 +397,11 @@ async function buildId(): Promise<string> {
 async function main() {
   await useNodeRegexValidator();
   if (!only) {
-    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR]) {
+    for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, REDIRECTS_DIR, THREATS_DIR, POPUPS_DIR, HTML_DIR]) {
       await rm(dir, { recursive: true, force: true });
     }
   }
-  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, THREATS_DIR, POPUPS_DIR]) await mkdir(dir, { recursive: true });
+  for (const dir of [RULESETS_DIR, SOURCES_DIR, COSMETIC_DIR, SCRIPTLETS_DIR, THREATS_DIR, POPUPS_DIR, HTML_DIR]) await mkdir(dir, { recursive: true });
   await mkdir(path.dirname(INDEX_FILE), { recursive: true });
 
   const lists = CATALOG.filter((l) => l.url && (!only || only.includes(l.id)));
@@ -415,7 +431,7 @@ async function main() {
     const split = splits.get(list.id);
     if (!split) continue;
     try {
-      compiled.push(await compile(list, i, split, shared));
+      compiled.push(await compile(list, i, split, collectHtmlFilters(await loadList(list, FIREFOX_ENV)), shared));
     } catch (err) {
       console.warn(`  ✗ ${list.name}: ${(err as Error).message} — not bundled`);
     }

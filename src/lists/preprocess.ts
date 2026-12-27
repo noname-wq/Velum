@@ -12,6 +12,17 @@ export const CHROMIUM_MV3_ENV: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * The tokens Firefox answers to: for the HTML filters of the bundled lists (their
+ * other filters are compiled once, for both browsers) and for the user's filters there.
+ */
+export const FIREFOX_ENV: ReadonlySet<string> = new Set([
+  'env_firefox',
+  'cap_html_filtering',
+  'cap_user_stylesheet',
+  'ext_ublock',
+]);
+
+/**
  * Evaluates a `!#if` expression. Supports `!`, `&&`, `||` and parentheses;
  * unknown tokens are false (matches uBO behaviour).
  */

@@ -152,7 +152,7 @@ export async function staleJobs(force = false, now = Date.now()): Promise<Compil
   const settings = await getUserFilters();
   const jobs: CompileJob[] = [];
   const mine = await readSource(MINE);
-  if (settings.text.trim() && (mine.data?.format !== USER_FORMAT || !mine.data.popups)) jobs.push({ id: MINE, text: settings.text, trusted: true });
+  if (settings.text.trim() && (mine.data?.format !== USER_FORMAT || !mine.data.popups || (import.meta.env.FIREFOX && !mine.data.html))) jobs.push({ id: MINE, text: settings.text, trusted: true });
   for (const sub of settings.subscriptions) {
     if (!sub.enabled) continue;
     const stored = await readSource(sub.id);
