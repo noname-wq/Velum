@@ -48,6 +48,7 @@ import { takeBlocks } from './insights-core';
 import { noteBlocks } from './insights';
 import { isPrivateTab } from './private-tabs';
 import { isUpdateRule } from './updates-core';
+import { withoutMark } from './url-skip-core';
 import { updateRuleOrigins } from './updates-data';
 import { isUserRule } from './user-filters-core';
 import { userRuleOrigins } from './user-filters-data';
@@ -336,7 +337,7 @@ function hostOf(url: string | undefined): string | undefined {
 }
 
 async function startLog(d: RequestDetails): Promise<TabLog> {
-  const log = newTabLog(d.tabId, d.url, d.timeStamp);
+  const log = newTabLog(d.tabId, withoutMark(d.url), d.timeStamp);
   if (await isPrivateTab(d.tabId)) log.private = true;
   return log;
 }
@@ -364,7 +365,7 @@ function record(d: RequestDetails, outcome: Outcome) {
     const entry: LogEntry = {
       id: d.requestId,
       t: d.timeStamp,
-      url: clipUrl(d.url),
+      url: clipUrl(withoutMark(d.url)),
       type,
       method: d.method,
       frameId: d.frameId,
@@ -381,7 +382,7 @@ export function logPopup(openerTabId: number, popup: Pick<LogEntry, 'id' | 't' |
   run(async () => {
     const log = await logFor(openerTabId);
     if (!log) return;
-    upsertEntry(log, { ...popup, url: clipUrl(popup.url), type: 'main_frame', method: 'GET', outcome: 'blocked' });
+    upsertEntry(log, { ...popup, url: clipUrl(withoutMark(popup.url)), type: 'main_frame', method: 'GET', outcome: 'blocked' });
     markDirty(openerTabId);
   });
 }
