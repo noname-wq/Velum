@@ -18,6 +18,7 @@ import {
 } from '../../src/lists/syntax';
 import { collectScriptlet, emptyScriptletSet, type ScriptletSet } from './scriptlets';
 import { ANY_KEY, genericKey } from '../../src/engine/generic';
+import { FRAMES_SUFFIX } from '../../src/engine/page-activity-core';
 
 export interface CosmeticResult {
   /**
@@ -115,6 +116,10 @@ export function splitList(text: string, options: SplitOptions = {}): SplitResult
       // `#?#` (extended CSS) has the same meaning as `##` here.
       const sep = rawSep.replace('?', '');
       const domains = domainsPart ? domainsPart.split(',').map((d) => d.trim()).filter(Boolean) : [];
+      if (domains.some((d) => d.endsWith(FRAMES_SUFFIX))) {
+        skipped.invalid++; // `host>>` (the frames inside a site): scriptlets only, handled above
+        continue;
+      }
       const positives = domains.filter((d) => !d.startsWith('~'));
       const negated = domains.length > 0 && positives.length === 0;
 

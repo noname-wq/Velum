@@ -9,6 +9,7 @@
  *   public/cosmetic/<rulesetId>.procedural.json   per-site procedural selectors
  *   public/scriptlets/<rulesetId>/<fn>[.any].js   MAIN-world scriptlet scripts
  *   public/scriptlets/<rulesetId>.json            where to register them
+ *   public/scriptlets/<rulesetId>.frames.json     calls for the frames inside a site (`host>>`)
  *   public/scriptlets/lib/<fn>.js, index.json     code-only scriptlet runners (filter updates)
  *   public/redirects/*                            `$redirect` resources
  *   public/threats/<rulesetId>.json               hosts of security lists (malicious-site warning)
@@ -310,6 +311,9 @@ async function compile(list: FilterList, index: number, split: SplitResult, fire
       ? writeFile(path.join(SCRIPTLETS_DIR, `${rulesetId}.json`), JSON.stringify(registrations))
       : null,
     ...scriptlets.files.map((f) => writeFile(path.join(ROOT, 'public', f.file), f.code)),
+    scriptlets.frames
+      ? writeFile(path.join(SCRIPTLETS_DIR, `${rulesetId}.frames.json`), JSON.stringify(scriptlets.frames))
+      : rm(path.join(SCRIPTLETS_DIR, `${rulesetId}.frames.json`), { force: true }),
     html.count || Object.keys(html.except).length
       ? writeFile(path.join(HTML_DIR, `${rulesetId}.json`), JSON.stringify({ filters: html.filters, except: html.except }))
       : null,
@@ -339,6 +343,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, fire
       ` (${regexRules} regex, ${redirectRules} redirect) · ${String(cosmetic.generic.length + lazy.count).padStart(5)} generic` +
       ` · ${String(specific.count).padStart(5)} site-specific · ${String(procedural.count).padStart(4)} procedural` +
       ` · ${String(scriptlets.calls).padStart(5)} scriptlets (${scriptlets.files.length} files)` +
+      (scriptlets.frames ? ` · ${scriptlets.frames.calls.length} for frames inside ${Object.keys(scriptlets.frames.hosts).length} sites` : '') +
       (popups.length ? ` · ${popups.length} pop-up` : '') +
       (skips.length ? ` · ${skips.length} redirectors` : '') +
       (html.count ? ` · ${html.count} HTML (Firefox${html.skipped ? `, ${html.skipped} skipped` : ''})` : '') +
@@ -365,6 +370,7 @@ async function compile(list: FilterList, index: number, split: SplitResult, fire
     scriptletHosts: scriptlets.hosts,
     scriptletCalls: scriptlets.calls,
     scriptletFiles: scriptlets.files.length,
+    ...(scriptlets.frames ? { frameScriptlets: scriptlets.frames.calls.length } : {}),
     popupRules: popups.length,
     ...(skips.length ? { skipFilters: skips.length } : {}),
     ...(html.count || Object.keys(html.except).length ? { htmlFilters: html.count + Object.keys(html.except).length } : {}),

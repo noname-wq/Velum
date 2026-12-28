@@ -84,10 +84,17 @@ export const MAX_FRAMES = 30;
 
 export type { ScriptletCall };
 
+/**
+ * Ends a host that stands for the frames inside a site rather than the site
+ * itself, as in uBlock Origin's `example.com>>##+js(…)`: every frame of a page of
+ * that site, however deep and whatever its own address, but not the page.
+ */
+export const FRAMES_SUFFIX = '>>';
+
 /** The data a generated scriptlet file carries (see `renderScript` in the compiler). */
 export interface ScriptletTable {
   calls: ScriptletCall[];
-  /** host or `entity.*` → call indexes. */
+  /** host or `entity.*` (in a list's table for frames: with `FRAMES_SUFFIX`) → call indexes. */
   hosts: Record<string, number[]>;
   /** Call indexes run on every site. */
   generic: number[];
@@ -138,15 +145,30 @@ export function scriptletHostKeys(hostname: string): string[] {
 }
 
 /**
+ * Host keys for a frame of `hostname` inside a page of `site` (null for the page
+ * itself): its own, then those for the frames inside the site. As in uBlock
+ * Origin, only the page in the address bar counts, not the frames in between.
+ */
+export const frameHostKeys = (hostname: string, site: string | null): string[] => [
+  ...scriptletHostKeys(hostname),
+  ...(site ? scriptletHostKeys(site).map((key) => key + FRAMES_SUFFIX) : []),
+];
+
+/**
  * The calls a generated file runs on `hostname`, each with the host key it is
  * filed under (null for generic calls), in the order the script runs them.
- * Mirrors the generated script.
+ * Mirrors the generated script. `site`: the page a frame is in, for a list's
+ * table for frames.
  */
-export function scriptletCallsFor(table: ScriptletTable, hostname: string): { call: ScriptletCall; host: string | null }[] {
+export function scriptletCallsFor(
+  table: ScriptletTable,
+  hostname: string,
+  site: string | null = null,
+): { call: ScriptletCall; host: string | null }[] {
   if (!hostname) return [];
   const run: { index: number; host: string | null }[] = table.generic.map((index) => ({ index, host: null }));
   const skip = new Set<number>();
-  for (const key of scriptletHostKeys(hostname)) {
+  for (const key of frameHostKeys(hostname, site)) {
     if (Object.hasOwn(table.hosts, key)) for (const index of table.hosts[key]!) run.push({ index, host: key });
     if (Object.hasOwn(table.except, key)) {
       for (const index of table.except[key]!) {

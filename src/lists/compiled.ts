@@ -28,6 +28,8 @@ export interface CompiledList {
   scriptletHosts: number;
   scriptletCalls: number;
   scriptletFiles: number;
+  /** Calls for the frames inside a site (`host>>`) in `scriptlets/<rulesetId>.frames.json`; absent when there are none. */
+  frameScriptlets?: number;
   /** `$popup` rules in `popups/<rulesetId>.json` (see `src/engine/popups-core.ts`); absent before Velum had them. */
   popupRules?: number;
   /** Redirectors named by `$urlskip` filters (`src/engine/url-skip-core.ts`). */

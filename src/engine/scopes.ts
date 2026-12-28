@@ -14,9 +14,11 @@ import {
   type SiteSettings,
 } from '../storage/settings';
 import { CONSENT_RULESETS } from '../lists/catalog';
-import { inScope } from './host-patterns';
+import { inScope, webHostname } from './host-patterns';
 import { testExclusions } from './fix';
 import { activeUserView } from './user-filters-data';
+
+export { webHostname };
 
 /**
  * Where element hiding, scriptlets and cookie-banner auto-reject run: sites
@@ -46,13 +48,3 @@ export async function pageScopes(sites: Record<string, SiteSettings>, settings: 
  */
 export const hidingLists = (enabled: string[], scope: { consentHiding: HostScope }, site: string): string[] =>
   inScope(site, scope.consentHiding) ? enabled : enabled.filter((id) => !CONSENT_RULESETS.includes(id));
-
-/** Hostname of a web page URL, or null for other schemes. */
-export function webHostname(url: string | undefined): string | null {
-  try {
-    const u = new URL(url ?? '');
-    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
-  } catch {
-    return null;
-  }
-}

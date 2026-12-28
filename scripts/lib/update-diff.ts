@@ -14,7 +14,7 @@ import path from 'node:path';
 import type { CompiledIndex, ScriptletRegistration } from '../../src/lists/compiled';
 import { popupFile, type SourcedPopupRule } from '../../src/engine/popups-core';
 import { ANY_KEY, genericKey, type LazyGeneric } from '../../src/engine/generic';
-import { parseScriptletTable, type ScriptletCall } from '../../src/engine/page-activity-core';
+import { parseScriptletTable, type ScriptletCall, type ScriptletTable } from '../../src/engine/page-activity-core';
 import {
   isPlainSelector,
   networkCost,
@@ -43,7 +43,7 @@ export interface ListSnapshot {
   /** Selectors of the static generic stylesheet. */
   genericStatic: string[];
   lazy: LazyGeneric;
-  /** host or `entity.*` → call keys (`JSON.stringify(call)`); `''` for calls on every site. */
+  /** host, `entity.*` or either with `>>` (the frames inside the site) → call keys (`JSON.stringify(call)`); `''` for calls on every site. */
   scriptlets: Record<string, string[]>;
   /** Pop-up filters; absent in snapshots of releases whose updates cannot change them. */
   popups?: SourcedPopupRule[];
@@ -89,6 +89,8 @@ export async function readSnapshot(publicDir: string, index: CompiledIndex & { b
       for (const [host, idx] of Object.entries(table.hosts)) for (const i of idx) add(host, JSON.stringify(table.calls[i]));
       for (const i of table.generic) add('', JSON.stringify(table.calls[i]));
     }
+    const frames = await readJson<ScriptletTable | null>(path.join(publicDir, `scriptlets/${id}.frames.json`), null);
+    for (const [site, idx] of Object.entries(frames?.hosts ?? {})) for (const i of idx) add(site, JSON.stringify(frames!.calls[i]));
     lists[id] = {
       rules: await readJson<DnrRule[]>(path.join(publicDir, `rulesets/${id}.json`), []),
       sources: await readJson<string[]>(path.join(publicDir, `sources/${id}.json`), []),

@@ -9,7 +9,8 @@ import { browser } from 'wxt/browser';
 import { isExtension, kv } from '../platform/ext';
 import { textOf, TextError } from '../i18n';
 import { matchesCondition, type MatchRequest, type RuleCondition } from './dnr-match';
-import type { ActivityProbe } from './page-activity-core';
+import { scriptletFrame } from './host-patterns';
+import { scriptletFilter, type ActivityProbe } from './page-activity-core';
 import { readLog } from './request-log-client';
 import { webHostname } from './scopes';
 import {
@@ -23,7 +24,7 @@ import {
   userDataKey,
   userGenericSelectors,
   userRulesetId,
-  userScriptletCalls,
+  userFrameCalls,
   userSiteSelectors,
   userView,
   type CompiledFilters,
@@ -173,8 +174,14 @@ export async function testOnTab(tabId: number, data: CompiledFilters): Promise<T
     if (count) add(source, 'network', count);
   }
 
-  // Hiding and scriptlets, frame by frame.
+  // Scriptlets of every frame; one without an address of its own gets those of `host>>` filters.
   const view = userView([{ rulesetId: userRulesetId('test'), data }]);
+  for (const f of frames) {
+    const place = scriptletFrame(f, frames, { all: true, hosts: [] });
+    for (const { call, host: key } of place ? userFrameCalls(view, place) : []) add(scriptletFilter(call, key), 'scriptlet', 1);
+  }
+
+  // Hiding, frame by frame.
   let checked = data.network.length;
   for (const f of frames) {
     const host = webHostname(f.url);
@@ -202,7 +209,6 @@ export async function testOnTab(tabId: number, data: CompiledFilters): Promise<T
       const n = counts?.procedural[i] ?? 0;
       if (n > 0) add(`${s.host ?? ''}##${s.selector}`, 'hiding', n);
     });
-    for (const { call, host: key } of userScriptletCalls(view, host)) add(`${key ?? ''}##+js(${call.join(', ')})`, 'scriptlet', 1);
   }
 
   return {

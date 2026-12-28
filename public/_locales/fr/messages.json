@@ -1946,6 +1946,9 @@
   "lint_bad_domain": {
     "message": "Domaine non pris en charge {domain} : utilisez des noms d’hôte (example.com) ou des entités (example.*)"
   },
+  "lint_frames_scriptlets_only": {
+    "message": "{domain} (les cadres à l’intérieur d’un site) ne fonctionne que dans les filtres qui nomment un scriptlet, comme example.com>>##+js(…)"
+  },
   "lint_scriptlet_args": {
     "message": "Arguments de scriptlet invalides : mettez chaque argument entre guillemets"
   },

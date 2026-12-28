@@ -27,7 +27,7 @@ local-only insights. Zero telemetry, zero "acceptable ads", zero self-promotion.
 - `npm test` — vitest unit tests (`tests/*.test.ts`)
 - `npm run test:e2e` — Playwright, real Chromium with `.output/chrome-mv3` loaded (build first)
 - `npm run test:e2e:firefox` — real Firefox with `.output/firefox-mv2` through WebDriver BiDi (`npm run build:firefox` first);
-  `tests/e2e-firefox/all.mjs` runs `run.mjs`, `html-filters.mjs`, `modifiers.mjs` and `private-windows.mjs` side by side, each in a
+  `tests/e2e-firefox/all.mjs` runs `run.mjs`, `html-filters.mjs`, `modifiers.mjs`, `frame-scriptlets.mjs` and `private-windows.mjs` side by side, each in a
   Firefox of its own
 - `npm run test:breakage` — breakage regression suite on live sites (`tests/breakage/`; network, build first, `--strict`,
   `--sites`, `--update-baseline`); report in git-ignored `breakage-report/`. Never part of `npm test` / `test:e2e`
@@ -65,7 +65,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   `webRequest` engine: `webrequest-core.ts` matcher and DNR semantics, `webrequest.ts` listeners and state), cosmetic
   (`cosmetic.ts`; lazy generic model `generic.ts`, shared with the compiler),
   procedural (`procedural.ts`, shared with the compiler) and scriptlet (`scriptlets.ts`) engines
-  (`scriptlet-calls.ts`: which bundled scriptlet a filter's call runs, shared with the compiler),
+  (`scriptlet-calls.ts`: which bundled scriptlet a filter's call runs, shared with the compiler; `scriptlet-runner.ts`:
+  how calls that come as data meet the packaged code in a page),
   HTML filters on Firefox (`html-filter-core.ts` cuts elements out of a page's bytes, `html-filter.ts` background),
   `$replace`, `$redirect-rule` and `$cname` on Firefox (`modifiers-core.ts` model and lookups, `modifiers-compile.ts` reader
   for both compilers, `modifiers.ts` background), response editing for both (`response-body.ts`),
@@ -158,6 +159,10 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   is checked on the resolved name, so a trusted variant must be called `ubo-trusted-…`, and the scriptlet itself refuses what only
   that name may do (filter updates skip `resolveCall`). HTML or queries that carry code (`onerror=`, `=call(…)`) are left out. Scriptlet content scripts are session-scoped on purpose:
   persisting their match patterns makes every registration change take seconds.
+- Scriptlet calls that come as data (My filters, subscriptions, filter updates, `host>>` filters) reach a frame through one
+  `injectScriptletCalls` per document (`scriptlet-runner.ts` allows one hand-over); never inject a second batch.
+  `host>>` filters (every frame inside that site) go by the page in the address bar: read it with `scriptletFrame`, for
+  injection and for “On this page” alike, never `location.ancestorOrigins` (Firefox before 148 lacks it). Never register them.
 - Dynamic rule ids: 1/7 = paused sites (7 allows their pages' requests one by one: Chromium applies
   `allowAllRequests` too late for a page's first requests), 2/3 = Strict/Lockdown levels, 5/6 = their rules for loopback pages,
   4 = Global Privacy Control header,

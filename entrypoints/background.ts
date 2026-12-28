@@ -10,8 +10,8 @@ import {
   isGenericMessage,
   syncGenericCosmetics,
 } from '@/src/engine/cosmetic';
-import { inScope } from '@/src/engine/host-patterns';
-import { injectEntityScriptlets, injectUpdatedScriptlets, injectUserScriptlets, syncScriptlets } from '@/src/engine/scriptlets';
+import { inScope, scriptletFrame } from '@/src/engine/host-patterns';
+import { injectEntityScriptlets, injectScriptletCalls, syncScriptlets } from '@/src/engine/scriptlets';
 import { refreshUserFilters, startUserFilters, syncUserFilterRules } from '@/src/engine/user-filters';
 import { activeUserView } from '@/src/engine/user-filters-data';
 import { syncTweakScripts } from '@/src/engine/tweaks';
@@ -259,18 +259,24 @@ export default defineBackground(() => {
     })();
   });
 
-  // ── Site-specific cosmetic filters, entity scriptlets, cookie auto-reject ──
-  browser.webNavigation.onCommitted.addListener(({ tabId, frameId, documentId, url }) => {
+  // ── Site-specific cosmetic filters, injected scriptlets, cookie auto-reject ──
+  browser.webNavigation.onCommitted.addListener(({ tabId, frameId, parentFrameId, documentId, url }) => {
     const hostname = webHostname(url);
-    if (!hostname) return;
+    // A page without a web address is not Velum's to change; a frame like that may be inside a site's page.
+    if (!hostname && !(parentFrameId >= 0)) return;
     void (async () => {
-      const [engine, sites, settings] = await Promise.all([
+      const [engine, sites, settings, frames] = await Promise.all([
         kv.get<EngineStatus | null>(ENGINE_KEY, null),
         getSites(),
         getSettings(),
+        parentFrameId >= 0 ? browser.webNavigation.getAllFrames({ tabId }).catch(() => null) : null,
       ]);
       const scope = await pageScopes(sites, settings);
       const frame = { tabId, frameId, documentId };
+      // The user's scriptlets, those a filter update changed, and `host>>` filters of the page around a frame.
+      const place = scriptletFrame({ frameId, parentFrameId, url }, frames ?? [], scope.scriptlets);
+      if (place) void injectScriptletCalls(frame, place, engine?.enabled ?? [], settings.clipboardGuard);
+      if (!hostname) return;
       // The user picked these in the top frame of this host; they apply there only.
       if (frameId === 0) void injectUserHiding(frame, hostname);
       const rejectRules = await rejectRulesFor(scope.autoReject, tabId, frameId, hostname, url);
@@ -279,7 +285,6 @@ export default defineBackground(() => {
       const scriptlets = inScope(hostname, scope.scriptlets);
       // The user's own filters apply with the same scopes as the lists.
       if (cosmetics) void injectUserCosmetics(frame, hostname);
-      if (scriptlets) void injectUserScriptlets(frame, hostname);
       if (!engine?.enabled.length) return;
       // Reject first, then hide: a hidden banner cannot be answered, so the
       // cookie-notice lists wait until auto-reject has settled (see above).
@@ -288,7 +293,6 @@ export default defineBackground(() => {
         : hidingLists(engine.enabled, scope, await siteOfFrame(tabId, frameId, hostname));
       await Promise.all([
         scriptlets ? injectEntityScriptlets(frame, hostname, engine.enabled, settings.clipboardGuard) : null,
-        scriptlets ? injectUpdatedScriptlets(frame, hostname, engine.enabled, settings.clipboardGuard) : null,
         cosmetics ? injectSpecific(frame, hostname, hiding) : null,
         cosmetics ? injectProcedural(frame, hostname, hiding) : null,
       ]);

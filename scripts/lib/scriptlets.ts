@@ -15,10 +15,16 @@
  * registered by the background only on the hosts that need it, so a page parses
  * just the scriptlets it actually uses. Calls for `entity.*` hosts and generic
  * calls go to a separate `.any.js` file that matches every site.
+ *
+ * Filters for the frames inside a site (`host>>`) have no file to register, as
+ * such a frame may be on any host: they are emitted as a table of data, which
+ * the background applies (see `src/engine/scriptlets.ts`).
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { scriptlets, SCRIPTLETS_VERSION } from '@adguard/scriptlets';
 import { splitAdgArgs, splitUboArgs } from '../../src/engine/scriptlet-args';
+import { FRAMES_SUFFIX, type ScriptletTable } from '../../src/engine/page-activity-core';
+import { RUN_FILE, RUN_KEY, RUNNER_GLOBAL } from '../../src/engine/scriptlet-runner';
 import { isTrustedOnly, resolveCall, type ScriptletCall } from '../../src/engine/scriptlet-calls';
 
 // Argument parsing is shared with the runtime parser of the user's own filters.
@@ -30,9 +36,11 @@ export const ALL_SCRIPTLETS = '*';
 export interface ScriptletSet {
   /** host or `entity.*` → call keys. */
   specific: Map<string, Set<string>>;
+  /** `host>>` or `entity.*>>` → keys of calls for every frame inside that site. */
+  frames: Map<string, Set<string>>;
   /** Calls applied on every site. */
   generic: Set<string>;
-  /** host or `entity.*` (or `''` for everywhere) → excepted call keys or `ALL_SCRIPTLETS`. */
+  /** host, `entity.*` or either with `>>` (or `''` for everywhere) → excepted call keys or `ALL_SCRIPTLETS`. */
   exceptions: Map<string, Set<string>>;
   skipped: { unsupported: number; untrusted: number; invalid: number };
 }
@@ -40,6 +48,7 @@ export interface ScriptletSet {
 export function emptyScriptletSet(): ScriptletSet {
   return {
     specific: new Map(),
+    frames: new Map(),
     generic: new Set(),
     exceptions: new Map(),
     skipped: { unsupported: 0, untrusted: 0, invalid: 0 },
@@ -50,6 +59,9 @@ const HOST_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)+$/;
 const ENTITY_RE = /^[a-z0-9-]+(?:\.[a-z0-9-]+)*\.\*$/;
 
 export const isEntity = (host: string) => ENTITY_RE.test(host);
+
+/** `host>>`: the frames inside the site, whatever their own address. */
+const isFrames = (host: string) => host.endsWith(FRAMES_SUFFIX);
 
 // ── Name resolution ─────────────────────────────────────────────────────────
 
@@ -212,7 +224,10 @@ export function collectScriptlet(
     .split(',')
     .map((d) => d.trim().toLowerCase())
     .filter(Boolean);
-  const valid = (d: string) => HOST_RE.test(d) || ENTITY_RE.test(d);
+  const valid = (d: string) => {
+    const host = isFrames(d) ? d.slice(0, -FRAMES_SUFFIX.length) : d;
+    return HOST_RE.test(host) || ENTITY_RE.test(host);
+  };
   // `*` is every site, as in `*,~example.com##+js(…)`.
   const positives = domains.filter((d) => !d.startsWith('~') && d !== '*');
   const negatives = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1));
@@ -230,7 +245,7 @@ export function collectScriptlet(
     return true;
   }
   if (!hosts.length) set.generic.add(key);
-  for (const h of hosts) add(set.specific, h, key);
+  for (const h of hosts) add(isFrames(h) ? set.frames : set.specific, h, key);
   // `a.com,~b.a.com##+js(x)`: an exception for the negated subdomain.
   // Single labels count too: `~localhost`, or a whole ending (`~edu`).
   for (const d of negatives) if (valid(d) || /^[a-z0-9-]+$/.test(d)) add(set.exceptions, d, key);
@@ -249,8 +264,9 @@ export function mergeExceptions(sets: ScriptletSet[]): Map<string, Set<string>> 
 
 // ── Emission ────────────────────────────────────────────────────────────────
 
-/** The host and each parent domain: `a.b.c` → `a.b.c`, `b.c`, `c`. */
+/** The host and each parent domain: `a.b.c` → `a.b.c`, `b.c`, `c`; `a.b>>` → `a.b>>`, `b>>`. */
 function parentDomains(host: string): string[] {
+  if (isFrames(host)) return parentDomains(host.slice(0, -FRAMES_SUFFIX.length)).map((h) => h + FRAMES_SUFFIX);
   if (isEntity(host)) return [host];
   const labels = host.split('.');
   return labels.map((_, i) => labels.slice(i).join('.'));
@@ -271,7 +287,9 @@ export interface ScriptletFile {
 
 export interface ScriptletIndex {
   files: ScriptletFile[];
-  /** Hosts (incl. entities) with at least one scriptlet after exceptions. */
+  /** Calls for the frames inside a site (`scriptlets/<rulesetId>.frames.json`), or null when the list has none. */
+  frames: ScriptletTable | null;
+  /** Hosts (incl. entities and `host>>`) with at least one scriptlet after exceptions. */
   hosts: number;
   /** Distinct (host, call) pairs plus generic calls. */
   calls: number;
@@ -331,9 +349,12 @@ export function emitScriptletFiles(
 ): ScriptletIndex {
   const noScriptletHosts = sites.noScriptletHosts ?? [];
   const except = copyExceptions(exceptions);
-  for (const h of noScriptletHosts) add(except, h, ALL_SCRIPTLETS);
+  for (const h of noScriptletHosts) {
+    add(except, h, ALL_SCRIPTLETS);
+    if (set.frames.size) add(except, h + FRAMES_SUFFIX, ALL_SCRIPTLETS);
+  }
   const everywhere = except.get('') ?? new Set<string>();
-  if (everywhere.has(ALL_SCRIPTLETS)) return { files: [], hosts: 0, calls: 0 };
+  if (everywhere.has(ALL_SCRIPTLETS)) return { files: [], frames: null, hosts: 0, calls: 0 };
 
   // Exceptions on the host itself or a parent domain are resolved here; those
   // on subdomains or entities must be checked in the page.
@@ -375,6 +396,25 @@ export function emitScriptletFiles(
     calls++;
   }
 
+  // Calls for the frames inside a site: one table for the list. Its exceptions name the
+  // frame's own host (`~host` in the filter) as well as the site, so none can be left out.
+  const inside = newTable();
+  for (const [site, keys] of [...set.frames].sort(([a], [b]) => a.localeCompare(b))) {
+    const kept = [...keys].sort().filter((key) => !lifted(site, key));
+    if (!kept.length) continue;
+    inside.hosts.set(site, kept.map((key) => indexOf(inside, key)));
+    hostsWithCalls++;
+    calls += kept.length;
+  }
+  const frames: ScriptletTable | null = inside.calls.length
+    ? {
+        calls: inside.calls.map((k) => JSON.parse(k) as ScriptletCall),
+        hosts: Object.fromEntries(inside.hosts),
+        generic: [],
+        except: pageExceptions(inside, except, () => true),
+      }
+    : null;
+
   const files: ScriptletFile[] = [];
   for (const [fnName, group] of [...byFn].sort(([a], [b]) => a.localeCompare(b))) {
     const anyKey = group.generic[0] ?? [...group.site.values()][0]![0]!;
@@ -402,7 +442,9 @@ export function emitScriptletFiles(
       const t = newTable();
       for (const h of hosts) t.hosts.set(h, group.site.get(h)!.map((k) => indexOf(t, k)));
       const keys = new Set(hosts.map(shardKey));
-      const relevant = (e: string) => isEntity(e) || keys.has(shardKey(e));
+      // A registered script does not know which page its frame is in, so an exception for the
+      // frames inside a site (`host>>#@#+js(…)`) lifts only calls of filters written the same way.
+      const relevant = (e: string) => !isFrames(e) && (isEntity(e) || keys.has(shardKey(e)));
       files.push({
         file: `scriptlets/${rulesetId}/${fnName}${shards.length > 1 ? `.${i + 1}` : ''}.js`,
         hosts: hosts.filter((h) => !isEntity(h)),
@@ -424,11 +466,11 @@ export function emitScriptletFiles(
         entities: [],
         all: true,
         calls: t.calls.length,
-        code: renderScript(label, t, pageExceptions(t, genericExcept, () => true), fn),
+        code: renderScript(label, t, pageExceptions(t, genericExcept, (e) => !isFrames(e)), fn),
       });
     }
   }
-  return { files, hosts: hostsWithCalls, calls };
+  return { files, frames, hosts: hostsWithCalls, calls };
 }
 
 /**
@@ -494,10 +536,7 @@ ${source}
 `;
 }
 
-// ── Runners (filter updates) ────────────────────────────────────────────────
-
-/** Global through which a runner hands its implementation to the background's call (deleted on use). */
-export const RUNNER_GLOBAL = '__velumScriptlets';
+// ── Runners (calls that arrive as data) ─────────────────────────────────────
 
 export interface RunnerFile {
   /** Path relative to `public/`, e.g. `scriptlets/lib/setConstant.js`. */
@@ -509,6 +548,7 @@ export interface RunnerFile {
  * One file per scriptlet implementation, carrying code only. Filter
  * updates add scriptlet calls as data; the background injects the bundled
  * runner and passes it the calls, so no code ever arrives with an update.
+ * `RUN_FILE` goes after them and runs the calls (see `scriptlet-runner.ts`).
  * Also returns `scriptlets/lib/index.json`: scriptlet name → implementation.
  */
 export function emitRunners(names: Iterable<string>): { files: RunnerFile[]; index: Record<string, string> } {
@@ -540,5 +580,19 @@ ${fn.source}
 `,
     });
   }
-  return { files: [...files.values()], index };
+  const run: RunnerFile = {
+    file: RUN_FILE,
+    code: `// Velum scriptlet runner: runs the calls the background handed over, with the implementations injected before this file.
+// Generated by scripts/build-lists.ts. See src/engine/scriptlet-runner.ts.
+(function () {
+var KEY = ${JSON.stringify(RUNNER_GLOBAL)}, reg = Object.prototype.hasOwnProperty.call(globalThis, KEY) ? globalThis[KEY] : null;
+if (!reg || typeof reg !== 'object') return;
+var job = reg[${JSON.stringify(RUN_KEY)}];
+if (!job || job === true) { reg[${JSON.stringify(RUN_KEY)}] = true; return; }
+try { delete globalThis[KEY]; } catch (e) {}
+for (var fn in job.calls) if (typeof reg[fn] === 'function') reg[fn](job.calls[fn], job.host);
+})();
+`,
+  };
+  return { files: [...files.values(), run], index };
 }

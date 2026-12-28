@@ -20,8 +20,9 @@
  *   `popups/<rulesetId>.json`, which the background matches itself.
  *
  * Changes that cannot be expressed this way (generic selectors removed from the
- * static stylesheet, scriptlets on `entity.*` hosts or on every site, list-wide
- * `$generichide` / `$elemhide` sites) wait for the next release.
+ * static stylesheet, scriptlets on `entity.*` hosts, on every site or for the
+ * frames inside a site (`host>>`), list-wide `$generichide` / `$elemhide` sites)
+ * wait for the next release.
  */
 import type { PopupRule, SourcedPopupRule } from './popups-core';
 import { scriptletCallsFor, scriptletHostKeys, type ScriptletCall, type ScriptletTable } from './page-activity-core';

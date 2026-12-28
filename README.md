@@ -350,7 +350,8 @@ scripts/build-lists.ts     catalogue → download → preprocess (!#if, !#includ
                              *.generic.json (lazy generic + site exceptions), *.json (per-site),
                              *.procedural.json (per-site procedural)
                            → scriptlets → public/scriptlets/<list>/<scriptlet>.js (per-site tables),
-                             public/scriptlets/lib/<scriptlet>.js (code-only runners for updates)
+                             public/scriptlets/<list>.frames.json (calls for the frames inside a site),
+                             public/scriptlets/lib/<scriptlet>.js (code-only runners for calls that come as data)
                            → HTML filters → public/html/*.json (Firefox builds only)
                            → $replace, $redirect-rule, $cname → public/modifiers/*.json (Firefox builds only)
                            → build id (a hash of every generated file)
@@ -421,7 +422,8 @@ the matches the same way, so the log works identically.
 scan again), never in the background; only cookie banners are noted as they are answered, in memory for the open page. For each frame of the tab, Velum works out the hiding rules
 and scriptlets that apply with the same scopes and lookups it uses to inject them: site-specific,
 procedural, static and lazy generic selectors, your own hidden elements, and the scriptlet calls in
-the generated files registered for the frame’s host (read from their data lines, not run). A small
+the generated files registered for the frame’s host (read from their data lines, not run) or injected
+because of the page the frame is in. A small
 probe injected into each frame reports the classes and ids it uses, to resolve lazy generic
 hiding, and counts the elements each rule matches; only rules that match something are listed.
 The probe changes nothing on the page, and the result is shown and dropped.
@@ -449,7 +451,10 @@ Cloudflare’s check host is excluded from all of them (`CHECK_DOMAINS` in `leve
 them in the page’s main world at `document_start`, matched only on the sites that use them, so the
 browser runs them before any page script and a page loads only the scriptlets it needs. Sites given
 as `name.*` cannot be expressed as match patterns; for those, the same script is injected when the
-navigation commits. Exceptions (`#@#+js(…)`, `$document`, `$elemhide`, `$jsinject`) are honoured
+navigation commits. Filters for the frames inside a site (`example.com>>##+js(…)`: every frame of a page
+of that site, whatever its own address, but not the page) are looked up when a frame’s navigation commits, by the
+page in the address bar, and only the scriptlets the frame needs are injected; frames elsewhere load nothing
+for them. They run only where scriptlets are on for both the page’s site and the frame’s own host. Exceptions (`#@#+js(…)`, `$document`, `$elemhide`, `$jsinject`) are honoured
 across lists, and `trusted-*` scriptlets are accepted only from uBlock Origin and AdGuard lists.
 The code is AdGuard’s scriptlet library, which takes arguments by position; uBlock Origin’s named arguments
 and scriptlet names are translated to it at compile time (`src/engine/scriptlet-calls.ts`). A call that
@@ -525,15 +530,17 @@ level, but not while Velum is paused on the site.
 
 ## Known limitations
 
-- About 115 of the lists’ 14,900 scriptlet filters are skipped. Some 60 use a scriptlet, or a form of one, that Velum
-  cannot carry over exactly; eight of them insert HTML that carries code of its own, which Velum never runs. The others
-  name sites as `example.com>>` (every frame inside that site, whatever its address), which Velum does not support yet.
+- About 60 of the lists’ 14,900 scriptlet filters are skipped: they use a scriptlet, or a form of one, that Velum
+  cannot carry over exactly. Eight of them insert HTML that carries code of its own, which Velum never runs.
 - `$badfilter` is applied when the lists are compiled: a filter that “uBlock filters – Unbreak” cancels in another
   list stays cancelled when you switch Unbreak off. `$badfilter` in your own filters cancels only your own.
 - The dangerous-site warning covers whole sites. A single dangerous page or an address pattern on a security list
   is blocked with the browser’s own error page, which offers no way to continue; pause Velum on the site to open it.
 - Scriptlets for sites written as `name.*` are injected when the navigation commits. That is usually,
   but not always, before the page’s first script.
+- Scriptlets for the frames inside a site (`example.com>>`) are injected when the frame’s navigation commits. That is
+  usually before the first script the frame loads from a file, but a script written into the frame’s own page may run
+  earlier. The form works in scriptlet filters only, not in hiding or HTML filters.
 - Scriptlet registrations are rebuilt each time the browser starts (persisting tens of thousands of
   site patterns would make every settings change take seconds). Tabs restored in the first moments
   after start-up may load without them.
@@ -590,7 +597,7 @@ level, but not while Velum is paused on the site.
   hundred companies; other domains are listed on their own. Sites are counted up to 200 per domain
   and day.
 - Filter updates leave some changes for the next release: generic selectors removed from the
-  static stylesheet, scriptlets on `name.*` sites or on every site, and list-wide `$generichide` /
+  static stylesheet, scriptlets on `name.*` sites, on every site or in the frames inside a site, and list-wide `$generichide` /
   `$elemhide` sites. On a site whose scriptlets an update changed, that list's scriptlets are
   injected when the navigation commits instead of being registered for `document_start`.
 

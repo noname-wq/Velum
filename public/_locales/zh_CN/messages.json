@@ -1829,6 +1829,9 @@
   "lint_bad_domain": {
     "message": "不支持的域名 {domain}：请使用主机名 (example.com) 或实体 (example.*)"
   },
+  "lint_frames_scriptlets_only": {
+    "message": "{domain}（网站内的框架）仅适用于指定了小脚本的过滤规则，例如 example.com>>##+js(…)"
+  },
   "lint_scriptlet_args": {
     "message": "小脚本参数无效：请为每个参数加引号"
   },
