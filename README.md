@@ -115,7 +115,7 @@ site in one click and choose how strict each site should be, without learning fi
   the hiding rules that match elements (with how many, the filter and its list) and the scriptlets
   that run, in the page and its frames. Also a “Velum” panel in Chromium's developer tools, for the
   inspected tab. It lives in memory only and is cleared when the tab closes.
-- **Filter updates between releases.** Once a day Velum fetches a small signed file with the list
+- **Filter updates between releases.** Every 6 hours Velum fetches a small signed file with the list
   changes since its release and applies it only after checking the Ed25519 signature: new and
   changed network rules as dynamic rules, element-hiding and scriptlet data in place. Scriptlet code
   always comes from the package. The download carries no identifiers; switch it off in Settings.
