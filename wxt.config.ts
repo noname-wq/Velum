@@ -110,7 +110,7 @@ export default defineConfig({
       ...(browser === 'firefox' ? ['dns'] : []),
       // Leak hardening: hyperlink auditing and the WebRTC IP handling policy (`src/engine/leaks.ts`).
       'privacy',
-      // The daily check for signed filter updates (`src/engine/updates.ts`).
+      // The check for signed filter updates every 6 hours (`src/engine/updates.ts`).
       'alarms',
       // Velum's items in the right-click menu of pages (`src/engine/quick-actions.ts`).
       'contextMenus',
