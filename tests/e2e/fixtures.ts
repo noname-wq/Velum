@@ -8,11 +8,13 @@ const EXTENSION = path.resolve(process.env.VELUM_OUT_DIR ?? '.output', 'chrome-m
 
 /**
  * Chromium with the production build of Velum loaded (run `npm run build` first).
- * A spec may load another build with `test.use({ extensionPath })`.
+ * A spec may load another build with `test.use({ extensionPath })`, and name real hosts
+ * that must never be reached with `test.use({ offlineHosts })`.
  */
-export const test = base.extend<{ extensionPath: string; context: BrowserContext; sw: Worker }>({
+export const test = base.extend<{ extensionPath: string; offlineHosts: string[]; context: BrowserContext; sw: Worker }>({
   extensionPath: [EXTENSION, { option: true }],
-  context: async ({ extensionPath }, use) => {
+  offlineHosts: [[], { option: true }],
+  context: async ({ extensionPath, offlineHosts }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       headless: true,
@@ -20,7 +22,7 @@ export const test = base.extend<{ extensionPath: string; context: BrowserContext
         `--disable-extensions-except=${extensionPath}`,
         `--load-extension=${extensionPath}`,
         // Hosts served by a test's own local HTTP server (see `privacy.spec.ts`).
-        '--host-resolver-rules=MAP *.velum-local.test 127.0.0.1, MAP *.awin1.com 127.0.0.1',
+        `--host-resolver-rules=${['MAP *.velum-local.test 127.0.0.1', 'MAP *.awin1.com 127.0.0.1', ...offlineHosts.map((h) => `MAP ${h} ~NOTFOUND`)].join(', ')}`,
       ],
     });
     await use(context);

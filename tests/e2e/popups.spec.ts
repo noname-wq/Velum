@@ -18,6 +18,10 @@ const AD = `https://${AD_HOST}/land`;
 const FINE = 'https://fine.velum-test.org/';
 const OPENER = 'https://opener.velum-test.org/';
 
+// The first request of a tab opened with the middle button is out before Playwright can answer it: keep it
+// from the real ad server, which may not answer at all. That tab shows the browser's error page instead.
+test.use({ offlineHosts: [AD_HOST] });
+
 /** Never finishes in time: pages with it are still loading when they are used. */
 const HANG = '<script src="/hang.js"></script>';
 const OPENER_BODY = `<!doctype html><title>o</title>
@@ -90,7 +94,7 @@ test('closes tabs that pages open to addresses of $popup filters', async ({ cont
 test('keeps tabs the user asked for', async ({ context, sw }) => {
   const page = await openOpener(context);
   expect(await opens(page, '#link')).toEqual([AD]);
-  expect(await opens(page, '#link', 'middle')).toEqual([AD]);
+  expect(await opens(page, '#link', 'middle')).toEqual(['chrome-error://chromewebdata/']);
   expect(await opens(page, '#other')).toEqual([FINE]);
   await page.goto(`${OPENER}loading.html`, { waitUntil: 'commit' });
   expect(await opens(page, '#link')).toEqual([AD]);
