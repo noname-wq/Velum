@@ -278,6 +278,19 @@ describe('emitScriptletFiles', () => {
     expect(runGenerated(index.files[0]!.code, 'anything.net')).toMatchObject({ velumG: true });
     expect(runGenerated(index.files[0]!.code, 'www.quiet.net')).toEqual({});
   });
+
+  it('keeps the exceptions of one file out of the others', () => {
+    // `$generichide` lifts the generic calls on a site, not those that name it in a later file or list.
+    const list = collect(['##+js(nowebrtc)', 'site.com##+js(set, velumS, 1)', 'a.com,~site.com##+js(set, velumA, 1)']);
+    const exceptions = mergeExceptions([list]);
+    const before = structuredClone(exceptions);
+    const sites = { genericHideHosts: ['site.com'] };
+    emitScriptletFiles('ads-first', list, exceptions, { ...sites, noScriptletHosts: ['other.org'] });
+    expect(exceptions).toEqual(before);
+    const own = emitScriptletFiles('ads-later', list, exceptions, sites).files.find((f) => !f.all)!;
+    expect(own.hosts).toEqual(['a.com', 'site.com']);
+    expect(runGenerated(own.code, 'www.site.com')).toMatchObject({ velumS: 1 });
+  });
 });
 
 describe('scriptlet registration', () => {

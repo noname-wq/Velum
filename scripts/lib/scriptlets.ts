@@ -237,6 +237,9 @@ export function collectScriptlet(
   return true;
 }
 
+/** A copy whose sets can be added to: the exceptions are shared by every list. */
+const copyExceptions = (map: Map<string, Set<string>>) => new Map([...map].map(([host, keys]) => [host, new Set(keys)]));
+
 /** Merges exception maps (exceptions from every list apply to all lists). */
 export function mergeExceptions(sets: ScriptletSet[]): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
@@ -327,7 +330,7 @@ export function emitScriptletFiles(
   maxHosts = MAX_HOSTS_PER_FILE,
 ): ScriptletIndex {
   const noScriptletHosts = sites.noScriptletHosts ?? [];
-  const except = new Map(exceptions);
+  const except = copyExceptions(exceptions);
   for (const h of noScriptletHosts) add(except, h, ALL_SCRIPTLETS);
   const everywhere = except.get('') ?? new Set<string>();
   if (everywhere.has(ALL_SCRIPTLETS)) return { files: [], hosts: 0, calls: 0 };
@@ -413,7 +416,7 @@ export function emitScriptletFiles(
       const t = newTable();
       for (const k of group.generic) t.generic.push(indexOf(t, k));
       // The file holds only generic calls, so `$generichide` lifts all of it.
-      const genericExcept = new Map(except);
+      const genericExcept = copyExceptions(except);
       for (const h of sites.genericHideHosts ?? []) add(genericExcept, h, ALL_SCRIPTLETS);
       files.push({
         file: `scriptlets/${rulesetId}/${fnName}.any.js`,
