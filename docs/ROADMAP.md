@@ -309,7 +309,7 @@ New:
 - ✅ **Eight more interface languages:** German, French, Spanish, Portuguese (Brazil), Dutch, Turkish, Japanese and
   Simplified Chinese
 
-## Unreleased
+## v0.15: Fixes within hours
 - ✅ **The rest of uBlock Origin's default lists:** Quick fixes, Unbreak and Badware risks, on by default. Filters that
   Unbreak cancels in other lists (`$badfilter`) are taken out of them, and scam and fake-download sites get the
   dangerous-site warning. The import from uBlock Origin switches on the matching lists
