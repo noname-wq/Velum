@@ -319,6 +319,8 @@ New:
   subscriptions
 - ✅ **More scriptlets:** six that Quick fixes needs, among them those that edit a site's JSON data by uBlock Origin's
   queries; about 115 of the lists' 14,900 scriptlet filters are still skipped
+- ✅ **Scriptlets that were missing on large sites:** an exception for generic filters on a site also switched off the
+  site's own scriptlets in other lists; about 130 are back, among them those for Facebook, X, TikTok and Reddit
 - ✅ **More tracking redirects skipped:** about 240 redirectors of newsletters, shops and affiliate networks that
   uBlock Origin's lists name (`$urlskip`), beside the 13 Velum knows itself
 - ✅ **Filters that edit responses in Firefox** (`$replace`), such as those uBlock Origin's lists use on YouTube, and
