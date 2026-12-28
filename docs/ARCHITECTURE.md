@@ -47,6 +47,14 @@ the page share `scripts/scriptlets/lib/proxyApply.js`. Two forms stay out on pur
 text: `=call(…)` in a query and HTML with scripts in it (`trusted-create-html`). Filter updates bring calls that
 are already resolved, so a scriptlet that can do more under a `trusted-` name checks the name it is called by.
 
+**Filters for the frames inside a site** (`example.com>>##+js(…)`). As in uBlock Origin, the filter runs in every
+frame of a page of that site, however deep and whatever its own address, but not in the page itself. Only the page in
+the address bar counts, not the frames in between. Plain hosts and `~host` in the same filter go by the frame's own
+host, `name.*>>` works, and so do exceptions (`example.com>>#@#+js(…)`). The compiler writes these calls as data to
+`public/scriptlets/<rulesetId>.frames.json`, a `ScriptletTable` whose host keys end in `>>` (`FRAMES_SUFFIX`); the
+number of calls is `frameScriptlets` in the index. No other kind of filter may use the form: the compiler counts such
+a filter as invalid, and My filters explains it (`lint_frames_scriptlets_only`).
+
 ## 2. Runtime contexts
 
 | Context | Entry | Role |
@@ -157,9 +165,28 @@ registrations.
    tweaks (`syncTweakScripts`).
 
 ### Navigation commit (`webNavigation.onCommitted`)
-For each frame: compute `pageScopes`, then inject the user's zapper rules (top frame), cookie auto-reject
-(when in scope), the user's filters (`injectUserCosmetics`, `injectUserScriptlets`), entity and updated scriptlets, site-specific CSS (`insertCSS`, USER origin) and procedural
+For each frame: compute `pageScopes`, then inject the scriptlet calls that come as data (`injectScriptletCalls`), the
+user's zapper rules (top frame), cookie auto-reject (when in scope), the user's hiding (`injectUserCosmetics`), entity
+scriptlets, site-specific CSS (`insertCSS`, USER origin) and procedural
 selectors. Cookie-notice lists are held back until `autoReject:settled`.
+
+**Scriptlet calls that come as data** are those of the user's filters, of sites a filter update changed, and of
+`host>>` filters (`injectedScriptletCalls` in `scriptlets.ts`).
+- `scriptletFrame` (`host-patterns.ts`) says how scriptlets see a frame: the host it goes by, the site of its page (read
+  from the frame tree, `webNavigation.getAllFrames`) and whether it has an address of its own. A frame without one
+  (`about:blank`, `srcdoc`) goes by the nearest frame around it that has, and gets only `host>>` calls. A frame gets
+  nothing where its own host is out of scope, and no `host>>` calls where its page's site is.
+- `scriptlet-runner.ts` brings the calls and the code together. The background sends both to the frame at once, since
+  waiting for one before the other would cost a round trip while the page's first scripts run: the calls (`handOver`)
+  and the packaged implementations (`scriptlets/lib/<fn>.js`), followed by `scriptlets/lib/run.js`. Whichever arrives second runs
+  the calls and deletes the global they meet in. This works for one hand-over per document, so every call for a frame
+  goes through one `injectScriptletCalls`.
+- Firefox before 153 has no document ids, so a frame that moved on in the meantime would get the calls of the document
+  before. A page may create an empty frame and point it at an excepted or paused host at once: `isStillThere` checks
+  the frame's host right before injecting.
+- `host>>` calls are not registered as content scripts. A match pattern knows nothing of the page around a frame, so they
+  would have to be registered on every site (about 300 KB to parse in each frame), and registering them only while a listed
+  site is open would also reach its frames' hosts in other tabs, paused sites included.
 
 ### Quick actions (`src/engine/quick-actions.ts`)
 Keyboard shortcuts (`commands` in the manifest: `_execute_action`, `zap`, `pause`, `log`) and the right-click
@@ -360,7 +387,7 @@ secondary columns below `sm` (they stay in the expanded row).
 `tests/webrequest.test.ts` covers the core; `npm run test:e2e:firefox` loads the build into a real Firefox
 through WebDriver BiDi (Playwright's Firefox cannot load extensions), with a local proxy standing in for
 every host. `tests/e2e-firefox/all.mjs` runs its parts side by side, each with a Firefox of its own
-(`firefox.mjs` launches it): `html-filters.mjs` and `modifiers.mjs` (section 5b), `private-windows.mjs` and `run.mjs`, which checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
+(`firefox.mjs` launches it): `html-filters.mjs` and `modifiers.mjs` (section 5b), `frame-scriptlets.mjs` (`host>>` filters), `private-windows.mjs` and `run.mjs`, which checks blocking, redirects, frames, clean links, GPC, pauses, levels, list switches, the
 warning page, counters and the request log. CNAME uncloaking is checked with hosts that bypass the proxy
 and get their addresses and canonical names from Firefox's DNS override (`nsINativeDNSResolverOverride`). It also opens the real DevTools toolbox from the browser
 chrome (system access, `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS`), reads the Velum panel through accessibility and
@@ -422,7 +449,8 @@ once, with two calls kept for it. Nothing else may call `getMatchedRules` on Chr
 blocks are named. A page's first matches can come without their tab (`matchesOfPage`). Blocks no rule explains are another extension's (`LogEntry.foreign`) and are not counted.
 
 “On this page” (`page-activity.ts`) recomputes hiding and scriptlet activity on demand with the same
-scopes and lookups as injection. In Firefox's DevTools panel (`logRelay()`), the read side asks the
+scopes and lookups as injection (`scriptletFrame` and `injectedScriptletCalls` for scriptlet calls that come as data).
+In Firefox's DevTools panel (`logRelay()`), the read side asks the
 background instead (`request-log-relay-core.ts` messages, section 10), which runs the same functions.
 
 Cookie banners in that view are recorded, not recomputed: `auto-reject.js` turns the library's messages into
@@ -501,7 +529,7 @@ the signing step.
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
 (`updates-core.ts`), then stores it. `syncEngine` applies it: network changes as dynamic rules 1000..9999
 plus `updateStaticRules`; selector and scriptlet patches are read by `cosmetic.ts` and `scriptlets.ts`
-through `updates-data.ts`. `$popup` filters travel as `ListPatch.popups`, in the shape of network changes (places in
+through `updates-data.ts`. Changes to `host>>` filters, like those to `name.*` ones, wait for the next release. `$popup` filters travel as `ListPatch.popups`, in the shape of network changes (places in
 `popups/<rulesetId>.json` to leave out, filters to add); `popups.ts` lays them over the bundled file. They use no
 browser rules, so the rule budget does not apply, and since no browser checks them either, `validatePopupRule` takes
 only conditions `matchesCondition` knows and rejects a block that would close every tab. Any failure rolls back
@@ -522,7 +550,7 @@ ruleset ids, so the request log, page activity, counters and Fix this site name 
 3. **Apply**: `syncUserFilterRules` plans network rules per source, all or nothing, within `USER_CAPS` and ids
    10000..29999, re-checking regexes with `isRegexSupported`. Element hiding and scriptlets are read through
    `user-filters-data.ts` (`activeUserView`) and follow `pageScopes`; scriptlets run through the bundled
-   runners. User exceptions also narrow the bundled lists. `$popup` filters are matched by `popups.ts` (section 4)
+   runners (section 4, “Navigation commit”). User exceptions also narrow the bundled lists. `$popup` filters are matched by `popups.ts` (section 4)
    and use no rule budget.
 4. **Test on a page** (dashboard) checks unsaved filters against a tab's request log and elements without
    changing the page.

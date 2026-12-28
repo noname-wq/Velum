@@ -1829,6 +1829,9 @@
   "lint_bad_domain": {
     "message": "対応していないドメイン {domain}: ホスト名 (example.com) かエンティティ (example.*) を使ってください"
   },
+  "lint_frames_scriptlets_only": {
+    "message": "{domain} (サイト内のフレーム) は、example.com>>##+js(…) のようにスクリプトレットを指定するフィルターでのみ使えます"
+  },
   "lint_scriptlet_args": {
     "message": "スクリプトレットの引数が無効です: すべての引数を引用符で囲んでください"
   },

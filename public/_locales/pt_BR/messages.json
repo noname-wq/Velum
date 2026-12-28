@@ -1946,6 +1946,9 @@
   "lint_bad_domain": {
     "message": "Domínio não aceito {domain}: use nomes de host (example.com) ou entidades (example.*)"
   },
+  "lint_frames_scriptlets_only": {
+    "message": "{domain} (os quadros dentro de um site) só funciona em filtros que citam um scriptlet, como example.com>>##+js(…)"
+  },
   "lint_scriptlet_args": {
     "message": "Argumentos de scriptlet inválidos: coloque cada argumento entre aspas"
   },

@@ -50,7 +50,63 @@ export function hostMatchPatterns(hosts: Iterable<string>): string[] {
   return out;
 }
 
+/** Hostname of a web page URL, or null for other schemes. */
+export function webHostname(url: string | undefined): string | null {
+  try {
+    const u = new URL(url ?? '');
+    return u.protocol === 'http:' || u.protocol === 'https:' ? u.hostname : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A frame as `webNavigation` describes it; `parentFrameId` is negative for a page's own. */
+export interface FrameNode {
+  frameId: number;
+  parentFrameId: number;
+  url: string;
+}
+
+/**
+ * Where a frame is: the site of its page (null for the page itself) and the host
+ * its filters go by. A frame without an address of its own (`about:blank`,
+ * `srcdoc`, `blob:`) goes by the nearest frame around it that has one.
+ *
+ * Follows the frames upwards rather than taking frame 0, which is the page on
+ * screen even for frames of a page the browser is loading ahead of time.
+ */
+export function framePlace(frame: FrameNode, frames: readonly FrameNode[]): { host: string | null; site: string | null } {
+  const byId = new Map(frames.map((f) => [f.frameId, f]));
+  let host = webHostname(frame.url);
+  let at = frame;
+  // Each step goes one frame up; the limit only guards against a broken tree.
+  for (let i = 0; at.parentFrameId >= 0 && i <= frames.length; i++) {
+    const parent = byId.get(at.parentFrameId);
+    if (!parent) return { host, site: null };
+    at = parent;
+    host ??= webHostname(at.url);
+  }
+  return { host, site: at === frame ? null : webHostname(at.url) };
+}
+
 /** Whether a page on `hostname` is in `scope`. */
 export function inScope(hostname: string, scope: HostScope): boolean {
   return matchesAny(hostname, new Set(scope.hosts)) !== scope.all;
+}
+
+/** A frame as scriptlets see it. */
+export interface ScriptletFrame {
+  /** The host its filters go by (`framePlace`). */
+  hostname: string;
+  /** The site of the page around it, for `host>>` filters; null for the page itself and where that site is out of scope. */
+  site: string | null;
+  /** The frame has no web address of its own: only filters for the frames inside a site apply. */
+  blank: boolean;
+}
+
+/** How scriptlets see a frame, or null when they do not run in it. Used where they are injected and where they are listed. */
+export function scriptletFrame(frame: FrameNode, frames: readonly FrameNode[], scope: HostScope): ScriptletFrame | null {
+  const { host, site } = framePlace(frame, frames);
+  if (!host || !inScope(host, scope)) return null;
+  return { hostname: host, site: site && inScope(site, scope) ? site : null, blank: !webHostname(frame.url) };
 }

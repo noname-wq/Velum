@@ -24,8 +24,9 @@
  * them off.
  */
 import { ANY_KEY, genericKey } from './generic';
+import type { ScriptletFrame } from './host-patterns';
 import type { ScriptletCall } from './page-activity-core';
-import { scriptletHostKeys } from './page-activity-core';
+import { frameHostKeys, FRAMES_SUFFIX, scriptletHostKeys } from './page-activity-core';
 import { splitAdgArgs, splitUboArgs } from './scriptlet-args';
 import { isKnownScriptlet, isTrustedOnly, resolveCall } from './scriptlet-calls';
 import { EXTENDED_SYNTAX, type SelectorChecks } from './selectors';
@@ -71,10 +72,10 @@ export const MINE = 'mine';
 export const USER_FORMAT = 1;
 /**
  * Raised when filters start to work that the compiler left out before (1: `$from=`, and in Firefox
- * `$replace`, `$redirect-rule` and `$cname`). My filters compiled
+ * `$replace`, `$redirect-rule` and `$cname`; 2: `host>>` in scriptlet filters). My filters compiled
  * with a lower one stay in use until they are compiled again.
  */
-export const USER_SYNTAX = 1;
+export const USER_SYNTAX = 2;
 
 /**
  * What the user's filters may use of the browser's dynamic-rule limits
@@ -163,7 +164,7 @@ export interface CompiledFilters {
   generic: Record<string, string[]>;
   /** host (or `entity.*`, `''` for every site) → selectors lifted there, from every list. */
   lifted: Record<string, string[]>;
-  /** host (or `entity.*`, `ANY_KEY` for every site) → scriptlet calls. */
+  /** host (or `entity.*`, either with `>>` for the frames inside the site, `ANY_KEY` for every site) → scriptlet calls. */
   scriptlets: Record<string, ScriptletCall[]>;
   /** host (or `''`) → the user's own scriptlet calls lifted there. */
   scriptletExcept: Record<string, ScriptletCall[]>;
@@ -285,16 +286,22 @@ export function parseFilters(text: string, options: ParseOptions): ParsedFilters
       const domains = domainsPart ? domainsPart.split(',').map((d) => d.trim().toLowerCase()).filter(Boolean) : [];
       const positives = domains.filter((d) => !d.startsWith('~'));
       const negatives = domains.filter((d) => d.startsWith('~')).map((d) => d.slice(1));
-      const bad = domains.map((d) => d.replace(/^~/, '')).filter((d) => !isSiteHost(d));
+      const bad = domains.map((d) => d.replace(/^~/, '')).filter((d) => !isSiteHost(d.endsWith(FRAMES_SUFFIX) ? d.slice(0, -FRAMES_SUFFIX.length) : d));
       if (bad.length) {
         problem('lint_bad_domain', { domain: bad[0]! });
         continue;
       }
       const exception = rawSep.includes('@');
+      const inside = domains.find((d) => d.endsWith(FRAMES_SUFFIX));
 
       // Scriptlets: `##+js(…)` (uBlock Origin) and `#%#//scriptlet(…)` (AdGuard).
       const ubo = (rawSep === '##' || rawSep === '#@#') && /^\+js\((.*)\)$/.exec(body);
       const adg = (rawSep === '#%#' || rawSep === '#@%#') && /^\/\/scriptlet\((.*)\)$/.exec(body);
+      // The frames inside a site (`example.com>>`): for scriptlets named in the filter only.
+      if (inside && !(ubo ? ubo[1]!.trim() : adg && adg[1]!.trim())) {
+        problem('lint_frames_scriptlets_only', { domain: inside.replace(/^~/, '') });
+        continue;
+      }
       if (ubo || adg) {
         const parts = ubo ? (ubo[1]!.trim() ? splitUboArgs(ubo[1]!.trim()) : []) : splitAdgArgs(adg ? adg[1]! : '');
         if (!parts) {
@@ -716,10 +723,17 @@ export function userGenericSelectors(view: UserView, hostname: string, keys: Ite
   return out;
 }
 
-/** Scriptlet calls of the user's sources that run on a page of `hostname`, each with its host key (null: every site). */
-export function userScriptletCalls(view: UserView, hostname: string): { rulesetId: string; call: ScriptletCall; host: string | null }[] {
+/**
+ * Scriptlet calls of the user's sources that run on a page of `hostname`, each with its host key (null: every site).
+ * `site`: for a frame, the page it is in, whose `host>>` filters apply too.
+ */
+export function userScriptletCalls(
+  view: UserView,
+  hostname: string,
+  site: string | null = null,
+): { rulesetId: string; call: ScriptletCall; host: string | null }[] {
   if (!view.sources.length) return [];
-  const keys = siteKeys(hostname);
+  const keys = frameHostKeys(hostname, site);
   const except = new Set(view.scriptletExcept.get('') ?? []);
   for (const k of keys) for (const c of view.scriptletExcept.get(k) ?? []) except.add(c);
   const out: { rulesetId: string; call: ScriptletCall; host: string | null }[] = [];
@@ -737,6 +751,10 @@ export function userScriptletCalls(view: UserView, hostname: string): { rulesetI
   }
   return out;
 }
+
+/** The same for a frame: one without an address of its own gets the calls of `host>>` filters only. */
+export const userFrameCalls = (view: UserView, { hostname, site, blank }: ScriptletFrame) =>
+  userScriptletCalls(view, hostname, site).filter((c) => !blank || c.host?.endsWith(FRAMES_SUFFIX));
 
 /** Filters behind modifier rules: the converter may make several rules of one. */
 const modifierSources = (d: ModifierData) => new Set([...d.replace, ...d.redirects, ...d.noUncloak].map((f) => f.source)).size;

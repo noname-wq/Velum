@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 
-const FILES = ['run.mjs', 'html-filters.mjs', 'private-windows.mjs', 'modifiers.mjs'];
+const FILES = ['run.mjs', 'html-filters.mjs', 'private-windows.mjs', 'modifiers.mjs', 'frame-scriptlets.mjs'];
 const base = Number(process.env.VELUM_FIREFOX_PORT ?? 9339);
 const codes = await Promise.all(
   FILES.map(

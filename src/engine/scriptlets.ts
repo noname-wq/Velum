@@ -23,6 +23,12 @@
  * - The user's own filters (“My filters”, subscriptions): their calls are
  *   injected on navigation commit through the same runners.
  *
+ * - Filters for the frames inside a site (`host>>`): such a frame may be on any
+ *   host, and a match pattern knows nothing of the page around it. Registering
+ *   them everywhere would make every frame of every site parse their code, so
+ *   they too are injected on commit, from the list's table
+ *   (`scriptlets/<rulesetId>.frames.json`), and pages elsewhere pay nothing.
+ *
  * Sites outside the scope (paused, Relaxed level, turned off) are excluded in all paths. Registrations are session-scoped
  * (re-created on browser startup) because persisting their match patterns
  * makes each change take seconds.
@@ -32,11 +38,12 @@ import type { ScriptPublicPath } from 'wxt/utils/inject-script';
 import { COMPILED, type CompiledList, type ScriptletRegistration } from '../lists/compiled';
 import type { HostScope } from '../storage/settings';
 import { injectionTarget, type FrameTarget } from './cosmetic';
-import { excludePatterns, hostCandidates, hostMatchPatterns, matchesAny } from './host-patterns';
-import { parseScriptletTable, type ScriptletCall, type ScriptletTable } from './page-activity-core';
+import { excludePatterns, hostCandidates, hostMatchPatterns, matchesAny, webHostname, type ScriptletFrame } from './host-patterns';
+import { parseScriptletTable, scriptletCallsFor, type ScriptletCall, type ScriptletTable } from './page-activity-core';
+import { handOver, RUN_FILE, RUN_KEY, RUNNER_GLOBAL } from './scriptlet-runner';
 import { patchedHostFor, patchedHostsFor, patchedScriptletCalls, patchedScriptletHosts, type ScriptletPatch } from './updates-core';
 import { activeUpdate } from './updates-data';
-import { userScriptletCalls } from './user-filters-core';
+import { userFrameCalls } from './user-filters-core';
 import { activeUserView } from './user-filters-data';
 
 export { hostMatchPatterns };
@@ -156,7 +163,7 @@ export async function scriptletRegistrations(
         ? reg.all ? ['http://*/*', 'https://*/*'] : hostMatchPatterns(reg.hosts)
         : hostMatchPatterns(overlapHosts(reg, scope.hosts));
       if (!matches.length) continue;
-      // Sites a filter update changed get this list's calls from `injectUpdatedScriptlets`.
+      // Sites a filter update changed get this list's calls from `injectScriptletCalls`.
       const updated = reg.all ? [] : patchedHostsFor(reg.hosts, patched);
       out.push({
         id: `${idPrefix()}${reg.file}`,
@@ -220,7 +227,7 @@ export async function entityScriptlets(hostname: string, enabledRulesets: string
   const files: string[] = [];
   const patches = await scriptletPatches();
   for (const list of listsWithScriptlets(enabledRulesets)) {
-    // On sites a filter update changed, `injectUpdatedScriptlets` runs the list's calls.
+    // On sites a filter update changed, `injectScriptletCalls` runs the list's calls.
     if (patchedHostFor(hostname, patchedScriptletHosts(patches.get(list.rulesetId)))) continue;
     for (const reg of await loadManifest(list.rulesetId)) {
       if (!reg.entities.length || !reg.entities.some((e) => entities.includes(e))) continue;
@@ -308,21 +315,81 @@ export async function updatedScriptletCalls(
   return out;
 }
 
-/** Runs the calls of `updatedScriptletCalls` in a frame, through the bundled runners. */
-export async function injectUpdatedScriptlets(
-  frame: FrameTarget,
+// ── Frames inside a site (`host>>`) ─────────────────────────────────────────
+
+const frameTables = new Map<string, Promise<ScriptletTable | null>>();
+
+function loadFrameTable(rulesetId: string): Promise<ScriptletTable | null> {
+  let p = frameTables.get(rulesetId);
+  if (!p) {
+    p = fetch(browser.runtime.getURL(`/scriptlets/${rulesetId}.frames.json` as '/'))
+      .then((r) => r.json() as Promise<ScriptletTable>)
+      .catch(() => null);
+    frameTables.set(rulesetId, p);
+  }
+  return p;
+}
+
+/**
+ * Calls of the lists' `host>>` filters for a frame of `hostname` inside a page of
+ * `site`. A call that the frame's own host has too may run twice, as one that
+ * two lists share does.
+ */
+export async function frameScriptletCalls(
   hostname: string,
+  site: string,
+  enabledRulesets: string[],
+): Promise<{ rulesetId: string; call: ScriptletCall; host: string }[]> {
+  const lists = COMPILED.lists.filter((l) => l.frameScriptlets && enabledRulesets.includes(l.rulesetId));
+  const loaded = await Promise.all(lists.map((l) => loadFrameTable(l.rulesetId)));
+  return loaded.flatMap((table, i) =>
+    table ? scriptletCallsFor(table, hostname, site).map(({ call, host }) => ({ rulesetId: lists[i]!.rulesetId, call, host: host! })) : [],
+  );
+}
+
+// ── Injection of calls ──────────────────────────────────────────────────────
+
+/**
+ * Every call the background runs itself in a frame, with the list and the host key
+ * it comes from: the user's filters, sites a filter update changed, and `host>>` filters.
+ * `clipboardGuard`: whether to keep the lists' clipboard guard; the user's own filters run whatever it says.
+ */
+export async function injectedScriptletCalls(
+  frame: ScriptletFrame,
+  enabledRulesets: string[],
+  clipboardGuard: boolean,
+): Promise<{ rulesetId: string; call: ScriptletCall; host: string | null }[]> {
+  const { hostname, site, blank } = frame;
+  const [updated, inside, user] = await Promise.all([
+    blank ? [] : updatedScriptletCalls(hostname, enabledRulesets),
+    site ? frameScriptletCalls(hostname, site, enabledRulesets) : [],
+    activeUserView().then((view) => userFrameCalls(view, frame)),
+  ]);
+  const listed = [...updated, ...inside];
+  return [...(clipboardGuard ? listed : listed.filter((c) => !isClipboardGuardCall(c.call))), ...user];
+}
+
+/**
+ * Whether a frame still shows the host its calls were looked up for. Firefox before
+ * 153 has no document ids: a frame's number stays the same when it moves on, and a
+ * page may create an empty frame and point it at another host at once. Calls meant
+ * for the empty frame would then run on that host, even a paused or excepted one.
+ */
+async function isStillThere({ tabId, frameId, documentId }: FrameTarget, place: ScriptletFrame): Promise<boolean> {
+  if (documentId || frameId === 0) return true;
+  const now = await browser.webNavigation.getFrame({ tabId, frameId }).catch(() => null);
+  return !!now && webHostname(now.url) === (place.blank ? null : place.hostname);
+}
+
+/** Runs the calls of `injectedScriptletCalls` in a frame. Call it once per document (see `scriptlet-runner.ts`). */
+export async function injectScriptletCalls(
+  frame: FrameTarget,
+  place: ScriptletFrame,
   enabledRulesets: string[],
   clipboardGuard: boolean,
 ): Promise<void> {
-  const calls = (await updatedScriptletCalls(hostname, enabledRulesets)).map((c) => c.call);
-  await runScriptletCalls(frame, hostname, clipboardGuard ? calls : calls.filter((c) => !isClipboardGuardCall(c)));
-}
-
-/** Runs the scriptlets of the user's filters (“My filters”, subscriptions) in a frame. */
-export async function injectUserScriptlets(frame: FrameTarget, hostname: string): Promise<void> {
-  const calls = userScriptletCalls(await activeUserView(), hostname);
-  await runScriptletCalls(frame, hostname, calls.map((c) => c.call));
+  const calls = await injectedScriptletCalls(place, enabledRulesets, clipboardGuard);
+  if (calls.length) await runScriptletCalls(frame, place, calls.map((c) => c.call));
 }
 
 /**
@@ -330,8 +397,7 @@ export async function injectUserScriptlets(frame: FrameTarget, hostname: string)
  * runners (`scriptlets/lib/<fn>.js`): the calls are data, the code is always
  * the packaged AdGuard Scriptlets implementation.
  */
-export async function runScriptletCalls(frame: FrameTarget, hostname: string, calls: readonly ScriptletCall[]): Promise<void> {
-  if (!calls.length) return;
+async function runScriptletCalls(frame: FrameTarget, place: ScriptletFrame, calls: readonly ScriptletCall[]): Promise<void> {
   const index = await loadRunnerIndex();
   const batches: Record<string, ScriptletCall[]> = {};
   const seen = new Set<string>();
@@ -343,33 +409,15 @@ export async function runScriptletCalls(frame: FrameTarget, hostname: string, ca
     (batches[fn] ??= []).push(call);
   }
   const fns = Object.keys(batches);
-  if (!fns.length) return;
-  const target = injectionTarget(frame);
-  try {
-    await browser.scripting.executeScript({
-      target,
-      files: fns.map((fn) => `/scriptlets/lib/${fn}.js`) as ScriptPublicPath[],
-      world: 'MAIN',
-      injectImmediately: true,
-    });
-    await browser.scripting.executeScript({
-      target,
-      world: 'MAIN',
-      injectImmediately: true,
-      args: [batches, hostname],
-      func: (b: Record<string, string[][]>, host: string) => {
-        const g = globalThis as { __velumScriptlets?: Record<string, (calls: string[][], host: string) => void> };
-        const reg = g.__velumScriptlets;
-        try {
-          delete g.__velumScriptlets;
-        } catch {
-          /* not configurable: leave it */
-        }
-        if (!reg) return;
-        for (const fn of Object.keys(b)) reg[fn]?.(b[fn]!, host);
-      },
-    });
-  } catch {
+  if (!fns.length || !(await isStillThere(frame, place))) return;
+  const injection = { target: injectionTarget(frame), world: 'MAIN', injectImmediately: true } as const;
+  await Promise.all([
+    browser.scripting.executeScript({ ...injection, func: handOver, args: [RUNNER_GLOBAL, RUN_KEY, batches, place.hostname] }),
+    browser.scripting.executeScript({
+      ...injection,
+      files: [...fns.map((fn) => `/scriptlets/lib/${fn}.js`), `/${RUN_FILE}`] as ScriptPublicPath[],
+    }),
+  ]).catch(() => {
     /* frame gone or restricted page */
-  }
+  });
 }

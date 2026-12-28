@@ -1946,6 +1946,9 @@
   "lint_bad_domain": {
     "message": "Desteklenmeyen alan adı {domain}: ana makine adı (example.com) veya varlık (example.*) kullanın"
   },
+  "lint_frames_scriptlets_only": {
+    "message": "{domain} (bir sitenin içindeki çerçeveler) yalnızca example.com>>##+js(…) gibi bir scriptlet adı içeren filtrelerde çalışır"
+  },
   "lint_scriptlet_args": {
     "message": "Geçersiz scriptlet bağımsız değişkenleri: her birini tırnak içine alın"
   },

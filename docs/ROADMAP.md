@@ -318,7 +318,10 @@ New:
 - ✅ **`from=` in filters:** uBlock Origin's other name for `domain=` works in the bundled lists, My filters and
   subscriptions
 - ✅ **More scriptlets:** six that Quick fixes needs, among them those that edit a site's JSON data by uBlock Origin's
-  queries; about 115 of the lists' 14,900 scriptlet filters are still skipped
+  queries; about 60 of the lists' 14,900 scriptlet filters are still skipped
+- ✅ **Scriptlets for the frames inside a site** (`example.com>>`): some 60 of uBlock Origin's filters for the video
+  players and chats that about 100 streaming sites embed run in those frames, whatever address they come from. The form
+  also works in My filters and subscriptions
 - ✅ **Scriptlets that were missing on large sites:** an exception for generic filters on a site also switched off the
   site's own scriptlets in other lists; about 130 are back, among them those for Facebook, X, TikTok and Reddit
 - ✅ **More tracking redirects skipped:** about 240 redirectors of newsletters, shops and affiliate networks that

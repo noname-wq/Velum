@@ -23,10 +23,9 @@ import {
   userSpecificSelectors,
   type SourcedSelector,
 } from './cosmetic';
-import { inScope } from './host-patterns';
-import { userScriptletCalls } from './user-filters-core';
+import { inScope, scriptletFrame, type ScriptletFrame } from './host-patterns';
 import { activeUserView } from './user-filters-data';
-import { isClipboardGuardCall, loadScriptletTable, scriptletFilesFor, updatedScriptletCalls } from './scriptlets';
+import { injectedScriptletCalls, loadScriptletTable, scriptletFilesFor } from './scriptlets';
 import { hidingLists, pageScopes, webHostname } from './scopes';
 import { consentKey, type ConsentState, type PageConsent } from './consent-log-core';
 import { logRelay } from './request-log-relay-core';
@@ -106,10 +105,11 @@ async function frameHiding(tabId: number, frameId: number, host: string, enabled
   return { checked: rules.length, hits };
 }
 
-/** Scriptlet calls that run in a frame of `host`. */
-async function frameScriptlets(host: string, enabled: string[]) {
+/** Scriptlet calls that run in a frame. */
+async function frameScriptlets(place: ScriptletFrame, enabled: string[]) {
+  const host = place.hostname;
   const out: Omit<ScriptletHit, 'hosts'>[] = [];
-  for (const { rulesetId, file } of await scriptletFilesFor(host, enabled)) {
+  for (const { rulesetId, file } of place.blank ? [] : await scriptletFilesFor(host, enabled)) {
     const table = await loadTable(file);
     if (!table) continue;
     for (const { call, host: key } of scriptletCallsFor(table, host)) {
@@ -117,10 +117,8 @@ async function frameScriptlets(host: string, enabled: string[]) {
       out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
     }
   }
-  // Sites a filter update changed, and the user's own filters: the calls the background injects itself.
-  const updated = (await updatedScriptletCalls(host, enabled)).filter((c) => !isClipboardGuardCall(c.call));
-  const injected = [...updated, ...userScriptletCalls(await activeUserView(), host)];
-  for (const { rulesetId, call, host: key } of injected) {
+  // The calls the background injects itself; the clipboard guard is never listed.
+  for (const { rulesetId, call, host: key } of await injectedScriptletCalls(place, enabled, false)) {
     const [name, ...args] = call;
     out.push({ rulesetId, name, args, filter: scriptletFilter(call, key) });
   }
@@ -174,19 +172,24 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
     cosmetics: active && inScope(host, scope.cosmetics),
     scriptlets: active && inScope(host, scope.scriptlets),
   }));
+  // Scriptlets are worked out without reading the frame, so frames without an address of their own are looked at too.
+  const skipped = new Set(web.slice(MAX_FRAMES).map((f) => f.frameId));
+  const running = active
+    ? all.filter((f) => !skipped.has(f.frameId)).flatMap((f) => scriptletFrame(f, all, scope.scriptlets) ?? [])
+    : [];
 
   const hidingFrom = hidingLists(enabled, scope, topHost);
   const hiding = new Map<string, HidingHit>();
   const scriptlets = new Map<string, ScriptletHit>();
   let checked = 0;
-  await Promise.all(
-    frames.map(async (f) => {
+  await Promise.all([
+    ...running.map(async (f) => {
+      for (const c of await frameScriptlets(f, enabled)) addScriptletHit(scriptlets, c, f.hostname);
+    }),
+    ...frames.map(async (f) => {
       // The user's own rules apply to the top frame of their host only.
       const user = f.frameId === 0 ? userHidingFor(sites, f.host) : [];
-      const [found, calls] = await Promise.all([
-        f.cosmetics || user.length ? frameHiding(tabId, f.frameId, f.host, hidingFrom, f.cosmetics, user) : null,
-        f.scriptlets ? frameScriptlets(f.host, enabled) : null,
-      ]);
+      const found = f.cosmetics || user.length ? await frameHiding(tabId, f.frameId, f.host, hidingFrom, f.cosmetics, user) : null;
       checked += found?.checked ?? 0;
       for (const r of found?.hits ?? []) {
         addHidingHit(
@@ -201,9 +204,8 @@ export async function readPageActivity(tabId: number): Promise<PageActivity | nu
           f.host,
         );
       }
-      for (const c of calls ?? []) addScriptletHit(scriptlets, c, f.host);
     }),
-  );
+  ]);
 
   if (import.meta.env.FIREFOX) {
     const key = htmlHitsKey(tabId);

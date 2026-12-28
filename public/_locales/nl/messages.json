@@ -1946,6 +1946,9 @@
   "lint_bad_domain": {
     "message": "Niet-ondersteund domein {domain}: gebruik hostnamen (example.com) of entiteiten (example.*)"
   },
+  "lint_frames_scriptlets_only": {
+    "message": "{domain} (de frames binnen een site) werkt alleen in filters die een scriptlet noemen, zoals example.com>>##+js(…)"
+  },
   "lint_scriptlet_args": {
     "message": "Ongeldige scriptletargumenten: zet elk argument tussen aanhalingstekens"
   },
