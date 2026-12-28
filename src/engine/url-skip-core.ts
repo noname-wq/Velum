@@ -158,6 +158,11 @@ export function skipRules(filters: readonly (SkipFilter & { rulesetId: string })
   ] as DnrRule[];
 }
 
+const MARKED = new RegExp(`^(https?://)${MARK}[a-z0-9-]+(?::[^@/]*)?@`);
+
+/** The address as the page asked for it. A marked one is an address on its way to the unwrap page. */
+export const withoutMark = (url: string): string => url.replace(MARKED, '$1');
+
 /** What the unwrap page finds in its fragment: the redirector's address, and the list whose filter matched it. */
 export function parseSkip(fragment: string): { rulesetId: string; url: string } | null {
   const m = /^([a-z0-9-]+):(https?:\/\/.*)$/s.exec(fragment);

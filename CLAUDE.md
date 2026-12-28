@@ -181,7 +181,8 @@ Flows between modules and where to add features: `docs/ARCHITECTURE.md`. Folder 
   (`pattern.*`): Chrome (and Velum's Firefox engine) replaces only the matched part, Firefox's own DNR the whole URL. “Continue anyway”
   is a session `allow` rule for addresses beginning with that one in that tab (main frame only), removed when the tab closes.
 - `$urlskip` filters (`url-skip-core.ts`) mark a matched address with a user name (`velum-skip-<rulesetId>`), and one regex
-  rule sends marked addresses to the unwrap page. They may match addresses without a destination: the page then lets
+  rule sends marked addresses to the unwrap page. The request log takes the mark off (`withoutMark`).
+  They may match addresses without a destination: the page then lets
   them through by itself. Keep them below `USER_PRIORITY - 1`, so that this never lifts the malicious-site warning.
 - Network rules go through `net()` (`src/engine/net.ts`), never `browser.declarativeNetRequest`: on Firefox
   they are applied by Velum's blocking `webRequest` engine with Chromium's DNR semantics (same ids and

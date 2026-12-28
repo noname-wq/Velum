@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RE2 } from '@adguard/re2-wasm';
-import { isSkippable, isSkipRule, parseSkip, parseSteps, runSteps, SKIP_CAPS, SKIP_RULE_END, skipRules, skipTarget, type SkipFilter } from '../src/engine/url-skip-core';
+import { isSkippable, isSkipRule, parseSkip, parseSteps, runSteps, SKIP_CAPS, SKIP_RULE_END, skipRules, skipTarget, withoutMark, type SkipFilter } from '../src/engine/url-skip-core';
 import { matchesCondition } from '../src/engine/dnr-match';
 import { transformUrl } from '../src/engine/webrequest-core';
 import { USER_PRIORITY } from '../src/engine/dnr';
@@ -92,7 +92,9 @@ describe('rules', () => {
       const fragment = `${m[2]}:${m[1]}${m[3]}`;
       expect(last!.action.redirect).toEqual({ regexSubstitution: `${PAGE}#\\2:\\1\\3` });
       expect(parseSkip(fragment)).toEqual({ rulesetId: 'trackers-test-1', url });
+      expect(withoutMark(marked)).toBe(url);
     }
+    expect(withoutMark(`https://user@go.example/?to=http://velum-skip-x@a.example/`)).toBe('https://user@go.example/?to=http://velum-skip-x@a.example/');
     expect(() => new RE2(last!.condition.regexFilter as string, 'u')).not.toThrow();
     expect(parseSkip(url)).toBeNull();
   });

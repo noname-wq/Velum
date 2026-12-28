@@ -177,6 +177,21 @@ test('redirectors that the lists name are skipped, and let through when they car
   await page.goBack();
   await expect(page).toHaveURL(`${site}/start`);
 
+  // Every state of the request log from here on, not only the last. The marked address passes through it, and
+  // a slow answer to the unwrap page (the log is written every 400 ms) leaves it there long enough to be written.
+  await sw.evaluate(() => {
+    const saved: string[] = ((globalThis as { savedLogs?: string[] }).savedLogs = []);
+    chrome.storage.session.onChanged.addListener((changes) => {
+      for (const [k, c] of Object.entries(changes)) if (k.startsWith('log:') && c.newValue) saved.push(JSON.stringify(c.newValue));
+    });
+    const dnr = chrome.declarativeNetRequest;
+    const update = dnr.updateSessionRules.bind(dnr) as (o: chrome.declarativeNetRequest.UpdateRuleOptions) => Promise<void>;
+    dnr.updateSessionRules = (async (o: chrome.declarativeNetRequest.UpdateRuleOptions) => {
+      await new Promise((r) => setTimeout(r, 1000));
+      return update(o);
+    }) as typeof dnr.updateSessionRules;
+  });
+
   // No destination in it: opened as it is, without a stop and without Velum's mark, however long it is.
   const empty = `${go}&clickref=${'x'.repeat(3000)}&ued=https%3A`;
   seen.length = 0;
@@ -185,14 +200,11 @@ test('redirectors that the lists name are skipped, and let through when they car
   expect(await page.title()).toBe('shop');
   expect(seen.filter((s) => s.path.startsWith('/cread.php'))).toHaveLength(1);
 
-  // The request log names the address, not the marked one.
+  // The request log names the address, never the marked one.
   const id = new URL(sw.url()).host;
-  const logs = () =>
-    sw.evaluate(async () =>
-      Object.entries(await chrome.storage.session.get(null)).filter(([k]) => k.startsWith('log:')).map(([, v]) => JSON.stringify(v)).join('\n'),
-    );
-  await expect.poll(logs).toContain('/cread.php');
-  expect(await logs()).not.toContain('velum-skip-');
+  const logs = () => sw.evaluate(() => (globalThis as { savedLogs?: string[] }).savedLogs!);
+  await expect.poll(async () => (await logs()).at(-1) ?? '').toContain('/cread.php');
+  expect((await logs()).filter((log) => log.includes('velum-skip-'))).toEqual([]);
 
   const dash = await context.newPage();
   await dash.goto(`chrome-extension://${id}/dashboard.html#/settings`);
