@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::No new update for: $FAILED (see the build job)"
+          echo "::error::No new update for: $FAILED (see the build job; use Re-run all jobs, as re-running this one only repeats the result)"
           exit 1
         env:
           FAILED: ${{ needs.build.outputs.failed }}

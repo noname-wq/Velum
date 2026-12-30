@@ -523,7 +523,9 @@ sends `insights:clear`, handled in the recorder's queue so a flush in flight can
 deployment replaces the whole site and a file belongs to one build id, so every run brings a file for each release
 still in use (`releasesToServe`: replaced less than 60 days ago, at least 3, at most 10). Each release is compiled
 and diffed with its own code in a git worktree; the list downloads are shared. A release that cannot be built keeps
-its live file, and the `report` job fails after the deployment and names it. The signing key is handed only to
+its live file, and the `report` job fails after the deployment and names it (only “Re-run all jobs” builds it
+again). Downloads, installs and compiles are tried again before a release counts as failed (`scripts/lib/retry.ts`;
+the list compiler also retries each download that has no cached copy). The signing key is handed only to
 the signing step.
 
 `updates.ts` fetches `<UPDATE_URL><buildId>.json`, verifies the Ed25519 signature and validates every field
