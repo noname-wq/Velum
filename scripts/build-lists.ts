@@ -40,6 +40,7 @@ import { converterFilter, isTrackerPage } from '../src/lists/network-options';
 import { applyConditionals, CHROMIUM_MV3_ENV, FIREFOX_ENV, resolveIncludes } from '../src/lists/preprocess';
 import { cancelledBy, withoutCancelled } from './lib/badfilter';
 import { mergeDomainRules, type DnrRule } from './lib/optimize';
+import { HttpError, isPassingFailure, retry } from './lib/retry';
 import { isSupportedProcedural, isValidSelector, splitList, toHidingCss, type SplitResult } from './lib/split';
 import { compileTweaks, TWEAKS_FILE } from '../src/engine/tweaks-core';
 import { setMessages } from '../src/i18n';
@@ -63,6 +64,9 @@ const MODIFIERS_DIR = path.join(ROOT, 'public/modifiers');
 const TWEAKS_DIR = path.join(ROOT, 'public/tweaks');
 const INDEX_FILE = path.join(ROOT, 'src/lists/generated/index.json');
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+/** A list server that fails for a moment gets more tries; one that hangs is given up on. */
+const DOWNLOAD_RETRY_DELAYS = [2_000, 5_000, 15_000];
+const DOWNLOAD_TIMEOUT_MS = 60_000;
 /** Chromium caps regex rules per static ruleset at 1000; keep headroom. */
 const MAX_REGEX_RULES = 900;
 /** Chromium's guaranteed static-rule quota; default-enabled lists must fit. */
@@ -124,9 +128,22 @@ async function download(url: string): Promise<string> {
   if (cached && (offline || (fresh && !refresh))) return readFile(file, 'utf8');
   if (offline) throw new Error(`offline and not cached: ${url}`);
   try {
-    const res = await fetch(url, { headers: { 'user-agent': 'Velum-list-compiler/1.0' } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const text = await res.text();
+    const text = await retry(
+      async () => {
+        const res = await fetch(url, {
+          headers: { 'user-agent': 'Velum-list-compiler/1.0' },
+          signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS),
+        });
+        if (!res.ok) throw new HttpError(res.status);
+        return res.text();
+      },
+      {
+        // With a copy to fall back on, one try is enough (and working offline stays quick).
+        delays: cached ? [] : DOWNLOAD_RETRY_DELAYS,
+        retryable: isPassingFailure,
+        onRetry: (err, delay) => console.warn(`  ! ${url}: ${err.message} — trying again in ${delay / 1000} s`),
+      },
+    );
     await mkdir(CACHE_DIR, { recursive: true });
     await writeFile(file, text);
     const times = await loadFetchedTimes();
